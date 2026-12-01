@@ -15,6 +15,4 @@ const entry = GLOSSARY.find((g) => g.id === id);
 if (!entry) throw new Error(`<Gloss id="${id}"> is not in src/data/glossary.ts`);
 ---
 
-<a class="gloss" href={`${glossaryPath()}#term-${id}`} data-gloss={id}>
-  <slot />
-</a>
+<a class="gloss" href={`${glossaryPath()}#term-${id}`} data-gloss={id}><slot /></a>

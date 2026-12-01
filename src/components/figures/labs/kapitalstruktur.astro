@@ -1,10 +1,11 @@
 ---
 /**
- * Lab «kapitalstruktur» (placeholder until the island is built). Convention for every lab:
+ * Lab «kapitalstruktur» (§8.6): the capital stack with loss per tranche, coupon, expected loss,
+ * net yield and the unitranche toggle on the dark stage. Convention for every lab:
  * src/components/figures/labs/{id}.astro renders the island with client:visible and accepts
- * fullPage (on /labore/{id}/) and an optional initial tab.
+ * fullPage (on /labore/{id}/) and an optional initial tab (unused here).
  */
-import LabPlaceholder from '@/components/lab/LabPlaceholder.astro';
+import CapitalStackLab from '@/components/islands/CapitalStackLab';
 
 export interface Props {
   fullPage?: boolean;
@@ -12,4 +13,4 @@ export interface Props {
 }
 ---
 
-<LabPlaceholder id="kapitalstruktur" />
+<CapitalStackLab client:visible fullPage={Astro.props.fullPage} tab={Astro.props.tab} />

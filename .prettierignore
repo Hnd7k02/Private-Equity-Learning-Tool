@@ -8,3 +8,6 @@ package-lock.json
 docs/
 *.mdx
 src/data/gp/*.json
+# inline components: no whitespace around the slot (Prettier would reflow it)
+src/components/content/Link.astro
+src/components/content/Gloss.astro
