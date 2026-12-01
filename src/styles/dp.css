@@ -21,6 +21,10 @@ main {
 .page-head .lead {
   max-width: 720px;
 }
+.page-head > .chip,
+.page-head > .chip-dot {
+  justify-self: start;
+}
 .eyebrow {
   font-family: var(--ff-font-mono);
   font-size: 11px;
