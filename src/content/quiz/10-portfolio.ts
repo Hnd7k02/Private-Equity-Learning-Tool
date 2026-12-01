@@ -66,7 +66,7 @@ export const quiz: ModuleQuiz = {
             de: 'Jedes Jahr zusagen, insgesamt mehr als die Zielquote.',
           },
           explain: {
-            de: `Richtig. Das ist Overcommitment mit Jahrgangsstreuung. Im Pacing-Planer sagst du über die Jahre ${fmt('m10.solveTotal')} zu, der NAV erreicht aber nur ${fmt('m10.solveNavMax')}.`,
+            de: `Richtig. Das ist Overcommitment mit Jahrgangsstreuung. Im Pacing-Planer sagst du über die Jahre ${fmt('m10.solveTotal')} zu, der NAV erreicht aber höchstens ${fmt('m10.solveNavMax')}, weil nie alles gleichzeitig investiert ist.`,
           },
         },
       ],

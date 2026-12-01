@@ -69,14 +69,14 @@ test('«Zusage für Zielquote berechnen» hits the target', async ({ page }) => 
 
 test('scenarios: overcommitment and market correction (denominator effect)', async ({ page }) => {
   await open(page);
-  await chip(page, 'Overcommitment').click();
-  await expect(chip(page, 'Overcommitment')).toHaveAttribute('aria-pressed', 'true');
+  await chip(page, 'Zu viel zugesagt').click();
+  await expect(chip(page, 'Zu viel zugesagt')).toHaveAttribute('aria-pressed', 'true');
   await expect(kpi(page, 'commit')).toHaveText('8.0');
   await expect(kpi(page, 'peak')).toHaveText(/31\.8\s%/);
 
   await chip(page, 'Börsenkorrektur').click();
   await expect(chip(page, 'Börsenkorrektur')).toHaveAttribute('aria-pressed', 'true');
-  await expect(chip(page, 'Overcommitment')).toHaveAttribute('aria-pressed', 'false');
+  await expect(chip(page, 'Zu viel zugesagt')).toHaveAttribute('aria-pressed', 'false');
   const toggle = lab(page).getByRole('button', { name: /^Börsenkorrektur\s−20\s%$/ });
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   await expect(lab(page).getByRole('slider', { name: 'Jahr der Korrektur' })).toBeEnabled();

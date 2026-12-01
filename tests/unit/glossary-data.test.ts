@@ -23,6 +23,8 @@ const seed = JSON.parse(
   readFileSync(join(process.cwd(), 'src/data/glossary-seed.json'), 'utf8'),
 ) as SeedEntry[];
 const SEED_IDS = new Set(seed.map((s) => s.id));
+const REVISED_DEF = new Set(['carry', 'segments']);
+const REVISED_EX = new Set(['carry', 'ev', 'ebitda', 'multiple', 'fpaum', 'aum', 'segments']);
 /** Entries added on top of the seed: they follow the stricter text rules. */
 const ADDED = GLOSSARY.filter((e) => !SEED_IDS.has(e.id));
 const IDS = new Set(GLOSSARY.map((e) => e.id));
@@ -64,12 +66,13 @@ describe('glossary data', () => {
       const e = GLOSSARY.find((g) => g.id === s.id);
       expect(e, s.id).toBeDefined();
       expect(e!.term, s.id).toBe(s.term);
-      // One deliberate fix: the seed definition of `segments` said «dieses Decks», a leftover
-      // from the slide deck the seed came from; the glossary says «dieses Tools».
-      const def = s.id === 'segments' ? s.def.replace('dieses Decks', 'dieses Tools') : s.def;
-      if (s.id === 'segments') expect(s.def).toContain('dieses Decks');
-      expect(e!.def, s.id).toBe(def);
-      expect(e!.ex, s.id).toBe(s.ex);
+      // Deliberate revisions (DECISIONS D-31): examples with figures of real houses (no source,
+      // outdated), non-Swiss number formats («12x»), carry wording without the catch-up and the
+      // capital structure «oben/unten» that contradicted module 08. Everything else is unchanged.
+      if (REVISED_DEF.has(s.id)) expect(e!.def, s.id).not.toBe(s.def);
+      else expect(e!.def, s.id).toBe(s.def);
+      if (REVISED_EX.has(s.id)) expect(e!.ex, s.id).not.toBe(s.ex);
+      else expect(e!.ex, s.id).toBe(s.ex);
     }
   });
 

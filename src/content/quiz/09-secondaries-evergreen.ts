@@ -34,7 +34,7 @@ export const quiz: ModuleQuiz = {
       id: 'm09-q1',
       kind: 'number',
       prompt: {
-        de: `Du kaufst einen Fondsanteil zu ${fmt('m09.secPrice')} des NAV. Der NAV wächst ${fmt('m09.secGrowth')} pro Jahr. Nach einer Haltedauer von ${fmt('m09.secYears')} verkaufst du zum NAV. Welche IRR erzielst du?`,
+        de: `Du kaufst einen Fondsanteil zu ${fmt('m09.secPrice')} des NAV. Der NAV wächst ${fmt('m09.secGrowth')} pro Jahr. Du hältst den Anteil ${fmt('m09.secYears')} lang und verkaufst ihn dann zum NAV. Welche IRR erzielst du?`,
       },
       options: [
         {

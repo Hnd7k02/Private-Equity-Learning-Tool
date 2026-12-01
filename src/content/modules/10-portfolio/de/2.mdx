@@ -27,13 +27,13 @@ Zugesagt sind <Num of="m10.paceTotal" />. Der NAV erreicht aber höchstens <Num 
 
 Der Planer rechnet dasselbe für ein ganzes Portfolio: <Num of="m10.planPortfolio" />, das übrige Portfolio wächst <Num of="m10.planGrowth" /> pro Jahr, jedes Jahr kommt eine Zusage dazu. Im Szenario «Basis» sagst du <Num of="m10.planCommit" /> pro Jahr zu. Die Quote steigt bis <Num of="m10.planPeak" /> in <Num of="m10.planPeakYear" />, über das Ziel von <Num of="m10.target" />.
 
-Drück «Zusage für Zielquote berechnen». Die Zusage sinkt auf <Num of="m10.solveCommit" /> pro Jahr, das sind <Num of="m10.solveRate" /> des Start-Portfolios, und die Spitze trifft das Ziel. Vergleiche danach «Overcommitment» mit <Num of="m10.planCommitOver" /> und «Zu vorsichtig» mit <Num of="m10.planCommitHalf" /> pro Jahr.
+Drück «Zusage für Zielquote berechnen». Die Zusage sinkt auf <Num of="m10.solveCommit" /> pro Jahr, das sind <Num of="m10.solveRate" /> des Start-Portfolios, und die Spitze trifft das Ziel. Vergleiche danach «Zu viel zugesagt» mit <Num of="m10.planCommitOver" /> und «Zu vorsichtig» mit <Num of="m10.planCommitHalf" /> pro Jahr.
 
 <PacingLab />
 
 ### Overcommitment
 
-Mit der gerechneten Zusage sagst du über <Num of="m10.planYears" /> insgesamt <Num of="m10.solveTotal" /> zu. Der NAV steigt aber nie über <Num of="m10.solveNavMax" /> hinaus. Im Spitzenjahr sind NAV und offene Zusagen zusammen <Num of="m10.overRatio" /> des Zielbetrags. Dieses bewusste Mehr heisst Overcommitment. Es ist nötig, weil nie die ganze Zusage gleichzeitig investiert ist. Es verlangt aber Liquidität für die offenen Zusagen. Zu viel davon treibt die Quote weit über das Ziel, wie im Szenario «Overcommitment».
+Mit der gerechneten Zusage sagst du über <Num of="m10.planYears" /> insgesamt <Num of="m10.solveTotal" /> zu. Der NAV steigt aber nie über <Num of="m10.solveNavMax" /> hinaus. Im Spitzenjahr sind NAV und offene Zusagen zusammen <Num of="m10.overRatio" /> des Zielbetrags. Dieses bewusste Mehr heisst Overcommitment. Es ist nötig, weil nie die ganze Zusage gleichzeitig investiert ist. Es verlangt aber Liquidität für die offenen Zusagen. Zu viel davon treibt die Quote weit über das Ziel, wie im Szenario «Zu viel zugesagt».
 
 <Callout variant="warn" title="Denkfehler">
   «Ich sage nur zu, was ich investieren will.» Nein: Zusagen werden über Jahre abgerufen, und

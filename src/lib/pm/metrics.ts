@@ -55,7 +55,7 @@ export function indexSeries(rate: number, years: number): number[] {
 }
 
 /**
- * Direct Alpha (Gredil, Griffiths and Stucke 2014): compound every net flow (D_t − C_t) to the
+ * Direct Alpha (Journal of Investing, 2014): compound every net flow (D_t − C_t) to the
  * valuation date with the index (· I_end / I_t), add the NAV at the end, take the IRR a of these
  * flows and return the continuously compounded excess return ln(1 + a).
  * Positive: the fund beat the index. Returns null if the IRR does not exist.
