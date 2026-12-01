@@ -1,0 +1,46 @@
+# CLAUDE.md – Dry Powder
+
+Lies zuerst diese Datei, dann `PROGRESS.md` (wo wir stehen) und `DECISIONS.md` (warum etwas so ist). Der ganze Auftrag steht in `docs/MASTER_PROMPT.md`, die Aufgabenliste in `docs/TASKS.md`. Vorbild für Stack, Tooling und Design sind die öffentlichen Repos «Forward First» (`Hnd7k02/FX-and-ETD-Learning-File`) und «Börsen-Atlas» (`Hnd7k02/Aktien-Lernkarten`).
+
+## Produkt in einem Satz
+
+Ein helles, interaktives Lerntool für Private Markets: zehn Module vom Capital Call bis zum Carry, neun Labore auf einem getesteten Rechenkern und ein GP-Atlas mit den grössten Häusern. Lernen zuerst, Wow durch interaktive Grafiken mit Sinn.
+
+## Nachtmodus (bis Mittwoch, 2. Dezember 2026, 04:00 Europe/Zurich)
+
+- Durcharbeiten ohne Rückfragen. Uhrzeit nach jedem Task prüfen: `TZ=Europe/Zurich date`.
+- Nach jedem abgeschlossenen Task committen und pushen, mindestens alle 30 Minuten. Nur grüne Stände pushen.
+- Alle Phasen fertig vor 04:00: QA-Loop (`docs/MASTER_PROMPT.md` §14) wiederholen, bis 04:00 ist oder das Limit erreicht ist.
+- Ab 03:40 keine neuen Features; bis 03:55 Morgenbericht in `PROGRESS.md` und letzter Push.
+
+## Regeln, die immer gelten
+
+- **Privat und öffentlich.** Kein Bezug zum Arbeitgeber des Auftraggebers, keine internen Begriffe oder Produktpaletten einer Bank, keine Personennamen (einzige Ausnahme: Autorenzeile in Footer und README). Content-Lint erzwingt das.
+- **Lernhilfe, keine Anlageberatung.** Footer und Über-Seite: «Nur zu Bildungszwecken. Keine Anlageberatung. Beispielwerte, keine Marktdaten.» Produkte von GPs nur beschreibend, ohne Performance, ohne Zeichnungslinks.
+- **Zahlen-Integrität.** Jede Zahl aus `src/lib/pm` oder `src/data`; in MDX nur `<Num>` bzw. `<Fact>`. Die Python-Referenz `docs/reference/pm_reference.py` ist die Spezifikation des Rechenkerns.
+- **Fakten-Integrität.** Statistiken, Marktgrössen, Fondsgrössen, Regulierung nur mit Quelle und Datum in `src/content/sources.md`. Unsicher: weglassen, offene Frage in `PROGRESS.md`.
+- **GP-Daten sind Eingabe** (`docs/input/`). Positionen und Heatmap sind eigene Einschätzungen und im UI so gekennzeichnet.
+- **Formate de-CH** über `src/lib/format.ts`: USD 1’000’000, 8 % mit geschütztem Leerzeichen, 1.67×, typografisches Minus.
+- **Sprache:** Deutsch, Schweizer Schreibweise (ss statt ß), Du-Form, kurze Sätze. Branchenbegriffe bleiben englisch.
+- **Design:** Richtung A «Zeitstrahl» mit dezenten Akzenten aus C «Nachtflug» (`docs/design/README.md`, Tokens in `src/styles/tokens.css`). Hell, weisse Karten, schwarze Pills; Labore auf dunkler Bühne; höchstens eine dunkle Fläche pro Seite; kein Neon, kein Dark Mode.
+- **Grafiken:** handgeschriebenes SVG, interaktiv und aufwendig, mit `aria-label` und Textalternative. Werte, die einem Regler folgen, ohne Verzögerung.
+- **Barrierefreiheit:** WCAG 2.2 AA, echte Buttons, Links und Inputs mit Labels, Fokus sichtbar, Touch-Ziele ≥ 44 px, `prefers-reduced-motion`, kein horizontaler Scroll ab 390 px.
+- **Keine schweren Libraries, keine Netzaufrufe zur Laufzeit.** Fortschritt in `localStorage` mit Fallback.
+
+## Stack und Befehle
+
+Astro 7 (static) · TypeScript strict · Preact-Inseln · MDX · Vitest · Playwright + axe · ESLint · Prettier · Node 24. GitHub Pages mit Basis-Pfad `/Private-Equity-Learning-Tool/`.
+
+Befehle werden in P0 eingerichtet und hier nachgetragen: `npm run check`, `npm run build`, `npm run preview`, `npm run e2e`, `npm run backtest`, `npm run screenshots`. Referenz: `python3 docs/reference/pm_reference.py`.
+
+## Wo was liegt
+
+- `docs/MASTER_PROMPT.md` Auftrag · `docs/TASKS.md` Aufgaben · `docs/CONTENT_GUIDE.md` Schreibregeln · `docs/design/` Designreferenz und Tokens · `docs/input/` GP-Daten, Quiz, Glossar-Seed · `docs/reference/` Python-Referenz und Referenzwerte.
+- Code-Struktur: siehe `docs/MASTER_PROMPT.md` §3 (wird in P0 angelegt und hier ergänzt).
+
+## Arbeitsweise
+
+- Kleine Conventional Commits auf Englisch.
+- Jede Entscheidung in `DECISIONS.md`: `D-xx · Datum · Herkunft`, dann Frage, Entscheid, Grund. `PROGRESS.md` aktuell halten.
+- Exit-Codes prüfen, nicht Zusammenfassungen. Screenshots wirklich ansehen.
+- Unsicher? Entscheiden, die Wahl in `src/config.ts` änderbar halten und in `DECISIONS.md` notieren.

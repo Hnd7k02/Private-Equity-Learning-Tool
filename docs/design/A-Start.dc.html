@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Dry Powder – Startseite, Richtung A Zeitstrahl</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+body{margin:0;background:#f4f5f7}
+a{color:#0e1116}a:hover{color:#1d4ed8}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.bp{background-image:linear-gradient(#eef0f3 1px,transparent 1px),linear-gradient(90deg,#eef0f3 1px,transparent 1px);background-size:28px 28px}
+input[type=range]{accent-color:#0e1116;width:100%;height:28px;margin:0}
+@media (max-width:900px){.tl-line{display:none}}
+</style>
+</helmet>
+<div style="min-height:100%;background:#f4f5f7;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#0e1116">
+
+<header style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:14px 32px;background:rgba(255,255,255,0.72);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid rgba(14,17,22,0.08)">
+  <a href="#" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#0e1116">
+    <span style="width:34px;height:34px;border-radius:10px;background:#0e1116;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6c1.6 6.4 4.2 9.6 7.4 9.2C14.8 14.8 17 10.6 20.5 4.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></span>
+    <span style="font-weight:800;font-size:17px;letter-spacing:-0.02em">Dry Powder</span>
+  </a>
+  <nav aria-label="Hauptnavigation" style="display:flex;gap:4px;flex-wrap:wrap">
+    <a href="#" style="padding:9px 16px;border-radius:999px;background:#f1f2f4;font-weight:700;font-size:14px;text-decoration:none">Lernpfad</a>
+    <a href="#" style="padding:9px 16px;border-radius:999px;font-weight:500;font-size:14px;text-decoration:none;color:#3f4652">Labore</a>
+    <a href="#" style="padding:9px 16px;border-radius:999px;font-weight:500;font-size:14px;text-decoration:none;color:#3f4652">GP-Atlas</a>
+    <a href="#" style="padding:9px 16px;border-radius:999px;font-weight:500;font-size:14px;text-decoration:none;color:#3f4652">Glossar</a>
+  </nav>
+  <div style="display:flex;align-items:center;gap:12px">
+    <div role="group" aria-label="Sprache" style="display:flex;padding:3px;border-radius:999px;background:#f1f2f4">
+      <button type="button" style="border:0;padding:7px 12px;border-radius:999px;background:#fff;font:700 12px 'Plus Jakarta Sans',sans-serif;box-shadow:0 1px 2px rgba(14,17,22,0.08)">DE</button>
+      <button type="button" style="border:0;padding:7px 12px;border-radius:999px;background:transparent;color:#5f6673;font:600 12px 'Plus Jakarta Sans',sans-serif">EN</button>
+    </div>
+    <a href="#" style="display:flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;background:#0e1116;color:#fff;font-weight:700;font-size:14px;text-decoration:none">Weiterlernen <span aria-hidden="true">→</span></a>
+  </div>
+</header>
+
+<main style="max-width:1240px;margin:0 auto;padding:64px 32px 48px;box-sizing:border-box">
+  <span style="display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid #e7e9ed;font-size:13px;font-weight:600;color:#3f4652"><span style="width:7px;height:7px;border-radius:99px;background:#2563eb"></span>Private Markets · vom Commitment bis zum Exit</span>
+  <h1 style="margin:22px 0 0;font-size:clamp(44px,6vw,72px);font-weight:800;letter-spacing:-0.045em;line-height:1">Private Markets<br>zum Anfassen.</h1>
+  <p style="margin:20px 0 0;max-width:620px;font-size:19px;line-height:1.55;color:#3f4652">Zehn Module, fünf Labore und ein GP-Atlas mit elf Häusern. Jede Zahl live gerechnet, jede Formel zum Aufklappen.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:28px">
+    <a href="#" style="display:flex;align-items:center;gap:8px;padding:14px 22px;border-radius:999px;background:#0e1116;color:#fff;font-weight:700;font-size:15px;text-decoration:none">Mit 01 Landkarte starten <span aria-hidden="true">→</span></a>
+    <a href="#" style="padding:14px 22px;border-radius:999px;background:#fff;border:1px solid #d5d9df;font-weight:700;font-size:15px;text-decoration:none">GP-Atlas öffnen</a>
+  </div>
+
+  <section aria-label="Fund-Zeitraffer" style="margin-top:44px;background:#fff;border:1px solid #e7e9ed;border-radius:28px;padding:24px 28px 28px;box-shadow:0 1px 2px rgba(14,17,22,0.04),0 16px 40px rgba(14,17,22,0.06)">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px">
+      <div role="group" aria-label="Phasen" style="display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:999px;background:#f1f2f4">
+        <sc-for list="{{phases}}" as="p" hint-placeholder-count="4">
+          <sc-if value="{{p.on}}" hint-placeholder-val="{{false}}">
+            <button type="button" onClick="{{p.pick}}" style="display:flex;align-items:center;gap:8px;border:0;padding:8px 14px 8px 8px;border-radius:999px;background:#0e1116;color:#fff;font:700 14px 'Plus Jakarta Sans',sans-serif"><span style="width:22px;height:22px;border-radius:99px;background:#fff;color:#0e1116;display:flex;align-items:center;justify-content:center;font-size:12px">{{p.n}}</span>{{p.label}}</button>
+          </sc-if>
+          <sc-if value="{{p.off}}" hint-placeholder-val="{{true}}">
+            <button type="button" onClick="{{p.pick}}" style="display:flex;align-items:center;gap:8px;border:0;padding:8px 14px 8px 8px;border-radius:999px;background:transparent;color:#3f4652;font:600 14px 'Plus Jakarta Sans',sans-serif"><span style="width:22px;height:22px;border-radius:99px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:12px">{{p.n}}</span>{{p.label}}</button>
+          </sc-if>
+        </sc-for>
+      </div>
+      <span class="mono" style="font-size:12px;color:#5f6673">Beispielfonds · Vintage 2026 · Zusage USD 1’000’000</span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:20px">
+      <div style="padding:12px 14px;border-radius:16px;background:#0e1116;color:#fff"><div class="mono" style="font-size:11px;letter-spacing:0.08em;color:#c9cdd4">FONDSJAHR</div><div class="mono" style="font-size:26px;font-weight:600;margin-top:4px">{{yearLabel}}</div></div>
+      <div style="padding:12px 14px;border-radius:16px;background:#f7f8fa;border:1px solid #eef0f3"><div class="mono" style="font-size:11px;letter-spacing:0.08em;color:#5f6673">DPI</div><div class="mono" style="font-size:26px;font-weight:600;margin-top:4px">{{dpi}}</div></div>
+      <div style="padding:12px 14px;border-radius:16px;background:#f7f8fa;border:1px solid #eef0f3"><div class="mono" style="font-size:11px;letter-spacing:0.08em;color:#5f6673">TVPI</div><div class="mono" style="font-size:26px;font-weight:600;margin-top:4px">{{tvpi}}</div></div>
+      <div style="padding:12px 14px;border-radius:16px;background:#f7f8fa;border:1px solid #eef0f3"><div class="mono" style="font-size:11px;letter-spacing:0.08em;color:#5f6673">NETTO-IRR</div><div class="mono" style="font-size:26px;font-weight:600;margin-top:4px">{{irr}}</div></div>
+      <div style="padding:12px 14px;border-radius:16px;background:#f7f8fa;border:1px solid #eef0f3"><div class="mono" style="font-size:11px;letter-spacing:0.08em;color:#5f6673">KUM. NETTO-CASHFLOW</div><div class="mono" style="font-size:22px;font-weight:600;margin-top:7px">{{cumNet}}</div></div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:18px;margin:22px 0 8px;font-size:13px;color:#3f4652">
+      <span style="display:flex;align-items:center;gap:7px"><span style="width:12px;height:12px;border-radius:3px;background:#ea580c"></span>Abrufe (Capital Calls)</span>
+      <span style="display:flex;align-items:center;gap:7px"><span style="width:12px;height:12px;border-radius:3px;background:#2563eb"></span>Ausschüttungen</span>
+      <span style="display:flex;align-items:center;gap:7px"><span style="width:18px;height:3px;border-radius:2px;background:#0e1116"></span>J-Kurve: kumulierter Netto-Cashflow</span>
+      <span style="display:flex;align-items:center;gap:7px"><span style="width:12px;height:12px;border-radius:3px;background:rgba(37,99,235,0.14)"></span>NAV</span>
+    </div>
+    <div class="bp" style="border-radius:16px;padding:6px 4px 0">
+      <svg viewBox="0 -26 1100 380" width="100%" role="img" aria-label="J-Kurve des Beispielfonds über zwölf Jahre: Tiefpunkt in Jahr 4 bei minus USD 796’000, Break-even in Jahr 8, Endstand plus USD 857’000." style="display:block;font-family:'JetBrains Mono',monospace">
+        <g stroke="#e7e9ed" stroke-width="1"><line x1="48" y1="20" x2="1084" y2="20"/><line x1="48" y1="95" x2="1084" y2="95"/><line x1="48" y1="245" x2="1084" y2="245"/><line x1="48" y1="320" x2="1084" y2="320"/></g>
+        <line x1="48" y1="170" x2="1084" y2="170" stroke="#c9cdd4" stroke-width="1.2"/>
+        <g font-size="11" fill="#5f6673" text-anchor="end"><text x="40" y="24">+1.0</text><text x="40" y="99">+0.5</text><text x="40" y="174">0</text><text x="40" y="249">−0.5</text><text x="40" y="324">−1.0</text></g>
+        <text x="48" y="-10" font-size="11" fill="#5f6673">USD Mio.</text>
+        <polygon points="48,170 134.3,135.5 220.7,96 307,52.9 393.3,27.7 479.7,17.6 566,22.7 652.3,43.9 738.7,77.2 825,115.1 911.3,146.8 997.7,164.8 1084,170" fill="#2563eb" fill-opacity="0.09"/>
+        <g fill="#ea580c"><rect x="76.2" y="170" width="30" height="37.5" rx="2"/><rect x="162.5" y="170" width="30" height="37.5" rx="2"/><rect x="248.8" y="170" width="30" height="37.5" rx="2"/><rect x="335.2" y="170" width="30" height="18.8" rx="2"/><rect x="421.5" y="170" width="30" height="9.3" rx="2"/><rect x="507.8" y="170" width="30" height="4.6" rx="2"/><rect x="594.2" y="170" width="30" height="2.4" rx="1"/><rect x="680.5" y="170" width="30" height="1.2" rx="0.5"/></g>
+        <g fill="#2563eb"><rect x="248.8" y="167.3" width="30" height="2.7" rx="1"/><rect x="335.2" y="161.3" width="30" height="8.7" rx="2"/><rect x="421.5" y="151.6" width="30" height="18.4" rx="2"/><rect x="507.8" y="138.9" width="30" height="31.1" rx="2"/><rect x="594.2" y="125.8" width="30" height="44.2" rx="2"/><rect x="680.5" y="117.2" width="30" height="52.8" rx="2"/><rect x="766.8" y="117.8" width="30" height="52.2" rx="2"/><rect x="853.2" y="129.8" width="30" height="40.2" rx="2"/><rect x="939.5" y="148.4" width="30" height="21.6" rx="2"/><rect x="1025.8" y="164" width="30" height="6" rx="2"/></g>
+        <path d="M48 170 C62.4 176.2 105.6 195.1 134.3 207.5 C163.1 219.9 191.9 232.6 220.7 244.6 C249.4 256.5 278.2 271.9 307 279.4 C335.8 286.8 364.6 289.2 393.3 289.4 C422.1 289.6 450.9 286.3 479.7 280.4 C508.4 274.5 537.2 265.4 566 254 C594.8 242.6 623.6 227.6 652.3 212 C681.1 196.4 709.9 177.6 738.7 160.4 C767.4 143.2 796.2 124.1 825 108.8 C853.8 93.6 882.6 79.1 911.3 68.9 C940.1 58.7 968.9 52 997.7 47.5 C1026.4 42.9 1069.6 42.5 1084 41.5" fill="none" stroke="#0e1116" stroke-width="2.75" stroke-linecap="round"/>
+        <circle cx="393.3" cy="289.4" r="4" fill="#fff" stroke="#0e1116" stroke-width="2"/>
+        <text x="405" y="309" font-size="12" fill="#3f4652">Tiefpunkt J4 · −USD 796’000</text>
+        <circle cx="722.6" cy="170" r="4" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="732" y="190" font-size="12" fill="#15803d">Break-even</text>
+        <g font-size="11" fill="#5f6673" text-anchor="middle"><text x="48" y="350">J0</text><text x="134.3" y="350">J1</text><text x="220.7" y="350">J2</text><text x="307" y="350">J3</text><text x="393.3" y="350">J4</text><text x="479.7" y="350">J5</text><text x="566" y="350">J6</text><text x="652.3" y="350">J7</text><text x="738.7" y="350">J8</text><text x="825" y="350">J9</text><text x="911.3" y="350">J10</text><text x="997.7" y="350">J11</text><text x="1084" y="350">J12</text></g>
+        <rect x="{{scrubX}}" y="2" width="{{futureW}}" height="330" fill="#ffffff" fill-opacity="0.68"/>
+        <line x1="{{scrubX}}" y1="2" x2="{{scrubX}}" y2="334" stroke="#0e1116" stroke-width="1.2" stroke-dasharray="3 4"/>
+        <circle cx="{{scrubX}}" cy="{{dotY}}" r="7" fill="#0e1116" stroke="#fff" stroke-width="3"/>
+        <rect x="{{pillX}}" y="-24" width="44" height="22" rx="11" fill="#0e1116"/>
+        <text x="{{scrubX}}" y="-9" font-size="12" font-weight="600" fill="#fff" text-anchor="middle">{{yearShort}}</text>
+      </svg>
+    </div>
+    <div style="margin-top:14px">
+      <label for="year" class="mono" style="font-size:11px;letter-spacing:0.08em;color:#5f6673">ZEITRAFFER · FONDSJAHR ZIEHEN</label>
+      <input id="year" type="range" min="1" max="12" step="1" value="{{year}}" onChange="{{onYear}}">
+    </div>
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px;margin-top:14px">
+      <div style="max-width:720px">
+        <h2 style="margin:0;font-size:22px;font-weight:800;letter-spacing:-0.02em">{{phaseTitle}}</h2>
+        <p style="margin:8px 0 0;font-size:15px;line-height:1.6;color:#2b313a">{{phaseText}}</p>
+      </div>
+      <details style="min-width:300px;max-width:420px;border-radius:14px;background:#f7f8fa;border:1px solid #eef0f3;padding:10px 14px;font-size:14px;color:#2b313a">
+        <summary style="cursor:pointer;font-weight:700;color:#0e1116">Formeln aufklappen</summary>
+        <div class="mono" style="margin-top:10px;display:flex;flex-direction:column;gap:6px;font-size:13px">
+          <span>DPI  = Σ Ausschüttungen ÷ Σ Einzahlungen</span>
+          <span>RVPI = NAV ÷ Σ Einzahlungen</span>
+          <span>TVPI = DPI + RVPI</span>
+          <span style="font-family:'Plus Jakarta Sans',sans-serif;color:#3f4652;line-height:1.5">IRR: der Zins, bei dem der Barwert aller Cashflows null ist – NAV zählt als letzter Cashflow.</span>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section aria-labelledby="pfad" style="margin-top:72px">
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+      <div>
+        <h2 id="pfad" style="margin:0;font-size:34px;font-weight:800;letter-spacing:-0.03em">Dein Lernpfad</h2>
+        <p style="margin:8px 0 0;font-size:15px;color:#3f4652">Zehn Module entlang des Lebens eines Fonds. Rund 2½ Stunden insgesamt.</p>
+      </div>
+      <div style="display:flex;align-items:baseline;gap:10px"><span class="mono" style="font-size:44px;font-weight:600;letter-spacing:-0.03em">0 %</span><span style="font-size:13px;color:#5f6673">0 von 10 Modulen erledigt</span></div>
+    </div>
+    <div style="margin-top:20px;background:#fff;border:1px solid #e7e9ed;border-radius:24px;padding:22px 20px 26px">
+      <div style="display:flex;flex-wrap:wrap;font-size:12px;font-weight:700;margin-bottom:16px">
+        <span style="flex:3 1 120px;display:flex;align-items:center;gap:7px;color:#1d4ed8;padding-left:10px"><span style="width:7px;height:7px;border-radius:9px;background:#2563eb"></span>Mechanik</span>
+        <span style="flex:3 1 120px;display:flex;align-items:center;gap:7px;color:#6d28d9;padding-left:10px"><span style="width:7px;height:7px;border-radius:9px;background:#7c3aed"></span>Rendite</span>
+        <span style="flex:3 1 120px;display:flex;align-items:center;gap:7px;color:#c2410c;padding-left:10px"><span style="width:7px;height:7px;border-radius:9px;background:#ea580c"></span>Strategien</span>
+        <span style="flex:1 1 80px;display:flex;align-items:center;gap:7px;color:#0f766e;padding-left:10px"><span style="width:7px;height:7px;border-radius:9px;background:#0d9488"></span>Praxis</span>
+      </div>
+      <div style="position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));row-gap:22px">
+        <div class="tl-line" aria-hidden="true" style="position:absolute;left:5%;right:5%;top:23px;height:2px;border-radius:2px;background:linear-gradient(90deg,#2563eb 0 27.8%,#7c3aed 27.8% 61.1%,#ea580c 61.1% 94.4%,#0d9488 94.4% 100%);opacity:0.55"></div>
+        <sc-for list="{{stations}}" as="s" hint-placeholder-count="10">
+          <a href="#" style="position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;text-decoration:none;color:#0e1116;padding:0 4px">
+            <sc-if value="{{s.first}}" hint-placeholder-val="{{false}}"><span class="mono" style="width:46px;height:46px;border-radius:999px;background:#0e1116;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;box-shadow:0 0 0 6px rgba(37,99,235,0.14)">{{s.num}}</span></sc-if>
+            <sc-if value="{{s.rest}}" hint-placeholder-val="{{true}}"><span class="mono" style="width:46px;height:46px;box-sizing:border-box;border-radius:999px;background:#fff;border:1.5px solid #d5d9df;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#3f4652">{{s.num}}</span></sc-if>
+            <span style="font-weight:700;font-size:14px;line-height:1.25;text-align:center">{{s.title}}</span>
+            <span class="mono" style="font-size:11px;color:#5f6673">{{s.tag}} · {{s.min}} min</span>
+          </a>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px;margin-top:20px">
+    <section style="background:#fff;border:1px solid #e7e9ed;border-radius:24px;padding:26px 28px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px;color:#5f6673">Hier beginnen</span><span style="padding:4px 10px;border-radius:999px;background:#eaf0fe;color:#1d4ed8;font-size:12px;font-weight:700">01 · Mechanik</span></div>
+      <h3 style="margin:14px 0 0;font-size:26px;font-weight:800;letter-spacing:-0.02em">Landkarte: Was ist privat?</h3>
+      <p style="margin:6px 0 0;font-size:15px;color:#3f4652;line-height:1.55">Private Equity, Credit, Infrastruktur und Real Estate – und warum das Geld dort jahrelang gebunden ist.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;font-size:13px;font-weight:600">
+        <span style="padding:8px 12px;border-radius:12px;background:#0e1116;color:#fff">1 Intuition</span><span style="padding:8px 12px;border-radius:12px;background:#f1f2f4">2 Anlageklassen</span><span style="padding:8px 12px;border-radius:12px;background:#f1f2f4">3 Public vs. Private</span><span style="padding:8px 12px;border-radius:12px;background:#f1f2f4">4 Marktgrösse</span><span style="padding:8px 12px;border-radius:12px;background:#f1f2f4">Quiz</span>
+      </div>
+      <a href="#" style="display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:12px 20px;border-radius:999px;background:#0e1116;color:#fff;font-weight:700;font-size:14px;text-decoration:none">Starten <span aria-hidden="true">→</span></a>
+    </section>
+    <section style="background:#fff;border:1px solid #e7e9ed;border-radius:24px;padding:26px 28px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px;color:#5f6673">GP-Atlas</span><span class="mono" style="font-size:12px;color:#5f6673">11 Häuser · Stand 30.06.2026</span></div>
+      <h3 style="margin:14px 0 0;font-size:26px;font-weight:800;letter-spacing:-0.02em">Wer kann was?</h3>
+      <div style="margin-top:14px;display:flex;flex-direction:column">
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f0f1f3"><span class="mono" style="width:34px;height:34px;border-radius:10px;background:#0e1116;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px">BX</span><span style="flex:1;font-weight:700">Blackstone</span><span class="mono" style="font-size:13px">USD 1’346 Mrd.</span></div>
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f0f1f3"><span class="mono" style="width:34px;height:34px;border-radius:10px;background:#0e1116;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px">KKR</span><span style="flex:1;font-weight:700">KKR</span><span class="mono" style="font-size:13px">USD 796 Mrd.</span></div>
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 0"><span class="mono" style="width:34px;height:34px;border-radius:10px;background:#0e1116;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px">PGHN</span><span style="flex:1;font-weight:700">Partners Group</span><span class="mono" style="font-size:13px">USD 186 Mrd.</span></div>
+      </div>
+      <a href="#" style="display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:12px 20px;border-radius:999px;background:#fff;border:1px solid #d5d9df;font-weight:700;font-size:14px;text-decoration:none">Atlas öffnen <span aria-hidden="true">→</span></a>
+    </section>
+  </div>
+</main>
+
+<footer style="max-width:1240px;margin:0 auto;padding:8px 32px 40px;box-sizing:border-box;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:13px;color:#5f6673">
+  <span><b style="color:#0e1116">Dry Powder</b> · Nur zu Bildungszwecken. Keine Anlageberatung. Beispielfonds fiktiv, keine Marktdaten.</span>
+  <span style="display:flex;gap:18px"><a href="#" style="color:#0e1116;text-decoration:none">Glossar</a><a href="#" style="color:#0e1116;text-decoration:none">Labore</a><a href="#" style="color:#0e1116;text-decoration:none">Methodik und Quellen</a></span>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const y = (this.state && this.state.year) || 7;
+    const set = (v) => this.setState({ year: v });
+    const dpi = [0, 0.01, 0.03, 0.09, 0.22, 0.42, 0.72, 1.06, 1.41, 1.68, 1.82, 1.86];
+    const tvpi = [0.92, 0.99, 1.07, 1.17, 1.3, 1.44, 1.57, 1.69, 1.78, 1.83, 1.85, 1.86];
+    const irr = [null, -1.7, 6.8, 9.7, 11.0, 11.7, 12.1, 12.4, 12.5, 12.6, 12.6, 12.6];
+    const cum = [-250, -497, -729, -796, -736, -560, -280, 64, 408, 674, 817, 857];
+    const cumY = [207.5, 244.6, 279.4, 289.4, 280.4, 254, 212, 160.4, 108.8, 68.9, 47.5, 41.5];
+    const grp = (n) => String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '’');
+    const ph = [
+      { n: 1, label: 'Abrufe', from: 1, to: 3, jump: 2, title: 'Abrufe: Kapital wird abgerufen', text: 'Investoren zahlen nicht alles am ersten Tag. Der Fonds ruft Kapital ab, sobald er kauft. Gebühren laufen ab Tag 1, deshalb startet die Kurve im Minus.' },
+      { n: 2, label: 'Tiefpunkt', from: 4, to: 5, jump: 4, title: 'Tiefpunkt der J-Kurve', text: 'Fast alles ist investiert, erst wenig ist zurückgeflossen. Das ist bei Private Equity normal und noch kein Verlust.' },
+      { n: 3, label: 'Exits', from: 6, to: 8, jump: 7, title: 'Exits: Das Geld fliesst zurück', text: 'Der Fonds verkauft die ersten Firmen. Die Ausschüttungen übersteigen die Abrufe, die Kurve dreht nach oben. Break-even in Jahr 8.' },
+      { n: 4, label: 'Bilanz', from: 9, to: 12, jump: 12, title: 'Bilanz: Was am Ende bleibt', text: 'Pro eingezahltem Dollar fliessen USD 1.86 zurück. Netto-IRR 12.6 % nach Gebühren, gerechnet mit dem Yale-Modell.' }
+    ];
+    const cur = ph.find((p) => y >= p.from && y <= p.to);
+    const x = 48 + y * 86.333;
+    const st = [['01', 'Landkarte', 'Karte', 10], ['02', 'Fondsstruktur', 'Schema', 15], ['03', 'J-Kurve', 'Labor', 15], ['04', 'Buyout & LBO', 'Labor', 20], ['05', 'Waterfall', 'Rechner', 15], ['06', 'Kennzahlen', 'Labor', 20], ['07', 'Spektrum', 'Karte', 15], ['08', 'Private Credit', 'Stack', 15], ['09', 'Secondaries & Evergreen', 'Simulator', 15], ['10', 'Portfolio', 'Planer', 15]];
+    return {
+      year: y,
+      onYear: (e) => set(Number(e.target.value)),
+      yearLabel: String(y).padStart(2, '0') + ' / 12',
+      yearShort: 'J' + y,
+      dpi: dpi[y - 1].toFixed(2) + '×',
+      tvpi: tvpi[y - 1].toFixed(2) + '×',
+      irr: irr[y - 1] === null ? '–' : irr[y - 1].toFixed(1).replace('-', '−') + ' %',
+      cumNet: (cum[y - 1] < 0 ? '−' : '+') + 'USD ' + grp(cum[y - 1] * 1000),
+      scrubX: x,
+      futureW: Math.max(1092 - x, 0),
+      pillX: x - 22,
+      dotY: cumY[y - 1],
+      phaseTitle: cur.title,
+      phaseText: cur.text,
+      phases: ph.map((p) => ({ n: p.n, label: p.label, on: p === cur, off: p !== cur, pick: () => set(p.jump) })),
+      stations: st.map((s, i) => ({ num: s[0], title: s[1], tag: s[2], min: s[3], first: i === 0, rest: i !== 0 }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Dry Powder – GP-Atlas, Richtung B</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+body{margin:0;background:#f4f5f7}
+a{color:#0e1116}a:hover{color:#1d4ed8}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.bp{background-image:linear-gradient(#eef0f3 1px,transparent 1px),linear-gradient(90deg,#eef0f3 1px,transparent 1px);background-size:32px 32px}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="min-height:100%;display:flex;flex-wrap:wrap;background:#f4f5f7;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#0e1116">
+
+<aside style="flex:1 1 220px;max-width:248px;box-sizing:border-box;padding:22px 16px;background:#fff;border-right:1px solid #e7e9ed;display:flex;flex-direction:column;gap:22px">
+  <a href="B-Cockpit.dc.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#0e1116;padding:0 8px">
+    <span style="width:32px;height:32px;border-radius:10px;background:#0e1116;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6c1.6 6.4 4.2 9.6 7.4 9.2C14.8 14.8 17 10.6 20.5 4.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></span>
+    <span style="font-weight:800;font-size:16px;letter-spacing:-0.02em">Dry Powder</span>
+  </a>
+  <nav aria-label="Hauptnavigation" style="display:flex;flex-direction:column;gap:2px;font-size:14px">
+    <a href="B-Cockpit.dc.html" style="padding:10px;border-radius:12px;color:#3f4652;text-decoration:none">Cockpit</a>
+    <a href="#" style="padding:10px;border-radius:12px;color:#3f4652;text-decoration:none">Lernpfad</a>
+    <a href="#" style="padding:10px;border-radius:12px;color:#3f4652;text-decoration:none">Labore</a>
+    <a href="#" style="padding:10px;border-radius:12px;background:#f1f2f4;font-weight:700;text-decoration:none">GP-Atlas</a>
+    <a href="#" style="padding:10px;border-radius:12px;color:#3f4652;text-decoration:none">Glossar</a>
+  </nav>
+  <div style="margin-top:auto;font-size:12px;line-height:1.5;color:#5f6673;padding:0 8px">Positionen sind eigene Einschätzungen aus öffentlichen Informationen, keine Angaben der Häuser.</div>
+</aside>
+
+<div style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:26px 28px 36px">
+  <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+    <div>
+      <div class="mono" style="font-size:11px;letter-spacing:0.1em;color:#5f6673">GP-ATLAS · 11 HÄUSER · STAND 30.06.2026</div>
+      <h1 style="margin:6px 0 0;font-size:40px;font-weight:800;letter-spacing:-0.035em;line-height:1.05">Wer kann was?</h1>
+    </div>
+    <nav aria-label="Ansichten" style="display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:999px;background:#e9ebef;font-size:14px;font-weight:600">
+      <a href="#" style="padding:8px 14px;border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(14,17,22,0.08);text-decoration:none">Matrix</a>
+      <a href="#" style="padding:8px 14px;border-radius:999px;color:#3f4652;text-decoration:none">Galerie</a>
+      <a href="#" style="padding:8px 14px;border-radius:999px;color:#3f4652;text-decoration:none">Heatmap</a>
+      <a href="#" style="padding:8px 14px;border-radius:999px;color:#3f4652;text-decoration:none">Vergleich</a>
+      <a href="#" style="padding:8px 14px;border-radius:999px;color:#3f4652;text-decoration:none">Wer war's?</a>
+    </nav>
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:20px;align-items:flex-start">
+    <section aria-label="Positioning-Matrix" style="flex:999 1 520px;min-width:0;background:#fff;border:1px solid #e7e9ed;border-radius:24px;padding:20px 22px">
+      <div style="display:flex;flex-wrap:wrap;gap:12px 22px">
+        <div><div class="mono" style="font-size:10px;letter-spacing:0.1em;color:#5f6673">X-ACHSE</div>
+          <div role="group" aria-label="X-Achse" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">
+            <sc-for list="{{axX}}" as="a" hint-placeholder-count="6">
+              <sc-if value="{{a.on}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{a.pick}}" style="border:0;padding:7px 11px;border-radius:999px;background:#0e1116;color:#fff;font-size:12px;font-weight:700">{{a.label}}</button></sc-if>
+              <sc-if value="{{a.off}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{a.pick}}" style="border:1px solid #e1e4e8;padding:6px 10px;border-radius:999px;background:#fff;color:#3f4652;font-size:12px;font-weight:600">{{a.label}}</button></sc-if>
+            </sc-for>
+          </div>
+        </div>
+        <div><div class="mono" style="font-size:10px;letter-spacing:0.1em;color:#5f6673">Y-ACHSE</div>
+          <div role="group" aria-label="Y-Achse" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">
+            <sc-for list="{{axY}}" as="a" hint-placeholder-count="6">
+              <sc-if value="{{a.on}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{a.pick}}" style="border:0;padding:7px 11px;border-radius:999px;background:#2563eb;color:#fff;font-size:12px;font-weight:700">{{a.label}}</button></sc-if>
+              <sc-if value="{{a.off}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{a.pick}}" style="border:1px solid #e1e4e8;padding:6px 10px;border-radius:999px;background:#fff;color:#3f4652;font-size:12px;font-weight:600">{{a.label}}</button></sc-if>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+      <div class="bp" style="position:relative;height:470px;margin-top:16px;border-radius:16px;border:1px solid #eef0f3;overflow:hidden">
+        <div style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:#d5d9df"></div>
+        <div style="position:absolute;top:50%;left:0;right:0;height:1px;background:#d5d9df"></div>
+        <span class="mono" style="position:absolute;left:12px;bottom:10px;font-size:11px;color:#5f6673">← {{xLo}}</span>
+        <span class="mono" style="position:absolute;right:12px;bottom:10px;font-size:11px;color:#5f6673">{{xHi}} →</span>
+        <span class="mono" style="position:absolute;left:12px;top:10px;font-size:11px;color:#1d4ed8">↑ {{yHi}}</span>
+        <span class="mono" style="position:absolute;left:12px;top:calc(100% - 52px);font-size:11px;color:#1d4ed8">↓ {{yLo}}</span>
+        <sc-for list="{{dots}}" as="d" hint-placeholder-count="11">
+          <sc-if value="{{d.sel}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{d.pick}}" aria-pressed="true" style="position:absolute;left:{{d.left}};top:{{d.top}};transform:translate(-11px,-11px);display:flex;align-items:center;gap:8px;border:0;background:transparent;padding:0;cursor:pointer;z-index:2"><span style="width:22px;height:22px;border-radius:99px;background:#0e1116;box-shadow:0 0 0 5px rgba(37,99,235,0.25),0 0 0 9px rgba(37,99,235,0.1)"></span><span style="padding:4px 9px;border-radius:8px;background:#0e1116;color:#fff;font-size:12px;font-weight:700">{{d.name}}</span></button></sc-if>
+          <sc-if value="{{d.rest}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{d.pick}}" aria-label="{{d.name}}" style="position:absolute;left:{{d.left}};top:{{d.top}};transform:translate(-7px,-7px);display:flex;align-items:center;gap:6px;border:0;background:transparent;padding:0;cursor:pointer"><span style="width:14px;height:14px;border-radius:99px;background:#fff;border:3px solid #2563eb;box-sizing:border-box"></span><span class="mono" style="font-size:11px;font-weight:600;color:#3f4652">{{d.abbr}}</span></button></sc-if>
+        </sc-for>
+      </div>
+      <p style="margin:12px 0 0;font-size:14px;line-height:1.55;color:#3f4652">{{axWhy}}</p>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:14px">
+        <sc-for list="{{dots}}" as="d" hint-placeholder-count="11">
+          <sc-if value="{{d.sel}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{d.pick}}" style="border:0;padding:7px 12px;border-radius:999px;background:#0e1116;color:#fff;font-size:13px;font-weight:700">{{d.name}}</button></sc-if>
+          <sc-if value="{{d.rest}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{d.pick}}" style="border:1px solid #e1e4e8;padding:6px 11px;border-radius:999px;background:#fff;color:#2b313a;font-size:13px;font-weight:600">{{d.name}}</button></sc-if>
+        </sc-for>
+      </div>
+    </section>
+
+    <section aria-label="Profil" style="flex:1 1 380px;max-width:460px;min-width:0;background:#fff;border:1px solid #e7e9ed;border-radius:24px;padding:22px;box-shadow:0 1px 2px rgba(14,17,22,0.04),0 16px 40px rgba(14,17,22,0.06)">
+      <div style="display:flex;align-items:center;gap:14px">
+        <span class="mono" style="width:52px;height:52px;border-radius:16px;background:#0e1116;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600">{{g.abbr}}</span>
+        <div style="min-width:0"><h2 style="margin:0;font-size:26px;font-weight:800;letter-spacing:-0.02em">{{g.name}}</h2><div style="font-size:13px;color:#5f6673;margin-top:2px">{{g.region}} · seit {{g.since}}</div></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;font-size:12px;font-weight:700">
+        <span class="mono" style="padding:5px 10px;border-radius:999px;background:#eaf0fe;color:#1d4ed8">{{g.listing}}</span>
+        <span style="padding:5px 10px;border-radius:999px;background:#f1f2f4;color:#3f4652">{{g.segment}}</span>
+        <span style="padding:5px 10px;border-radius:999px;background:#f1f2f4;color:#3f4652">{{g.spec}}</span>
+      </div>
+      <div style="margin-top:16px;padding:14px 16px;border-radius:16px;background:#f7f8fa;border:1px solid #eef0f3">
+        <div class="mono" style="font-size:10px;letter-spacing:0.1em;color:#5f6673">{{g.metric}}</div>
+        <div class="mono" style="font-size:28px;font-weight:600;margin-top:2px">{{g.aum}}</div>
+      </div>
+      <p style="margin:14px 0 0;padding:14px 16px;border-radius:16px;background:#0e1116;color:#fff;font-size:15px;line-height:1.5;font-weight:600">{{g.cue}}</p>
+      <div class="mono" style="margin-top:18px;font-size:10px;letter-spacing:0.1em;color:#5f6673">SEKTOR-DNA</div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px">
+        <sc-for list="{{heat}}" as="h" hint-placeholder-count="6">
+          <div style="padding:9px 10px;border-radius:12px;background:{{h.bg}};color:{{h.ink}};min-height:46px;box-sizing:border-box"><div style="font-size:12px;font-weight:700">{{h.sector}}</div><div class="mono" style="font-size:10px;margin-top:2px">{{h.level}}</div></div>
+        </sc-for>
+      </div>
+      <div class="mono" style="margin-top:18px;font-size:10px;letter-spacing:0.1em;color:#5f6673">ANKERDEALS</div>
+      <div style="margin-top:4px">
+        <sc-for list="{{g.deals}}" as="d" hint-placeholder-count="3">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #f0f1f3"><div><div style="font-weight:700;font-size:14px">{{d.n}}</div><div style="font-size:12px;color:#5f6673;line-height:1.4">{{d.y}}</div></div><span class="mono" style="flex:none;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:600;background:{{d.bg}};color:{{d.ink}}">{{d.s}}</span></div>
+        </sc-for>
+      </div>
+      <details style="margin-top:12px;border-radius:14px;background:#f7f8fa;border:1px solid #eef0f3;padding:10px 14px">
+        <summary style="cursor:pointer;font-weight:700;font-size:14px">DNA aufklappen</summary>
+        <p style="margin:8px 0 0;font-size:14px;line-height:1.55;color:#2b313a">{{g.dna}}</p>
+      </details>
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <a href="#" style="flex:1;text-align:center;padding:11px 0;border-radius:999px;background:#0e1116;color:#fff;font-weight:700;font-size:14px;text-decoration:none">Vergleichen +</a>
+        <a href="#" style="flex:1;text-align:center;padding:11px 0;border-radius:999px;border:1px solid #d5d9df;font-weight:700;font-size:14px;text-decoration:none">Wer war's?</a>
+      </div>
+    </section>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1020}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const sel = s.sel || 'blackstone', ax = s.ax || 'size', ay = s.ay || 'spec';
+    const AX = [['size', 'Grösse', 'Mid-Market', 'Mega-Cap', 'Grösse bestimmt, wer mitbieten kann: Tickets über USD 1 Mrd. schreiben nur wenige Häuser allein.'], ['spec', 'Fokus', 'Generalist', 'Spezialist', 'Generalisten decken viele Sektoren ab, Spezialisten leben von einem und verlieren mit ihm.'], ['fin', 'Stil', 'Operativ', 'Financial Engineering', 'Operative Häuser verdienen über Gewinnwachstum, Financial Engineers über Kapitalstruktur und Multiple.'], ['them', 'Sourcing', 'Bottom-up', 'Thematisch', 'Bottom-up sucht Deal für Deal im Netzwerk, thematisch besetzt zuerst den Trend.'], ['multi', 'Plattform', 'PE-fokussiert', 'Multi-Asset', 'Bei Multi-Asset-Plattformen ist Private Equity selten das grösste Geschäft.'], ['own', 'Eigentum', 'Partnergehalten', 'Kotiert', 'Kotierte Häuser stehen unter Druck, AuM und Gebühren zu steigern.']];
+    const SEC = ['Software', 'Healthcare', 'Industrials', 'Consumer', 'Fin. Services', 'Infrastruktur'];
+    const LV = ['Selective', 'Active', 'Strong', 'Core Edge'];
+    const ST = { EXITED: ['#e8f6ec', '#14532d'], CLOSED: ['#f1f2f4', '#3f4652'], IPO: ['#eaf0fe', '#1d4ed8'], ANNOUNCED: ['#fef3c7', '#92400e'] };
+    const G = [
+      ['blackstone', 'BX', 'Blackstone', 'USA · New York', 1985, 'NYSE: BX', 'Mega-Cap', 'Generalist', 'TOTAL AUM · STAND 30.06.2026','USD 1’346 Mrd.', 'Think Blackstone, wenn ein Megatrend Kapital in Milliardenhöhe und Tempo braucht.', [92, 18, 62, 78, 95, 96], [1, 2, 1, 3, 2, 3], [['Hilton', '2007 · Buyout, einer der profitabelsten PE-Deals', 'EXITED'], ['QTS Realty', '2021 · Take-private Rechenzentren', 'CLOSED'], ['Copeland', '2023 · Carve-out aus Emerson', 'CLOSED']], 'Aus einer M&A-Boutique gewachsen, gross geworden mit Immobilien. Kernkompetenz ist Grösse: Eigenkapitalschecks, die kaum ein anderes Haus allein schreiben kann.'],
+      ['kkr', 'KKR', 'KKR', 'USA · New York', 1976, 'NYSE: KKR', 'Large', 'Generalist', 'TOTAL AUM · STAND 30.06.2026','USD 796 Mrd.', 'Think KKR, wenn ein langweiliges, unverzichtbares Unternehmen einen operativen Eigentümer braucht.', [78, 22, 22, 35, 85, 94], [1, 2, 3, 0, 2, 3], [['CHI Overhead Doors', '2022 · Verkauf an Nucor, Mitarbeiterbeteiligung', 'EXITED'], ['Hitachi Transport System', '2022 · Take-private Japan', 'CLOSED'], ['USI Insurance', '2026 · Verkauf an Aon', 'EXITED']], 'Pionier des institutionellen Buyout-Modells. Heute: unspektakuläre, mission-kritische Firmen kaufen und operativ besser machen.'],
+      ['cvc', 'CVC', 'CVC', 'Europa · Luxemburg/London', 1981, 'Euronext: CVC', 'Large', 'Generalist', 'TOTAL AUM · STAND 30.06.2026','~USD 228 Mrd.', 'Think CVC, wenn ein europäischer Gründer verkauft und keine Auktion stattfindet.', [62, 40, 38, 25, 62, 82], [0, 2, 1, 3, 2, 1], [['Formel 1', '2006 · Buyout, Verkauf 2016/17', 'EXITED'], ['Douglas', '2015 · Buyout, Börsengang 2024', 'IPO'], ['Breitling', '2017 · Buyout, Nachfolgelösung', 'CLOSED']], 'Kernkompetenz ist Zugang, nicht Kapital: über 30 Büros mit lokal verankerten Teams, rund 60 % der Deals bilateral.'],
+      ['partners', 'PG', 'Partners Group', 'Schweiz · Baar-Zug', 1996, 'SIX: PGHN', 'Mid-Market', 'Generalist', 'TOTAL AUM · STAND 30.06.2026','USD 186 Mrd.', 'Think Partners Group, wenn ein solider Mittelständler zum Branchenführer ausgebaut werden soll.', [34, 12, 35, 72, 75, 72], [0, 2, 3, 1, 0, 3], [['Techem', '2018 · Buyout, Verkauf an TPG und GIC', 'EXITED'], ['KinderCare', 'Buyout, Börsengang 2024', 'IPO'], ['Civica', '2023 · Buyout Software', 'CLOSED']], 'Als Fund-of-Funds gestartet: alloziert zwischen Direktinvestments, Secondaries und Fonds. Früher Pionier von Evergreen-Strukturen.'],
+      ['brookfield', 'BAM', 'Brookfield', 'Nordamerika · Toronto/New York', 1899, 'NYSE: BAM', 'Mega-Cap', 'Spezialist', 'TOTAL AUM · STAND 30.06.2026','> USD 1’000 Mrd.', 'Think Brookfield, wenn ein Asset komplex, kapitalintensiv und ungeliebt ist.', [88, 62, 48, 70, 92, 90], [0, 0, 3, 0, 2, 3], [['Westinghouse', '2018 · Kauf aus der Insolvenz', 'EXITED'], ['Clarios', '2019 · Carve-out aus Johnson Controls', 'CLOSED'], ['Compass Datacenters', '2023 · Buyout Rechenzentren', 'CLOSED']], 'Kernkompetenz ist der Besitz kapitalintensiver Infrastruktur über Jahrzehnte. Private Equity ist das kleinste Standbein.'],
+      ['eqt', 'EQT', 'EQT', 'Europa · Stockholm', 1994, 'Nasdaq Stockholm: EQT', 'Large', 'Thematisch', 'TOTAL AUM · STAND 30.06.2026','~USD 332 Mrd.', 'Think EQT, wenn ein nordisches oder DACH-Asset einen thematischen Eigentümer braucht.', [66, 58, 25, 88, 60, 78], [3, 3, 1, 0, 0, 2], [['Galderma', '2019 · Carve-out aus Nestlé, Börsengang', 'IPO'], ['SUSE', 'Buyout Software, Börsengang 2021', 'IPO'], ['Nord Anglia Education', 'Buyout Bildung, Konsortium', 'CLOSED']], 'Industrielle Eigentümertradition statt Finanzlogik. Steuert Beteiligungen über ein Netzwerk von Industrial Advisors.'],
+      ['carlyle', 'CG', 'Carlyle', 'USA · Washington', 1987, 'Nasdaq: CG', 'Large', 'Generalist', 'TOTAL AUM · STAND 30.06.2026','USD 485 Mrd.', 'Think Carlyle, wenn Kunde oder Regulator des Unternehmens die US-Regierung ist.', [70, 30, 55, 40, 70, 88], [1, 2, 3, 1, 2, 1], [['ManTech', '2022 · Take-private Government Services', 'CLOSED'], ['StandardAero', 'Buyout Aerospace, Börsengang 2024', 'IPO']], 'In Washington gegründet. Die Nähe zu Regierung und Verteidigung ist bis heute die tiefste Kompetenzader des Hauses.'],
+      ['advent', 'ADV', 'Advent International', 'USA · Boston', 1984, 'partnergehalten', 'Large', 'Generalist', 'TOTAL AUM · STAND DEZ. 2024', '~USD 95 Mrd.', 'Think Advent, wenn ein Konzern eine Payments- oder Pharmadivision abgibt.', [68, 38, 30, 45, 8, 5], [1, 3, 2, 2, 3, 0], [['Worldpay', '2010 · mit Bain Capital, Carve-out', 'EXITED'], ['Nets', 'Buyout Payments, Konsortium', 'EXITED'], ['Zentiva', '2018 · Carve-out aus Sanofi', 'CLOSED']], 'Partnergeführt und zurückhaltend. Kernkompetenz: Konzerndivisionen herauslösen und verselbständigen.'],
+      ['bain', 'BAIN', 'Bain Capital', 'USA · Boston', 1984, 'partnergehalten', 'Large', 'Generalist', 'TOTAL AUM · STAND 30.06.2026','~USD 185 Mrd.', 'Think Bain, wenn ein japanischer Konzern eine Division abgibt.', [66, 28, 28, 50, 55, 12], [3, 3, 2, 2, 2, 0], [['Kioxia', '2018 · Carve-out aus Toshiba, Konsortium', 'IPO'], ['Works Human Intelligence', 'Buyout Software, Japan', 'CLOSED'], ['Everllence', '2026 · Mehrheit von Volkswagen', 'ANNOUNCED']], 'Denkt wie eine Strategieberatung: Marktanalyse zuerst, Deal danach. Hohes Eigenkapital der Partner in den eigenen Fonds.'],
+      ['permira', 'PERM', 'Permira', 'Europa · London', 1985, 'partnergehalten', 'Upper-Mid', 'Thematisch', 'COMMITTED CAPITAL · 2026','> USD 103 Mrd.', 'Think Permira, wenn eine europäische Marke global skalieren soll.', [52, 68, 45, 60, 20, 10], [3, 2, 0, 3, 0, 0], [['Hugo Boss', '2007 · Buyout Konsummarke', 'EXITED'], ['Dr. Martens', '2013 · Buyout, Börsengang 2021', 'IPO'], ['Zendesk', '2022 · Take-private', 'CLOSED']], 'Kernkompetenz ist die Internationalisierung europäischer Marken und Softwarefirmen.'],
+      ['francisco', 'FP', 'Francisco Partners', 'USA · San Francisco', 1999, 'partnergehalten', 'Upper-Mid', 'Spezialist', 'TECH-INVESTMENTS SEIT 1999','über 400', 'Think Francisco, wenn ein Tech-Konzern eine Randdivision abstösst.', [40, 95, 32, 55, 5, 15], [3, 2, 0, 0, 0, 0], [['New Relic', '2023 · Take-private, mit TPG', 'CLOSED'], ['Verifone', '2018 · Take-private', 'CLOSED'], ['bswift', '2022 · Carve-out von CVS Health', 'CLOSED']], 'Seit 1999 ausschliesslich Technologie: ungeliebte Software-Assets kaufen und operativ sanieren.']
+    ];
+    const ix = AX.findIndex((a) => a[0] === ax), iy = AX.findIndex((a) => a[0] === ay);
+    const cur = G.find((g) => g[0] === sel);
+    const alpha = [0.08, 0.28, 0.6, 1];
+    return {
+      axX: AX.map((a) => ({ label: a[1], on: a[0] === ax, off: a[0] !== ax, pick: () => this.setState({ ax: a[0] }) })),
+      axY: AX.map((a) => ({ label: a[1], on: a[0] === ay, off: a[0] !== ay, pick: () => this.setState({ ay: a[0] }) })),
+      xLo: AX[ix][2], xHi: AX[ix][3], yLo: AX[iy][2], yHi: AX[iy][3], axWhy: AX[ix][1] + ': ' + AX[ix][4],
+      dots: G.map((g) => ({ abbr: g[1], name: g[2], sel: g[0] === sel, rest: g[0] !== sel, left: (5 + g[11][ix] * 0.86) + '%', top: (6 + (100 - g[11][iy]) * 0.82) + '%', pick: () => this.setState({ sel: g[0] }) })),
+      g: { abbr: cur[1], name: cur[2], region: cur[3], since: cur[4], listing: cur[5], segment: cur[6], spec: cur[7], metric: cur[8],aum: cur[9], cue: cur[10], dna: cur[14], deals: cur[13].map((d) => ({ n: d[0], y: d[1], s: d[2], bg: ST[d[2]][0], ink: ST[d[2]][1] })) },
+      heat: cur[12].map((v, i) => ({ sector: SEC[i], level: LV[v], bg: 'rgba(37,99,235,' + alpha[v] + ')', ink: v === 3 ? '#ffffff' : v === 0 ? '#1d4ed8' : '#0e1116' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

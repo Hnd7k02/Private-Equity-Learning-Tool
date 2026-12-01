@@ -1,0 +1,11 @@
+{
+  "note": "Sperrliste für den Content-Lint. Die Wörter stehen absichtlich nur als Hash im öffentlichen Repo. Treffer bedeuten einen Bezug, der laut D-02 nicht ins Tool gehört.",
+  "algorithm": "sha256",
+  "normalize": "Text in Kleinbuchstaben, in Wörter aus Buchstaben (inkl. Umlaute), Ziffern und Bindestrich zerlegen; jedes Wort einzeln hashen (UTF-8, hex).",
+  "scope": "src/ (Inhalte, Daten, UI-Strings, Komponenten)",
+  "hashes": [
+    "0d8d7b583f998888fca9a813cb5f4263852c8a21f525db3d6c49d9f27b58d881",
+    "3eefa42d52064c480030a45d5813c250a9d15aeb1e6296eae68ca401e6bb1e6f",
+    "afa0143eb7f7924e33352f00462376f5a483d9e25fbc623895f6559c4e359eae"
+  ]
+}

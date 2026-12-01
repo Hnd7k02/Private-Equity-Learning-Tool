@@ -1,0 +1,231 @@
+[
+ {
+  "id": "gp",
+  "term": "General Partner (GP)",
+  "re": "(?<![A-Za-z])GPs?(?![A-Za-z-]| Stakes)",
+  "cs": true,
+  "prio": 10,
+  "def": "Der Manager eines Private-Equity-Fonds. Er sucht, kauft und führt die Beteiligungen und investiert das Kapital der Anleger (LPs).",
+  "ex": "KKR ist der GP; eine Pensionskasse, die in den KKR-Fonds investiert, ist LP."
+ },
+ {
+  "id": "lp",
+  "term": "Limited Partner (LP)",
+  "re": "(?<![A-Za-z])LPs?(?![A-Za-z-])",
+  "cs": true,
+  "prio": 8,
+  "def": "Anleger in einem Private-Equity-Fonds. Stellt Kapital, haftet nur damit und hat kein Mitspracherecht bei einzelnen Deals.",
+  "ex": "Privatanleger sind über einen Evergreen- oder Feeder-Fonds indirekt LPs."
+ },
+ {
+  "id": "carve-out",
+  "term": "Carve-out",
+  "re": "Carve-outs?",
+  "prio": 10,
+  "def": "Herauslösung einer Konzerndivision und Verkauf als eigenständiges Unternehmen. Häufig eine der operativ komplexesten Formen einer Private-Equity-Transaktion, weil Systeme, Personal, Verträge und Infrastruktur vom bisherigen Konzern getrennt werden müssen.",
+  "ex": "Galderma war die Dermatologiesparte von Nestlé, bis EQT sie 2019 herauslöste."
+ },
+ {
+  "id": "take-private",
+  "term": "Take-private",
+  "re": "Take-privates?",
+  "prio": 9,
+  "def": "Kauf eines börsenkotierten Unternehmens durch einen PE-Investor mit anschliessendem Delisting. Oft, wenn der Aktienkurs den Wert nicht abbildet.",
+  "ex": "Permira nahm Zendesk 2022 für USD 10 Mrd. von der Börse."
+ },
+ {
+  "id": "buy-and-build",
+  "term": "Buy-and-Build",
+  "re": "Buy-and-Build",
+  "prio": 8,
+  "def": "Ein Plattformunternehmen kaufen und durch Zukäufe kleinerer Wettbewerber wachsen lassen. Wert entsteht aus Konsolidierung und Grössenvorteilen.",
+  "ex": "CVC baute die Quality Group durch Zukäufe zum Supplement-Marktführer aus."
+ },
+ {
+  "id": "secondaries",
+  "term": "Secondaries",
+  "re": "Secondaries",
+  "prio": 9,
+  "def": "Kauf bestehender Fondsanteile oder ganzer Portfolios von anderen Investoren statt neuer Deals. Kürzere Haltedauer; ein Abschlag zum Buchwert ist möglich, aber keine Voraussetzung.",
+  "ex": "Partners Group kauft einer Pensionskasse ihre Anteile an einem 2019er-Fonds ab."
+ },
+ {
+  "id": "gp-led",
+  "term": "GP-led / LP-led Secondary",
+  "re": "GP-led|LP-led",
+  "prio": 6,
+  "def": "LP-led: ein Anleger verkauft seine Fondsanteile. GP-led ist der Oberbegriff für vom Manager initiierte Secondary-Transaktionen; der Continuation Fund ist eine Unterform davon.",
+  "ex": "Ein GP-led Deal, wenn ein GP seine beste Beteiligung länger halten will."
+ },
+ {
+  "id": "evergreen",
+  "term": "Evergreen",
+  "re": "Evergreen",
+  "prio": 9,
+  "def": "Struktur ohne festes Laufzeitende. Kapital bleibt investiert und wird wiederangelegt, statt nach rund zehn Jahren abgewickelt zu werden.",
+  "ex": "Viele grosse Häuser bieten Privatanlegern heute Evergreen-Fonds an, die laufend zeichnen und begrenzt zurücknehmen."
+ },
+ {
+  "id": "openended",
+  "term": "Open-Ended",
+  "re": "Open-Ended",
+  "prio": 8,
+  "def": "Laufende Zeichnungs- und Rücknahmestruktur: Anleger können periodisch ein- und aussteigen. Nicht synonym mit Evergreen — eine Evergreen-Strategie kann auch ohne Rücknahmefenster geführt werden.",
+  "ex": "Ein Evergreen-Fonds mit quartalsweisen Rücknahmen ist zugleich open-ended."
+ },
+ {
+  "id": "ev",
+  "term": "Enterprise Value",
+  "re": "Enterprise Value",
+  "prio": 8,
+  "def": "Unternehmenswert: Eigenkapital plus Nettoschulden. Die Referenzgrösse, wenn von Deal-Grösse die Rede ist.",
+  "ex": "EV USD 4 Mrd. = 2.4 Mrd. Eigenkapital + 1.6 Mrd. Fremdkapital."
+ },
+ {
+  "id": "ebitda",
+  "term": "EBITDA",
+  "re": "EBITDA",
+  "prio": 7,
+  "def": "Operativer Gewinn vor Zinsen, Steuern und Abschreibungen. Im Private Equity wird üblicherweise mit Adjusted EBITDA gearbeitet, also um Sondereffekte und erwartete Verbesserungen bereinigt.",
+  "ex": "Ein Deal zu 12x EBITDA bei EBITDA 200 Mio. hat einen EV von 2.4 Mrd."
+ },
+ {
+  "id": "carry",
+  "term": "Carry (Carried Interest)",
+  "re": "Fonds-Carry|(?<![A-Za-z])Carry(?![A-Za-z])",
+  "cs": true,
+  "prio": 8,
+  "def": "Gewinnbeteiligung des GP, typischerweise rund 20% des Gewinns oberhalb einer Mindestrendite — die Höhe ist verhandelbar und nicht universell. Der zentrale Anreiz im klassischen Fondsmodell.",
+  "ex": "Verdient ein Fonds 1 Mrd. über der Hurdle, gehen 200 Mio. an das GP-Team."
+ },
+ {
+  "id": "lbo",
+  "term": "Leveraged Buyout (LBO)",
+  "re": "Leveraged Buyouts?|(?<![A-Za-z])LBO(?![A-Za-z])",
+  "prio": 8,
+  "def": "Unternehmenskauf mit hohem Fremdkapitalanteil, den das gekaufte Unternehmen aus seinem Cashflow bedient. Hebelt die Eigenkapitalrendite.",
+  "ex": "KKRs RJR-Nabisco-Übernahme (angekündigt 1988, abgeschlossen 1989) war der prägende LBO der Achtzigerjahre."
+ },
+ {
+  "id": "multiple",
+  "term": "Multiple-Expansion",
+  "re": "Multiple-Expansion",
+  "prio": 7,
+  "def": "Wertsteigerung allein dadurch, dass der Markt beim Verkauf ein höheres Bewertungsmultiple zahlt als beim Kauf — ohne Gewinnwachstum.",
+  "ex": "Kauf zu 10x, Verkauf zu 13x EBITDA bei gleichem Gewinn: reine Multiple-Expansion."
+ },
+ {
+  "id": "gp-stakes",
+  "term": "GP Stakes",
+  "re": "GP Stakes",
+  "prio": 6,
+  "def": "Minderheitsbeteiligung an einem anderen Private-Markets-Manager selbst, nicht an dessen Fonds. Ertrag aus dessen Gebühren und Carry.",
+  "ex": "Blackstone Strategic Capital hält Anteile an Managern wie Sentinel oder Kohlberg."
+ },
+ {
+  "id": "vintage",
+  "term": "Vintage",
+  "re": "Vintages?",
+  "prio": 7,
+  "def": "Jahr, in dem ein Fonds sein Kapital erstmals investiert. Bestimmt Einstiegsbewertungen und damit einen grossen Teil der späteren Rendite; die Definition variiert je nach Datenanbieter.",
+  "ex": "2021/22-Vintages kauften zu Höchstbewertungen und leiden bis heute."
+ },
+ {
+  "id": "fpaum",
+  "term": "FPAUM",
+  "re": "FPAUM",
+  "prio": 6,
+  "def": "Fee-Paying Assets under Management: nur der Teil des verwalteten Vermögens, auf den Gebühren anfallen — näher am Vermögen, das aktuell Managementgebühren generiert. Nicht mit Total AuM vergleichbar.",
+  "ex": "CVC berichtet FPAUM ~USD 174 Mrd. neben einer höheren Total-AuM-Angabe."
+ },
+ {
+  "id": "aum",
+  "term": "AuM",
+  "re": "(?<![A-Za-z])AuM(?![A-Za-z])",
+  "cs": true,
+  "prio": 5,
+  "def": "Assets under Management: gesamtes verwaltetes Vermögen inklusive nicht gebührenpflichtiger Teile wie zugesagtem, noch nicht abgerufenem Kapital. Manager definieren AuM unterschiedlich, die Zahlen sind daher nicht immer direkt vergleichbar.",
+  "ex": "Blackstone Total AuM USD 1 346 Mrd., davon PE-Segment USD 454 Mrd."
+ },
+ {
+  "id": "bilateral",
+  "term": "Bilateral / proprietär",
+  "re": "bilateral(e|en)?|proprietäre?",
+  "prio": 8,
+  "def": "Deal direkt zwischen Verkäufer und einem einzigen Käufer verhandelt, ohne Auktion. Reduziert Auktionsdynamik und erlaubt flexiblere Preisgestaltung und Konditionen — setzt Zugang und Vertrauen voraus.",
+  "ex": "Die Gründer der Quality Group verkauften an CVC ohne Bieterverfahren."
+ },
+ {
+  "id": "club",
+  "term": "Konsortialdeal (Club Deal)",
+  "re": "Konsortialdeals?",
+  "prio": 6,
+  "def": "Mehrere PE-Häuser oder Staatsfonds finanzieren einen Kauf gemeinsam, weil ein Ticket allein zu gross oder zu riskant wäre.",
+  "ex": "Refinitiv 2018: Blackstone gemeinsam mit CPPIB und GIC."
+ },
+ {
+  "id": "segments",
+  "term": "Mid-Market / Large / Mega-Cap",
+  "re": "Mega-Cap|Mid-Market|Mid-Cap|Large Cap",
+  "prio": 8,
+  "def": "Grössensegmente nach Enterprise Value. Als Konvention dieses Decks: Mid-Market bis rund USD 1 Mrd., Large USD 1–5 Mrd., Mega-Cap darüber. Je grösser, desto weniger Bieter.",
+  "ex": "Partners Group jagt bei USD 0.5–2.5 Mrd.; Blackstone im Schnitt bei rund USD 4 Mrd."
+ },
+ {
+  "id": "permanent",
+  "term": "Permanentes Kapital",
+  "re": "permanentes Kapital",
+  "prio": 7,
+  "def": "Kapital ohne Rückgabepflicht, etwa aus kotierten Vehikeln oder Versicherungsbilanzen. Erlaubt Käufe, wenn andere verkaufen müssen.",
+  "ex": "Brookfield finanziert Deals aus seinen kotierten Infrastruktur-Vehikeln."
+ },
+ {
+  "id": "minority",
+  "term": "Minderheitsbeteiligung",
+  "re": "Minderheitsbeteiligung(en)?|Minderheiten",
+  "prio": 5,
+  "def": "Anteil unter 50% ohne Stimmenmehrheit. Der GP begleitet als Partner statt als Eigentümer — die vertraglich gesicherten Governance-Rechte können dennoch erheblich sein.",
+  "ex": "Blackstone Growth hält Minderheiten an Wachstumsunternehmen wie Bumble."
+ },
+ {
+  "id": "tickets",
+  "term": "Equity-Ticket",
+  "re": "Equity-Tickets?|Eigenkapitalschecks",
+  "prio": 7,
+  "def": "Der Eigenkapitalanteil, den ein Fonds in einen einzelnen Deal einbringt. Bestimmt, welche Deal-Grössen ein Haus allein stemmen kann.",
+  "ex": "Ein Ticket über USD 1 Mrd. können nur wenige Häuser allein schreiben."
+ },
+ {
+  "id": "fof",
+  "term": "Fund-of-Funds / Primaries",
+  "re": "Fund-of-Funds|Fondsbeteiligungen|Primaries",
+  "prio": 6,
+  "def": "Investition in Fonds anderer Manager statt direkt in Unternehmen. Primaries: Zeichnung bei Auflage. Breite Streuung, zusätzliche Gebührenebene.",
+  "ex": "Partners Group startete 1996 als Fund-of-Funds und alloziert bis heute so."
+ },
+ {
+  "id": "track-record",
+  "term": "Track Record",
+  "re": "Track Record",
+  "prio": 5,
+  "def": "Nachweisbare historische Anlageergebnisse eines Teams oder Fonds. Ein zentrales Argument beim Einwerben neuer Gelder.",
+  "ex": "Advents Payments-Track-Record reicht von Worldpay bis Nets."
+ },
+ {
+  "id": "mbo",
+  "term": "Management-Buyout (MBO)",
+  "re": "(?<![A-Za-z])MBO(?![A-Za-z])",
+  "cs": true,
+  "prio": 5,
+  "def": "Das Management kauft das eigene Unternehmen oder die eigene Einheit vom bisherigen Eigentümer heraus.",
+  "ex": "CVC löste sich 1993 per MBO von Citicorp."
+ },
+ {
+  "id": "kotiert",
+  "term": "Kotiert",
+  "re": "kotiert(e|en)?",
+  "prio": 6,
+  "def": "An der Börse gelistet: Der Manager selbst hat Aktionäre und Berichtspflichten. Investment-Implikation: Erwartungen an wachsende Gebührenerträge können die Expansion in neue Anlageklassen begünstigen.",
+  "ex": "Blackstone, KKR, CVC und Partners Group sind kotiert; Advent und Permira nicht."
+ }
+]

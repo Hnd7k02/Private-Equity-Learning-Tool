@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Modul 05 Waterfall – Richtung A Zeitstrahl</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+body{margin:0;background:#f4f5f7}
+a{color:#0e1116}a:hover{color:#6d28d9}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.term{border-bottom:1.5px dotted #7c3aed;font-weight:600;color:#0e1116}
+input[type=range]{accent-color:#7c3aed;width:100%;height:26px;margin:4px 0 0}
+</style>
+</helmet>
+<div style="min-height:100%;background:#f4f5f7;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#0e1116">
+
+<header style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:14px 32px;background:rgba(255,255,255,0.72);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid rgba(14,17,22,0.08)">
+  <a href="A-Start.dc.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#0e1116">
+    <span style="width:34px;height:34px;border-radius:10px;background:#0e1116;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6c1.6 6.4 4.2 9.6 7.4 9.2C14.8 14.8 17 10.6 20.5 4.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></span>
+    <span style="font-weight:800;font-size:17px;letter-spacing:-0.02em">Dry Powder</span>
+  </a>
+  <nav aria-label="Hauptnavigation" style="display:flex;gap:4px;flex-wrap:wrap">
+    <a href="A-Start.dc.html" style="padding:9px 16px;border-radius:999px;background:#f1f2f4;font-weight:700;font-size:14px;text-decoration:none">Lernpfad</a>
+    <a href="#" style="padding:9px 16px;border-radius:999px;font-weight:500;font-size:14px;text-decoration:none;color:#3f4652">Labore</a>
+    <a href="#" style="padding:9px 16px;border-radius:999px;font-weight:500;font-size:14px;text-decoration:none;color:#3f4652">GP-Atlas</a>
+    <a href="#" style="padding:9px 16px;border-radius:999px;font-weight:500;font-size:14px;text-decoration:none;color:#3f4652">Glossar</a>
+  </nav>
+  <a href="#" style="display:flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;background:#0e1116;color:#fff;font-weight:700;font-size:14px;text-decoration:none">Weiterlernen <span aria-hidden="true">→</span></a>
+</header>
+
+<div style="background:#fff;border-bottom:1px solid #e7e9ed">
+  <div style="max-width:1080px;margin:0 auto;padding:28px 32px 22px;box-sizing:border-box">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px;color:#5f6673">
+      <a href="A-Start.dc.html" style="color:#5f6673;text-decoration:none">Lernpfad</a><span aria-hidden="true">/</span><span>Rendite</span><span aria-hidden="true">/</span><span style="color:#0e1116;font-weight:600">05 Waterfall</span>
+      <span style="margin-left:auto;padding:4px 10px;border-radius:999px;background:#f2ecfe;color:#6d28d9;font-weight:700;font-size:12px">05 · Rendite</span>
+    </div>
+    <h1 style="margin:16px 0 0;font-size:clamp(34px,4.6vw,52px);font-weight:800;letter-spacing:-0.04em;line-height:1.04">Waterfall: Wer bekommt was?</h1>
+    <p style="margin:12px 0 0;max-width:680px;font-size:18px;line-height:1.55;color:#3f4652">Beim Exit fliesst das Geld durch vier Stufen. Erst wenn die Investoren ihr Kapital plus Hurdle zurückhaben, verdient der GP mit.</p>
+    <nav aria-label="Abschnitte" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;font-size:13px;font-weight:600">
+      <a href="#" style="display:flex;align-items:center;gap:7px;padding:8px 12px;border-radius:12px;background:#f1f2f4;text-decoration:none;color:#3f4652"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#16a34a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>1 Intuition</a>
+      <a href="#" style="display:flex;align-items:center;gap:7px;padding:8px 12px;border-radius:12px;background:#f1f2f4;text-decoration:none;color:#3f4652"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#16a34a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>2 Mechanik</a>
+      <a href="#" aria-current="step" style="padding:8px 12px;border-radius:12px;background:#0e1116;color:#fff;text-decoration:none">3 Rechnen</a>
+      <a href="#" style="padding:8px 12px;border-radius:12px;background:#f1f2f4;text-decoration:none;color:#3f4652">4 In der Praxis</a>
+      <a href="#" style="padding:8px 12px;border-radius:12px;background:#f1f2f4;text-decoration:none;color:#3f4652">Quiz</a>
+      <span class="mono" style="margin-left:auto;align-self:center;font-size:12px;color:#5f6673">Abschnitt 3 von 4 · 6 min</span>
+    </nav>
+  </div>
+</div>
+
+<main style="max-width:1080px;margin:0 auto;padding:36px 32px 48px;box-sizing:border-box">
+  <div style="max-width:680px;font-size:17px;line-height:1.7;color:#2b313a">
+    <p style="margin:0">Die Reihenfolge steht im Fondsvertrag. Zuerst kommt das eingezahlte Kapital zurück, dann der <span class="term">Hurdle</span> von 8 % pro Jahr. Danach holt der GP im <span class="term">Catch-up</span> auf, bis er seinen <span class="term">Carried Interest</span> am ganzen Gewinn hat. Der Rest wird 80/20 geteilt.</p>
+    <div role="note" style="position:relative;margin:14px 0 0 150px;max-width:360px;background:#fff;border:1px solid #e7e9ed;border-radius:16px;padding:14px 16px;box-shadow:0 1px 2px rgba(14,17,22,0.06),0 12px 28px rgba(14,17,22,0.08);font-size:14px;line-height:1.5">
+      <div style="display:flex;justify-content:space-between;gap:10px"><b>Catch-up</b><span class="mono" style="font-size:11px;color:#5f6673">GLOSSAR</span></div>
+      <p style="margin:6px 0 0;color:#3f4652">Nachholphase nach dem Hurdle: Der GP erhält überproportional viel, bis sein Anteil am ganzen Gewinn dem Carry entspricht.</p>
+    </div>
+  </div>
+
+  <section aria-label="Waterfall-Rechner" style="margin-top:30px;background:#fff;border:1px solid #e7e9ed;border-radius:24px;padding:24px;box-shadow:0 1px 2px rgba(14,17,22,0.04),0 16px 40px rgba(14,17,22,0.06)">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+      <span style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px"><span style="width:8px;height:8px;border-radius:9px;background:#7c3aed"></span>Waterfall-Rechner</span>
+      <span class="mono" style="font-size:12px;color:#5f6673">pro USD 1’000’000 Einzahlung · European Waterfall · vor Gebühren</span>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:24px;margin-top:20px">
+      <div style="flex:1 1 250px;max-width:300px;background:#f7f8fa;border:1px solid #eef0f3;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:16px;font-size:14px">
+        <div><label for="moic" style="display:flex;justify-content:space-between;font-weight:600">Brutto-Multiple <span class="mono">{{moicLabel}}</span></label><input id="moic" type="range" min="0.8" max="3" step="0.05" value="{{moic}}" onChange="{{onMoic}}"></div>
+        <div><label for="yrs" style="display:flex;justify-content:space-between;font-weight:600">Haltedauer <span class="mono">{{yrsLabel}}</span></label><input id="yrs" type="range" min="3" max="8" step="1" value="{{yrs}}" onChange="{{onYrs}}"></div>
+        <div><label for="hur" style="display:flex;justify-content:space-between;font-weight:600">Hurdle p.a. <span class="mono">{{hLabel}}</span></label><input id="hur" type="range" min="0" max="12" step="1" value="{{h}}" onChange="{{onH}}"></div>
+        <div><label for="car" style="display:flex;justify-content:space-between;font-weight:600">Carry <span class="mono">{{carryLabel}}</span></label><input id="car" type="range" min="10" max="30" step="1" value="{{carry}}" onChange="{{onCarry}}"></div>
+        <div>
+          <span style="font-weight:600">Catch-up</span>
+          <div role="group" aria-label="Catch-up" style="display:flex;gap:4px;margin-top:8px;padding:4px;border-radius:12px;background:#eceef1">
+            <sc-for list="{{cuOpts}}" as="o" hint-placeholder-count="3">
+              <sc-if value="{{o.on}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{o.pick}}" class="mono" style="flex:1;border:0;padding:8px 0;border-radius:9px;background:#0e1116;color:#fff;font-size:13px">{{o.label}}</button></sc-if>
+              <sc-if value="{{o.off}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{o.pick}}" class="mono" style="flex:1;border:0;padding:8px 0;border-radius:9px;background:transparent;color:#3f4652;font-size:13px">{{o.label}}</button></sc-if>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <div style="flex:999 1 480px;min-width:0;display:flex;flex-direction:column;gap:10px">
+        <sc-for list="{{tiers}}" as="t" hint-placeholder-count="4">
+          <div style="display:grid;grid-template-columns:minmax(150px,190px) minmax(0,1fr) minmax(120px,150px);align-items:center;gap:14px;padding:8px 0;border-bottom:1px solid #f0f1f3">
+            <div><div style="font-weight:700;font-size:14px">{{t.name}}</div><div style="font-size:12px;color:#5f6673">{{t.rule}}</div></div>
+            <svg viewBox="0 0 1000 40" preserveAspectRatio="none" width="100%" height="40" aria-hidden="true" style="display:block">
+              <rect x="0" y="17" width="1000" height="6" rx="3" fill="#f1f2f4"/>
+              <rect x="{{t.x}}" y="4" width="{{t.lw}}" height="32" fill="#2563eb"/>
+              <rect x="{{t.gx}}" y="4" width="{{t.gw}}" height="32" fill="#ea580c"/>
+              <line x1="{{t.x}}" y1="0" x2="{{t.x}}" y2="40" stroke="#0e1116" stroke-width="2" stroke-dasharray="3 3"/>
+            </svg>
+            <div class="mono" style="text-align:right;font-size:13px;line-height:1.5"><div style="color:#1d4ed8">{{t.lp}}</div><div style="color:#c2410c">{{t.gp}}</div></div>
+          </div>
+        </sc-for>
+        <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:#3f4652"><span style="display:flex;align-items:center;gap:6px"><span style="width:11px;height:11px;border-radius:3px;background:#2563eb"></span>Investoren (LP)</span><span style="display:flex;align-items:center;gap:6px"><span style="width:11px;height:11px;border-radius:3px;background:#ea580c"></span>Fondsmanager (GP)</span></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:6px">
+          <div style="padding:12px 14px;border-radius:16px;background:#eaf0fe"><div class="mono" style="font-size:11px;letter-spacing:0.08em;color:#1d4ed8">LP ERHÄLT</div><div class="mono" style="font-size:20px;font-weight:600;margin-top:4px">{{lpTotal}}</div><div class="mono" style="font-size:13px;color:#1d4ed8">{{lpMult}} · IRR {{lpIrr}}</div></div>
+          <div style="padding:12px 14px;border-radius:16px;background:#fff0e6"><div class="mono" style="font-size:11px;letter-spacing:0.08em;color:#c2410c">GP-CARRY</div><div class="mono" style="font-size:20px;font-weight:600;margin-top:4px">{{gpTotal}}</div><div class="mono" style="font-size:13px;color:#c2410c">{{gpShare}} vom Gewinn</div></div>
+          <sc-if value="{{hurdleOk}}" hint-placeholder-val="{{true}}"><div style="padding:12px 14px;border-radius:16px;background:#e8f6ec;display:flex;align-items:center;gap:10px;font-weight:700;color:#14532d"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#16a34a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Hurdle erreicht</div></sc-if>
+          <sc-if value="{{hurdleMiss}}" hint-placeholder-val="{{false}}"><div style="padding:12px 14px;border-radius:16px;background:#fef3c7;display:flex;align-items:center;gap:10px;font-weight:700;color:#92400e">Hurdle verfehlt: kein Carry</div></sc-if>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div style="max-width:680px;margin-top:26px;display:flex;flex-direction:column;gap:14px">
+    <details style="background:#fff;border:1px solid #e7e9ed;border-radius:16px;padding:14px 18px">
+      <summary style="cursor:pointer;font-weight:700">Herleitung aufklappen: Wie gross ist der Catch-up?</summary>
+      <div style="margin-top:12px;font-size:15px;line-height:1.65;color:#2b313a">
+        <p style="margin:0">Der GP soll am Ende Carry × Gewinn besitzen. Bei 100 % Catch-up gilt:</p>
+        <p class="mono" style="margin:10px 0;padding:12px 14px;border-radius:14px;background:#f7f8fa;font-size:14px">Catch-up = Carry ÷ (1 − Carry) × Hurdle-Betrag<br>= 0.20 ÷ 0.80 × 469’328 = 117’332</p>
+        <p style="margin:0">Danach hat der GP 20 % aller bisher verteilten Gewinne, und alles Weitere wird 80/20 geteilt.</p>
+      </div>
+    </details>
+    <div style="display:flex;gap:12px;padding:16px 18px;border-radius:16px;background:#fef3c7;color:#92400e;font-size:15px;line-height:1.55"><b style="white-space:nowrap">Denkfehler</b><span>«8 % Hurdle heisst, ich bekomme sicher 8 %.» Nein: Der Hurdle regelt nur die Reihenfolge. Ist der Erlös zu klein, gibt es auch keine 8 %.</span></div>
+    <div style="padding:20px 22px;border-radius:20px;background:#0e1116;color:#d6d9de;font-size:15px;line-height:1.6">
+      <div class="mono" style="font-size:11px;letter-spacing:0.1em;color:#c9cdd4">IN DER PRAXIS</div>
+      <p style="margin:8px 0 0"><b style="color:#fff">European oder American?</b> Beim European Waterfall verdient der GP erst Carry, wenn der ganze Fonds Kapital und Hurdle zurückbezahlt hat. Beim American Waterfall Deal für Deal, also früher. Dafür steht im Vertrag eine Clawback-Klausel.</p>
+    </div>
+    <section aria-labelledby="chk" style="background:#fff;border:1px solid #e7e9ed;border-radius:20px;padding:20px 22px">
+      <div class="mono" style="font-size:11px;letter-spacing:0.1em;color:#6d28d9">KURZER CHECK</div>
+      <h2 id="chk" style="margin:8px 0 0;font-size:19px;font-weight:800;letter-spacing:-0.01em">Der Fonds erzielt brutto 1.30× in 5 Jahren. Bekommt der GP Carry?</h2>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
+        <sc-for list="{{answers}}" as="a" hint-placeholder-count="3">
+          <sc-if value="{{a.plain}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{a.pick}}" style="text-align:left;border:1px solid #d5d9df;background:#fff;border-radius:12px;padding:12px 14px;font:600 15px 'Plus Jakarta Sans',sans-serif;color:#0e1116">{{a.text}}</button></sc-if>
+          <sc-if value="{{a.right}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{a.pick}}" style="text-align:left;border:1.5px solid #16a34a;background:#e8f6ec;border-radius:12px;padding:12px 14px;font:700 15px 'Plus Jakarta Sans',sans-serif;color:#14532d">{{a.text}}</button></sc-if>
+          <sc-if value="{{a.wrong}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{a.pick}}" style="text-align:left;border:1.5px solid #dc2626;background:#fdecec;border-radius:12px;padding:12px 14px;font:700 15px 'Plus Jakarta Sans',sans-serif;color:#7f1d1d">{{a.text}}</button></sc-if>
+        </sc-for>
+      </div>
+      <sc-if value="{{answered}}" hint-placeholder-val="{{false}}"><p style="margin:12px 0 0;font-size:15px;line-height:1.55;color:#2b313a">{{feedback}}</p></sc-if>
+    </section>
+  </div>
+
+  <nav aria-label="Weiter" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:34px">
+    <a href="#" style="padding:12px 20px;border-radius:999px;background:#fff;border:1px solid #d5d9df;font-weight:700;font-size:14px;text-decoration:none">← 2 Mechanik</a>
+    <a href="#" style="padding:12px 20px;border-radius:999px;background:#0e1116;color:#fff;font-weight:700;font-size:14px;text-decoration:none">4 In der Praxis →</a>
+  </nav>
+</main>
+<footer style="max-width:1080px;margin:0 auto;padding:0 32px 36px;box-sizing:border-box;font-size:13px;color:#5f6673"><b style="color:#0e1116">Dry Powder</b> · Nur zu Bildungszwecken. Keine Anlageberatung.</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2050}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const moic = s.moic ?? 2, yrs = s.yrs ?? 5, hP = s.h ?? 8, carryP = s.carry ?? 20, cuP = s.cu ?? 100, qa = s.qa ?? null;
+    const num = (k) => (e) => this.setState({ [k]: Number(e.target.value) });
+    const grp = (n) => String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '’');
+    const pct = (v, d) => v.toFixed(d) + ' %';
+    const P = 1000000, T = moic * P, h = hP / 100, carry = carryP / 100, c = cuP / 100;
+    const roc = Math.min(T, P); let rem = T - roc;
+    const prefFull = P * (Math.pow(1 + h, yrs) - 1);
+    const pref = Math.min(rem, prefFull); rem -= pref;
+    const X = c > carry ? (carry * pref) / (c - carry) : 0;
+    const cu = Math.min(rem, X); rem -= cu;
+    const gp3 = c * cu, lp3 = cu - gp3, lp4 = (1 - carry) * rem, gp4 = carry * rem;
+    const LP = roc + pref + lp3 + lp4, GP = gp3 + gp4, k = 1000 / T;
+    const tier = (name, rule, start, lp, gp) => ({
+      name, rule, x: start * k, lw: lp * k, gx: (start + lp) * k, gw: gp * k,
+      lp: lp > 0.5 ? 'LP ' + grp(lp) : 'LP –', gp: gp > 0.5 ? 'GP ' + grp(gp) : 'GP –'
+    });
+    const ans = [
+      { id: 'a', text: 'Ja, 20 % vom Gewinn wie immer.' },
+      { id: 'b', text: 'Nein, der Hurdle ist nicht erreicht.' },
+      { id: 'c', text: 'Ja, aber nur den Catch-up.' }
+    ];
+    return {
+      moic, yrs, h: hP, carry: carryP,
+      onMoic: num('moic'), onYrs: num('yrs'), onH: num('h'), onCarry: num('carry'),
+      moicLabel: moic.toFixed(2) + '×', yrsLabel: yrs + ' Jahre', hLabel: pct(hP, 0), carryLabel: pct(carryP, 0),
+      cuOpts: [0, 50, 100].map((v) => ({ label: v + ' %', on: v === cuP, off: v !== cuP, pick: () => this.setState({ cu: v }) })),
+      tiers: [
+        tier('1 · Kapital zurück', '100 % an LP', 0, roc, 0),
+        tier('2 · Hurdle ' + pct(hP, 0), '100 % an LP', roc, pref, 0),
+        tier('3 · Catch-up', cuP + ' % an GP', roc + pref, lp3, gp3),
+        tier('4 · Split', (100 - carryP) + ' / ' + carryP, roc + pref + cu, lp4, gp4)
+      ],
+      lpTotal: 'USD ' + grp(LP), lpMult: (LP / P).toFixed(2) + '×', lpIrr: pct((Math.pow(LP / P, 1 / yrs) - 1) * 100, 1),
+      gpTotal: 'USD ' + grp(GP), gpShare: pct(T > P ? (GP / (T - P)) * 100 : 0, 1),
+      hurdleOk: T >= P + prefFull, hurdleMiss: T < P + prefFull,
+      answers: ans.map((a) => ({ text: a.text, plain: qa !== a.id, right: qa === a.id && a.id === 'b', wrong: qa === a.id && a.id !== 'b', pick: () => this.setState({ qa: a.id }) })),
+      answered: qa !== null,
+      feedback: qa === 'b' ? 'Richtig. 1.30× bringt USD 300’000 Gewinn, der Hurdle verlangt nach 5 Jahren USD 469’328. Der GP geht leer aus. Probier es oben im Rechner.' : 'Nicht ganz. Stell den Brutto-Multiple oben auf 1.30× und schau, wo das Geld aufhört zu fliessen.'
+    };
+  }
+}
+</script>
+</body>
+</html>

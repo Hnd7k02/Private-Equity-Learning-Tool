@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>LBO-Labor – Richtung C Nachtflug</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+body{margin:0;background:#f4f5f7}
+a{color:#0e1116}a:hover{color:#6d28d9}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.night{background-color:#0b0e13;background-image:radial-gradient(700px 360px at 75% 40%,rgba(124,58,237,0.2),transparent 70%),linear-gradient(rgba(255,255,255,0.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.045) 1px,transparent 1px);background-size:auto,40px 40px,40px 40px}
+.glass{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);backdrop-filter:blur(14px)}
+input[type=range]{accent-color:#c4b5fd;width:100%;height:26px;margin:2px 0 0}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="min-height:100%;background:#f4f5f7;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#0e1116">
+
+<div class="night" style="color:#fff">
+  <header style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:16px 32px;border-bottom:1px solid rgba(255,255,255,0.08)">
+    <a href="C-Start.dc.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff">
+      <span style="width:34px;height:34px;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6c1.6 6.4 4.2 9.6 7.4 9.2C14.8 14.8 17 10.6 20.5 4.5" stroke="#0e1116" stroke-width="2.4" stroke-linecap="round"/></svg></span>
+      <span style="font-weight:800;font-size:17px;letter-spacing:-0.02em">Dry Powder</span>
+    </a>
+    <nav aria-label="Hauptnavigation" style="display:flex;gap:4px;flex-wrap:wrap;font-size:14px">
+      <a href="C-Start.dc.html" style="padding:9px 16px;border-radius:999px;color:#c9cdd4;text-decoration:none">Lernpfad</a>
+      <a href="#" style="padding:9px 16px;border-radius:999px;background:rgba(255,255,255,0.1);color:#fff;font-weight:700;text-decoration:none">Labore</a>
+      <a href="#" style="padding:9px 16px;border-radius:999px;color:#c9cdd4;text-decoration:none">GP-Atlas</a>
+      <a href="#" style="padding:9px 16px;border-radius:999px;color:#c9cdd4;text-decoration:none">Glossar</a>
+    </nav>
+    <a href="#" style="padding:11px 18px;border-radius:999px;background:#fff;color:#0e1116;font-weight:700;font-size:14px;text-decoration:none">Weiterlernen →</a>
+  </header>
+
+  <div style="max-width:1180px;margin:0 auto;padding:34px 32px 40px;box-sizing:border-box">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px;color:#9aa1ac">
+      <a href="C-Start.dc.html" style="color:#9aa1ac;text-decoration:none">Lernpfad</a><span aria-hidden="true">/</span><span>Rendite</span><span aria-hidden="true">/</span><span style="color:#fff;font-weight:600">04 Buyout &amp; LBO</span>
+      <span style="margin-left:auto;padding:4px 10px;border-radius:999px;background:rgba(196,181,253,0.16);color:#ddd6fe;font-weight:700;font-size:12px">04 · Rendite · Abschnitt 3</span>
+    </div>
+    <h1 style="margin:16px 0 0;font-size:clamp(36px,4.8vw,58px);font-weight:800;letter-spacing:-0.045em;line-height:1">LBO-Labor</h1>
+    <p style="margin:12px 0 0;max-width:640px;font-size:18px;line-height:1.55;color:#c9cdd4">Woher die Rendite eines Buyouts kommt: Gewinnwachstum, Multiple und Entschuldung. Dreh an den Reglern.</p>
+
+    <section aria-label="LBO-Labor" class="glass" style="margin-top:26px;border-radius:28px;padding:22px;display:flex;flex-wrap:wrap;gap:22px">
+      <div style="flex:1 1 260px;max-width:310px;display:flex;flex-direction:column;gap:14px;font-size:14px">
+        <div class="mono" style="font-size:11px;letter-spacing:0.1em;color:#9aa1ac">EINSTIEG · EBITDA USD 20 MIO.</div>
+        <div><label for="mi" style="display:flex;justify-content:space-between;font-weight:600">Einstiegs-Multiple <span class="mono">{{miL}}</span></label><input id="mi" type="range" min="6" max="14" step="0.5" value="{{mi}}" onChange="{{onMi}}"></div>
+        <div><label for="lev" style="display:flex;justify-content:space-between;font-weight:600">Leverage <span class="mono">{{levL}}</span></label><input id="lev" type="range" min="0" max="7" step="0.5" value="{{lev}}" onChange="{{onLev}}"></div>
+        <div><label for="g" style="display:flex;justify-content:space-between;font-weight:600">EBITDA-Wachstum p.a. <span class="mono">{{gL}}</span></label><input id="g" type="range" min="-5" max="20" step="1" value="{{g}}" onChange="{{onG}}"></div>
+        <div><label for="mo" style="display:flex;justify-content:space-between;font-weight:600">Exit-Multiple <span class="mono">{{moL}}</span></label><input id="mo" type="range" min="6" max="14" step="0.5" value="{{mo}}" onChange="{{onMo}}"></div>
+        <div><label for="pay" style="display:flex;justify-content:space-between;font-weight:600">Schuldenabbau p.a. <span class="mono">{{payL}}</span></label><input id="pay" type="range" min="0" max="15" step="1" value="{{pay}}" onChange="{{onPay}}"></div>
+        <div><label for="hold" style="display:flex;justify-content:space-between;font-weight:600">Haltedauer <span class="mono">{{tL}}</span></label><input id="hold" type="range" min="3" max="8" step="1" value="{{T}}" onChange="{{onT}}"></div>
+      </div>
+
+      <div style="flex:999 1 460px;min-width:0;display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          <sc-for list="{{presets}}" as="p" hint-placeholder-count="4">
+            <sc-if value="{{p.on}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{p.pick}}" style="border:0;padding:8px 13px;border-radius:999px;background:#fff;color:#0e1116;font-size:13px;font-weight:700">{{p.label}}</button></sc-if>
+            <sc-if value="{{p.off}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{p.pick}}" style="border:1px solid rgba(255,255,255,0.18);padding:7px 12px;border-radius:999px;background:transparent;color:#d6d9de;font-size:13px;font-weight:600">{{p.label}}</button></sc-if>
+          </sc-for>
+        </div>
+        <svg viewBox="0 0 600 300" width="100%" role="img" aria-label="{{aria}}" style="display:block;font-family:'JetBrains Mono',monospace">
+          <line x1="20" y1="260" x2="590" y2="260" stroke="rgba(255,255,255,0.3)"/>
+          <g stroke="rgba(255,255,255,0.25)" stroke-dasharray="3 4"><line x1="104" y1="{{c0}}" x2="144" y2="{{c0}}"/><line x1="218" y1="{{c1}}" x2="258" y2="{{c1}}"/><line x1="332" y1="{{c2}}" x2="372" y2="{{c2}}"/><line x1="446" y1="{{c3}}" x2="486" y2="{{c3}}"/></g>
+          <rect x="30" y="{{y0}}" width="74" height="{{h0}}" rx="4" fill="#ffffff"/>
+          <rect x="144" y="{{y1}}" width="74" height="{{h1}}" rx="4" fill="{{f1}}"/>
+          <rect x="258" y="{{y2}}" width="74" height="{{h2}}" rx="4" fill="{{f2}}"/>
+          <rect x="372" y="{{y3}}" width="74" height="{{h3}}" rx="4" fill="{{f3}}"/>
+          <rect x="486" y="{{y4}}" width="74" height="{{h4}}" rx="4" fill="#ffffff"/>
+          <g font-size="14" font-weight="600" fill="#ffffff" text-anchor="middle"><text x="67" y="{{t0}}">{{v0}}</text><text x="181" y="{{t1}}">{{v1}}</text><text x="295" y="{{t2}}">{{v2}}</text><text x="409" y="{{t3}}">{{v3}}</text><text x="523" y="{{t4}}">{{v4}}</text></g>
+          <g font-size="11" fill="#9aa1ac" text-anchor="middle"><text x="67" y="282">Equity rein</text><text x="181" y="282">Wachstum</text><text x="295" y="282">Multiple</text><text x="409" y="282">Entschuldung</text><text x="523" y="282">Equity raus</text></g>
+        </svg>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px">
+          <div style="padding:12px 14px;border-radius:16px;background:#fff;color:#0e1116"><div class="mono" style="font-size:11px;letter-spacing:0.08em;color:#5f6673">MOIC</div><div class="mono" style="font-size:28px;font-weight:600">{{moic}}</div></div>
+          <div style="padding:12px 14px;border-radius:16px;background:rgba(255,255,255,0.08)"><div class="mono" style="font-size:11px;letter-spacing:0.08em;color:#9aa1ac">IRR</div><div class="mono" style="font-size:28px;font-weight:600">{{irr}}</div></div>
+          <div style="padding:12px 14px;border-radius:16px;background:rgba(255,255,255,0.08)"><div class="mono" style="font-size:11px;letter-spacing:0.08em;color:#9aa1ac">EV BEIM EXIT</div><div class="mono" style="font-size:20px;font-weight:600;margin-top:6px">{{evT}}</div></div>
+          <div style="padding:12px 14px;border-radius:16px;background:rgba(255,255,255,0.08)"><div class="mono" style="font-size:11px;letter-spacing:0.08em;color:#9aa1ac">SCHULDEN BEIM EXIT</div><div class="mono" style="font-size:20px;font-weight:600;margin-top:6px">{{dT}}</div></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<main style="max-width:1180px;margin:0 auto;padding:40px 32px 48px;box-sizing:border-box">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px">
+    <details open style="background:#fff;border:1px solid #e7e9ed;border-radius:20px;padding:16px 18px">
+      <summary style="cursor:pointer;font-weight:800;font-size:16px;display:flex;align-items:center;gap:10px"><span style="width:10px;height:10px;border-radius:3px;background:#60a5fa"></span>Wachstum<span class="mono" aria-hidden="true" style="margin-left:auto;font-size:16px;color:#9aa1ac">+</span></summary>
+      <p style="margin:10px 0 0;font-size:15px;line-height:1.6;color:#2b313a">Mehr Gewinn ist mehr wert, auch zum gleichen Multiple. Der solideste Werttreiber.</p>
+      <p class="mono" style="margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#f7f8fa;font-size:13px">(EBITDA<sub>Exit</sub> − EBITDA<sub>Einstieg</sub>) × Multiple<sub>Einstieg</sub></p>
+    </details>
+    <details style="background:#fff;border:1px solid #e7e9ed;border-radius:20px;padding:16px 18px">
+      <summary style="cursor:pointer;font-weight:800;font-size:16px;display:flex;align-items:center;gap:10px"><span style="width:10px;height:10px;border-radius:3px;background:#c4b5fd"></span>Multiple<span class="mono" aria-hidden="true" style="margin-left:auto;font-size:16px;color:#9aa1ac">+</span></summary>
+      <p style="margin:10px 0 0;font-size:15px;line-height:1.6;color:#2b313a">Zahlt der Käufer beim Exit mehr pro Franken Gewinn, steigt der Wert. Kann auch drehen: Multiple-Kompression.</p>
+      <p class="mono" style="margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#f7f8fa;font-size:13px">(Multiple<sub>Exit</sub> − Multiple<sub>Einstieg</sub>) × EBITDA<sub>Exit</sub></p>
+    </details>
+    <details style="background:#fff;border:1px solid #e7e9ed;border-radius:20px;padding:16px 18px">
+      <summary style="cursor:pointer;font-weight:800;font-size:16px;display:flex;align-items:center;gap:10px"><span style="width:10px;height:10px;border-radius:3px;background:#5eead4"></span>Entschuldung<span class="mono" aria-hidden="true" style="margin-left:auto;font-size:16px;color:#9aa1ac">+</span></summary>
+      <p style="margin:10px 0 0;font-size:15px;line-height:1.6;color:#2b313a">Die Firma zahlt ihre Schulden aus dem eigenen Cashflow zurück. Jeder getilgte Franken gehört dem Eigenkapital.</p>
+      <p class="mono" style="margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#f7f8fa;font-size:13px">Schulden<sub>Einstieg</sub> − Schulden<sub>Exit</sub></p>
+    </details>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px">
+    <div style="display:flex;gap:12px;padding:16px 18px;border-radius:16px;background:#fef3c7;color:#92400e;font-size:15px;line-height:1.55"><b style="white-space:nowrap">Denkfehler</b><span>«Hohe IRR heisst viel Geld.» Nicht unbedingt: Bei kurzer Haltedauer kann eine hohe IRR nur einen kleinen Multiple bedeuten.</span></div>
+    <div style="padding:16px 18px;border-radius:16px;background:#0b0e13;color:#d6d9de;font-size:15px;line-height:1.55"><span class="mono" style="font-size:11px;letter-spacing:0.1em;color:#9aa1ac">MERKSATZ</span><br><b style="color:#fff">Mehr Hebel, mehr Rendite – und mehr Risiko.</b> Probier oben «Mehr Hebel» und danach «Multiple −2×».</div>
+  </div>
+  <nav aria-label="Weiter" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:30px">
+    <a href="#" style="padding:12px 20px;border-radius:999px;background:#fff;border:1px solid #d5d9df;font-weight:700;font-size:14px;text-decoration:none">← 2 Leverage</a>
+    <a href="#" style="padding:12px 20px;border-radius:999px;background:#0e1116;color:#fff;font-weight:700;font-size:14px;text-decoration:none">4 Exit-Routen →</a>
+  </nav>
+</main>
+<footer style="max-width:1180px;margin:0 auto;padding:0 32px 36px;box-sizing:border-box;font-size:13px;color:#5f6673"><b style="color:#0e1116">Dry Powder</b> · Nur zu Bildungszwecken. Keine Anlageberatung. Beispielwerte, keine Marktdaten.</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1450}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const mi = s.mi ?? 10, lev = s.lev ?? 5, g = s.g ?? 8, mo = s.mo ?? 10, T = s.T ?? 5, pay = s.pay ?? 8;
+    const num = (k) => (e) => this.setState({ [k]: Number(e.target.value), preset: null });
+    const E0 = 20, EV0 = E0 * mi, D0 = Math.min(lev, mi - 1) * E0, Q0 = EV0 - D0;
+    const ET = E0 * Math.pow(1 + g / 100, T), EVT = ET * mo, DT = Math.max(D0 * (1 - (pay / 100) * T), 0), QT = Math.max(EVT - DT, 0);
+    const gr = (ET - E0) * mi, mu = (mo - mi) * ET, de = D0 - DT;
+    const r = [Q0, Q0 + gr, Q0 + gr + mu, QT];
+    const maxV = Math.max(r[0], r[1], r[2], r[3], 1) * 1.15;
+    const Y = (v) => 260 - (Math.max(v, 0) / maxV) * 228;
+    const bar = (a, b) => ({ y: Math.min(Y(a), Y(b)), h: Math.max(Math.abs(Y(a) - Y(b)), 2) });
+    const B = [bar(0, r[0]), bar(r[0], r[1]), bar(r[1], r[2]), bar(r[2], r[3]), bar(0, r[3])];
+    const sg = (v) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1);
+    const col = (v, pos) => (v >= 0 ? pos : '#fb923c');
+    const moic = Q0 > 0 ? QT / Q0 : 0, irr = Math.pow(Math.max(moic, 0.0001), 1 / T) - 1;
+    const P = [['base', 'Basisfall', { mi: 10, lev: 5, g: 8, mo: 10, T: 5, pay: 8 }], ['comp', 'Multiple −2×', { mi: 10, lev: 5, g: 8, mo: 8, T: 5, pay: 8 }], ['zero', 'Nullwachstum', { mi: 10, lev: 5, g: 0, mo: 10, T: 5, pay: 8 }], ['lev', 'Mehr Hebel', { mi: 10, lev: 6.5, g: 8, mo: 10, T: 5, pay: 8 }]];
+    const cur = s.preset === undefined ? 'base' : s.preset;
+    const m1 = (v) => v.toFixed(1) + '×';
+    return {
+      mi, lev, g, mo, T, pay,
+      onMi: num('mi'), onLev: num('lev'), onG: num('g'), onMo: num('mo'), onPay: num('pay'), onT: num('T'),
+      miL: m1(mi), levL: m1(Math.min(lev, mi - 1)) + ' EBITDA', gL: (g > 0 ? '+' : g < 0 ? '−' : '') + Math.abs(g) + ' %', moL: m1(mo), payL: pay + ' % der Schuld', tL: T + ' Jahre',
+      presets: P.map((p) => ({ label: p[1], on: cur === p[0], off: cur !== p[0], pick: () => this.setState(Object.assign({ preset: p[0] }, p[2])) })),
+      y0: B[0].y, h0: B[0].h, y1: B[1].y, h1: B[1].h, y2: B[2].y, h2: B[2].h, y3: B[3].y, h3: B[3].h, y4: B[4].y, h4: B[4].h,
+      f1: col(gr, '#60a5fa'), f2: col(mu, '#c4b5fd'), f3: col(de, '#5eead4'),
+      c0: Y(r[0]), c1: Y(r[1]), c2: Y(r[2]), c3: Y(r[3]),
+      t0: B[0].y - 8, t1: B[1].y - 8, t2: B[2].y - 8, t3: B[3].y - 8, t4: B[4].y - 8,
+      v0: Q0.toFixed(1), v1: sg(gr), v2: sg(mu), v3: sg(de), v4: QT.toFixed(1),
+      moic: moic.toFixed(2) + '×', irr: (irr * 100).toFixed(1).replace('-', '−') + ' %',
+      evT: 'USD ' + EVT.toFixed(1) + ' Mio.', dT: 'USD ' + DT.toFixed(1) + ' Mio.',
+      aria: 'Value-Creation-Bridge in USD Mio.: Equity rein ' + Q0.toFixed(1) + ', Wachstum ' + sg(gr) + ', Multiple ' + sg(mu) + ', Entschuldung ' + sg(de) + ', Equity raus ' + QT.toFixed(1) + '.'
+    };
+  }
+}
+</script>
+</body>
+</html>
