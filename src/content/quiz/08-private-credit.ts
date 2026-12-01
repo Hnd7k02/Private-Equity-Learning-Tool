@@ -199,7 +199,7 @@ export const quiz: ModuleQuiz = {
         {
           label: { de: 'Direct-Lending-Kredite werden täglich an der Börse gehandelt.' },
           explain: {
-            de: 'Nein. Gehandelt werden eher syndizierte Kredite. Direct Lending bleibt beim Fonds.',
+            de: 'Nein. Gehandelt werden syndizierte Kredite, und zwar ausserbörslich. Direct Lending bleibt beim Fonds.',
           },
         },
       ],

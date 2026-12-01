@@ -104,7 +104,7 @@ export const quiz: ModuleQuiz = {
           label: { de: fmtPct(dividedByDrop) },
           mono: true,
           explain: {
-            de: 'Nein. Hier wurde die alte Quote durch den Rest nach dem Rückgang geteilt. Der Private-Markets-Teil gehört aber auch zum neuen Total.',
+            de: 'Nein. Hier ist das ganze Portfolio um den Rückgang geschrumpft, auch der private Teil. Der NAV bleibt aber stehen: Das neue Total ist grösser, die Quote kleiner.',
           },
         },
       ],

@@ -65,6 +65,16 @@ function seller(price: number) {
 const buyDisc = buyer(PRICE);
 const buyPar = buyer(1);
 
+/** Years until the Beispiel-LP (first investor, from year 0) has its money back. */
+const lpBreakEven = (() => {
+  let cum = 0;
+  for (const r of rows) {
+    cum += r.lpDist - r.call;
+    if (cum >= 0) return r.t;
+  }
+  return 0;
+})();
+
 /* ---------- Co-invest in the Beispielfirma ---------- */
 const deal = lbo(EXAMPLE_COMPANY);
 const viaFund = singleDealWaterfall(
@@ -134,6 +144,11 @@ export const nums: NumTable = {
     value: buyDisc.breakEven,
     kind: 'years',
     note: 'years until the buyer has its money back, at 85 %',
+  },
+  'm09.lpBreakEven': {
+    value: lpBreakEven,
+    kind: 'years',
+    note: 'years until the Beispiel-LP has its money back, as first investor',
   },
   'm09.buyerBreakEvenPar': {
     value: buyPar.breakEven,

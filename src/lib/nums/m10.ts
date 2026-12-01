@@ -87,6 +87,7 @@ export const nums: NumTable = {
   'm10.planPortfolio': { value: P.portfolio, kind: 'mio', digits: 0 },
   'm10.planGrowth': { value: P.growthOther, kind: 'pct', digits: 0 },
   'm10.planCommit': { value: P.commitPerYear, kind: 'mio', digits: 1, note: 'Basis scenario' },
+  'm10.planYears': { value: P.yearsCommitting, kind: 'years', note: 'years with a commitment' },
   'm10.planCommitOver': {
     value: P.commitPerYear * 2,
     kind: 'mio',

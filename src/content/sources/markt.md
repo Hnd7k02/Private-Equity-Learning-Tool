@@ -136,7 +136,7 @@ Quellen für Marktgrössen, Statistiken und Regulierung in den Modulen (Fakten-R
 - Herausgeber: Der Bundesrat (Schweizerische Eidgenossenschaft)
 - Datum: 2024-01-31
 - URL: https://www.admin.ch/gov/en/start/documentation/media-releases.msg-id-99883.html
-- Belegt: Revidiertes Kollektivanlagengesetz (KAG) und Verordnung mit dem Limited Qualified Investor Fund (L-QIF) in Kraft ab 1. März 2024.
+- Belegt: Revidiertes Kollektivanlagengesetz (KAG) und Verordnung mit dem Limited Qualified Investor Fund (L-QIF) in Kraft ab 1. März 2024 (Beschluss vom 31.01.2024); L-QIF stehen nur qualifizierten Anlegern offen und müssen von einem Institut verwaltet werden, das die FINMA beaufsichtigt.
 
 ## finma-lqif-2024
 
@@ -168,7 +168,7 @@ Quellen für Marktgrössen, Statistiken und Regulierung in den Modulen (Fakten-R
 - Herausgeber: U.S. Securities and Exchange Commission, Office of Investor Education and Advocacy
 - Datum: 2015-08-31
 - URL: https://www.investor.gov/additional-resources/news-alerts/alerts-bulletins/investor-bulletin-non-traded-reits
-- Belegt: Nicht kotierte REITs sind bei der SEC registriert, aber nicht an einer Börse gehandelt und damit illiquide; Rückkaufprogramme sind stark begrenzt und können ohne Ankündigung ausgesetzt werden.
+- Belegt: Nicht kotierte REITs sind bei der SEC registriert, aber nicht an einer Börse gehandelt und damit illiquide; Rückkaufprogramme sind meist stark begrenzt und können nach Ermessen des REIT ohne Vorankündigung eingestellt werden.
 
 ## nacubo-ncse-2025
 
@@ -186,7 +186,7 @@ Quellen für Marktgrössen, Statistiken und Regulierung in den Modulen (Fakten-R
 - URL: https://publishedresearch.cambridgeassociates.com/fiscal-year-2025-annual-review-of-endowments-asset-allocation-and-implementation/
 - Belegt: Die grössten US-Stiftungen hielten im Geschäftsjahr 2025 im Schnitt 29 % in Private Equity und Venture Capital (326 Institutionen in der Studie).
 
-## swissinfo-pg-gate-2026
+## swissinfo-evergreen-gate-2026
 
 - Titel: Partners Caps Evergreen Fund Redemptions as Requests Rise
 - Herausgeber: swissinfo.ch (Meldung von Bloomberg)

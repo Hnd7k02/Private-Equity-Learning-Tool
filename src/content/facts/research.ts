@@ -67,7 +67,7 @@ export const facts: FactTable = {
   // ── Modul 08 · Private Credit: Kredite ohne Bank ─────────────────────────────────────
   /** Vermögen und zugesagtes Kapital, global. */
   'm08.creditAum': {
-    de: 'rund USD 2’100 Mrd.',
+    de: 'rund USD 2’100 Mrd.',
     source: 'imf-blog-2024-private-credit',
     asOf: '2023-12',
   },
@@ -78,29 +78,35 @@ export const facts: FactTable = {
   },
   'm08.creditPeSponsored': { de: 'rund 70 %', source: 'imf-gfsr-2024-04-ch2', asOf: '2024-04' },
   /** Prognose für 2030, veröffentlicht im Oktober 2025. */
-  'm08.creditPrognose2030': { de: 'USD 4’500 Mrd.', source: 'preqin-pm-2030', asOf: '2025-10' },
+  'm08.creditPrognose2030': { de: 'USD 4’500 Mrd.', source: 'preqin-pm-2030', asOf: '2025-10' },
+  /** Prognose für Ende 2031, veröffentlicht im Oktober 2026 (neuer als die Prognose für 2030). */
+  'm08.creditPrognose2031': {
+    de: 'über USD 5’000 Mrd.',
+    source: 'preqin-pm-2031',
+    asOf: '2026-10',
+  },
   /** Zusagen an Direct-Lending-Fonds 2025, rund doppelt so viel wie die nächste Strategie. */
   'm08.directLendingRaised2025': {
-    de: 'rund USD 91 Mrd.',
+    de: 'rund USD 91 Mrd.',
     source: 'spgmi-pc-fundraising-2025',
     asOf: '2025',
   },
 
   // ── Modul 09 · Secondaries, Co-Invest & Evergreen ────────────────────────────────────
-  'm09.secVolume2025': { de: 'USD 240 Mrd.', source: 'jefferies-gsmr-fy2025', asOf: '2025' },
-  'm09.secLpLed2025': { de: 'rund USD 125 Mrd.', source: 'jefferies-gsmr-fy2025', asOf: '2025' },
-  'm09.secGpLed2025': { de: 'USD 115 Mrd.', source: 'jefferies-gsmr-fy2025', asOf: '2025' },
+  'm09.secVolume2025': { de: 'USD 240 Mrd.', source: 'jefferies-gsmr-fy2025', asOf: '2025' },
+  'm09.secLpLed2025': { de: 'rund USD 125 Mrd.', source: 'jefferies-gsmr-fy2025', asOf: '2025' },
+  'm09.secGpLed2025': { de: 'USD 115 Mrd.', source: 'jefferies-gsmr-fy2025', asOf: '2025' },
   'm09.secGpLedShare2025': { de: '48 %', source: 'jefferies-gsmr-fy2025', asOf: '2025' },
   /** Dediziertes Secondary-Kapital (Dry Powder der Secondary-Käufer). */
-  'm09.secCapital2025': { de: 'USD 327 Mrd.', source: 'jefferies-gsmr-fy2025', asOf: '2025-12' },
+  'm09.secCapital2025': { de: 'USD 327 Mrd.', source: 'jefferies-gsmr-fy2025', asOf: '2025-12' },
   'm09.secVolumeH1_2026': {
-    de: 'USD 118 Mrd.',
+    de: 'USD 118 Mrd.',
     source: 'jefferies-gsmr-2026-07',
     asOf: '2026-06',
   },
-  'm09.secGpLedH1_2026': { de: 'USD 62 Mrd.', source: 'jefferies-gsmr-2026-07', asOf: '2026-06' },
+  'm09.secGpLedH1_2026': { de: 'USD 62 Mrd.', source: 'jefferies-gsmr-2026-07', asOf: '2026-06' },
   'm09.secGpLedShareH1_2026': { de: '53 %', source: 'jefferies-gsmr-2026-07', asOf: '2026-06' },
-  'm09.secLpLedH1_2026': { de: 'USD 56 Mrd.', source: 'jefferies-gsmr-2026-07', asOf: '2026-06' },
+  'm09.secLpLedH1_2026': { de: 'USD 56 Mrd.', source: 'jefferies-gsmr-2026-07', asOf: '2026-06' },
   'm09.eltifReg': { de: 'Verordnung (EU) 2015/760', source: 'eu-reg-2015-760', asOf: '2015-04-29' },
   'm09.eltifStart': { de: '9. Dezember 2015', source: 'eu-reg-2015-760', asOf: '2015-12-09' },
   'm09.eltif2Reg': {
@@ -129,12 +135,12 @@ export const facts: FactTable = {
   /** Reales Gate-Beispiel einer Evergreen-Strategie (Liquidität, keine Performance). */
   'm09.gateExampleCap': {
     de: '5 % des NAV pro Quartal',
-    source: 'swissinfo-pg-gate-2026',
+    source: 'swissinfo-evergreen-gate-2026',
     asOf: '2026-06',
   },
   'm09.gateExampleRequests': {
-    de: 'rund 9.8 %',
-    source: 'swissinfo-pg-gate-2026',
+    de: 'geschätzt 9.8 %',
+    source: 'swissinfo-evergreen-gate-2026',
     asOf: '2026-06',
   },
 
@@ -143,9 +149,9 @@ export const facts: FactTable = {
     de: 'nur, wenn die BDC einen Rückkauf anbietet',
     source: 'sec-ib-nontraded-bdcs',
   },
-  /** Nicht kotierte REITs: Rückkaufprogramme begrenzt und jederzeit aussetzbar. */
+  /** Nicht kotierte REITs: Rückkaufprogramme begrenzt und ohne Vorankündigung einstellbar. */
   'm09.reitRedemption': {
-    de: 'stark begrenzt und ohne Ankündigung aussetzbar',
+    de: 'meist stark begrenzt und können ohne Vorankündigung eingestellt werden',
     source: 'sec-ib-nontraded-reits',
     asOf: '2015-08-31',
   },

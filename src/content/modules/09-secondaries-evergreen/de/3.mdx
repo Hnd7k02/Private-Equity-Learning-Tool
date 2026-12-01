@@ -28,9 +28,9 @@ Du kaufst also kein leeres Versprechen (Blind Pool), sondern einen Anteil an ein
 
 Wollen Anleger <Num of="m09.gateReq" /> des NAV zurück und liegt das Gate bei <Num of="m09.gateCap" />, zahlt der Fonds <Num of="m09.gatePaid" /> aus. Die Quote ist <Num of="m09.gateFill" />: Wer 100 zurückwill, bekommt in diesem Quartal <Num of="m09.gateFillPer100" />. Die übrigen <Num of="m09.gateQueue" /> bleiben offen. Je nach Prospekt rücken sie ins nächste Quartal nach oder müssen neu beantragt werden. Dort treffen sie auf neue Anträge.
 
-Der Gate-Simulator unten startet im Szenario «Basis»: Jedes Quartal kommen Anträge von je <Num of="m09.gateReq" /> dazu, die Reserve beträgt <Num of="m09.gateReserve" />. Achte auf die Reserve: Ab Quartal <Num of="m09.gateSaleQ" /> ist sie leer, und der Fonds muss Anlagen verkaufen. Nach <Num of="m09.gateQuarters" /> Quartalen warten <Num of="m09.gateQueue8" /> der Start-NAV in der Warteschlange.
+Der Gate-Simulator unten startet im Szenario «Basis»: Jedes Quartal kommen Anträge von je <Num of="m09.gateReq" /> dazu, die Reserve beträgt <Num of="m09.gateReserve" />. Achte auf die Reserve: Ab Quartal <Num of="m09.gateSaleQ" /> ist sie leer, und der Fonds muss Anlagen verkaufen. Nach <Num of="m09.gateQuarters" /> Quartalen warten <Num of="m09.gateQueue8" /> des Start-NAV in der Warteschlange.
 
-Wähle «Rücknahmewelle»: Statt <Num of="m09.waveCalm" /> wollen in zwei Quartalen je <Num of="m09.wavePeak" /> raus. Die Warteschlange steigt auf <Num of="m09.waveMaxQueue" /> der Start-NAV und baut sich nur langsam ab. Wähle danach «Ohne Gate»: Der Fonds zahlt alle Anträge sofort, total <Num of="m09.noGatePaid" /> der Start-NAV, davon <Num of="m09.noGateSales" /> aus Verkäufen. Bei illiquiden Anlagen geht das oft nur mit Abschlag, und den tragen die Anleger, die bleiben.
+Wähle «Rücknahmewelle»: Statt <Num of="m09.waveCalm" /> wollen in zwei Quartalen je <Num of="m09.wavePeak" /> raus. Die Warteschlange steigt auf <Num of="m09.waveMaxQueue" /> des Start-NAV und baut sich nur langsam ab. Wähle danach «Ohne Gate»: Der Fonds zahlt alle Anträge sofort, total <Num of="m09.noGatePaid" /> des Start-NAV, davon <Num of="m09.noGateSales" /> aus Verkäufen. Bei illiquiden Anlagen geht das oft nur mit Abschlag, und den tragen die Anleger, die bleiben.
 
 <EvergreenLab tab="gate" />
 

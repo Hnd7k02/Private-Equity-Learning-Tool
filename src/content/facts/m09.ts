@@ -1,6 +1,6 @@
 /**
  * Sourced facts of module 09 that are not in research.ts (tender-offer funds, SEC proposal,
- * ELTIF 2.0 details).
+ * ELTIF 2.0 details, L-QIF manager).
  * Sources: src/content/sources/m09.md and src/content/sources/markt.md.
  */
 import type { FactTable } from './types';
@@ -20,14 +20,20 @@ export const facts: FactTable = {
   },
   /** ELTIF 2.0: frühere Mindestanlage für Kleinanleger gestrichen. */
   'm09.eltif2Minimum': {
-    de: 'die frühere Mindestanlage von EUR 10’000',
+    de: 'die frühere Mindestanlage von EUR 10’000',
     source: 'eu-reg-2023-606-retail',
     asOf: '2024-01-10',
   },
   /** ELTIF 2.0: Rücknahmen während der Laufzeit mit Rücknahmepolitik und Mindesthaltedauer. */
   'm09.eltif2Redemption': {
-    de: 'mit einer Rücknahmepolitik und einer Mindesthaltedauer',
+    de: 'wenn der Fonds eine Rücknahmepolitik und eine Mindesthaltedauer festlegt',
     source: 'eu-reg-2023-606-retail',
     asOf: '2024-01-10',
+  },
+  /** L-QIF: der Fonds selbst ist nicht beaufsichtigt, sein Verwalter schon. */
+  'm09.lqifManager': {
+    de: 'ein Institut, das die FINMA beaufsichtigt',
+    source: 'admin-ch-lqif-2024',
+    asOf: '2024-03-01',
   },
 };

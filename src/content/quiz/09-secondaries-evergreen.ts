@@ -253,7 +253,7 @@ export const quiz: ModuleQuiz = {
         {
           label: { de: 'Alle werden sofort bezahlt, aber der Fonds muss Anlagen verkaufen.' },
           explain: {
-            de: `Richtig. Total fliessen ${fmt('m09.noGatePaid')} der Start-NAV ab, davon ${fmt('m09.noGateSales')} aus Verkäufen. Bei illiquiden Anlagen geht das oft nur mit Abschlag, zulasten der Anleger, die bleiben.`,
+            de: `Richtig. Total fliessen ${fmt('m09.noGatePaid')} des Start-NAV ab, davon ${fmt('m09.noGateSales')} aus Verkäufen. Bei illiquiden Anlagen geht das oft nur mit Abschlag, zulasten der Anleger, die bleiben.`,
           },
         },
         {
@@ -280,7 +280,7 @@ export const quiz: ModuleQuiz = {
             de: `Er wird von der FINMA ${FACTS['m09.lqifSupervision']!.de} und steht nur qualifizierten Anlegern offen.`,
           },
           explain: {
-            de: `Richtig. Es gibt ihn seit dem ${FACTS['m09.lqifStart']!.de}. Die Prüfung liegt damit stärker beim Anleger.`,
+            de: `Richtig. Es gibt ihn seit dem ${FACTS['m09.lqifStart']!.de}. Verwalten muss ihn ${FACTS['m09.lqifManager']!.de}. Das Produkt selbst prüft vor allem der Anleger.`,
           },
         },
         {
