@@ -1,6 +1,6 @@
 import KennzahlenLab from '@/components/figures/labs/kennzahlen.astro';
 
-Der Beispielfonds erzielt netto eine IRR von <Num of="ex.netIrr" />. Ist das gut? Das hängt davon ab, was du mit demselben Geld an der Börse verdient hättest. Die IRR des Fonds kannst du aber nicht direkt mit der Rendite eines Index vergleichen: Die eine ist geldgewichtet, die andere zeitgewichtet. Der Public Market Equivalent (PME) löst dieses Problem.
+Der Beispielfonds erzielt netto eine IRR von <Num of="ex.netIrr" />. Ist das gut? Das hängt davon ab, was du mit demselben Geld an der Börse verdient hättest. Die IRR des Fonds kannst du aber nicht direkt mit der Rendite eines Index vergleichen: Die eine ist geldgewichtet, die andere zeitgewichtet. Die PME (Public Market Equivalent) löst dieses Problem.
 
 ### Dieselben Cashflows im Index
 
@@ -16,13 +16,13 @@ Dabei ist <i>C<sub>t</sub></i> der Capital Call im Jahr <i>t</i>, <i>D<sub>t</su
 
 ### Im Labor
 
-Der Beispielindex wächst <Num of="ex.indexRate" /> pro Jahr. Damit liegt die KS-PME des Beispielfonds bei <Num of="ex.ksPme" />. Am Ende hast du mit dem Fonds <Num of="m06.pmeFundValue" />, mit dem Index <Num of="m06.pmeIndexValue" />.
+Der Beispielindex wächst <Num of="ex.indexRate" /> pro Jahr. Damit liegt die KS-PME des Beispielfonds bei <Num of="ex.ksPme" />. Am Ende liegen im Topf des Fonds <Num of="m06.pmeFundValue" />: alle Ausschüttungen, jeweils bis zum Schluss im Index angelegt. Im Topf des Index liegen <Num of="m06.pmeIndexValue" />: alle Capital Calls, im Index statt im Fonds angelegt. Das Verhältnis der beiden Töpfe ist die KS-PME.
 
 Tippe auf «Starker Index» oder zieh die Rendite des Index auf <Num of="m06.strongRate" />. Die KS-PME fällt auf <Num of="m06.pmeStrong" />: Jetzt wäre der Index besser gewesen. Wähle danach «Flacher Index» mit <Num of="m06.flatRate" />. Die KS-PME steigt auf <Num of="m06.pmeFlat" />, genau die Netto-TVPI: Ohne Indexrendite misst die PME nur noch den Multiple.
 
 <KennzahlenLab tab="pme" />
 
-Gleichstand liegt bei einer Indexrendite von <Num of="m06.pmeBreakEven" />. Das ist genau die Netto-IRR des Fonds, kein Zufall (siehe Herleitung).
+Gleichstand, also eine KS-PME von genau eins, liegt bei einer Indexrendite von <Num of="m06.pmeBreakEven" />. Das ist genau die Netto-IRR des Fonds, kein Zufall (siehe Herleitung).
 
 ### So liest du die PME
 

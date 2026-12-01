@@ -98,7 +98,7 @@ export const quiz: ModuleQuiz = {
           },
         },
         {
-          label: { de: 'Senior verliert alles, weil es die grösste Tranche ist.' },
+          label: { de: 'Senior verliert alles, weil es der grösste Kredit ist.' },
           explain: {
             de: 'Nein. Die Grösse entscheidet nicht über den Verlust, die Rangfolge schon. Senior wird zuerst bezahlt.',
           },
@@ -170,7 +170,7 @@ export const quiz: ModuleQuiz = {
             de: 'Weil Banken sich zurückzogen, Investoren laufende Erträge suchten und Buyout-Fonds schnelle Finanzierung wollten.',
           },
           explain: {
-            de: 'Richtig. Kreditfonds füllen die Lücke bei mittelgrossen Firmen, oft im Auftrag eines Private-Equity-Sponsors.',
+            de: 'Richtig. Kreditfonds füllen die Lücke bei mittelgrossen Firmen, oft für Firmen, die einem Private-Equity-Fonds gehören.',
           },
         },
       ],
@@ -219,7 +219,7 @@ export const quiz: ModuleQuiz = {
           },
         },
         {
-          label: { de: 'Senior zuerst, weil es die grösste Tranche ist.' },
+          label: { de: 'Senior zuerst, weil es der grösste Kredit ist.' },
           explain: {
             de: 'Nein. Senior wird zuerst bezahlt und verliert deshalb zuletzt.',
           },
@@ -251,7 +251,7 @@ export const quiz: ModuleQuiz = {
         {
           label: { de: fmtPct(pd * (1 - lgd), 2) },
           explain: {
-            de: `Nein. Du hast mit der Recovery Rate von ${fmt('m08.recovery')} gerechnet. Verloren ist der andere Teil, die LGD.`,
+            de: `Nein. Du hast mit den ${fmt('m08.recovery')} gerechnet, die der Kreditgeber über die Sicherheiten zurückholt. Verloren ist der andere Teil, die LGD.`,
           },
           mono: true,
         },
