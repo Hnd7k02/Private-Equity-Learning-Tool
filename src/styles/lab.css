@@ -73,7 +73,7 @@
   grid-area: chart;
   min-width: 0;
 }
-.lab-chart svg {
+.lab-chart svg[role='img'] {
   display: block;
   width: 100%;
   height: auto;

@@ -28,6 +28,8 @@ export const test = base.extend<{ consoleErrors: string[] }>({
 export { expect };
 
 export async function expectNoA11yViolations(page: Page, include?: string): Promise<void> {
+  // The sticky header can cover controls after scrolling; axe would report a false target size.
+  await page.evaluate(() => window.scrollTo(0, 0));
   let builder = new AxeBuilder({ page }).withTags([
     'wcag2a',
     'wcag2aa',

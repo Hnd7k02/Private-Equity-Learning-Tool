@@ -1,0 +1,436 @@
+/* Waterfall-Rechner (lab «waterfall», §8.4). Every selector is scoped to the lab. Tokens only.
+   Nothing that follows a slider has a transition; the keyframes run only after a scenario or
+   catch-up click (class .wf-anim on a freshly mounted group) and never with reduced motion. */
+
+[data-lab='waterfall'] .wf-cascade,
+[data-lab='waterfall'] .wf-timeline {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+[data-lab='waterfall'] .wf-cascade svg,
+[data-lab='waterfall'] .wf-timeline svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Basins, water and streams */
+[data-lab='waterfall'] .wf-basin {
+  fill: var(--dp-glass-dark);
+  stroke: rgba(255, 255, 255, 0.3);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+[data-lab='waterfall'] .wf-lp {
+  fill: var(--dp-night-blue);
+}
+[data-lab='waterfall'] .wf-gp {
+  fill: var(--dp-night-orange);
+}
+[data-lab='waterfall'] .wf-pct {
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--dp-night);
+  font-variant-numeric: tabular-nums;
+}
+[data-lab='waterfall'] .wf-stream {
+  stroke: rgba(255, 255, 255, 0.75);
+  stroke-width: 2;
+}
+[data-lab='waterfall'] .wf-stream-head {
+  fill: rgba(255, 255, 255, 0.75);
+}
+[data-lab='waterfall'] .wf-water {
+  stroke: var(--dp-night-text);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+[data-lab='waterfall'] .wf-pill {
+  fill: var(--dp-night-text);
+}
+[data-lab='waterfall'] .wf-pill-text {
+  font-family: var(--ff-font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  fill: var(--ff-ink);
+  font-variant-numeric: tabular-nums;
+}
+[data-lab='waterfall'] .wf-axis {
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 1;
+}
+[data-lab='waterfall'] .wf-tick-mark {
+  stroke: rgba(255, 255, 255, 0.35);
+}
+
+/* Row labels */
+[data-lab='waterfall'] .wf-name {
+  font-family: var(--ff-font-ui);
+  font-size: 13.5px;
+  font-weight: 700;
+  fill: var(--dp-night-text);
+}
+[data-lab='waterfall'] .wf-rule {
+  font-family: var(--ff-font-ui);
+  font-size: 11.5px;
+  font-weight: 500;
+  fill: var(--dp-night-muted);
+}
+[data-lab='waterfall'] .wf-amt {
+  font-family: var(--ff-font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+[data-lab='waterfall'] .wf-amt-lp {
+  fill: var(--dp-night-blue);
+}
+[data-lab='waterfall'] .wf-amt-gp {
+  fill: var(--dp-night-orange);
+}
+/* Text halo: labels stay legible where the water line or a stream passes behind them */
+[data-lab='waterfall'] .wf-halo {
+  paint-order: stroke;
+  stroke: var(--dp-night);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+/* «Das Wasser fliesst»: the proceeds line drops, then tier after tier fills (120 ms apart) */
+[data-lab='waterfall'] .wf-anim .wf-water-g {
+  animation: wf-drop 260ms ease-out both;
+}
+[data-lab='waterfall'] .wf-anim .wf-fill {
+  animation: wf-grow var(--dp-spring-ms) var(--dp-spring) both;
+  animation-delay: calc(140ms + var(--i) * 120ms);
+}
+[data-lab='waterfall'] .wf-anim .wf-stream-g {
+  animation: wf-drop 160ms ease-out both;
+  animation-delay: calc(230ms + var(--i) * 120ms);
+}
+@keyframes wf-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes wf-drop {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+[data-lab='waterfall'] .wf-fade {
+  animation: wf-fade 360ms ease-out 260ms both;
+}
+@keyframes wf-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Legends (HTML under the charts) */
+[data-lab='waterfall'] .wf-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--dp-night-muted);
+}
+[data-lab='waterfall'] .wf-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+[data-lab='waterfall'] .wf-sw {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex: none;
+}
+[data-lab='waterfall'] .wf-sw-lp,
+[data-lab='waterfall'] .wf-sw-dist {
+  background: var(--dp-night-blue);
+}
+[data-lab='waterfall'] .wf-sw-gp,
+[data-lab='waterfall'] .wf-sw-call {
+  background: var(--dp-night-orange);
+}
+[data-lab='waterfall'] .wf-sw-call,
+[data-lab='waterfall'] .wf-sw-dist {
+  border-radius: 50%;
+}
+[data-lab='waterfall'] .wf-sw-basin {
+  border: 1px dashed rgba(255, 255, 255, 0.5);
+  background: var(--dp-glass-dark);
+}
+[data-lab='waterfall'] .wf-sw-water {
+  width: 2px;
+  height: 14px;
+  border-radius: 0;
+  background: repeating-linear-gradient(180deg, var(--dp-night-text) 0 4px, transparent 4px 7px);
+}
+[data-lab='waterfall'] .wf-sw-carry {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--dp-night-orange);
+}
+[data-lab='waterfall'] .wf-sw-allowed {
+  height: 0;
+  border-radius: 0;
+  border-top: 2px dashed var(--dp-night-muted);
+}
+[data-lab='waterfall'] .wf-sw-risk {
+  background: repeating-linear-gradient(45deg, var(--dp-night-orange) 0 2px, transparent 2px 5px);
+}
+
+/* Catch-up choice in the control column */
+[data-lab='waterfall'] .wf-cu {
+  display: grid;
+  gap: 8px;
+}
+[data-lab='waterfall'] .wf-cu-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+[data-lab='waterfall'] .wf-cu .lab-seg {
+  width: 100%;
+}
+[data-lab='waterfall'] .wf-cu .lab-chip {
+  flex: 1 1 0;
+  min-height: var(--ff-touch);
+  font-family: var(--ff-font-mono);
+}
+
+/* Results: KPI tiles and the status chip (icon + text, never colour only) */
+[data-lab='waterfall'] .wf-results {
+  display: grid;
+  gap: 10px;
+}
+[data-lab='waterfall'] .wf-status {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 700;
+}
+[data-lab='waterfall'] .wf-status svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[data-lab='waterfall'] .wf-status.is-met {
+  background: var(--ff-good-soft);
+  color: var(--ff-good-text-strong);
+}
+[data-lab='waterfall'] .wf-status.is-miss {
+  background: var(--ff-warn-soft);
+  color: var(--ff-warn-text);
+}
+
+/* Two deals: European vs. American */
+[data-lab='waterfall'] .wf-two {
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+  border-radius: 20px;
+  background: var(--dp-glass-dark);
+  border: 1px solid var(--dp-glass-dark-line);
+}
+[data-lab='waterfall'] .wf-two-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+[data-lab='waterfall'] .wf-two-title {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+[data-lab='waterfall'] .wf-two-sub {
+  margin-top: 4px;
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--dp-night-muted);
+}
+[data-lab='waterfall'] .wf-two-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 18px 24px;
+  align-items: start;
+}
+[data-lab='waterfall'] .wf-two-side {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+[data-lab='waterfall'] .wf-two-side .kpi-row {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+[data-lab='waterfall'] .wf-two-side .kpi-value {
+  font-size: 18px;
+}
+[data-lab='waterfall'] .wf-two-text p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--dp-night-muted);
+}
+[data-lab='waterfall'] .wf-two-text p + p {
+  margin-top: 6px;
+}
+[data-lab='waterfall'] .wf-lane-title {
+  font-family: var(--ff-font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  fill: var(--dp-night-muted);
+}
+[data-lab='waterfall'] .wf-deal {
+  fill: rgba(255, 255, 255, 0.16);
+}
+[data-lab='waterfall'] .wf-dot-call {
+  fill: var(--dp-night-orange);
+}
+[data-lab='waterfall'] .wf-dot-dist {
+  fill: var(--dp-night-blue);
+  stroke: var(--dp-night);
+  stroke-width: 2;
+}
+[data-lab='waterfall'] .wf-guide {
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-dasharray: 3 4;
+}
+[data-lab='waterfall'] .wf-carry-area {
+  fill: var(--dp-night-orange);
+  fill-opacity: 0.14;
+}
+[data-lab='waterfall'] .wf-hatch-line {
+  stroke: var(--dp-night-orange);
+  stroke-width: 2;
+  stroke-opacity: 0.7;
+}
+[data-lab='waterfall'] .wf-carry-line {
+  fill: none;
+  stroke: var(--dp-night-orange);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+[data-lab='waterfall'] .wf-carry-dot {
+  fill: var(--dp-night-orange);
+  stroke: var(--dp-night);
+  stroke-width: 2;
+}
+[data-lab='waterfall'] .wf-allowed {
+  stroke: var(--dp-night-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 5;
+}
+[data-lab='waterfall'] .wf-tl-text {
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--dp-night-text);
+  font-variant-numeric: tabular-nums;
+}
+[data-lab='waterfall'] .wf-tl-gp {
+  fill: var(--dp-night-orange);
+}
+[data-lab='waterfall'] .wf-tl-claw {
+  fill: var(--dp-night-text);
+}
+
+/* Tables below the stage */
+[data-lab='waterfall'] .data-table caption {
+  caption-side: top;
+  text-align: left;
+  padding: 4px 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ff-ink);
+}
+[data-lab='waterfall'] .data-table th[scope='row'] {
+  font-family: var(--ff-font-ui);
+  font-weight: 600;
+  text-align: left;
+}
+[data-lab='waterfall'] .wf-table-two {
+  margin-top: 18px;
+}
+
+@media (max-width: 900px) {
+  [data-lab='waterfall'] .wf-two-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  [data-lab='waterfall'] .wf-two {
+    padding: 14px;
+  }
+  [data-lab='waterfall'] .wf-two-side .kpi-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  [data-lab='waterfall'] .wf-two-side .kpi:last-child {
+    grid-column: 1 / -1;
+  }
+  [data-lab='waterfall'] .wf-two-side .kpi-value {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-lab='waterfall'] .wf-anim *,
+  [data-lab='waterfall'] .wf-anim,
+  [data-lab='waterfall'] .wf-fade {
+    animation: none !important;
+  }
+}
+
+/* KPI values: full amounts («USD 1’800’000») must fit the tiles. In a narrow result column
+   the main tile takes the whole row, the other two share the next one. */
+[data-lab='waterfall'] .wf-results {
+  container-type: inline-size;
+}
+[data-lab='waterfall'] .wf-results .kpi-value {
+  font-size: clamp(16px, 1.55vw, 22px);
+}
+@container (max-width: 560px) {
+  [data-lab='waterfall'] .wf-results .kpi-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  [data-lab='waterfall'] .wf-results .kpi.is-main {
+    grid-column: 1 / -1;
+  }
+  [data-lab='waterfall'] .wf-results .kpi.is-main .kpi-value {
+    font-size: 22px;
+  }
+}
+
+[data-lab='waterfall'] .data-table td.wf-ev {
+  text-align: left;
+  font-family: var(--ff-font-ui);
+  white-space: normal;
+  min-width: 140px;
+}

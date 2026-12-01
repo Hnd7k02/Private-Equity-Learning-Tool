@@ -1,0 +1,124 @@
+/* LBO-Labor (lab «lbo», §8.3, docs/design/C-Labor.dc.html). Every selector is scoped to the lab.
+   Bar colours as in the design: growth blue, multiple violet, deleveraging teal, negative
+   orange, totals white. The bars morph with a JS spring (no CSS transition on geometry). */
+
+[data-lab='lbo'] .lbo-chart {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+[data-lab='lbo'] .lbo-chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+[data-lab='lbo'] .lbo-chart-head .lab-chip {
+  min-height: var(--ff-touch);
+}
+[data-lab='lbo'] .lbo-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* the shared rule `.lab-chart svg { width: 100% }` must not stretch the icon */
+[data-lab='lbo'] .lab-chart svg.lbo-warn-icon {
+  width: 14px;
+  height: 14px;
+}
+[data-lab='lbo'] .lbo-warn-icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[data-lab='lbo'] .lbo-bridge {
+  min-width: 0;
+}
+[data-lab='lbo'] .lbo-bridge svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+[data-lab='lbo'] .lbo-total {
+  fill: var(--dp-night-text);
+}
+[data-lab='lbo'] .lbo-growth {
+  fill: var(--dp-night-blue);
+}
+[data-lab='lbo'] .lbo-multiple {
+  fill: var(--dp-night-violet);
+}
+[data-lab='lbo'] .lbo-delever {
+  fill: var(--dp-night-teal);
+}
+[data-lab='lbo'] .lbo-neg {
+  fill: var(--dp-night-orange);
+}
+[data-lab='lbo'] .lbo-connector {
+  stroke: rgba(255, 255, 255, 0.3);
+  stroke-dasharray: 3 4;
+}
+[data-lab='lbo'] .lbo-gap {
+  stroke: var(--dp-night-orange);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+}
+[data-lab='lbo'] .lbo-hatch-line {
+  stroke: var(--dp-night-orange);
+  stroke-width: 2;
+  stroke-opacity: 0.6;
+}
+[data-lab='lbo'] .lbo-value {
+  font-family: var(--ff-font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--dp-night-text);
+  font-variant-numeric: tabular-nums;
+}
+[data-lab='lbo'] .lbo-value-neg {
+  fill: var(--dp-night-orange);
+}
+[data-lab='lbo'] .lbo-cat {
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  fill: var(--dp-night-muted);
+}
+[data-lab='lbo'] .lbo-cat.is-narrow {
+  font-family: var(--ff-font-ui);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+/* Tables below the stage */
+[data-lab='lbo'] .data-table caption {
+  caption-side: top;
+  text-align: left;
+  padding: 4px 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ff-ink);
+}
+[data-lab='lbo'] .data-table th[scope='row'] {
+  font-family: var(--ff-font-ui);
+  font-weight: 600;
+  text-align: left;
+}
+[data-lab='lbo'] .lbo-table-bridge {
+  margin-top: 18px;
+}
+
+@media (max-width: 760px) {
+  [data-lab='lbo'] .lbo-value {
+    font-size: 12px;
+  }
+}
+
+/* «Schulden beim Exit» fits one line in the narrow KPI tiles */
+[data-lab='lbo'] .kpi-label {
+  letter-spacing: 0.03em;
+}
