@@ -1,0 +1,18 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { GPS, type Gp } from '@/data/gp';
+
+export function getStaticPaths() {
+  return GPS.map((g) => ({ params: { id: g.id }, props: { g } }));
+}
+interface Props {
+  g: Gp;
+}
+const { g } = Astro.props;
+---
+
+<BaseLayout title={g.name} nav="atlas">
+  <section class="container page">
+    <h1 class="h1-module">{g.name}</h1>
+  </section>
+</BaseLayout>
