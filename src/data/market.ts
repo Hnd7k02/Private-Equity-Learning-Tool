@@ -24,5 +24,55 @@ export interface MarketMeta {
   sourceId: string;
 }
 
-export const MARKET_SEGMENTS: MarketSegment[] = [];
-export const MARKET_META: MarketMeta | null = null;
+/**
+ * One source and one date for all segments: Preqin, Future of Alternatives 2029 (AuM at the end of
+ * 2023). Private Equity without Venture Capital; hedge funds and natural resources are not part of
+ * the treemap. Newer Preqin totals (e.g. over USD 18’000 Mrd. in September 2025) exist, but no
+ * public breakdown by asset class from the same source and date (docs/research/RESEARCH_NOTES.md).
+ */
+export const MARKET_SEGMENTS: MarketSegment[] = [
+  {
+    id: 'private-equity',
+    label: 'Private Equity',
+    usdBn: 5800,
+    asOf: '2023-12',
+    sourceId: 'preqin-foa-2029',
+    note: 'Ohne Venture Capital, das Preqin separat ausweist',
+  },
+  {
+    id: 'venture-capital',
+    label: 'Venture Capital',
+    usdBn: 1850,
+    asOf: '2023-12',
+    sourceId: 'preqin-foa-2029',
+  },
+  {
+    id: 'real-estate',
+    label: 'Real Estate',
+    usdBn: 1610,
+    asOf: '2023-12',
+    sourceId: 'preqin-foa-2029',
+    note: 'Private (unkotierte) Immobilienfonds',
+  },
+  {
+    id: 'private-debt',
+    label: 'Private Debt',
+    usdBn: 1500,
+    asOf: '2023-12',
+    sourceId: 'preqin-foa-2029',
+  },
+  {
+    id: 'infrastructure',
+    label: 'Infrastruktur',
+    usdBn: 1270,
+    asOf: '2023-12',
+    sourceId: 'preqin-foa-2029',
+    note: 'Unkotierte Infrastrukturfonds',
+  },
+];
+export const MARKET_META: MarketMeta | null = {
+  label:
+    'Private-Markets-AuM weltweit nach Anlageklasse (Preqin, Ende 2023, ohne Hedge Funds und Natural Resources)',
+  asOf: '2023-12',
+  sourceId: 'preqin-foa-2029',
+};
