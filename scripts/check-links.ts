@@ -12,7 +12,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const ROOT = process.cwd();
-const DIST = join(ROOT, 'dist');
+const DIST = process.env.DP_OUT_DIR ? join(ROOT, process.env.DP_OUT_DIR) : join(ROOT, 'dist');
 const BASE = (process.env.BASE_PATH ?? '/Private-Equity-Learning-Tool').replace(/\/?$/, '/');
 const errors: string[] = [];
 

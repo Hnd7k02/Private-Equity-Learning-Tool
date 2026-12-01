@@ -125,3 +125,17 @@ export interface GpQuizQuestion {
   why: string;
   notThis: { gp: string; why: string };
 }
+
+/**
+ * Research results per house (T-508): newest AuM, flagship series and products for private
+ * investors, each with a source id from src/content/sources*.md. Merged over the input data in
+ * src/data/gp/index.ts; the input files stay unchanged.
+ */
+export interface GpResearchEntry {
+  aum?: Partial<Aum> & { usdBn: number; source: string; asOf: string; sourceId: string };
+  flagship?: Flagship;
+  products?: WealthProduct[];
+  /** Ids of further sources used for this house. */
+  sources?: string[];
+}
+export type GpResearch = Record<string, GpResearchEntry>;

@@ -5,9 +5,25 @@
  */
 import atlasJson from './gp-atlas.json';
 import quizJson from './gp-quiz.json';
-import type { AtlasData, Gp, GpQuizQuestion } from './types';
+import researchJson from './research.json';
+import type { AtlasData, Gp, GpQuizQuestion, GpResearch } from './types';
 
-export const ATLAS = atlasJson as unknown as AtlasData;
+const INPUT = atlasJson as unknown as AtlasData;
+export const RESEARCH = researchJson as unknown as GpResearch;
+
+/** Input data with the research results merged in (newest AuM, flagship, products). */
+function merge(g: Gp): Gp {
+  const r = RESEARCH[g.id];
+  if (!r) return g;
+  return {
+    ...g,
+    aum: r.aum ? { ...g.aum, ...r.aum } : g.aum,
+    flagship: r.flagship ?? g.flagship ?? null,
+    products: r.products ?? g.products ?? [],
+  };
+}
+
+export const ATLAS: AtlasData = { ...INPUT, gps: INPUT.gps.map(merge) };
 export const GPS: Gp[] = ATLAS.gps;
 export const GP_QUIZ = quizJson as unknown as GpQuizQuestion[];
 

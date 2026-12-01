@@ -12,9 +12,15 @@ process.env.ASTRO_TELEMETRY_DISABLED ??= '1';
 const site = process.env.SITE ?? 'https://hnd7k02.github.io';
 const base = process.env.BASE_PATH ?? '/Private-Equity-Learning-Tool';
 
+// Parallel builds (one per agent or worktree) can use their own output and cache folders.
+const outDir = process.env.DP_OUT_DIR ?? './dist';
+const cacheDir = process.env.DP_CACHE_DIR ?? './node_modules/.astro';
+
 export default defineConfig({
   site,
   base,
+  outDir,
+  cacheDir,
   output: 'static',
   trailingSlash: 'always',
   build: { format: 'directory' },

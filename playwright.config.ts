@@ -8,7 +8,7 @@
  */
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4321;
+const PORT = Number(process.env.PW_PORT ?? 4321);
 const BASE = (process.env.BASE_PATH ?? '/Private-Equity-Learning-Tool').replace(/\/?$/, '/');
 const ORIGIN = `http://localhost:${PORT}`;
 const CI = !!process.env.CI;
