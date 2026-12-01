@@ -75,15 +75,62 @@ test.describe('LBO-Labor', () => {
     const more = lab.getByRole('button', { name: /Mehr Hebel/ });
     await more.click();
     await expect(more).toHaveAttribute('aria-pressed', 'true');
-    await expect(lab.locator('[data-warn="leverage"]')).toHaveText('hoher Hebel: kleiner Puffer');
+    // the warning points into the chart at the equity-in bar
+    // (on a narrow chart without room for it: a chip above the chart)
+    const warn = lab.locator('[data-callout="leverage"], [data-warn="leverage"]');
+    await expect(warn).toHaveCount(1);
+    await expect(warn).toContainText(/Hebel: ?kleiner Puffer/i);
+    await expect(lab.locator('[data-ghost]')).toHaveCount(1);
+    await expect(lab.locator('.ghost-key-svg')).toHaveCount(1);
     await expect(lab.locator('[data-kpi="moic"] .kpi-value')).toHaveText('3.08×');
     await expect(lab.locator('.lab-explain')).toContainText('ist der Puffer klein');
     const zero = lab.getByRole('button', { name: 'Nullwachstum' });
     await zero.click();
     await expect(zero).toHaveAttribute('aria-pressed', 'true');
-    await expect(lab.locator('[data-warn="leverage"]')).toHaveCount(0);
+    await expect(warn).toHaveCount(0);
     await expect(lab.locator('[data-kpi="moic"] .kpi-value')).toHaveText('1.40×');
     await axe(page);
+  });
+
+  test('bars explain themselves: tooltip with derivation (pointer, keyboard, touch)', async ({
+    page,
+  }) => {
+    await open(page);
+    const lab = page.locator(LAB);
+    // at base: no ghost, the flat multiple bar has its callout
+    await expect(lab.locator('[data-ghost]')).toHaveCount(0);
+    await expect(lab.locator('[data-callout="flat"]')).toContainText(
+      /kein Beitrag|Multiple-Effekt/,
+    );
+    const frame = lab.locator('.ct-frame');
+    await expect(frame).toHaveAttribute('role', 'group');
+    // keyboard: one tab stop, arrows walk the bars, the live region speaks
+    await frame.focus();
+    await page.keyboard.press('ArrowRight');
+    const tip = lab.locator('.ct-tip');
+    await expect(tip).toContainText('Equity rein');
+    await page.keyboard.press('ArrowRight');
+    await expect(tip).toContainText('(29.39 − 20.00) × 10.0× = +93.9');
+    await expect(frame.locator('[aria-live="polite"]')).toContainText('+93.9');
+    await page.keyboard.press('End');
+    await expect(tip).toContainText('Equity raus');
+    await expect(tip).toContainText('233.9');
+    // the tip never covers the bar it describes
+    const bar = await lab.locator('[data-bar="equityOut"] rect').boundingBox();
+    const box = await tip.boundingBox();
+    expect(bar && box).toBeTruthy();
+    const overlap =
+      Math.min(bar!.x + bar!.width, box!.x + box!.width) - Math.max(bar!.x, box!.x) > 0 &&
+      Math.min(bar!.y + bar!.height, box!.y + box!.height) - Math.max(bar!.y, box!.y) > 0;
+    expect(overlap).toBe(false);
+    await page.keyboard.press('Escape');
+    await expect(tip).toHaveCount(0);
+    // tap or click pins the tip of a bar, a second one closes it
+    await lab.locator('.ct-hit[data-ct-i="3"]').click();
+    await expect(tip).toContainText('Entschuldung');
+    await axe(page);
+    await lab.locator('.ct-hit[data-ct-i="3"]').click();
+    await expect(tip).toHaveCount(0);
   });
 
   test('toggle «Anteil an der Wertsteigerung» and the wiped-out case', async ({ page }) => {
