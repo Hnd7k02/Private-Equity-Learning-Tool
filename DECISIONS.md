@@ -141,3 +141,15 @@ Format: `D-xx · Datum · Herkunft`, dann Frage, Entscheid, Grund. Herkunft: «A
 ## D-35 · 01.12.2026 · Claude
 
 **Frage:** Die Designreferenz verlangt im Lernpfad eine dunkle Labor-Box, die Regel erlaubt aber höchstens eine dunkle Fläche pro Seite (das Labor-Band). **Entscheid:** Die Labor-Box in der Vorschaukarte ist hell (Fläche `--ff-surface-2`, Rand, schwarzer Knopf, Kicker in Familienfarbe). **Grund:** Die Regel aus `CLAUDE.md` und §4 hat Vorrang; der UI-Review fand sonst zwei dunkle Flächen auf der Startseite.
+
+## D-36 · 02.12.2026 · Claude (Phase D)
+
+**Frage:** Wie wird die leere rechte Hälfte des Hero gefüllt: animierter Kapitalfluss oder «Fonds-Monitor» aus Glas-Karten? **Entscheid:** Beides in einer Karte: ein heller Glas-«Fonds-Monitor» mit dem Kapitalfluss Du → Fonds → Firmen → zurück für das Beispiel-Fondsjahr, Beträgen an den Bögen, drei Zählwerk-KPIs (Abgerufen, Zurück an dich, Netto-Cashflow) und einem J-Kurven-Streifen. Alle Werte aus `exampleFund()` über `src/lib/home/monitor.ts`; Autoplay nur im Sichtbereich, mit Pause-Knopf; bei reduzierter Bewegung statisch auf Jahr 12. Der Fonds-Knoten ist eine kleine dunkle Marke, keine Fläche: das Labor-Band bleibt die einzige dunkle Fläche (D-35). **Grund:** Der Hero erzählt so in einem Blick die Geschichte des ganzen Tools (Kapitalfluss, J-Kurve) mit echten Zahlen aus dem Rechenkern, statt Dekoration zu sein.
+
+## D-37 · 02.12.2026 · Claude (Phase D)
+
+**Frage:** Wie wird der Design-Uplift organisiert, damit er gross wird, ohne die Qualität zu gefährden? **Entscheid:** Fünf Design-Kritiker ohne eigene Bauerfahrung (Start, Labore, GP-Atlas, Module, Mobile 390) liefern priorisierte Listen mit Massen, Tokens, Bewegung und Abnahmekriterien. Die Umsetzung läuft parallel in sieben Bereichen mit getrennten Dateien und eigenen Git-Worktrees (Startseite, Lab-System, einzelne Labore, GP-Atlas, Modulseiten, neue Abschnittsgrafiken, Global/Mobile). Die Hauptsitzung führt die Zweige zusammen und pusht nur nach `npm run check`, Build und E2E im sauberen Worktree. **Grund:** Getrennte Dateien verhindern Konflikte, Worktrees halten jeden Bereich stabil, und die Prüfung vor jedem Push sichert «keine Regressionen».
+
+## D-38 · 02.12.2026 · Claude (Phase D)
+
+**Frage:** WebKit (CI) meldete auf der 404-Seite Konsolenfehler und Kontrastfehler auf Karten mitten im Farbübergang. **Entscheid:** Der Test-Fixture erkennt 404-Dokumente über die Antwort statt über die Konsolen-URL, und axe läuft erst, wenn endliche Übergänge fertig sind (höchstens 1.5 s). Die Lernpfad-Tests wählen Kurve oder Liste nach Viewport-Breite statt nach Projektnamen. **Grund:** Die Fehler waren Messfehler der Tests (WebKit meldet ohne Ort; axe las Zwischenfarben), nicht der Seiten.
