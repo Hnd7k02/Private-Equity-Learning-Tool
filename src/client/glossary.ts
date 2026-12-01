@@ -192,6 +192,13 @@ function openOverlay(): void {
     close.textContent = labels.closeEsc ?? 'Schliessen (Esc)';
     close.addEventListener('click', () => overlay?.close());
     input.addEventListener('input', () => renderResults(list, input.value));
+    // Esc closes the overlay at once (in a search field Chrome would first clear the text).
+    input.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        overlay?.close();
+      }
+    });
     form.append(label, input, status, list, close);
     overlay.append(form);
     overlay.addEventListener('click', (ev) => {

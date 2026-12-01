@@ -59,3 +59,10 @@ export async function setRange(page: Page, selector: string, value: number): Pro
     input.dispatchEvent(new Event('change', { bubbles: true }));
   }, value);
 }
+
+/** Scrolls to an island and waits until Astro has hydrated it (the `ssr` attribute is gone). */
+export async function hydrated(page: Page, inner: string): Promise<void> {
+  const island = page.locator(`astro-island:has(${inner})`).first();
+  await island.scrollIntoViewIfNeeded();
+  await expect(island).not.toHaveAttribute('ssr', /.*/);
+}

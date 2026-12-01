@@ -281,3 +281,8 @@ a.gloss:hover {
 .gloss-overlay-close {
   justify-self: end;
 }
+
+/* The hidden attribute always wins over component display rules. */
+[hidden] {
+  display: none !important;
+}
