@@ -1,0 +1,45 @@
+Ein Kreditvertrag regelt nicht nur Zins und Laufzeit. Er gibt dem Kreditgeber Frühwarnsignale und Mitspracherechte: die Covenants. Was passiert, wenn eine Firma einen Covenant bricht oder gar nicht mehr zahlen kann?
+
+### Maintenance, Incurrence, Cov-lite
+
+- Ein **Maintenance Covenant** wird regelmässig geprüft, meist jedes Quartal. Typisch ist eine Obergrenze für Schulden im Verhältnis zum EBITDA oder eine Untergrenze für die Zinsdeckung.
+- Ein **Incurrence Covenant** wird nur geprüft, wenn die Firma etwas Bestimmtes tun will: neue Schulden aufnehmen, eine Dividende zahlen, eine Firma kaufen.
+- **Cov-lite** heisst: keine Maintenance Covenants, nur Incurrence. Der Kreditgeber merkt Probleme später und hat weniger in der Hand, wenn es eng wird.
+
+Ein Beispiel: Die Beispielfirma startet mit Schulden von <Num of="ex.debt0" /> und einem EBITDA von <Num of="ex.ebitda" />, also einem Hebel von <Num of="ex.leverage" />. Nimm an, der Vertrag erlaubt höchstens <Num of="m08.covLev" /> (Beispielwert). Dann darf das EBITDA um <Num of="m08.headroom" /> fallen, bevor der Covenant bricht. Fällt es um <Num of="m08.ebitdaDrop" /> auf <Num of="m08.ebitdaStress" />, steigt der Hebel auf <Num of="m08.levStress" />: Covenant gebrochen. Die Firma zahlt ihre Zinsen noch, aber der Kreditgeber sitzt jetzt mit am Tisch, solange noch Wert da ist.
+
+### Wenn es eng wird
+
+- **PIK (Payment in Kind):** Der Zins wird nicht bar bezahlt, sondern zur Schuld geschlagen. Das schont die Liquidität, aber die Schuld wächst mit Zinseszins. Ein Kredit über <Num of="ex.debt0" /> mit <Num of="m08.mezzCoupon" /> PIK-Zins (Beispielwert) wächst auf <Num of="m08.pikEnd" />, wenn die Laufzeit <Num of="ex.holding" /> beträgt. Mezzanine hat PIK oft von Anfang an.
+- **Amend & Extend:** Kreditgeber und Firma ändern den Vertrag und verlängern die Laufzeit, statt den Kredit fällig zu stellen. Im Gegenzug gibt es oft einen höheren Spread, eine Gebühr oder frisches Eigenkapital vom Sponsor.
+- **Ausfall und Restrukturierung:** Zahlt die Firma nicht mehr, verwerten die Kreditgeber die Sicherheiten oder tauschen ihren Kredit gegen Eigenkapital. Das bisherige Equity ist dann meist verloren.
+- **Distressed:** Spezialisierte Fonds kaufen Kredite von Firmen in Not mit Abschlag und setzen auf die Restrukturierung, manchmal mit dem Ziel, die Firma zu übernehmen (Loan-to-Own).
+
+<Praxis title="Wer im Ernstfall verhandelt">
+  Bei Direct Lending verhandelt die Firma mit einem einzigen Kreditgeber oder einem kleinen Club
+  statt mit vielen Gläubigern. Das geht schneller. Darum sind Amend & Extend und der Wechsel auf PIK
+  typische Werkzeuge. Sie verschieben Probleme, lösen sie aber nicht immer. Wer einen Kreditfonds
+  prüft, schaut deshalb nicht nur auf die Ausfälle, sondern auch darauf, wie viele Kredite geändert
+  wurden und wie viel Zins als PIK fliesst.
+</Praxis>
+
+### Credit im GP-Atlas
+
+Viele grosse Häuser haben eine eigene Credit-Plattform. Das zeigen ihre Profile im GP-Atlas (Auswahl, keine Empfehlung):
+
+| Haus | Was das Profil zu Credit sagt |
+| --- | --- |
+| <Link to="/gp-atlas/blackstone/">Blackstone</Link> | Strategie «Credit & Insurance» |
+| <Link to="/gp-atlas/kkr/">KKR</Link> | Strategie «Credit», dazu Versicherung über Global Atlantic |
+| <Link to="/gp-atlas/brookfield/">Brookfield</Link> | Credit über Oaktree |
+| <Link to="/gp-atlas/carlyle/">Carlyle</Link> | Global Credit als eigenes Segment |
+| <Link to="/gp-atlas/partners/">Partners Group</Link> | Private Credit neben Buyout, Infrastruktur und Real Estate |
+| <Link to="/gp-atlas/cvc/">CVC</Link> | Credit neben Buyout, Secondaries und Infrastruktur |
+| <Link to="/gp-atlas/bain/">Bain Capital</Link> | Geschäftsfeld «Credit & Capital Markets» |
+
+Mehrere davon bieten Private Credit auch Privatanlegern an, in Fonds mit begrenzten Rücknahmen. Wie diese funktionieren, zeigt <Link to="/module/09-secondaries-evergreen/3/">Modul 09</Link>.
+
+<Takeaway>
+  Covenants sind Frühwarnsysteme: Sie holen den Kreditgeber an den Tisch, bevor das Geld weg ist.
+  Cov-lite, PIK und Amend & Extend verschieben Probleme nach hinten, lösen sie aber nicht.
+</Takeaway>

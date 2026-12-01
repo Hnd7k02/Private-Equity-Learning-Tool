@@ -1,0 +1,46 @@
+Nicht jede Firma in einem Private-Markets-Fonds ist reif und profitabel. Venture Capital finanziert junge Firmen, Growth Equity schnell wachsende. Beide kaufen nur einen Teil der Firma und setzen auf Wachstum statt auf Kredit. Warum das die Renditen ganz anders verteilt als bei einem Buyout, zeigt dieser Abschnitt.
+
+### Finanzierungsrunden
+
+Eine junge Firma holt ihr Geld in Etappen. Jede Runde soll reichen, bis die Firma den nächsten Meilenstein erreicht. Dann folgt die nächste Runde, im Erfolgsfall zu einer höheren Bewertung. Am Ende steht der Exit: ein Börsengang oder der Verkauf an einen strategischen Käufer.
+
+| Runde | Wo die Firma steht | Wofür das Geld ist |
+| --- | --- | --- |
+| Pre-Seed und Seed | Idee, Team, erster Prototyp | Produkt bauen, erste Kunden finden |
+| Series A | Produkt am Markt, erste Umsätze | Geschäftsmodell beweisen |
+| Series B, C … | Umsatz wächst schnell | neue Märkte, grösseres Team |
+| Growth | etabliert, oft nahe am Gewinn | skalieren, zukaufen, Exit vorbereiten |
+
+Bei jeder Runde einigen sich Firma und Investoren auf eine Bewertung vor dem neuen Geld, die Pre-Money-Bewertung. Ein Beispiel: Die Firma ist vor der Runde <Num of="m07.preMoney" /> wert (Pre-Money), ein Venture-Fonds investiert <Num of="m07.round" /> neu. Danach ist die Firma <Num of="m07.postMoney" /> wert (Post-Money). Der Fonds hält <Num of="m07.roundStake" />, die bisherigen Eigentümer noch <Num of="m07.oldStake" />. Diesen Effekt nennt man Verwässerung.
+
+<Formula label="Post-Money gleich Pre-Money plus Investition. Anteil des neuen Investors gleich Investition geteilt durch Post-Money.">
+  <p><i>Post-Money</i> = <i>Pre-Money</i> + <i>Investition</i></p>
+  <p><i>Anteil</i> = <i>Investition</i> / <i>Post-Money</i></p>
+</Formula>
+
+### Das Potenzgesetz
+
+Venture-Renditen sind extrem ungleich verteilt. Viele Firmen scheitern, einige zahlen das Geld knapp zurück, ganz wenige werden sehr gross. Diese wenigen Treffer tragen den Fonds. Die Branche nennt das Potenzgesetz (Power Law).
+
+Ein Gedankenexperiment mit Beispielwerten, keine Marktdaten: Ein Fonds investiert je <Num of="m07.vcTicket" /> in <Num of="m07.vcCount" /> Firmen.
+
+| Ergebnis (Anzahl Firmen) | Multiple | Rückfluss |
+| --- | --- | --- |
+| Totalverlust (<Num of="m07.vc.loss.count" />) | <Num of="m07.vc.loss.multiple" /> | <Num of="m07.vc.loss.proceeds" /> |
+| Geld zurück (<Num of="m07.vc.back.count" />) | <Num of="m07.vc.back.multiple" /> | <Num of="m07.vc.back.proceeds" /> |
+| Solider Exit (<Num of="m07.vc.good.count" />) | <Num of="m07.vc.good.multiple" /> | <Num of="m07.vc.good.proceeds" /> |
+| Grosser Treffer (<Num of="m07.vc.top.count" />) | <Num of="m07.vc.top.multiple" /> | <Num of="m07.vc.top.proceeds" /> |
+| **Portfolio** (<Num of="m07.vcCount" />) | <Num of="m07.vcMoic" /> | <Num of="m07.vcProceeds" /> |
+
+Das Portfolio erreicht <Num of="m07.vcMoic" />. Der eine Treffer liefert <Num of="m07.vc.top.share" /> des ganzen Rückflusses. Ohne ihn läge das Portfolio bei <Num of="m07.vcWithoutTop" /> und hätte Geld verloren. Ein Venture-Fonds sucht deshalb nicht die sichere Firma, sondern die, die den ganzen Fonds zurückzahlen kann. Verluste gehören zum Modell.
+
+### Minderheiten mit Schutzrechten
+
+Venture- und Growth-Investoren kaufen fast immer eine Minderheitsbeteiligung. Sie können das Management nicht einfach auswechseln. Ihren Einsatz schützen sie mit Verträgen: Vorzugsaktien mit Liquidation Preference (bei einem Verkauf zuerst bezahlt), ein Sitz im Verwaltungsrat, Vetorechte bei wichtigen Entscheiden und Schutz gegen Verwässerung, falls eine spätere Runde tiefer bewertet wird.
+
+Growth Equity liegt zwischen Venture und Buyout. Die Firma hat schon Umsatz, oft auch Gewinn. Der Investor setzt auf Wachstum, meist ohne Kredit. Ein Totalverlust ist seltener als bei Venture. Dafür hängt die Rendite stark an der Bewertung beim Einstieg.
+
+<Takeaway>
+  Venture und Growth kaufen Minderheiten an wachsenden Firmen, ohne Hebel. Bei Venture tragen
+  wenige grosse Treffer den ganzen Fonds: Verluste sind eingeplant.
+</Takeaway>

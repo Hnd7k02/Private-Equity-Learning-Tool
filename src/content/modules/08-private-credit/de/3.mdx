@@ -1,0 +1,51 @@
+Was verdient ein Kreditfonds an einem Kredit? Der Zins ist nur der Anfang. Dazu kommt eine Gebühr beim Start. Abziehen musst du die Verluste, die im Schnitt zu erwarten sind. Erst danach weisst du, was übrig bleibt.
+
+### Kupon: Basiszins plus Spread
+
+Direct-Lending-Kredite sind variabel verzinst. Der Kupon hat zwei Teile. Der Basiszins passt sich laufend dem Markt an: in USD meist SOFR, in EUR Euribor, in CHF SARON. Dazu kommt ein fixer Aufschlag, der Spread. Er ist der Preis für das Kreditrisiko und wird beim Abschluss verhandelt.
+
+### Upfront Fee und OID
+
+Zum Start verlangt der Kreditgeber eine einmalige Gebühr, die Upfront Fee. Oft zieht er sie direkt von der Auszahlung ab: Die Firma schuldet den vollen Betrag, erhält aber nur <Num of="m08.price" /> davon. Dieser Abschlag heisst Original Issue Discount (OID). Ein Beispiel mit der Beispielfirma: Ein Fonds leiht ihr <Num of="ex.debt0" />, zahlt bei einer Fee von <Num of="m08.fee" /> aber nur <Num of="m08.payout" /> aus. Zurück fordert er die vollen <Num of="ex.debt0" />, dazu jedes Jahr <Num of="m08.interest" /> Zins.
+
+### Erwarteter Verlust
+
+Nicht jeder Kredit wird zurückbezahlt. Der erwartete Verlust (Expected Loss, EL) pro Jahr ist die Ausfallwahrscheinlichkeit (PD, Probability of Default) mal den Verlust bei Ausfall (LGD, Loss Given Default). Die LGD ist der Teil, der nach dem Verwerten der Sicherheiten fehlt. Senior Secured hat dank Pfand meist eine tiefere LGD als Mezzanine.
+
+<Formula label="Kupon gleich Basiszins plus Spread. Erwarteter Verlust gleich PD mal LGD. Netto-Rendite ungefähr gleich Kupon plus Upfront Fee geteilt durch Laufzeit T minus erwarteter Verlust.">
+  <p><i>Kupon</i> = <i>Basiszins</i> + <i>Spread</i></p>
+  <p><i>EL</i> = <i>PD</i> × <i>LGD</i></p>
+  <p><i>Netto-Rendite</i> ≈ <i>Kupon</i> + <i>Fee</i> / <i>T</i> − <i>EL</i></p>
+</Formula>
+
+### Das Beispiel durchgerechnet
+
+| Posten | pro Jahr |
+| --- | --- |
+| Basiszins | <Num of="m08.base" /> |
+| + Spread | <Num of="m08.spread" /> |
+| **= Kupon** | **<Num of="m08.coupon" />** |
+| + Upfront Fee (<Num of="m08.fee" /> verteilt auf <Num of="m08.feeYears" />) | <Num of="m08.feePa" /> |
+| − Erwarteter Verlust (PD <Num of="m08.pd" /> × LGD <Num of="m08.lgd" />) | <Num of="m08.el" /> |
+| **= Netto-Rendite** | **<Num of="m08.net" />** |
+
+Der Kredit bringt also rund <Num of="m08.net" /> pro Jahr, nicht die <Num of="m08.coupon" /> des Kupons. Beachte: Der erwartete Verlust ist ein Durchschnitt über viele Jahre. In einem guten Jahr fällt kaum ein Kredit aus, in einer Rezession viele auf einmal.
+
+<Derivation title="Herleitung: Warum PD × LGD und warum Fee / T?">
+  Stell dir <Num of="m08.loans" /> gleiche Kredite vor, wie im Gitter des Labors. Bei einer PD von <Num of="m08.pd" /> fallen
+  im Schnitt <Num of="m08.defaults" /> davon pro Jahr aus. Bei jedem gehen <Num of="m08.lgd" />
+  verloren, <Num of="m08.recovery" /> holt der Kreditgeber über die Sicherheiten zurück. Verloren
+  sind also <Num of="m08.lostLoans" /> von <Num of="m08.loans" /> Krediten. Das sind
+  <Num of="m08.el" /> des Portfolios pro Jahr. Bei der Beispielfirma entspricht das <Num of="m08.elAmount" /> im Jahr.
+
+  Die Formel verteilt die Fee gleichmässig auf <Num of="m08.feeYears" />. Das ist eine
+  Vereinfachung: ohne Zinseszins und ohne vorzeitige Rückzahlung. Zahlt die Firma früher zurück,
+  verdient der Kreditgeber dieselbe Fee in kürzerer Zeit. Seine Rendite pro Jahr steigt.
+</Derivation>
+
+Im <Link to="/labore/kapitalstruktur/">Labor</Link> kannst du alle Werte verstellen. Verdopple die Ausfallwahrscheinlichkeit: Der erwartete Verlust verdoppelt sich, die Netto-Rendite sinkt um denselben Betrag. Setz dann die LGD hoch, wie bei einem Kredit ohne Pfand. Du siehst, warum Mezzanine einen deutlich höheren Kupon verlangen muss.
+
+<Takeaway>
+  Netto-Rendite ≈ Basiszins + Spread + Fee pro Jahr − PD × LGD. Ein hoher Kupon ist nur dann eine
+  hohe Rendite, wenn die Verluste klein bleiben.
+</Takeaway>

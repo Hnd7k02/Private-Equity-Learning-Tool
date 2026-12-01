@@ -1,0 +1,46 @@
+import KapitalstrukturLab from '@/components/figures/labs/kapitalstruktur.astro';
+
+Eine Firma finanziert sich aus mehreren Schichten. Wer zuerst bezahlt wird, verliert zuletzt. Diese Rangfolge entscheidet, wie viel Zins ein Kreditgeber verlangt und wie viel er im Ernstfall zurückbekommt.
+
+### Der Stack von oben nach unten
+
+Stell dir den Unternehmenswert als Turm vor. Oben liegt, was zuletzt bezahlt wird, unten das Fundament, das zuerst bezahlt wird:
+
+| Schicht | Rang und Sicherheit | Ertrag |
+| --- | --- | --- |
+| **Equity** | Restanspruch: bekommt, was übrig bleibt | alles über den Ansprüchen der anderen |
+| **Preferred Equity** | Eigenkapital mit Vorrang vor dem übrigen Eigenkapital | Vorzugsdividende, oft aufgezinst |
+| **Mezzanine** | nachrangig, meist ohne Pfand | hoher Zins, oft zum Teil als PIK, manchmal mit Optionen auf Eigenkapital |
+| **Second Lien** | zweitrangiges Pfand auf dieselben Werte wie Senior | höherer Spread |
+| **Senior Secured** | wird zuerst bezahlt, erstrangiges Pfand auf die Vermögenswerte | variabler Zins, tiefster Spread |
+| **Unitranche** (Variante) | ein einziger Kredit statt Senior und Nachrang, erstrangig besichert | variabler Mischzins |
+
+Bezahlt wird von unten nach oben, verloren von oben nach unten. Fällt der Wert der Firma, trifft der Verlust zuerst das Equity. Erst wenn das Equity weg ist, verliert die nächste Schicht. Die Unitranche ist ein Sonderfall: Ein Direct Lender ersetzt Senior und Nachrang durch einen einzigen Kredit. Die Firma hat einen Vertrag und einen Ansprechpartner, der Kreditgeber erhält einen Mischzins.
+
+### Die Rangfolge im Labor
+
+Im Labor besteht der Unternehmenswert aus <Num of="m08.senior" /> Senior, <Num of="m08.mezz" /> Mezzanine und <Num of="m08.equity" /> Equity. Wähle nacheinander die drei Szenarien und beobachte, wie sich der Verlust von oben in den Stack frisst.
+
+<KapitalstrukturLab />
+
+| Rückgang des Unternehmenswerts | Verlust Equity | Verlust Mezzanine | Verlust Senior |
+| --- | --- | --- | --- |
+| <Num of="m08.dropLight" /> | <Num of="m08.lossLightEq" /> | <Num of="m08.lossLightMz" /> | <Num of="m08.lossLightSn" /> |
+| <Num of="m08.dropSevere" /> | <Num of="m08.lossSevereEq" /> | <Num of="m08.lossSevereMz" /> | <Num of="m08.lossSevereSn" /> |
+| <Num of="m08.dropTotal" /> | <Num of="m08.lossTotalEq" /> | <Num of="m08.lossTotalMz" /> | <Num of="m08.lossTotalSn" /> |
+
+Bei einem Rückgang um <Num of="m08.dropLight" /> verliert nur das Equity, und zwar <Num of="m08.lossLightEq" /> seines Werts. Bei <Num of="m08.dropSevere" /> ist das Equity weg, die Mezzanine verliert <Num of="m08.lossSevereMz" />. Senior bleibt unversehrt, solange der Rückgang kleiner ist als der Puffer aus Equity und Mezzanine von <Num of="m08.cushion" />. Bei <Num of="m08.dropTotal" /> ist auch dieser Puffer aufgebraucht: Senior verliert <Num of="m08.lossTotalSn" />.
+
+Schalte zum Schluss auf Unitranche. Senior und Mezzanine verschmelzen zu einem Kredit. Sein Mischkupon von <Num of="m08.uniCoupon" /> liegt zwischen Senior mit <Num of="m08.coupon" /> und Mezzanine mit <Num of="m08.mezzCoupon" /> (Beispielwerte des Labors).
+
+<Callout variant="warn" title="Denkfehler">
+  «Senior heisst sicher.» Nein: Senior heisst nur, zuletzt an der Reihe zu sein. Fällt der Wert
+  stärker als der Puffer darunter, verliert auch Senior. Und der Puffer kann schmelzen: Nimmt die
+  Firma mehr Schulden auf oder fallen die Bewertungen, wird das Polster dünner, lange bevor ein
+  Zins ausfällt.
+</Callout>
+
+<Takeaway>
+  Die Rangfolge bestimmt die Verluste: Equity verliert zuerst, Senior zuletzt. Wie sicher ein
+  Senior-Kredit ist, hängt am Puffer darunter, nicht am Namen.
+</Takeaway>
