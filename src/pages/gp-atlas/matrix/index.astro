@@ -26,8 +26,7 @@ const t = translator(dict, lang);
       title={t('matrix.h1')}
       lead={t('matrix.lead', { n: GPS.length })}
     />
-    <EstimateNote lang={lang} class="at-note--top" compact />
+    <EstimateNote lang={lang} class="at-note--top" />
     <AtlasMatrix client:load lang={lang} />
-    <EstimateNote lang={lang} />
   </div>
 </BaseLayout>

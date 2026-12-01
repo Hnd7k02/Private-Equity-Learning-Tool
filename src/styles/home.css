@@ -429,6 +429,7 @@
 .lab-tile {
   display: grid;
   gap: 10px;
+  align-content: start;
   height: 100%;
   padding: 16px;
   border-radius: 18px;
@@ -555,7 +556,7 @@
     font-size: 14px;
   }
   .lab-tiles:not(.lab-tiles-lg) .lab-tile-tag {
-    font-size: 10px;
+    font-size: 10.5px;
   }
   .lp-percent {
     font-size: 32px;

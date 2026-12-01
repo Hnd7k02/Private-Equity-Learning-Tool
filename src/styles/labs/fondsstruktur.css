@@ -219,7 +219,7 @@
 }
 [data-lab='fondsstruktur'] .sf-static-label {
   font-family: var(--ff-font-mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   fill: var(--dp-night-faint);
@@ -373,7 +373,7 @@
   font-size: 13px;
 }
 [data-lab='fondsstruktur'] [data-mode='narrow'] .sf-node-sub {
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.04em;
 }
 [data-lab='fondsstruktur'] [data-mode='narrow'] .sf-node.n-manco .sf-glyph {

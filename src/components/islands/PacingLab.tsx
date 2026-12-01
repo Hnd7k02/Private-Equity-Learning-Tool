@@ -91,7 +91,7 @@ function PacingChart({ s, plan, ghost, width }: ChartProps): JSX.Element {
   const W = Math.max(280, Math.round(width));
   const narrow = W < 560;
   const left = narrow ? 36 : 46;
-  const right = W - (narrow ? 8 : 78);
+  const right = W - (narrow ? 8 : 86);
   const top1 = 24;
   const base1 = top1 + (narrow ? 176 : 236);
   const top2 = base1 + 44;

@@ -413,6 +413,74 @@
   }
 }
 
+/*
+ * Before an island hydrates, Astro keeps the `ssr` attribute on it and the chart is the server
+ * render at a desktop fallback width. On a phone that is the desktop geometry scaled to a third or
+ * half (text of 4–6 px, a different layout) and the chart jumps when the island measures its
+ * width. Below 760 px the chart waits invisibly in a box of about its phone height instead.
+ */
+@media (max-width: 760px) {
+  astro-island[ssr]
+    :is(
+      .zr-chart-inner,
+      .sf-chartwrap,
+      .jc-svg-wrap,
+      .lbo-bridge,
+      .wf-cascade,
+      .wf-timeline,
+      .kz-chart,
+      .rr-wrap,
+      .cs-chart,
+      .cs-bridge,
+      .eg-chart-wrap,
+      .pc-chart-wrap,
+      .lk-tm-box
+    ) {
+    visibility: hidden;
+    overflow: hidden;
+    height: var(--ssr-h, 320px);
+  }
+  astro-island[ssr] .sf-chartwrap {
+    --ssr-h: 808px;
+  }
+  astro-island[ssr] .jc-svg-wrap {
+    --ssr-h: 298px;
+  }
+  astro-island[ssr] .lbo-bridge {
+    --ssr-h: 290px;
+  }
+  astro-island[ssr] .wf-cascade {
+    --ssr-h: 414px;
+  }
+  astro-island[ssr] .wf-timeline {
+    --ssr-h: 306px;
+  }
+  astro-island[ssr] .kz-chart {
+    --ssr-h: 335px;
+  }
+  astro-island[ssr] .rr-wrap {
+    --ssr-h: 648px;
+  }
+  astro-island[ssr] .cs-chart {
+    --ssr-h: 400px;
+  }
+  astro-island[ssr] .cs-bridge {
+    --ssr-h: 214px;
+  }
+  astro-island[ssr] .eg-chart-wrap {
+    --ssr-h: 560px;
+  }
+  astro-island[ssr] .eg-chart-wrap:has(> .eg-cap) {
+    --ssr-h: 450px;
+  }
+  astro-island[ssr] .pc-chart-wrap {
+    --ssr-h: 499px;
+  }
+  astro-island[ssr] .lk-tm-box {
+    --ssr-h: 340px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lab-chip {
     transition: none;

@@ -166,7 +166,7 @@
 }
 [data-lab='risiko-rendite'] .rr-fam {
   font-family: var(--ff-font-mono);
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;

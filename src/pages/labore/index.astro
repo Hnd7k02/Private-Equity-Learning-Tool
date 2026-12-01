@@ -71,6 +71,8 @@ const tc = translator(common, 'de');
     gap: 10px;
     padding: 20px;
     align-content: start;
+    /* mini, title, tag, lead, actions: the actions sit on the card's bottom edge in every row */
+    grid-template-rows: auto auto auto 1fr auto;
   }
   .lab-tile-lg:hover {
     transform: none;

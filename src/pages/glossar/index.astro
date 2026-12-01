@@ -92,13 +92,13 @@ const cats = GLOSSARY_CATEGORIES.filter((c) => GLOSSARY.some((e) => e.cat === c)
                 {e.see && e.see.length > 0 && (
                   <dd class="gl-see">
                     <strong>{t('gl.see')}:</strong>{' '}
+                    {/* an array, not a multi-line fragment: no template whitespace before a comma */}
                     {e.see
                       .filter((id) => byId.has(id))
-                      .map((id) => (
-                        <span class="gl-see-item">
-                          <a href={`#${termAnchor(id)}`}>{byId.get(id)!.term}</a>
-                        </span>
-                      ))}
+                      .flatMap((id, i) => [
+                        i > 0 ? ', ' : '',
+                        <a href={`#${termAnchor(id)}`}>{byId.get(id)!.term}</a>,
+                      ])}
                   </dd>
                 )}
               </div>
@@ -236,15 +236,6 @@ const cats = GLOSSARY_CATEGORIES.filter((c) => GLOSSARY.some((e) => e.cat === c)
   }
   .gl-entry .gl-ex {
     color: var(--ff-ink-2);
-  }
-  /* a flex row drops the template whitespace, so the comma sits right after its term */
-  .gl-entry .gl-see {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: 0.3em;
-  }
-  .gl-see-item:not(:last-child)::after {
-    content: ',';
   }
   .gl-empty {
     padding: 16px;

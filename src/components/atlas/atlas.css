@@ -73,12 +73,26 @@
 @media (max-width: 640px) {
   .at-nav {
     width: 100%;
+    gap: 2px;
   }
   .at-nav-pill {
     flex: 1 1 auto;
     justify-content: center;
-    padding: 0 12px;
+    padding: 0 7px;
     font-size: 13px;
+  }
+}
+/* Below 380 px the five views no longer fit in one row: three over two instead of four over one */
+@media (max-width: 380px) {
+  .at-nav {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .at-nav-pill {
+    grid-column: span 2;
+  }
+  .at-nav-pill:nth-child(n + 4) {
+    grid-column: span 3;
   }
 }
 

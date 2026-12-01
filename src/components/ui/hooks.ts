@@ -23,7 +23,9 @@ export function usePrefersReducedMotion(): boolean {
 /** Width of an element in CSS pixels (ResizeObserver). `fallback` is used before mount (SSR). */
 export function useElementWidth<T extends Element>(ref: RefObject<T>, fallback = 1000): number {
   const [w, setW] = useState(fallback);
-  useEffect(() => {
+  // A layout effect: the measured width replaces the SSR fallback before the first paint after
+  // hydration, so a phone never shows a frame of the desktop geometry scaled down.
+  useLayoutEffect(() => {
     const el = ref.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
     // The new width is applied in the next frame (see RiskometerChart useBoxSize).

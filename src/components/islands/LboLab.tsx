@@ -86,7 +86,7 @@ function BridgeChart(p: { b: Bridge; animKey: string; rm: boolean; label: string
   const g = bridgeGeometry(p.b, width, tickLabel);
   const f = arrayToFrame(useSpringArray(geometryToArray(g), p.animKey, p.rm));
   const right = g.width - 6;
-  const catFont = g.narrow ? 10.5 : 11;
+  const catFont = 11;
   return (
     <div ref={ref} class="lbo-bridge">
       <svg

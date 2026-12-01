@@ -581,10 +581,10 @@ function PmeView(p: {
             </g>
           );
         })}
-        <text class="kz-zone is-under" x={cx - R} y={cy + 26} text-anchor="middle">
+        <text class="kz-zone is-under" x={cx - R + 4} y={cy + 26} text-anchor="middle">
           {t('kz.gauge.under')}
         </text>
-        <text class="kz-zone is-over" x={cx + R} y={cy + 26} text-anchor="middle">
+        <text class="kz-zone is-over" x={cx + R - 4} y={cy + 26} text-anchor="middle">
           {t('kz.gauge.over')}
         </text>
         <g transform={`rotate(${shown.toFixed(2)} ${cx} ${cy})`}>
@@ -592,7 +592,7 @@ function PmeView(p: {
         </g>
         <circle class={`kz-gauge-mark ${over ? 'is-over' : 'is-under'}`} cx={mx} cy={my} r={7} />
         <circle class="kz-hub" cx={cx} cy={cy} r={8} />
-        <text class="kz-gauge-cap" x={cx} y={cy + 36} text-anchor="middle">
+        <text class="kz-gauge-cap" x={cx} y={cy + 33} text-anchor="middle">
           {t('kz.gauge.label')}
         </text>
         <text class="kz-gauge-value" x={cx} y={cy + 68} text-anchor="middle">
