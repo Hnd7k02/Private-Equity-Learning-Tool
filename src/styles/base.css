@@ -323,8 +323,8 @@ p {
   ) {
   max-width: var(--ff-measure);
 }
-.prose p,
-.prose li {
+.prose p:not(:where(astro-island, .not-prose) *),
+.prose li:not(:where(astro-island, .not-prose) *) {
   font-size: var(--ff-article);
   line-height: 1.7;
   color: var(--ff-body);
@@ -332,13 +332,13 @@ p {
 .prose > p + p {
   margin-top: -16px;
 }
-.prose h2 {
+.prose h2:not(:where(astro-island, .not-prose) *) {
   font-size: 32px;
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.12;
 }
-.prose h3 {
+.prose h3:not(:where(astro-island, .not-prose) *) {
   font-size: var(--ff-h3);
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -348,43 +348,42 @@ p {
 .prose > h2 + p {
   margin-top: -16px;
 }
-.prose ul,
-.prose ol {
+.prose ul:not(:where(astro-island, .not-prose) *),
+.prose ol:not(:where(astro-island, .not-prose) *) {
   margin: 0;
   padding-left: 1.3em;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
-.prose li::marker {
+.prose li:not(:where(astro-island, .not-prose) *)::marker {
   color: var(--fam, var(--ff-muted));
   font-weight: 700;
 }
-.prose strong {
+.prose strong:not(:where(astro-island, .not-prose) *) {
   font-weight: 800;
   color: var(--ff-ink);
 }
-.prose a {
+.prose a:not(:where(astro-island, .not-prose) *) {
   color: var(--ff-linear-text);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
-.prose i,
-.prose em {
+.prose i:not(:where(astro-island, .not-prose) *),
+.prose em:not(:where(astro-island, .not-prose) *) {
   /* italic variables (S, K, H …) otherwise look glued to the next word */
   padding-right: 0.06em;
 }
-.prose code {
+.prose code:not(:where(astro-island, .not-prose) *) {
   font-family: var(--ff-font-mono);
   font-size: 0.9em;
   padding: 1px 6px;
   border-radius: 6px;
   background: var(--ff-chip);
 }
-
 /* tables in prose */
-.prose table {
+.prose table:not(:where(astro-island, .not-prose) *) {
   width: 100%;
   border-collapse: collapse;
   font-size: 15px;
@@ -395,14 +394,14 @@ p {
   display: block;
   overflow-x: auto;
 }
-.prose th,
-.prose td {
+.prose th:not(:where(astro-island, .not-prose) *),
+.prose td:not(:where(astro-island, .not-prose) *) {
   padding: 10px 14px;
   text-align: left;
   border-top: 1px solid var(--ff-row);
   vertical-align: top;
 }
-.prose thead th {
+.prose thead th:not(:where(astro-island, .not-prose) *) {
   border-top: 0;
   background: var(--ff-surface-2);
   font-size: 13px;
