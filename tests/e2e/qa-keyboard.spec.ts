@@ -197,8 +197,8 @@ test.describe('keyboard only', () => {
     await expect(dot).toBeFocused();
   });
 
-  test('learning path stations move with arrows, Home and End', async ({ page }, info) => {
-    test.skip(info.project.name.includes('390'), 'curve only from 900 px');
+  test('learning path stations move with arrows, Home and End', async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) < 900, 'curve only from 900 px');
     await page.goto('');
     await hydrated(page, '[data-path]');
     const st = (n: number) => page.locator(`[data-station="${n}"]`);
