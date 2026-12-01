@@ -123,7 +123,7 @@ export const LABS: LabDef[] = [
     module: '09-secondaries-evergreen',
     section: '3',
     family: 'strategien',
-    title: { de: 'Gate-Simulator' },
+    title: { de: 'Gate-Simulator und Secondary-Rechner' },
     tag: { de: 'Gates und Secondaries' },
     lead: {
       de: 'Rücknahmeanträge, Gate und Warteschlange über mehrere Quartale; dazu der Secondary-Rechner.',

@@ -1,0 +1,37 @@
+import FondsstrukturLab from '@/components/figures/labs/fondsstruktur.astro';
+
+Was der GP darf und was er bekommt, steht in einem einzigen Vertrag: dem Limited Partnership Agreement (LPA), kurz Fondsvertrag. Er gilt für die ganze Laufzeit, also oft länger als ein Jahrzehnt. Nachverhandeln ist danach kaum möglich. Darum lohnt es sich, die wichtigsten Klauseln vor der Zusage zu kennen.
+
+### Die Geldflüsse im Schema
+
+Klick dich im Struktur-Schema mit «Weiter» durch die sieben Geldflüsse, von der Zusage bis zum Carry. Achte auf die Pfeildicke: Sie folgt dem Betrag im Beispielfonds. Tippe danach auf die Knoten, um die Rollen zu sehen. Unter dem Schema liegen die Klauseln als Karten zum Aufklappen.
+
+<FondsstrukturLab />
+
+Du solltest sehen: Die Zusage ist nur gestrichelt, denn sie ist ein Versprechen und noch kein Geld. Der Exit ist der dickste Pfeil. Fee und Carry sind dünn. Die Fee fliesst aber jedes Jahr, egal wie gut der Fonds läuft.
+
+### Wirtschaftliche Klauseln: wer was bekommt
+
+| Klausel | Was sie regelt | Beispielfonds |
+| --- | --- | --- |
+| Laufzeit | bis wann alle Firmen verkauft sein müssen | <Num of="ex.lifeBase" /> plus <Num of="ex.extension" /> Verlängerung |
+| Investitionsperiode | wie lange der GP neue Firmen kaufen darf | <Num of="ex.investPeriod" /> |
+| Management Fee | jährliche Gebühr für Team und Verwaltung | <Num of="ex.feeIp" /> der Zusage, danach <Num of="ex.feePost" /> des NAV |
+| Hurdle | Mindestrendite der LPs, bevor der GP Carry bekommt | <Num of="ex.hurdle" /> pro Jahr |
+| Carried Interest | Gewinnanteil des GP | <Num of="ex.carry" />, Catch-up <Num of="ex.catchUp" /> |
+| GP Commitment | eigenes Geld des GP im Fonds | meist ein kleiner Teil der Fondsgrösse |
+
+Die Fee wechselt nach der Investitionsperiode die Basis. In den ersten Jahren baut der GP das Portfolio auf, danach verkauft er. Eine Fee auf die volle Zusage würde ihn dann für Kapital bezahlen, das längst zurückgeflossen ist. Das GP Commitment setzt den GP ins selbe Boot: Verluste treffen auch sein eigenes Geld. Wie Hurdle, Catch-up und Carry zusammenspielen, rechnest du in <Link to="/module/05-waterfall/2/">Modul 05</Link> durch.
+
+### Schutzklauseln: wenn etwas schiefgeht
+
+- **Key Person:** Der Vertrag nennt die Schlüsselpersonen des Teams. Fallen zu viele weg, stoppt die Investitionsperiode automatisch. Weiter geht es erst, wenn die LPs zustimmen.
+- **No-Fault Divorce:** Eine qualifizierte Mehrheit der LPs kann den GP absetzen oder die Investitionsperiode beenden, auch ohne Fehlverhalten. Das ist die Notbremse, wenn das Vertrauen fehlt. Bei nachgewiesenem Fehlverhalten (For Cause) liegt die Schwelle meist tiefer.
+- **Side Letter:** Grosse LPs handeln Zusatzvereinbarungen aus, etwa tiefere Gebühren, mehr Information oder Rechte auf Co-Investments.
+- **MFN (Most Favoured Nation):** Die Meistbegünstigungsklausel gibt anderen LPs das Recht, dieselben Bedingungen zu wählen. Meist ist sie nach Grösse der Zusage abgestuft.
+
+<Takeaway>
+  Der Fondsvertrag legt Geldflüsse und Rechte für die ganze Laufzeit fest. Wirtschaftliche
+  Klauseln regeln, wer was bekommt; Schutzklauseln regeln, was passiert, wenn Team oder Vertrauen
+  wegfallen.
+</Takeaway>
