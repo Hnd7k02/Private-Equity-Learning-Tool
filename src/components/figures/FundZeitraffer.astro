@@ -1,11 +1,25 @@
 ---
-/** Fund-Zeitraffer (§8.1): light card on the home page and in module 03, section 1. Placeholder. */
+/**
+ * Fund-Zeitraffer (§8.1): light card on the home page and in module 03, section 1.
+ * The island draws twelve years of the example fund; `compact` is the variant inside module text.
+ */
+import FundZeitrafferIsland from '@/components/islands/FundZeitraffer';
+import '@/styles/labs/zeitraffer.css';
+
 export interface Props {
   /** Compact variant inside a module section. */
   compact?: boolean;
 }
+
+const { compact = false } = Astro.props;
 ---
 
-<div class="card-hero" style="padding:24px" data-figure="zeitraffer">
-  <p>Fund-Zeitraffer</p>
+<div class:list={['zr-figure', { 'is-compact': compact }]} data-figure="zeitraffer">
+  <FundZeitrafferIsland client:visible compact={compact} />
 </div>
+
+<style>
+  .zr-figure {
+    min-width: 0;
+  }
+</style>

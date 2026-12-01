@@ -5,11 +5,8 @@
  * src/content/quiz/{slug}.ts.
  */
 import { getCollection, render } from 'astro:content';
-// CSS that islands import is not propagated when the island sits inside content-collection
-// MDX, so module pages load the styles of every lab, figure and atlas block themselves
-// (tests/unit/lab-css.test.ts checks that every file in src/styles/labs is listed here).
-import '@/styles/labs/kapitalstruktur.css';
-import '@/styles/labs/kennzahlen.css';
+// Island CSS is not propagated from MDX: every figure wrapper (.astro) imports the CSS of its
+// island itself (tests/unit/lab-css.test.ts). The atlas blocks used in MDX share this file.
 import '@/components/atlas/atlas-base.css';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ModuleHeader from '@/components/module/ModuleHeader.astro';

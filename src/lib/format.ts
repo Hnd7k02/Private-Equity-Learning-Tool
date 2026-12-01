@@ -52,7 +52,19 @@ export function fmtPp(fraction: number, digits = 1, sign = true, lang: Lang = 'd
   return lang === 'de' ? `${n}${NBSP}Pp.` : `${n}pp`;
 }
 
-/** Money: fmtMoney(1_000_000) → "USD 1’000’000". */
+/**
+ * Currency before the number; a minus (or an explicit plus) goes before the currency, as in
+ * «−USD 796’324» (docs/MASTER_PROMPT.md §6).
+ */
+function withCcy(x: number, body: string, ccy: string, sign: boolean): string {
+  const negative = body.startsWith(MINUS);
+  const plus = body.startsWith('+');
+  const abs = negative || plus ? body.slice(1) : body;
+  const prefix = negative ? MINUS : plus && sign ? '+' : '';
+  return `${prefix}${ccy}${NBSP}${abs}`;
+}
+
+/** Money: fmtMoney(1_000_000) → "USD 1’000’000"; fmtMoney(−796_324) → "−USD 796’324". */
 export function fmtMoney(
   x: number,
   ccy = 'USD',
@@ -60,7 +72,7 @@ export function fmtMoney(
   sign = false,
   lang: Lang = 'de',
 ): string {
-  return `${ccy}${NBSP}${fmtNumber(x, lang, { digits, sign })}`;
+  return withCcy(x, fmtNumber(x, lang, { digits, sign }), ccy, sign);
 }
 
 /** Millions: fmtMio(2_400_000) → "USD 2.4 Mio." */
@@ -72,7 +84,7 @@ export function fmtMio(
   lang: Lang = 'de',
 ): string {
   const n = fmtNumber(x / 1e6, lang, { digits, sign });
-  return lang === 'de' ? `${ccy}${NBSP}${n}${NBSP}Mio.` : `${ccy}${NBSP}${n}m`;
+  return withCcy(x, lang === 'de' ? `${n}${NBSP}Mio.` : `${n}m`, ccy, sign);
 }
 
 /** Billions: fmtMrd(1_346e9) → "USD 1’346 Mrd." */
@@ -84,7 +96,7 @@ export function fmtMrd(
   lang: Lang = 'de',
 ): string {
   const n = fmtNumber(x / 1e9, lang, { digits, sign });
-  return lang === 'de' ? `${ccy}${NBSP}${n}${NBSP}Mrd.` : `${ccy}${NBSP}${n}bn`;
+  return withCcy(x, lang === 'de' ? `${n}${NBSP}Mrd.` : `${n}bn`, ccy, sign);
 }
 
 /** Billions given in billions: fmtBn(1346) → "USD 1’346 Mrd." (AuM data is stored in USD bn). */

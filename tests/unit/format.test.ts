@@ -64,6 +64,10 @@ describe('format de-CH', () => {
     expect(fmtMoneyAuto(1.5e9)).toBe(`USD${NBSP}1.5${NBSP}Mrd.`);
     expect(fmtMoneyAuto(150e9)).toBe(`USD${NBSP}150${NBSP}Mrd.`);
     expect(fmtK(796_324)).toBe('796k');
+    expect(fmtMoney(-796_324)).toBe(`${MINUS}USD${NBSP}796’324`);
+    expect(fmtMoney(40, 'USD', 0, true)).toBe(`+USD${NBSP}40`);
+    expect(fmtMio(-58_770_000, 'USD', 1, true)).toBe(`${MINUS}USD${NBSP}58.8${NBSP}Mio.`);
+    expect(fmtMrd(-2e9)).toBe(`${MINUS}USD${NBSP}2${NBSP}Mrd.`);
   });
   it('formats multiples and years', () => {
     expect(fmtMultiple(1.674)).toBe('1.67×');

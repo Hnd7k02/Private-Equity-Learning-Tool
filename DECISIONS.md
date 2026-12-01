@@ -93,3 +93,27 @@ Format: `D-xx · Datum · Herkunft`, dann Frage, Entscheid, Grund. Herkunft: «A
 ## D-23 · 01.12.2026 · Claude
 
 **Frage:** Wie wird der Rechenkern dort ausgelegt, wo die Python-Referenz schweigt? **Entscheid:** `src/lib/pm` bildet `pm_reference.py` 1:1 nach (Referenztests mit den Toleranzen aus `REFERENCE_VALUES.md`, Backtest mit 250 Zufallssätzen je Modell, Abweichung höchstens 4e-9 USD). Ergänzungen und Schutzfälle: (1) DPI/RVPI/TVPI und Brutto-MOIC sind 0, wenn nichts eingezahlt ist; `gate()` ohne Anträge hat Quote 1; leere Tranchen verlieren 0; `rc` kürzer als die Laufzeit wirft einen Fehler. (2) `americanVsEuropean` nimmt Austrittsjahre und Catch-up als Parameter, Standard wie Python. (3) Subscription Line in geschlossener Form `(M/(1+c)^d)^(1/(T−d)) − 1`, damit auch Verzögerungen in Monaten gehen; für d = 1 identisch mit der Bisektion. (4) Gate-Simulator über mehrere Quartale: Vermögen wächst zuerst, neue Anträge = Quote × NAV, Warteschlange in absoluten Beträgen, Auszahlung = min(beantragt, Gate × NAV), zuerst aus der Liquiditätsreserve, die nicht wieder aufgefüllt wird; mit einem Quartal ohne Reserve gleich `gate()`. (5) Pacing-Planer mit selbstfinanzierendem Portfolio: übriges Portfolio wächst, zahlt Abrufe und erhält Ausschüttungen; Quote = NAV / (übriges + NAV); der Börsenschock trifft nur das übrige Portfolio. Der Löser sucht die jährliche Zusage, deren **höchste** Quote über den Horizont die Zielquote trifft (Bisektion). (6) Denominator-Effekt `s / (s + (1−s)(1−d))`. (7) Netto-Rendite im Credit-Rechner als einfache Näherung Kupon + Upfront Fee / Laufzeit − PD × LGD. (8) Direct Alpha = ln(1 + IRR) der mit dem Index aufgezinsten Cashflows (Gredil, Griffiths, Stucke 2014). **Grund:** Die Labore brauchen diese Funktionen; jede Annahme ist dokumentiert und getestet, die Methodik-Seite erklärt sie.
+
+## D-24 · 01.12.2026 · Claude
+
+**Frage:** Gelten Modellnamen nach Personen als Personennamen? **Entscheid:** Fachbegriffe, die nach ihren Urhebern benannt sind (Takahashi-Alexander-Modell, Kaplan-Schoar-PME), bleiben als Fachbegriffe erlaubt, wie «Black-Scholes». Im UI heisst das Fondsmodell bevorzugt «Yale-Modell». Vornamen und Autorenlisten stehen nirgends, auch nicht in den Quellen (dort Titel, Zeitschrift, Jahr, DOI). **Grund:** §2 verbietet Personennamen; Eponyme sind Fachsprache und im Auftrag selbst so verwendet.
+
+## D-25 · 01.12.2026 · Claude
+
+**Frage:** Wie werden negative Beträge geschrieben? **Entscheid:** Minus vor der Währung: «−USD 796’324», «−USD 58.8 Mio.» (in `fmtMoney`, `fmtMio`, `fmtMrd`), Plus ebenso «+USD 40 Mio.». **Grund:** So steht es im Auftrag (§6) und in der Designreferenz; einheitlich über `src/lib/format.ts`.
+
+## D-26 · 01.12.2026 · Claude
+
+**Frage:** Wie wird Inselstil auf Modulseiten geladen? **Entscheid:** CSS, das eine Preact-Insel importiert, wird nicht mitgeladen, wenn die Insel in MDX einer Content Collection steckt. Darum importiert jeder Figure-Wrapper (`src/components/figures/**/*.astro`) das CSS seiner Insel selbst; `tests/unit/lab-css.test.ts` prüft das. **Grund:** Verifiziert im Build; Wrapper-Imports werden korrekt propagiert.
+
+## D-27 · 01.12.2026 · Claude
+
+**Frage:** Annahmen im J-Kurven-Labor und Fund-Zeitraffer? **Entscheid:** (1) Abruftempo mit zwei Reglern: Rate im Jahr 1 und ab Jahr 3; Jahr 2 ruft denselben Betrag ab wie Jahr 1 (r₂ = r₁/(1−r₁)), im Basisfall exakt 1/3. (2) Der Gebührenregler skaliert die Gebühr nach der Investitionsperiode im Verhältnis 2.0 : 1.5 mit. (3) Die Brutto-zu-Netto-Brücke geht exakt auf; der Rest heisst «Gebührengeld ohne Rendite» (aus Abrufen bezahlte Gebühren werden nie investiert). (4) Der Zeitraffer startet bei Jahr 7 wie im Entwurf, «Abspielen» beginnt bei Jahr 0; Phasengrenzen kommen aus Tiefpunkt und Break-even des Kerns. **Grund:** Lernwert und exakte Referenzwerte im Basisfall; Details in `src/lib/labs/jcurve.ts` und `zeitraffer.ts`.
+
+## D-28 · 01.12.2026 · Claude
+
+**Frage:** Beispielwerte im Kapitalstruktur-Stack und im Kennzahlen-Labor? **Entscheid:** Mezzanine-Kupon = Senior-Kupon + 4 Pp. (`MEZZ_PREMIUM`, Beispielwert), Unitranche als grössengewichteter Mischkupon; PME-Tacho mit Skala 0.3–1.7 und 1.0 oben. **Grund:** Lehrbuchnahe Grössenordnung ohne Marktdaten-Anspruch; im UI als Beispielwerte gekennzeichnet.
+
+## D-29 · 01.12.2026 · Claude
+
+**Frage:** Glossar-Umfang und Seed-Regex? **Entscheid:** 128 Begriffe (28 aus dem Seed, 100 neu) in neun Kategorien. Wortlaut der Seed-Einträge unverändert (Test vergleicht mit `docs/input/glossary-seed.json`); bei neun Seed-Einträgen nur die Verlinkungs-Regex korrigiert, weil sie den eigenen Begriff verfehlten oder Wortteile verlinkten (z. B. «börsenkotierte»). Zusammengelegt: Maintenance/Incurrence in «Covenant», European/American in einem Eintrag, KS-PME in «PME», First/Final Close, Brownfield/Greenfield, MFN in «Side Letter». **Grund:** §11 «rund 120 Begriffe»; Seed-Regex stammte aus einer anderen Umgebung (docs/input/README.md).
