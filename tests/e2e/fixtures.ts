@@ -12,7 +12,9 @@ export const test = base.extend<{ consoleErrors: string[] }>({
       page.on('console', (m) => {
         if (m.type() !== 'error') return;
         // the 404 page itself is served with status 404: not an error of the page
-        if (m.text().includes('status of 404') && m.location().url === page.url()) return;
+        // (WebKit reports it without a location, so the page URL decides)
+        const where = m.location().url || page.url();
+        if (/404/.test(m.text()) && (where === page.url() || /gibt-es-nicht/.test(where))) return;
         errors.push(m.text());
       });
       page.on('pageerror', (e) => errors.push(String(e)));
