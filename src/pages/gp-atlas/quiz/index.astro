@@ -1,9 +1,24 @@
 ---
+/** «Wer war’s?» pattern quiz (§9, T-507). */
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import AtlasHead from '@/components/atlas/AtlasHead.astro';
+import AtlasQuiz from '@/components/islands/AtlasQuiz';
+import { atlas as dict } from '@/i18n/dict/atlas';
+import { translator } from '@/i18n/types';
+import '@/components/atlas/atlas-base.css';
+import '@/components/atlas/atlas.css';
+
+const lang = 'de';
+const t = translator(dict, lang);
 ---
 
-<BaseLayout title="GP-Atlas quiz" nav="atlas">
-  <section class="container page">
-    <h1 class="h1-module">GP-Atlas quiz</h1>
-  </section>
+<BaseLayout
+  title={`${t('gallery.title')}: ${t('quiz.title')}`}
+  description={t('quiz.desc')}
+  nav="atlas"
+>
+  <div class="container page at-page">
+    <AtlasHead lang={lang} current="quiz" title={t('quiz.title')} lead={t('quiz.lead')} />
+    <AtlasQuiz client:load lang={lang} />
+  </div>
 </BaseLayout>

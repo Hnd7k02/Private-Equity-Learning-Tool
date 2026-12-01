@@ -1,0 +1,159 @@
+---
+/**
+ * Home page teaser «GP-Atlas · Wer kann was?» (design C-Start «GP-Atlas»): three houses with
+ * ticker tile, name, AuM with «Stand» and sector DNA, plus the button «Atlas öffnen».
+ * Light card; no dark surface (the home page has its own dark band).
+ */
+import ArrowIcon from '@/components/layout/ArrowIcon.astro';
+import TickerTile from './TickerTile';
+import DnaBar from './DnaBar';
+import { GPS, getGp } from '@/data/gp';
+import { atlas as dict } from '@/i18n/dict/atlas';
+import { translator, type Lang } from '@/i18n/types';
+import { atlasPath } from '@/i18n/routes';
+import { aumText, asOfText, metricText } from '@/lib/atlas/aum';
+import './atlas-base.css';
+
+interface Props {
+  lang?: Lang;
+  /** Houses to show (default: Blackstone, KKR, Partners Group). */
+  ids?: string[];
+  /** Heading level of the card title (default 2). */
+  level?: 2 | 3;
+}
+const { lang = 'de', ids = ['blackstone', 'kkr', 'partners'], level = 2 } = Astro.props;
+const t = translator(dict, lang);
+const gps = ids.slice(0, 3).map((id) => getGp(id));
+const H = level === 3 ? 'h3' : 'h2';
+---
+
+<section class="at-teaser" aria-labelledby="at-teaser-title" data-atlas-teaser>
+  <div class="at-teaser-head">
+    <div class="at-teaser-text">
+      <H id="at-teaser-title" class="at-teaser-title">
+        {t('teaser.title')}
+      </H>
+      <p class="at-teaser-lead">{t('teaser.lead', { n: GPS.length })}</p>
+    </div>
+    <a class="btn btn-dark at-teaser-btn" href={atlasPath('', lang)}>
+      {t('teaser.open')}
+      <ArrowIcon />
+    </a>
+  </div>
+  <ul class="at-teaser-list">
+    {gps.map((g) => (
+      <li>
+        <a class="at-teaser-item" href={atlasPath(g.id, lang)}>
+          <span class="at-teaser-top">
+            <TickerTile g={g} size="md" />
+            <span class="at-teaser-aum">{aumText(g.aum, lang)}</span>
+          </span>
+          <span class="at-teaser-name">{g.name}</span>
+          <span class="at-teaser-asof">
+            {metricText(g.aum)} · {t('aum.asOf', { date: asOfText(g.aum.asOf, lang) })}
+          </span>
+          <span class="at-teaser-cue">{g.cue}</span>
+          <DnaBar g={g} lang={lang} />
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .at-teaser {
+    display: grid;
+    gap: 20px;
+  }
+  .at-teaser-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px 24px;
+  }
+  .at-teaser-text {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+  .at-teaser-title {
+    font-size: clamp(28px, 3.2vw, 38px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .at-teaser-lead {
+    font-size: 16px;
+    color: var(--ff-ink-2);
+  }
+  .at-teaser-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    gap: 14px;
+  }
+  .at-teaser-list > li {
+    display: flex;
+    min-width: 0;
+  }
+  .at-teaser-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px;
+    border-radius: var(--ff-r-card);
+    background: var(--ff-surface);
+    border: 1px solid var(--ff-line);
+    color: var(--ff-ink);
+    transition:
+      border-color 150ms ease,
+      box-shadow 200ms ease,
+      transform 200ms ease;
+  }
+  .at-teaser-item:hover {
+    color: var(--ff-ink);
+    border-color: var(--ff-line-strong);
+    box-shadow: var(--ff-shadow-hero);
+    transform: translateY(-2px);
+  }
+  .at-teaser-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .at-teaser-aum {
+    font-family: var(--ff-font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .at-teaser-name {
+    margin-top: 4px;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .at-teaser-asof {
+    font-size: 12px;
+    color: var(--ff-muted);
+  }
+  .at-teaser-cue {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ff-ink-2);
+    margin-bottom: auto;
+    padding-bottom: 8px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .at-teaser-item,
+    .at-teaser-item:hover {
+      transition: none;
+      transform: none;
+    }
+  }
+</style>

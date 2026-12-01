@@ -1,9 +1,33 @@
 ---
+/** Sector heatmap (§9 Heatmap, T-505): 11 × 6, density by level, evidence on tap, sort by sector. */
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import AtlasHead from '@/components/atlas/AtlasHead.astro';
+import EstimateNote from '@/components/atlas/EstimateNote.astro';
+import AtlasHeatmap from '@/components/islands/AtlasHeatmap';
+import { GPS } from '@/data/gp';
+import { atlas as dict } from '@/i18n/dict/atlas';
+import { translator } from '@/i18n/types';
+import '@/components/atlas/atlas-base.css';
+import '@/components/atlas/atlas.css';
+
+const lang = 'de';
+const t = translator(dict, lang);
 ---
 
-<BaseLayout title="GP-Atlas heatmap" nav="atlas">
-  <section class="container page">
-    <h1 class="h1-module">GP-Atlas heatmap</h1>
-  </section>
+<BaseLayout
+  title={`${t('gallery.title')}: ${t('heat.title')}`}
+  description={t('heat.desc')}
+  nav="atlas"
+>
+  <div class="container page at-page">
+    <AtlasHead
+      lang={lang}
+      current="heatmap"
+      title={t('heat.h1')}
+      lead={t('heat.lead', { n: GPS.length })}
+    />
+    <EstimateNote lang={lang} class="at-note--top" compact />
+    <AtlasHeatmap client:load lang={lang} />
+    <EstimateNote lang={lang} />
+  </div>
 </BaseLayout>

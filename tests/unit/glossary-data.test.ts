@@ -40,13 +40,18 @@ const linkedIds = (text: string) => links(text).map(([id]) => id);
 const sentences = (s: string) => s.split(/(?<=[.!?])\s+(?=[«\p{Lu}])/u).filter(Boolean);
 
 /** Canonical phrase of an entry: the term without brackets, or an override for «A / B» terms. */
-const CANON: Record<string, string> = { gp: 'GP', lp: 'LP', mbo: 'MBO' };
+const CANON: Record<string, string> = {
+  gp: 'GP',
+  lp: 'LP',
+  mbo: 'MBO',
+  'geld-zeitgewichtet': 'geldgewichtete Rendite',
+};
 const canon = (e: GlossaryEntry) => CANON[e.id] ?? baseTerm(e.term);
 
 describe('glossary data', () => {
-  it('has about 120 entries with unique, kebab-case ids and unique terms', () => {
+  it('has about 120 to 160 entries with unique, kebab-case ids and unique terms', () => {
     expect(GLOSSARY.length).toBeGreaterThanOrEqual(110);
-    expect(GLOSSARY.length).toBeLessThanOrEqual(140);
+    expect(GLOSSARY.length).toBeLessThanOrEqual(160);
     expect(IDS.size).toBe(GLOSSARY.length);
     for (const e of GLOSSARY) expect(e.id, e.id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
     const termsLower = new Set(GLOSSARY.map((e) => e.term.toLowerCase()));
@@ -59,7 +64,11 @@ describe('glossary data', () => {
       const e = GLOSSARY.find((g) => g.id === s.id);
       expect(e, s.id).toBeDefined();
       expect(e!.term, s.id).toBe(s.term);
-      expect(e!.def, s.id).toBe(s.def);
+      // One deliberate fix: the seed definition of `segments` said «dieses Decks», a leftover
+      // from the slide deck the seed came from; the glossary says «dieses Tools».
+      const def = s.id === 'segments' ? s.def.replace('dieses Decks', 'dieses Tools') : s.def;
+      if (s.id === 'segments') expect(s.def).toContain('dieses Decks');
+      expect(e!.def, s.id).toBe(def);
       expect(e!.ex, s.id).toBe(s.ex);
     }
   });
@@ -248,6 +257,55 @@ describe('glossary regexes', () => {
     ['Ein Closed-End-Fonds läuft aus.', 'closed-end', 'Closed-End-Fonds'],
     ['Die Kapitalstruktur im Stack.', 'kapitalstruktur', 'Kapitalstruktur'],
     ['Die Subscription Lines verschieben die Calls.', 'subscription-line', 'Subscription Lines'],
+    // terms added from the module texts (sentences taken from or close to the modules)
+    ['Die LPs haben das LP Advisory Committee (LPAC).', 'lpac', 'LP Advisory Committee'],
+    ['- LPAC: Der Beirat der LPs genehmigt.', 'lpac', 'LPAC'],
+    ['Was noch nicht abgerufen ist, heisst offene Zusage.', 'offene-zusage', 'offene Zusage'],
+    ['Zählt man alle offenen Zusagen zusammen.', 'offene-zusage', 'offenen Zusagen'],
+    ['Die Folgen eines Zahlungsausfalls (Default) sind hart.', 'lp-default', 'Zahlungsausfalls'],
+    ['Der Zahlungsausfall eines LP ist selten.', 'lp-default', 'Zahlungsausfall eines LP'],
+    ['Hier liegt der Tiefpunkt der Kurve.', 'tiefpunkt', 'Tiefpunkt'],
+    ['Fondsberichte zeigen eine Interim-IRR.', 'interim-irr', 'Interim-IRR'],
+    ['Man rechnet mit Nettoschulden: Schulden minus Bargeld.', 'nettoschulden', 'Nettoschulden'],
+    ['Kleinere Firmen derselben Branche, die Add-ons.', 'add-on', 'Add-ons'],
+    ['Professionalisieren und Zukäufe.', 'add-on', 'Zukäufe'],
+    ['Der Dual Track treibt den Preis.', 'dual-track', 'Dual Track'],
+    ['Etwa ein Sperrkonto (Escrow) für den Carry.', 'escrow', 'Sperrkonto'],
+    ['Dein eingezahltes Kapital, das Paid-in.', 'paid-in', 'eingezahltes Kapital'],
+    ['Ausschüttungen geteilt durch Paid-in.', 'paid-in', 'Paid-in'],
+    ['Die IRR ist eine geldgewichtete Rendite.', 'geld-zeitgewichtet', 'geldgewichtete Rendite'],
+    ['Die andere ist zeitgewichtet.', 'geld-zeitgewichtet', 'zeitgewichtet'],
+    ['Die Persistenz der Renditen.', 'persistenz', 'Persistenz'],
+    ['Die Branche nennt das Potenzgesetz (Power Law).', 'potenzgesetz', 'Potenzgesetz'],
+    ['Die Pre-Money-Bewertung steigt.', 'pre-post-money', 'Pre-Money-Bewertung'],
+    ['Danach ist die Firma mehr wert (Post-Money).', 'pre-post-money', 'Post-Money'],
+    ['Diesen Effekt nennt man Verwässerung.', 'verwaesserung', 'Verwässerung'],
+    [
+      'Vorzugsaktien mit Liquidation Preference.',
+      'liquidation-preference',
+      'Liquidation Preference',
+    ],
+    ['Die erlaubte Rendite (Regulated Asset Base).', 'rab', 'Regulated Asset Base'],
+    [
+      'Syndizierter Bankkredit oder Direct Lending',
+      'syndizierter-kredit',
+      'Syndizierter Bankkredit',
+    ],
+    ['Die Firma übernehmen (Loan-to-Own).', 'loan-to-own', 'Loan-to-Own'],
+    ['Verkaufen oder mitgehen (Roll-over).', 'roll-over', 'Roll-over'],
+    ['Ein Lead Investor verhandelt den Preis.', 'lead-investor', 'Lead Investor'],
+    ['Kein leeres Versprechen (Blind Pool).', 'blind-pool', 'Blind Pool'],
+    ['Nicht kotierter REIT', 'reit', 'Nicht kotierter REIT'],
+    ['Tender-Offer-Fonds', 'tender-offer-fund', 'Tender-Offer-Fonds'],
+    ['Das ist dein Illiquiditätsbudget.', 'illiquiditaetsbudget', 'Illiquiditätsbudget'],
+    ['Ein separates Team prüft Operations.', 'operational-due-diligence', 'Operations'],
+    ['Eine Red Flag in der Prüfung.', 'red-flag', 'Red Flag'],
+    ['DPI (Distributions to Paid-in)', 'dpi', 'DPI'],
+    ['In USD meist SOFR, in CHF SARON.', 'basiszins', 'SOFR'],
+    ['Der Verlust bei Ausfall (LGD).', 'lgd', 'Verlust bei Ausfall'],
+    ['Jeder Abruf kommt als Capital Call Notice.', 'capital-call', 'Abruf'],
+    ['Er kommt als Capital Call Notice.', 'capital-call', 'Capital Call Notice'],
+    ['Dieser Abschlag heisst Original Issue Discount (OID).', 'oid', 'Original Issue Discount'],
   ];
 
   it('links the expected term in positive examples', () => {
@@ -291,6 +349,20 @@ describe('glossary regexes', () => {
     ['Die Fondsabrufrate.', 'capital-call'],
     ['Die Infrastrukturkosten.', 'infrastruktur'],
     ['Die Netto-IRR.', 'brutto-netto'],
+    ['Der Zahlungsausfall eines Kreditnehmers.', 'lp-default'],
+    ['Die Probability of Default steigt.', 'lp-default'],
+    ['Die offene Frage bleibt.', 'offene-zusage'],
+    ['Die Interim-IRR des Fonds.', 'irr'],
+    ['Ein Nicht kotierter REIT.', 'kotiert'],
+    ['Die Real Estate Investment Trusts.', 'real-estate'],
+    ['Die Operational Due Diligence.', 'due-diligence'],
+    ['Die Distributions to Paid-in.', 'paid-in'],
+    ['Die Zielquote ohne Zukaufen.', 'add-on'],
+    ['Er kann zukaufen.', 'add-on'],
+    ['Die Rollen im Fonds.', 'roll-over'],
+    ['Ein Escrowagent.', 'escrow'],
+    ['Die Tiefpunkte der Börse.', 'j-kurve'],
+    ['Die LP Advisory Committee tagt.', 'lp'],
   ];
 
   it('does not link in negative examples', () => {
@@ -312,6 +384,14 @@ describe('glossary regexes', () => {
       ['Leveraged Buyout', 'lbo', 'buyout'],
       ['Secondary Buyout', 'secondary-buyout', 'buyout'],
       ['Rücknahmebeschränkung', 'gate', 'ruecknahme'],
+      ['LP Advisory Committee', 'lpac', 'lp'],
+      ['offene Zusage', 'offene-zusage', 'zusage'],
+      ['Interim-IRR', 'interim-irr', 'irr'],
+      ['Nicht kotierter REIT', 'reit', 'kotiert'],
+      ['Real Estate Investment Trust', 'reit', 'real-estate'],
+      ['Operational Due Diligence', 'operational-due-diligence', 'due-diligence'],
+      ['Distributions to Paid-in', 'dpi', 'paid-in'],
+      ['Zahlungsausfall eines LP', 'lp-default', 'lp'],
     ];
     for (const [text, winner, loser] of cases) {
       const segs = links(text);

@@ -1,0 +1,118 @@
+---
+/**
+ * «Im GP-Atlas»: compact links from module texts to houses (§9 Querverweise), e.g.
+ * <GpLinks ids={['blackstone', 'kkr']} /> in module 08 for credit-strong houses.
+ * `variant="cue"` adds each house's recognition cue. Unknown ids fail the build (getGp throws).
+ */
+import TickerTile from './TickerTile';
+import { getGp } from '@/data/gp';
+import { atlas as dict } from '@/i18n/dict/atlas';
+import { translator, type Lang } from '@/i18n/types';
+import { atlasPath } from '@/i18n/routes';
+import './atlas-base.css';
+
+interface Props {
+  ids: string[];
+  lang?: Lang;
+  /** Heading text (default «Im GP-Atlas»). */
+  title?: string;
+  /** One short sentence why these houses are linked. */
+  note?: string;
+  variant?: 'compact' | 'cue';
+}
+const { ids, lang = 'de', title, note, variant = 'compact' } = Astro.props;
+const t = translator(dict, lang);
+const gps = ids.map((id) => getGp(id));
+const labelId = `gplinks-${ids.join('-')}`;
+---
+
+<aside class="gp-links" aria-labelledby={labelId} data-gp-links>
+  <p class="gp-links-title" id={labelId}>
+    {title ?? t('links.title')}
+  </p>
+  {note && <p class="gp-links-note">{note}</p>}
+  <ul class:list={['gp-links-list', `is-${variant}`]}>
+    {gps.map((g) => (
+      <li>
+        <a class="gp-link" href={atlasPath(g.id, lang)}>
+          <TickerTile g={g} size="sm" />
+          <span class="gp-link-text">
+            <span class="gp-link-name">{g.name}</span>
+            {variant === 'cue' && <span class="gp-link-cue">{g.cue}</span>}
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</aside>
+
+<style>
+  .gp-links {
+    display: grid;
+    gap: 8px;
+    margin: 24px 0;
+    padding: 16px 18px;
+    border-radius: var(--ff-r-box);
+    background: var(--ff-surface);
+    border: 1px solid var(--ff-line);
+  }
+  .gp-links-title {
+    font-family: var(--ff-font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ff-muted);
+  }
+  .gp-links-note {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ff-ink-2);
+  }
+  .gp-links-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .gp-links-list.is-cue {
+    display: grid;
+    gap: 6px;
+  }
+  .gp-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--ff-touch);
+    padding: 6px 14px 6px 8px;
+    border-radius: var(--ff-r-pill);
+    border: 1px solid var(--ff-line-strong);
+    color: var(--ff-ink);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .is-cue .gp-link {
+    display: flex;
+    align-items: flex-start;
+    border-radius: 14px;
+    padding: 10px 14px 10px 10px;
+  }
+  .gp-link:hover {
+    color: var(--ff-ink);
+    background: var(--ff-surface-2);
+    border-color: var(--ff-ink);
+  }
+  .gp-link-text {
+    display: grid;
+    gap: 2px;
+  }
+  .gp-link-cue {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--ff-ink-2);
+  }
+</style>

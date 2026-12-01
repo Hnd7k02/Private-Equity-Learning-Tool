@@ -1,9 +1,28 @@
 ---
+/** GP-Atlas gallery (§9, T-502): size comparison, filters, sorting and the house cards. */
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import AtlasHead from '@/components/atlas/AtlasHead.astro';
+import EstimateNote from '@/components/atlas/EstimateNote.astro';
+import AtlasGallery from '@/components/islands/AtlasGallery';
+import { GPS } from '@/data/gp';
+import { atlas as dict } from '@/i18n/dict/atlas';
+import { translator } from '@/i18n/types';
+import '@/components/atlas/atlas-base.css';
+import '@/components/atlas/atlas.css';
+
+const lang = 'de';
+const t = translator(dict, lang);
 ---
 
-<BaseLayout title="gp-atlas">
-  <section class="container page">
-    <h1 class="h1-module">gp-atlas</h1>
-  </section>
+<BaseLayout title={t('gallery.title')} description={t('gallery.desc')} nav="atlas">
+  <div class="container page at-page">
+    <AtlasHead
+      lang={lang}
+      current="gallery"
+      title={t('gallery.title')}
+      lead={t('gallery.lead', { n: GPS.length })}
+    />
+    <AtlasGallery client:load lang={lang} />
+    <EstimateNote lang={lang} />
+  </div>
 </BaseLayout>

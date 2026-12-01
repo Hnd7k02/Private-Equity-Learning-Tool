@@ -1,0 +1,174 @@
+/* GP-Atlas building blocks shared with the home teaser and module links: ticker tile, sector DNA
+   bar, heat and status chips. Tokens only (D-05). All selectors start with .at- */
+
+.at-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  font-family: var(--ff-font-mono);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  border-radius: 10px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.at-tile.is-listed {
+  background: var(--dp-night);
+  color: var(--dp-night-text);
+}
+.at-tile.is-private {
+  background: var(--ff-surface);
+  color: var(--ff-ink);
+  box-shadow: inset 0 0 0 1.5px var(--ff-ink);
+}
+.at-tile--sm {
+  min-width: 34px;
+  height: 24px;
+  padding: 0 6px;
+  font-size: 10.5px;
+  border-radius: 7px;
+}
+.at-tile--md {
+  min-width: 44px;
+  height: 30px;
+  padding: 0 9px;
+  font-size: 12px;
+}
+.at-tile--lg {
+  width: 64px;
+  height: 64px;
+  font-size: 15px;
+  border-radius: 18px;
+}
+.at-tile--lg[data-len='long'] {
+  font-size: 13px;
+}
+
+/* Sector DNA bar: height and density follow the level (0–3) */
+.at-dnabar {
+  display: grid;
+  gap: 5px;
+}
+.at-dnabar-bars,
+.at-dnabar-labels {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 3px;
+}
+.at-dnabar-bars {
+  align-items: end;
+  height: 18px;
+  border-bottom: 1px solid var(--ff-line);
+}
+.at-dnabar-seg {
+  display: block;
+  border-radius: 3px 3px 0 0;
+  background: var(--dp-heat-0);
+  height: 4px;
+}
+.at-dnabar-seg.lv-1 {
+  background: var(--dp-heat-1);
+  height: 8px;
+}
+.at-dnabar-seg.lv-2 {
+  background: var(--dp-heat-2);
+  height: 13px;
+}
+.at-dnabar-seg.lv-3 {
+  background: var(--dp-heat-3);
+  height: 18px;
+}
+.at-dnabar-labels span {
+  font-family: var(--ff-font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ff-muted);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+/* Heat level chip (text + density) */
+.at-heat-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: var(--ff-r-pill);
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--dp-heat-0);
+  color: var(--ff-linear-text);
+}
+.at-heat-chip.lv-1 {
+  background: var(--dp-heat-1);
+  color: var(--ff-ink);
+}
+.at-heat-chip.lv-2 {
+  background: var(--dp-heat-2);
+  color: var(--ff-ink);
+}
+.at-heat-chip.lv-3 {
+  background: var(--dp-heat-3);
+  color: #fff;
+}
+
+/* Deal status chip (text always, colour second) */
+.at-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: var(--ff-r-pill);
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.at-status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.at-status.tone-good {
+  background: var(--ff-good-soft);
+  color: var(--ff-good-text-strong);
+}
+.at-status.tone-neutral {
+  background: var(--ff-chip);
+  color: var(--ff-ink-2);
+}
+.at-status.tone-blue {
+  background: var(--ff-linear-soft);
+  color: var(--ff-linear-text);
+}
+.at-status.tone-warn {
+  background: var(--ff-warn-soft);
+  color: var(--ff-warn-text);
+}
+
+/* Ownership chip */
+.at-own {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--ff-r-pill);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.at-own.is-listed {
+  background: var(--ff-linear-soft);
+  color: var(--ff-linear-text);
+}
+.at-own.is-private {
+  background: var(--ff-chip);
+  color: var(--ff-ink-2);
+}

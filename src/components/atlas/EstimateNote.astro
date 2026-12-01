@@ -1,0 +1,31 @@
+---
+/**
+ * «Positionen sind eigene Einschätzungen» (docs/input/README.md): shown wherever positions or heat
+ * levels appear, with a link to the methodology section of the about page.
+ */
+import { ATLAS } from '@/data/gp';
+import { atlas as dict } from '@/i18n/dict/atlas';
+import { translator, type Lang } from '@/i18n/types';
+import { aboutPath } from '@/i18n/routes';
+
+interface Props {
+  lang?: Lang;
+  class?: string;
+  /** One short sentence instead of the full note (inside cards). */
+  compact?: boolean;
+}
+const { lang = 'de', class: cls, compact = false } = Astro.props;
+const t = translator(dict, lang);
+---
+
+<p class:list={['at-note', { 'at-note--compact': compact }, cls]} data-estimate-note>
+  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" class="at-note-icon">
+    <circle cx="8" cy="8" r="6.5"></circle>
+    <path d="M8 7v4M8 4.6v.1"></path>
+  </svg>
+  <span>
+    <b>{t('note.estimate')}</b>
+    {compact ? t('note.short') : ATLAS.meta.positionsNote}
+    <a href={aboutPath(lang, 'methodik')}>{t('note.method')}</a>
+  </span>
+</p>

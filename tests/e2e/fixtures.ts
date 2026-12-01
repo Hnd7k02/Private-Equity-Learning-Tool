@@ -11,13 +11,19 @@ export const test = base.extend<{ consoleErrors: string[] }>({
       const errors: string[] = [];
       page.on('console', (m) => {
         if (m.type() !== 'error') return;
+        if (/Transition was aborted/.test(m.text())) return;
         // the 404 page itself is served with status 404: not an error of the page
         // (WebKit reports it without a location, so the page URL decides)
         const where = m.location().url || page.url();
         if (/404/.test(m.text()) && (where === page.url() || /gibt-es-nicht/.test(where))) return;
         errors.push(m.text());
       });
-      page.on('pageerror', (e) => errors.push(String(e)));
+      page.on('pageerror', (e) => {
+        // Chromium aborts a cross-document view transition when a test navigates again at once;
+        // that is the browser's own message, not an error of the page.
+        if (/Transition was aborted/.test(String(e))) return;
+        errors.push(String(e));
+      });
       await use(errors);
       expect(errors, 'console errors').toEqual([]);
     },

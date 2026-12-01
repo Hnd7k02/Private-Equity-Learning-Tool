@@ -1,9 +1,26 @@
 ---
+/** Comparison of 2–3 houses (§9 Vergleich, T-506). */
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import AtlasHead from '@/components/atlas/AtlasHead.astro';
+import EstimateNote from '@/components/atlas/EstimateNote.astro';
+import AtlasCompare from '@/components/islands/AtlasCompare';
+import { atlas as dict } from '@/i18n/dict/atlas';
+import { translator } from '@/i18n/types';
+import '@/components/atlas/atlas-base.css';
+import '@/components/atlas/atlas.css';
+
+const lang = 'de';
+const t = translator(dict, lang);
 ---
 
-<BaseLayout title="GP-Atlas vergleich" nav="atlas">
-  <section class="container page">
-    <h1 class="h1-module">GP-Atlas vergleich</h1>
-  </section>
+<BaseLayout
+  title={`${t('gallery.title')}: ${t('cmp.title')}`}
+  description={t('cmp.desc')}
+  nav="atlas"
+>
+  <div class="container page at-page">
+    <AtlasHead lang={lang} current="compare" title={t('cmp.h1')} lead={t('cmp.lead')} />
+    <AtlasCompare client:load lang={lang} />
+    <EstimateNote lang={lang} />
+  </div>
 </BaseLayout>

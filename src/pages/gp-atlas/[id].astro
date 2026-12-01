@@ -1,6 +1,27 @@
 ---
+/**
+ * GP profile (§9 Profil, T-503): head with chips and KPI box, recognition cue (the one dark element
+ * of the page), fields as disclosures (DNA open), sector DNA with evidence, positions, anchor deals
+ * as a small timeline, flagship and products (only when researched), watch-outs, cross links to
+ * the modules, Börsen-Atlas link for listed houses, previous/next house.
+ */
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { GPS, type Gp } from '@/data/gp';
+import AtlasNav from '@/components/atlas/AtlasNav.astro';
+import EstimateNote from '@/components/atlas/EstimateNote.astro';
+import TickerTile from '@/components/atlas/TickerTile';
+import AtlasDna from '@/components/islands/AtlasDna';
+import { ATLAS, GPS, type Aum, type Fields, type Gp } from '@/data/gp';
+import { getModule } from '@/data/modules';
+import { atlas as dict } from '@/i18n/dict/atlas';
+import { tr, translator } from '@/i18n/types';
+import { aboutPath, atlasPath, modulePath } from '@/i18n/routes';
+import { aumText, asOfText, metricText } from '@/lib/atlas/aum';
+import { crossLinks, dealText, dealTimeline, dealYear, STATUS_TONE } from '@/lib/atlas/deals';
+import { compareQuery } from '@/lib/atlas/compare';
+import { fmtBn } from '@/lib/format';
+import { collectSources } from '@/lib/sources';
+import '@/components/atlas/atlas-base.css';
+import '@/components/atlas/atlas.css';
 
 export function getStaticPaths() {
   return GPS.map((g) => ({ params: { id: g.id }, props: { g } }));
@@ -9,10 +30,394 @@ interface Props {
   g: Gp;
 }
 const { g } = Astro.props;
+const lang = 'de';
+const t = translator(dict, lang);
+
+const rawSources = import.meta.glob<string>(
+  ['/src/content/sources.md', '/src/content/sources/*.md'],
+  { query: '?raw', import: 'default', eager: true },
+);
+const SOURCES = collectSources(
+  Object.entries(rawSources).map(([file, markdown]) => ({ file, markdown })),
+);
+const sourceLabel = (id: string) => {
+  const s = SOURCES.find((x) => x.id === id);
+  if (!s) return id;
+  return s.date ? `${s.title} (${s.date})` : s.title;
+};
+
+const idx = GPS.findIndex((x) => x.id === g.id);
+const prev = GPS[(idx - 1 + GPS.length) % GPS.length]!;
+const next = GPS[(idx + 1) % GPS.length]!;
+
+const FIELD_ORDER: Array<keyof Fields> = [
+  'dna',
+  'strategies',
+  'sector',
+  'sweet',
+  'archetypes',
+  'geo',
+  'playbook',
+];
+const fields = FIELD_ORDER.filter((k) => (g.fields[k] ?? '').trim() !== '');
+const aum = g.aum as Aum & { sourceId?: string };
+const deals = dealTimeline(g.deals);
+// One explanatory line: the note of the data if there is one, else the metric detail.
+const kpiNote =
+  aum.note ?? (aum.metricDetail && aum.metricDetail !== aum.metric ? aum.metricDetail : null);
+const fxText =
+  aum.original && aum.fx
+    ? t('profile.fx', { original: aum.original, fx: aum.fx })
+    : aum.fx
+      ? ATLAS.meta.fxNote
+      : null;
+const links = crossLinks(g).map((l) => {
+  const m = getModule(l.slug);
+  const sec = m.sections[Number(l.section) - 1];
+  return {
+    ...l,
+    href: modulePath(l.slug, l.section, lang),
+    label: t(`type.${l.type}`),
+    module: t('type.module', { n: m.n, title: sec ? tr(sec.title, lang) : tr(m.title, lang) }),
+  };
+});
+const compareHref =
+  atlasPath('vergleich', lang) + compareQuery([g.id, g.id === 'blackstone' ? 'kkr' : 'blackstone']);
+const products = g.products ?? [];
+const hasResearch = !!g.flagship || products.length > 0;
+const axisLabel = (id: string) => t(`axis.${id}` as 'axis.size');
+const posSummary = ATLAS.axes.map((a) => `${axisLabel(a.id)} ${g.pos[a.id]}`).join(', ');
 ---
 
-<BaseLayout title={g.name} nav="atlas">
-  <section class="container page">
-    <h1 class="h1-module">{g.name}</h1>
-  </section>
+<BaseLayout title={g.name} description={g.cue} nav="atlas">
+  <div class="container page at-page at-profile">
+    <div class="at-ptop">
+      <a class="at-back" href={atlasPath('', lang)}>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M10 3.5L5.5 8L10 12.5"></path>
+        </svg>
+        {t('profile.atlas')}
+      </a>
+      <AtlasNav lang={lang} current={null} />
+    </div>
+
+    <header class="at-phead card-hero">
+      <div class="at-phead-id">
+        <TickerTile g={g} size="lg" />
+        <div class="at-phead-title">
+          <h1 class="h1-module at-h1">{g.name}</h1>
+          <p class="at-phead-sub">
+            {g.regionLabel} · {t('profile.founded', { year: g.founded })}
+          </p>
+          <ul class="at-pchips" aria-label={t('profile.facts')}>
+            {g.listing && (
+              <li class="at-pchip is-listing">
+                {t('tile.listed', { exchange: g.listing.exchange, ticker: g.listing.ticker })}
+              </li>
+            )}
+            <li class="at-pchip">{g.region}</li>
+            <li class="at-pchip">{g.segment}</li>
+            <li class="at-pchip">{g.spec}</li>
+            <li class:list={['at-own', g.listing ? 'is-listed' : 'is-private']}>
+              {g.listing ? t('card.listed') : t('card.private')}
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="at-kpi">
+        <p class="at-kpi-label">{metricText(aum)}</p>
+        <p class="at-kpi-value">{aumText(aum, lang)}</p>
+        <p class="at-kpi-asof">{t('aum.asOf', { date: asOfText(aum.asOf, lang) })}</p>
+        {kpiNote && <p class="at-kpi-detail">{kpiNote}</p>}
+        {fxText && <p class="at-kpi-detail">{fxText}</p>}
+        <p class="at-kpi-source">
+          <span>{t('profile.source')}:</span>
+          {aum.sourceId ? (
+            <a href={aboutPath(lang, `src-${aum.sourceId}`)}>{aum.source}</a>
+          ) : (
+            <span>{aum.source}</span>
+          )}
+        </p>
+      </div>
+    </header>
+
+    <aside class="at-cue" aria-labelledby="at-cue-label">
+      <p class="at-cue-label" id="at-cue-label">
+        {t('profile.cue')}
+      </p>
+      <p class="at-cue-text">{g.cue}</p>
+    </aside>
+
+    <div class="at-pgrid">
+      <div class="at-pmain">
+        <section class="at-psec" aria-labelledby="sec-fields">
+          <h2 class="at-h2" id="sec-fields">
+            {t('profile.fields')}
+          </h2>
+          {!g.fullProfile && <p class="at-psec-lead">{t('profile.shortNote')}</p>}
+          <div class="at-fields">
+            {fields.map((k) => (
+              <details class="at-field" open={k === 'dna'} data-field={k}>
+                <summary>
+                  <span class="at-field-title">{t(`field.${k}`)}</span>
+                  <svg
+                    class="at-field-icon"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 18 18"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 7l4 4 4-4" />
+                  </svg>
+                </summary>
+                <div class="at-field-body">
+                  <p>{g.fields[k]}</p>
+                </div>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section class="at-psec" aria-labelledby="sec-deals">
+          <h2 class="at-h2" id="sec-deals">
+            {t('profile.deals')}
+          </h2>
+          <p class="at-psec-lead">{t('profile.dealsLead')}</p>
+          <ol class="at-timeline">
+            {deals.map((d) => {
+              const y = dealYear(d);
+              return (
+                <li class="at-tl-item">
+                  <span class="at-tl-year">{y ?? t('profile.noYear')}</span>
+                  <span class="at-tl-dot" aria-hidden="true" />
+                  <div class="at-tl-body">
+                    <p class="at-tl-head">
+                      <span class="at-tl-name">{d.n}</span>
+                      <span class:list={['at-status', `tone-${STATUS_TONE[d.s]}`]}>
+                        {t(`status.${d.s}`)}
+                      </span>
+                    </p>
+                    <p class="at-tl-text">{dealText(d)}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+
+        {hasResearch && (
+          <section class="at-psec" aria-labelledby="sec-flagship" data-research>
+            <h2 class="at-h2" id="sec-flagship">
+              {t('profile.flagship')}
+            </h2>
+            <p class="at-research-note">{t('profile.flagshipNote')}</p>
+            {g.flagship && (
+              <div class="at-flag card">
+                <dl class="at-dl">
+                  <dt>{t('flagship.series')}</dt>
+                  <dd>{g.flagship.series}</dd>
+                  {g.flagship.lastFund && (
+                    <>
+                      <dt>{t('flagship.last')}</dt>
+                      <dd>{g.flagship.lastFund}</dd>
+                    </>
+                  )}
+                  {(g.flagship.sizeUsdBn != null || g.flagship.sizeNote) && (
+                    <>
+                      <dt>{t('flagship.size')}</dt>
+                      <dd>
+                        {[
+                          g.flagship.sizeUsdBn != null
+                            ? fmtBn(
+                                g.flagship.sizeUsdBn,
+                                'USD',
+                                g.flagship.sizeUsdBn < 10 ? 1 : 0,
+                                lang,
+                              )
+                            : '',
+                          g.flagship.sizeNote ?? '',
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </dd>
+                    </>
+                  )}
+                  {g.flagship.vintage != null && (
+                    <>
+                      <dt>{t('flagship.vintage')}</dt>
+                      <dd>{g.flagship.vintage}</dd>
+                    </>
+                  )}
+                </dl>
+                <p class="at-src">
+                  {t('profile.source')}:{' '}
+                  <a href={aboutPath(lang, `src-${g.flagship.sourceId}`)}>
+                    {sourceLabel(g.flagship.sourceId)}
+                  </a>{' '}
+                  · {t('aum.asOf', { date: asOfText(g.flagship.asOf, lang) })}
+                </p>
+              </div>
+            )}
+            {products.length > 0 && (
+              <>
+                <h3 class="at-h3">{t('products.title')}</h3>
+                <ul class="at-products">
+                  {products.map((p) => (
+                    <li class="at-product card">
+                      <p class="at-product-name">{p.name}</p>
+                      <p class="at-product-meta">
+                        {[
+                          p.assetClass,
+                          p.structure,
+                          p.launched ? t('products.launched', { year: p.launched }) : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
+                      <p class="at-src">
+                        {t('profile.source')}:{' '}
+                        <a href={aboutPath(lang, `src-${p.sourceId}`)}>{sourceLabel(p.sourceId)}</a>
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </section>
+        )}
+
+        <section class="at-psec" aria-labelledby="sec-watch">
+          <h2 class="at-h2" id="sec-watch">
+            {t('profile.watch')}
+          </h2>
+          <ul class="at-watch">
+            {g.watch.map((w) => (
+              <li>
+                <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+                  <path d="M9 2.5L16 15H2L9 2.5Z" />
+                  <path d="M9 7.5v3.2M9 12.8v.1" />
+                </svg>
+                <span>{w}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      <div class="at-pside">
+        <section class="at-pcard card" aria-labelledby="sec-dna">
+          <h2 class="at-h3" id="sec-dna">
+            {t('dna.title')}
+          </h2>
+          <p class="at-pcard-lead">{t('dna.hint')}</p>
+          <AtlasDna client:visible id={g.id} lang={lang} />
+          <EstimateNote lang={lang} compact />
+        </section>
+
+        <section class="at-pcard card" aria-labelledby="sec-pos">
+          <h2 class="at-h3" id="sec-pos">
+            {t('profile.positions')}
+          </h2>
+          <p class="at-pcard-lead">{t('profile.positionsLead')}</p>
+          <ul
+            class="at-pos"
+            aria-label={t('profile.positionsAria', { name: g.name, summary: posSummary })}
+          >
+            {ATLAS.axes.map((a) => (
+              <li class="at-pos-item">
+                <p class="at-pos-head">
+                  <span class="at-pos-axis">{axisLabel(a.id)}</span>
+                  <span class="at-pos-val">{g.pos[a.id]}</span>
+                </p>
+                <span class="at-pos-track" aria-hidden="true">
+                  <span class="at-pos-fill" style={`--v:${g.pos[a.id]}`} />
+                  <span class="at-pos-dot" style={`--v:${g.pos[a.id]}`} />
+                </span>
+                <p class="at-pos-ends" aria-hidden="true">
+                  <span>{a.lo}</span>
+                  <span>{a.hi}</span>
+                </p>
+              </li>
+            ))}
+          </ul>
+          <a class="at-more" href={atlasPath('matrix', lang)}>
+            {t('profile.toMatrix')}
+            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4"></path>
+            </svg>
+          </a>
+          <EstimateNote lang={lang} compact />
+        </section>
+
+        {links.length > 0 && (
+          <section class="at-pcard card" aria-labelledby="sec-cross">
+            <h2 class="at-h3" id="sec-cross">
+              {t('profile.cross')}
+            </h2>
+            <p class="at-pcard-lead">{t('profile.crossLead', { name: g.name })}</p>
+            <ul class="at-xlinks">
+              {links.map((l) => (
+                <li>
+                  <a href={l.href} class="at-xlink">
+                    <span class="at-xlink-type">{l.label}</span>
+                    <span class="at-xlink-mod">{l.module}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {g.listing && (
+          <a
+            class="at-boerse card"
+            href="https://hnd7k02.github.io/Aktien-Lernkarten/"
+            rel="noopener"
+          >
+            <span class="at-boerse-title">{t('profile.boerse')}</span>
+            <span class="at-boerse-sub">
+              {t('profile.boerseSub', { ticker: g.listing.ticker })}
+            </span>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+              class="at-boerse-icon"
+            >
+              <path d="M6 3h7v7M13 3L4 12" />
+            </svg>
+          </a>
+        )}
+
+        <div class="at-pactions">
+          <a class="btn btn-dark" href={compareHref}>
+            {t('profile.compare')}
+          </a>
+          <a class="btn btn-light" href={atlasPath('quiz', lang)}>
+            {t('profile.quiz')}
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <nav class="at-pager" aria-label={t('profile.pager')}>
+      <a class="at-pager-link is-prev card" href={atlasPath(prev.id, lang)} rel="prev">
+        <span class="at-pager-dir">{t('profile.prev')}</span>
+        <span class="at-pager-name">
+          <TickerTile g={prev} size="sm" />
+          {prev.name}
+        </span>
+      </a>
+      <a class="at-pager-link is-next card" href={atlasPath(next.id, lang)} rel="next">
+        <span class="at-pager-dir">{t('profile.next')}</span>
+        <span class="at-pager-name">
+          <TickerTile g={next} size="sm" />
+          {next.name}
+        </span>
+      </a>
+    </nav>
+
+    <EstimateNote lang={lang} />
+  </div>
 </BaseLayout>
