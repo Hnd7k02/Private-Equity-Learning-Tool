@@ -6,7 +6,7 @@ _Wird bis 03:55 ausgefüllt: höchstens 10 Zeilen. Was fertig ist, was offen ist
 
 ## Stand
 
-- Phase: P2 fertig, P3 Labore, P4 Inhalte, P5 GP-Atlas parallel in Arbeit
+- Phase: P3/P4 fast fertig (offen: Struktur-Schema, Risiko-Rendite-Karte, Landkarte, Modul 01), P5 GP-Atlas in Arbeit
 - Start der Nacht-Session: Dienstag, 1. Dezember 2026, 21:39 (Europe/Zurich)
 - Branch: `claude/brave-thompson-i3se5j`
 - Letzter grüner Push: 22:30 (`npm run check` grün im sauberen Worktree vor jedem Push)
@@ -43,6 +43,10 @@ _Fakten ohne belastbare Quelle, Entscheide, die der Auftraggeber prüfen sollte.
 - Treemap im Modul 01 nutzt Preqin-Zahlen per Ende 2023 (neuere Aufteilung nach Anlageklasse aus einer einzigen Quelle nicht gefunden).
 - Offen aus der Recherche: Dry Powder aller Private-Markets-Fonds, Anteil Privatanleger 2025/26, Schulden/EBITDA in LBOs, Quartilsspanne zwischen Managern (Modul 06), Allokationen von Pensionskassen, mehrere Lancierungsjahre von Produkten.
 - Secondaries-Volumen stammen aus einem Marktbericht einer Investmentbank (nur als Quelle genannt, nicht als Akteur im Text) – bitte bestätigen.
+- Ungeprüftes Lehrbuchwissen im Modul 02 (bitte gegenlesen): Zahlungsfrist im Capital Call Notice «meist rund zehn Geschäftstage»; Abwahl «For Cause» mit tieferer Schwelle als No-Fault Divorce; Gebührenrabatt für frühe Zusagen; Steuertransparenz der Limited Partnership; Vergleich mit der Schweizer Kommanditgesellschaft.
+- Modul 08: IMF- und BIS-Seiten waren gesperrt; die zwei IMF-Zitate sind über Suchauszüge geprüft. Ein BIS-Artikel 2026 sieht andere Wachstumstreiber von Private Credit als das IMF; der Text folgt dem IMF.
+- Modul 09: EUR-Lex, fedlex und FCA waren gesperrt; ELTIF-2.0-Details über mehrere Sekundärquellen geprüft, Quelle ist die Verordnung selbst. Die Grenzen der BVV 2 für Pensionskassen fehlen deshalb.
+- Forward First: Die Pages-Adresse zeigt nicht das Tool (es wird als Offline-Datei über GitHub Releases verteilt); Modul 10 verlinkt darum das Repo.
 
 ## So siehst du das Ergebnis an
 

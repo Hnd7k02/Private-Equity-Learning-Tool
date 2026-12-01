@@ -37,7 +37,7 @@ Abhaken mit `[x]`, sobald der Task grün gepusht ist. Spezifikation zu jedem Pun
 
 - [x] T-201 Layout, Glas-Kopfzeile, Navigation, Footer mit Disclaimer und Autorenzeile, 404-Seite
 - [x] T-202 Startseite: Hero
-- [ ] T-203 Fund-Zeitraffer (§8.1) mit Play, Ticker-Zahlen, Phasen, Scrubber, Formeln zum Aufklappen
+- [x] T-203 Fund-Zeitraffer (§8.1) mit Play, Ticker-Zahlen, Phasen, Scrubber, Formeln zum Aufklappen
 - [x] T-204 Lernpfad als J-Kurve (§8.11) mit Vorschaukarte und mobiler Liste
 - [x] T-205 Dunkles Labor-Band mit Mini-Grafiken; Karten «Weiter, wo du warst» und «GP-Atlas»
 - [x] T-206 Modulvorlage: Kopfband, Stepper mit Status, Lesespalte, Pager, Quiz-Komponente, Check-Frage
@@ -48,32 +48,32 @@ Abhaken mit `[x]`, sobald der Task grün gepusht ist. Spezifikation zu jedem Pun
 
 ## P3 · Labore (§8)
 
-- [ ] T-301 Waterfall-Rechner (§8.4) inkl. European/American mit Clawback-Zeitstrahl
-- [ ] T-302 LBO-Labor (§8.3)
-- [ ] T-303 J-Kurven-Labor (§8.2) inkl. Geisterlinie und Brutto-Netto-Brücke
-- [ ] T-304 Kennzahlen-Labor (§8.5) mit vier Tabs
-- [ ] T-305 Kapitalstruktur-Stack (§8.6)
+- [x] T-301 Waterfall-Rechner (§8.4) inkl. European/American mit Clawback-Zeitstrahl
+- [x] T-302 LBO-Labor (§8.3)
+- [x] T-303 J-Kurven-Labor (§8.2) inkl. Geisterlinie und Brutto-Netto-Brücke
+- [x] T-304 Kennzahlen-Labor (§8.5) mit vier Tabs
+- [x] T-305 Kapitalstruktur-Stack (§8.6)
 - [ ] T-306 Gate-Simulator und Secondary-Rechner (§8.7)
 - [ ] T-307 Pacing-Planer (§8.8) inkl. Denominator-Effekt
 - [ ] T-308 Struktur-Schema (§8.10)
 - [ ] T-309 Risiko-Rendite-Karte (§8.9)
 - [ ] T-310 Landkarte (§8.12)
-- [ ] T-311 `/labore/` Übersicht und `/labore/{lab}/` Vollbild
+- [x] T-311 `/labore/` Übersicht und `/labore/{lab}/` Vollbild
 - [ ] T-312 Je Labor: E2E (Regler, Szenarien, Tastatur, reduzierte Bewegung), axe, Screenshot angesehen
 
 ## P4 · Inhalte (§10, docs/CONTENT_GUIDE.md)
 
 - [ ] T-401 Modul 01 Landkarte
-- [ ] T-402 Modul 02 Fondsstruktur
-- [ ] T-403 Modul 03 J-Kurve
-- [ ] T-404 Modul 04 Buyout & LBO
-- [ ] T-405 Modul 05 Waterfall
-- [ ] T-406 Modul 06 Kennzahlen
-- [ ] T-407 Modul 07 Spektrum
-- [ ] T-408 Modul 08 Private Credit
-- [ ] T-409 Modul 09 Secondaries, Co-Invest & Evergreen
-- [ ] T-410 Modul 10 Portfolio
-- [ ] T-411 Glossar auf rund 120 Begriffe, Kategorien, Regex getestet
+- [x] T-402 Modul 02 Fondsstruktur
+- [x] T-403 Modul 03 J-Kurve
+- [x] T-404 Modul 04 Buyout & LBO
+- [x] T-405 Modul 05 Waterfall
+- [x] T-406 Modul 06 Kennzahlen
+- [x] T-407 Modul 07 Spektrum
+- [x] T-408 Modul 08 Private Credit
+- [x] T-409 Modul 09 Secondaries, Co-Invest & Evergreen
+- [x] T-410 Modul 10 Portfolio
+- [x] T-411 Glossar auf rund 120 Begriffe, Kategorien, Regex getestet
 - [x] T-412 Über-Seite mit Methodik, Annahmen, Quellenliste, Fortschritt zurücksetzen
 
 Pro Modul gilt: 4 Abschnitte, mindestens ein Denkfehler, Merksatz pro Abschnitt, Check-Frage pro Abschnitt, 4 Quizfragen, Fakten mit Quelle, Labor eingebunden, Screenshot angesehen.
