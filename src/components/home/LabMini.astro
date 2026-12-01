@@ -1,0 +1,108 @@
+---
+/** Mini graphics of the lab tiles on the home page (decorative, no numbers; aria-hidden). */
+interface Props {
+  kind: string;
+}
+const { kind } = Astro.props;
+---
+
+<svg viewBox="0 0 120 48" aria-hidden="true" fill="none" stroke-linecap="round">
+  {kind === 'jcurve' && (
+    <>
+      <path
+        d="M2 14 C 24 44, 44 46, 62 34 S 100 8, 118 6"
+        stroke="currentColor"
+        stroke-width="2.4"
+      />
+      <path
+        d="M2 14 C 24 36, 44 38, 62 28 S 100 12, 118 10"
+        stroke="#9aa1ac"
+        stroke-width="1"
+        stroke-dasharray="3 4"
+      />
+    </>
+  )}
+  {kind === 'bridge' && (
+    <>
+      <rect x="4" y="22" width="16" height="22" rx="2" fill="currentColor" opacity="0.55" />
+      <rect x="28" y="12" width="16" height="10" rx="2" fill="currentColor" />
+      <rect x="52" y="8" width="16" height="4" rx="2" fill="#fb923c" />
+      <rect x="76" y="2" width="16" height="6" rx="2" fill="#5eead4" />
+      <rect x="100" y="2" width="16" height="42" rx="2" fill="#fff" />
+    </>
+  )}
+  {kind === 'waterfall' && (
+    <>
+      <rect x="4" y="6" width="56" height="7" rx="3" fill="#60a5fa" />
+      <rect x="40" y="17" width="36" height="7" rx="3" fill="#60a5fa" />
+      <rect x="70" y="28" width="22" height="7" rx="3" fill="#fb923c" />
+      <rect x="86" y="39" width="22" height="7" rx="3" fill="#60a5fa" />
+      <rect x="104" y="39" width="12" height="7" rx="3" fill="#fb923c" />
+    </>
+  )}
+  {kind === 'sparkline' && (
+    <>
+      <path
+        d="M2 40 L20 34 L38 30 L56 22 L74 18 L92 12 L118 8"
+        stroke="currentColor"
+        stroke-width="2.4"
+      />
+      <path d="M2 42 L118 20" stroke="#9aa1ac" stroke-width="1" stroke-dasharray="3 4" />
+    </>
+  )}
+  {kind === 'stack' && (
+    <>
+      <rect x="40" y="2" width="40" height="14" rx="2" fill="#fb923c" opacity="0.9" />
+      <rect x="40" y="18" width="40" height="10" rx="2" fill="currentColor" />
+      <rect x="40" y="30" width="40" height="16" rx="2" fill="#60a5fa" />
+      <path d="M40 2 L80 16 M40 9 L66 16" stroke="#0b0e13" stroke-width="1.4" />
+    </>
+  )}
+  {kind === 'gate' && (
+    <>
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <>
+          <rect x={6 + i * 19} y={14} width="7" height="32" rx="2" fill="#9aa1ac" opacity="0.45" />
+          <rect x={6 + i * 19} y={34} width="7" height="12" rx="2" fill="currentColor" />
+        </>
+      ))}
+      <path d="M2 30 L118 30" stroke="#fff" stroke-width="1" stroke-dasharray="3 4" />
+    </>
+  )}
+  {kind === 'pacing' && (
+    <>
+      <path
+        d="M2 46 C 30 44, 40 30, 60 26 S 100 22, 118 22 L118 46 Z"
+        fill="currentColor"
+        opacity="0.35"
+      />
+      <path
+        d="M2 46 C 30 46, 46 38, 66 36 S 100 34, 118 34 L118 46 Z"
+        fill="currentColor"
+        opacity="0.6"
+      />
+      <path d="M2 18 L118 18" stroke="#fff" stroke-width="1.2" stroke-dasharray="4 4" />
+    </>
+  )}
+  {kind === 'map' && (
+    <>
+      <rect x="8" y="26" width="30" height="16" rx="8" fill="#60a5fa" opacity="0.8" />
+      <rect x="34" y="16" width="34" height="18" rx="9" fill="currentColor" opacity="0.8" />
+      <rect x="70" y="4" width="44" height="18" rx="9" fill="#c4b5fd" opacity="0.85" />
+    </>
+  )}
+  {kind === 'schema' && (
+    <>
+      <rect x="4" y="16" width="22" height="16" rx="4" stroke="currentColor" stroke-width="1.6" />
+      <rect x="48" y="16" width="24" height="16" rx="4" stroke="#fff" stroke-width="1.6" />
+      <rect x="94" y="4" width="22" height="14" rx="4" stroke="currentColor" stroke-width="1.6" />
+      <rect x="94" y="30" width="22" height="14" rx="4" stroke="currentColor" stroke-width="1.6" />
+      <path
+        d="M26 24 L48 24 M72 22 L94 11 M72 26 L94 37"
+        stroke="#fb923c"
+        stroke-width="1.6"
+        stroke-dasharray="3 3"
+      />
+    </>
+  )}
+</svg>

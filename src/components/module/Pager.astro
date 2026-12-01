@@ -1,0 +1,62 @@
+---
+/** Zurück / Weiter at the end of a section or the quiz (docs/design/A-Modul.dc.html). */
+import ArrowIcon from '@/components/layout/ArrowIcon.astro';
+import { MODULES, moduleIndex, type ModuleDef } from '@/data/modules';
+import { moduleui } from '@/i18n/dict/moduleui';
+import { common } from '@/i18n/dict/common';
+import { homePath, modulePath, SECTION_KEYS, type SectionKey } from '@/i18n/routes';
+import { tr, translator } from '@/i18n/types';
+
+interface Props {
+  module: ModuleDef;
+  current: SectionKey;
+}
+const { module: m, current } = Astro.props;
+const t = translator(moduleui, 'de');
+const tc = translator(common, 'de');
+const idx = SECTION_KEYS.indexOf(current);
+const label = (k: SectionKey) =>
+  k === 'quiz' ? tc('module.quiz') : `${k} ${tr(m.sections[Number(k) - 1]!.short, 'de')}`;
+const prevKey = idx > 0 ? SECTION_KEYS[idx - 1] : null;
+const nextKey = idx < SECTION_KEYS.length - 1 ? SECTION_KEYS[idx + 1] : null;
+const nextModule = MODULES[moduleIndex(m.slug) + 1];
+let next: { href: string; text: string };
+if (nextKey) next = { href: modulePath(m.slug, nextKey), text: label(nextKey) };
+else if (nextModule)
+  next = {
+    href: modulePath(nextModule.slug, '1'),
+    text: t('pager.nextModule', { n: nextModule.n, title: tr(nextModule.title, 'de') }),
+  };
+else next = { href: homePath(), text: t('pager.toPath') };
+---
+
+<nav class="pager" aria-label={tc('a11y.pager')}>
+  {prevKey ? (
+    <a class="btn btn-light btn-lg" href={modulePath(m.slug, prevKey)} rel="prev">
+      <ArrowIcon dir="left" />
+      {label(prevKey)}
+    </a>
+  ) : (
+    <a class="btn btn-light btn-lg" href={homePath()}>
+      <ArrowIcon dir="left" />
+      {tc('nav.path')}
+    </a>
+  )}
+  <a class="btn btn-dark btn-lg" href={next.href} rel={nextKey ? 'next' : undefined}>
+    {next.text}
+    <ArrowIcon />
+  </a>
+</nav>
+
+<style>
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .pager .btn {
+    max-width: 100%;
+  }
+</style>

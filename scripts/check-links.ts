@@ -9,10 +9,10 @@
  * Exit code 1 on any broken link.
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 
 const ROOT = process.cwd();
-const DIST = process.env.DP_OUT_DIR ? join(ROOT, process.env.DP_OUT_DIR) : join(ROOT, 'dist');
+const DIST = resolve(ROOT, process.env.DP_OUT_DIR ?? 'dist');
 const BASE = (process.env.BASE_PATH ?? '/Private-Equity-Learning-Tool').replace(/\/?$/, '/');
 const errors: string[] = [];
 

@@ -1,9 +1,116 @@
 ---
+/** Overview of all labs (§5): one dark band with a tile per lab (the one dark surface). */
+import '@/styles/home.css';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import LabMini from '@/components/home/LabMini.astro';
+import ArrowIcon from '@/components/layout/ArrowIcon.astro';
+import { LABS } from '@/data/labs';
+import { FAMILIES, getModule } from '@/data/modules';
+import { lab as labDict } from '@/i18n/dict/lab';
+import { common } from '@/i18n/dict/common';
+import { tr, translator } from '@/i18n/types';
+import { labPath, modulePath } from '@/i18n/routes';
+
+const t = translator(labDict, 'de');
+const tc = translator(common, 'de');
 ---
 
-<BaseLayout title="labore">
-  <section class="container page">
-    <h1 class="h1-module">labore</h1>
+<BaseLayout title={tc('nav.labs')} description={t('lab.overviewLead')} nav="labs">
+  <div class="container page">
+    <header class="page-head">
+      <h1 class="h1-module">{t('lab.overview')}</h1>
+      <p class="lead">{t('lab.overviewLead')}</p>
+    </header>
+  </div>
+  <section class="lab-band labs-overview" aria-label={t('lab.overview')}>
+    <div class="container">
+      <ul class="lab-tiles lab-tiles-lg">
+        {LABS.map((l) => {
+          const m = getModule(l.module);
+          return (
+            <li>
+              <article class="lab-tile lab-tile-lg" data-family={l.family}>
+                <span class="lab-tile-mini">
+                  <LabMini kind={l.mini} />
+                </span>
+                <h2 class="lab-tile-title">
+                  <a href={labPath(l.id)} class="lab-tile-link">
+                    {tr(l.title, 'de')}
+                  </a>
+                </h2>
+                <p class="lab-tile-tag">
+                  {t('lab.module', { n: m.n, family: tr(FAMILIES[m.family].label, 'de') })}
+                </p>
+                <p class="lab-tile-lead">{tr(l.lead, 'de')}</p>
+                <p class="lab-tile-actions">
+                  <a class="lab-tile-cta" href={labPath(l.id)}>
+                    {tc('module.openLab')} <ArrowIcon />
+                  </a>
+                  <a class="lab-tile-module" href={modulePath(m.slug, l.section)}>
+                    {t('lab.inModule')} {m.n}
+                  </a>
+                </p>
+              </article>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   </section>
 </BaseLayout>
+
+<style>
+  .labs-overview {
+    margin-top: 8px;
+  }
+  .lab-tiles-lg {
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+  }
+  .lab-tile-lg {
+    gap: 10px;
+    padding: 20px;
+    align-content: start;
+  }
+  .lab-tile-lg:hover {
+    transform: none;
+  }
+  .lab-tile-lg .lab-tile-title {
+    font-size: 18px;
+  }
+  .lab-tile-link {
+    color: #fff;
+  }
+  .lab-tile-link:hover {
+    color: var(--dp-night-blue);
+  }
+  .lab-tile-lead {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--dp-night-muted);
+  }
+  .lab-tile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin-top: 4px;
+  }
+  .lab-tile-cta,
+  .lab-tile-module {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .lab-tile-module {
+    color: var(--dp-night-muted);
+    font-weight: 600;
+  }
+  .lab-tile-cta:hover,
+  .lab-tile-module:hover {
+    color: var(--dp-night-blue);
+  }
+</style>

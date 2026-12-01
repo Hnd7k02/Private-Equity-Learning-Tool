@@ -1,0 +1,202 @@
+---
+/**
+ * Module header band (docs/design/A-Modul.dc.html): breadcrumb, family chip, H1, lead, section
+ * stepper with status and «Abschnitt n von 4 · min». The H1 carries a view-transition name so the
+ * station of the learning path grows into it (D-19).
+ */
+import { FAMILIES, type ModuleDef } from '@/data/modules';
+import { common } from '@/i18n/dict/common';
+import { moduleui } from '@/i18n/dict/moduleui';
+import { homePath, modulePath, SECTION_KEYS, type SectionKey } from '@/i18n/routes';
+import { tr, translator } from '@/i18n/types';
+
+interface Props {
+  module: ModuleDef;
+  current: SectionKey;
+}
+const { module: m, current } = Astro.props;
+const t = translator(common, 'de');
+const tm = translator(moduleui, 'de');
+const fam = FAMILIES[m.family];
+const items = SECTION_KEYS.map((key, i) => ({
+  key,
+  n: key === 'quiz' ? '' : String(i + 1),
+  label: key === 'quiz' ? t('module.quiz') : tr(m.sections[i]!.short, 'de'),
+  href: modulePath(m.slug, key),
+  current: key === current,
+}));
+const sectionIndex = current === 'quiz' ? null : Number(current);
+const minutes = Math.round(m.minutes / 4);
+---
+
+<header class="mod-head">
+  <div class="container-module mod-head-inner">
+    <div class="mod-head-top">
+      <nav class="crumbs" aria-label={t('a11y.breadcrumb')}>
+        <a href={homePath()}>{t('nav.path')}</a>
+        <span aria-hidden="true">/</span>
+        <span>{tr(fam.label, 'de')}</span>
+        <span aria-hidden="true">/</span>
+        <a href={modulePath(m.slug, '1')} aria-current={current === '1' ? 'page' : undefined}>
+          {m.n} {tr(m.title, 'de')}
+        </a>
+      </nav>
+      <span class="chip chip-family">
+        {m.n} · {tr(fam.label, 'de')}
+      </span>
+    </div>
+    <h1 class="h1-module mod-title" style={`view-transition-name: module-${m.n}`}>
+      {tr(m.headline, 'de')}
+    </h1>
+    <p class="lead mod-lead">{tr(m.lead, 'de')}</p>
+    <div class="mod-head-bottom">
+      <ol
+        class="stepper"
+        aria-label={t('a11y.sections')}
+        data-stepper
+        data-slug={m.slug}
+        data-sr-done={tm('stepper.done')}
+        data-sr-current={tm('stepper.current')}
+      >
+        {items.map((it) => (
+          <li>
+            <a
+              class="step"
+              href={it.href}
+              data-step={it.key}
+              data-state={it.current ? 'current' : 'open'}
+              aria-current={it.current ? 'step' : undefined}
+            >
+              <svg class="step-check" width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M3.5 8.4L6.6 11.4L12.5 4.8" />
+              </svg>
+              {it.n && <span class="step-n">{it.n}</span>}
+              <span class="step-label">{it.label}</span>
+              <span class="sr-only" data-step-sr />
+            </a>
+          </li>
+        ))}
+      </ol>
+      <p class="mod-meta mono">
+        {sectionIndex
+          ? `${t('module.section', { n: sectionIndex, total: 4 })} · ${t('module.minutes', { min: minutes })}`
+          : `${t('module.quiz')} · ${t('module.minutes', { min: 3 })}`}
+      </p>
+    </div>
+  </div>
+</header>
+
+<style>
+  .mod-head {
+    background: var(--ff-surface);
+    border-bottom: 1px solid var(--ff-line);
+  }
+  .mod-head-inner {
+    padding-top: 28px;
+    padding-bottom: 22px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .mod-head-inner > * {
+    min-width: 0;
+  }
+  .mod-head-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--ff-muted);
+  }
+  .crumbs a {
+    color: var(--ff-ink-2);
+  }
+  .crumbs a:last-child {
+    color: var(--ff-ink);
+    font-weight: 700;
+  }
+  .mod-lead {
+    max-width: 720px;
+  }
+  .mod-head-bottom {
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    margin-top: 6px;
+  }
+  .stepper {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .step {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: var(--ff-touch);
+    padding: 0 14px;
+    border-radius: var(--ff-r-pill);
+    background: var(--ff-chip);
+    color: var(--ff-ink);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .step:hover {
+    background: #e6e8eb;
+    color: var(--ff-ink);
+  }
+  .step-check {
+    display: none;
+    fill: none;
+    stroke: var(--ff-good);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .step[data-state='done'] .step-check {
+    display: inline;
+  }
+  .step[data-state='current'] {
+    background: var(--ff-ink);
+    color: #fff;
+  }
+  .step[data-state='current'] .step-check {
+    stroke: #86efac;
+  }
+  .mod-meta {
+    font-size: 12px;
+    color: var(--ff-muted);
+    font-weight: 500;
+  }
+  @media (max-width: 640px) {
+    .mod-head-inner {
+      padding-top: 18px;
+    }
+    .mod-head-bottom {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .stepper {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin: 0 calc(-1 * var(--ff-gutter));
+      padding: 0 var(--ff-gutter) 2px;
+      width: calc(100% + 2 * var(--ff-gutter));
+    }
+  }
+</style>

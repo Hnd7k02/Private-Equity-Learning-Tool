@@ -1,9 +1,246 @@
 ---
+/** Glossary (§11): search (?q=), A–Z, categories; every entry has the anchor #term-{id}. */
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { GLOSSARY } from '@/data/glossary';
+import { GLOSSARY_CATEGORIES } from '@/data/glossary-types';
+import { glossary as glossDict } from '@/i18n/dict/glossary';
+import { translator } from '@/i18n/types';
+import { groupByLetter, letterAnchor, searchText, termAnchor } from '@/lib/glossary';
+
+const t = translator(glossDict, 'de');
+const groups = groupByLetter(GLOSSARY, (e) => e.term, 'de');
+const byId = new Map(GLOSSARY.map((e) => [e.id, e]));
+const cats = GLOSSARY_CATEGORIES.filter((c) => GLOSSARY.some((e) => e.cat === c));
 ---
 
-<BaseLayout title="glossar">
-  <section class="container page">
-    <h1 class="h1-module">glossar</h1>
-  </section>
+<BaseLayout title={t('gl.title')} description={t('gl.lead')} nav="glossary">
+  <div class="container-module page glossary" data-glossary-page>
+    <header class="page-head">
+      <h1 class="h1-module">{t('gl.title')}</h1>
+      <p class="lead">{t('gl.lead')}</p>
+    </header>
+
+    <div class="gl-tools card">
+      <label class="gl-search-label" for="glossary-q">
+        {t('gl.search')}
+      </label>
+      <input
+        id="glossary-q"
+        class="gl-search"
+        type="search"
+        placeholder={t('gl.placeholder')}
+        autocomplete="off"
+      />
+      <div class="gl-cats" role="group" aria-label={t('gl.categories')}>
+        <button type="button" class="gl-chip" data-cat-filter="" aria-pressed="true">
+          {t('gl.all')}
+        </button>
+        {cats.map((c) => (
+          <button type="button" class="gl-chip" data-cat-filter={c} aria-pressed="false">
+            {c}
+          </button>
+        ))}
+      </div>
+      <p class="gl-count mono" role="status" data-count data-template={t('gl.count')}>
+        {t('gl.count', { n: GLOSSARY.length })}
+      </p>
+    </div>
+
+    <nav class="gl-az" aria-label={t('gl.az')}>
+      {groups.map((g) => (
+        <a href={`#${letterAnchor(g.letter)}`}>{g.letter}</a>
+      ))}
+    </nav>
+
+    <p class="gl-empty" data-empty hidden>
+      {t('gl.none')}
+    </p>
+
+    <div class="gl-groups">
+      {groups.map((g) => (
+        <section
+          class="gl-group"
+          id={letterAnchor(g.letter)}
+          data-letter-group
+          aria-labelledby={`${letterAnchor(g.letter)}-h`}
+        >
+          <h2 class="gl-letter" id={`${letterAnchor(g.letter)}-h`}>
+            {g.letter}
+          </h2>
+          <dl class="gl-list">
+            {g.items.map((e) => (
+              <div
+                class="gl-entry card"
+                id={termAnchor(e.id)}
+                data-term={e.id}
+                data-cat={e.cat}
+                data-search={searchText([e.term, e.en, e.def, e.ex, e.cat])}
+              >
+                <dt class="gl-term">
+                  <span>{e.term}</span>
+                  <span class="gl-cat">{e.cat}</span>
+                </dt>
+                <dd class="gl-en">
+                  {t('gl.en')}: <span lang="en">{e.en}</span>
+                </dd>
+                <dd class="gl-def">{e.def}</dd>
+                {e.ex && (
+                  <dd class="gl-ex">
+                    <strong>{t('gl.example')}:</strong> {e.ex}
+                  </dd>
+                )}
+                {e.see && e.see.length > 0 && (
+                  <dd class="gl-see">
+                    <strong>{t('gl.see')}:</strong>{' '}
+                    {e.see
+                      .filter((id) => byId.has(id))
+                      .map((id, i) => (
+                        <>
+                          {i > 0 && ', '}
+                          <a href={`#${termAnchor(id)}`}>{byId.get(id)!.term}</a>
+                        </>
+                      ))}
+                  </dd>
+                )}
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))}
+    </div>
+  </div>
 </BaseLayout>
+
+<script>
+  import { initGlossaryPage } from '@/client/glossary-page';
+  initGlossaryPage();
+</script>
+
+<style>
+  .glossary {
+    display: grid;
+    gap: 24px;
+  }
+  .gl-tools {
+    display: grid;
+    gap: 12px;
+    padding: 20px;
+  }
+  .gl-search-label {
+    font-weight: 800;
+  }
+  .gl-search {
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: var(--ff-r-control);
+    border: 1px solid var(--ff-line-strong);
+    background: var(--ff-surface);
+    font-size: 16px;
+  }
+  .gl-cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .gl-chip {
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: var(--ff-r-pill);
+    border: 1px solid var(--ff-line);
+    background: var(--ff-surface);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .gl-chip[aria-pressed='true'] {
+    background: var(--ff-ink);
+    color: #fff;
+    border-color: var(--ff-ink);
+  }
+  .gl-count {
+    font-size: 12px;
+    color: var(--ff-muted);
+  }
+  .gl-az {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .gl-az a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: var(--ff-r-control);
+    background: var(--ff-surface);
+    border: 1px solid var(--ff-line);
+    font-family: var(--ff-font-mono);
+    font-weight: 600;
+    color: var(--ff-ink);
+  }
+  .gl-groups {
+    display: grid;
+    gap: 28px;
+  }
+  .gl-group {
+    display: grid;
+    gap: 10px;
+    scroll-margin-top: 90px;
+  }
+  .gl-letter {
+    font-family: var(--ff-font-mono);
+    font-size: 22px;
+  }
+  .gl-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+    gap: 10px;
+    margin: 0;
+  }
+  .gl-entry {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    padding: 16px 18px;
+    scroll-margin-top: 90px;
+  }
+  .gl-entry:target {
+    border-color: var(--dp-mechanik);
+    box-shadow: 0 0 0 3px var(--dp-mechanik-soft);
+  }
+  .gl-entry dd {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ff-body);
+  }
+  .gl-term {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 16px;
+  }
+  .gl-cat {
+    font-family: var(--ff-font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ff-muted);
+    white-space: nowrap;
+  }
+  .gl-entry .gl-en {
+    font-size: 12px;
+    color: var(--ff-muted);
+  }
+  .gl-entry .gl-ex {
+    color: var(--ff-ink-2);
+  }
+  .gl-empty {
+    padding: 16px;
+    border-radius: var(--ff-r-box);
+    background: var(--ff-surface);
+  }
+</style>

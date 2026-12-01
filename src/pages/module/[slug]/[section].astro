@@ -1,18 +1,112 @@
 ---
+/**
+ * Module section pages /module/{slug}/{1..4}/ and the quiz /module/{slug}/quiz/ (§5).
+ * Section text: src/content/modules/{slug}/de/{n}.mdx; check question and quiz:
+ * src/content/quiz/{slug}.ts.
+ */
+import { getCollection, render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { MODULES } from '@/data/modules';
-import { SECTION_KEYS } from '@/i18n/routes';
+import ModuleHeader from '@/components/module/ModuleHeader.astro';
+import SectionEnd from '@/components/module/SectionEnd.astro';
+import Pager from '@/components/module/Pager.astro';
+import Quiz from '@/components/islands/Quiz.tsx';
+import { mdxComponents } from '@/components/content/mdx-components';
+import { MODULES, type ModuleDef } from '@/data/modules';
+import { SECTION_KEYS, type SectionKey } from '@/i18n/routes';
+import { getQuiz, viewQuestion } from '@/content/quiz';
+import { moduleui } from '@/i18n/dict/moduleui';
+import { tr, translator } from '@/i18n/types';
 
 export function getStaticPaths() {
   return MODULES.flatMap((m) =>
-    SECTION_KEYS.map((section) => ({ params: { slug: m.slug, section }, props: { m } })),
+    SECTION_KEYS.map((section) => ({ params: { slug: m.slug, section }, props: { m, section } })),
   );
 }
-const { m } = Astro.props;
+interface Props {
+  m: ModuleDef;
+  section: SectionKey;
+}
+const { m, section } = Astro.props;
+const t = translator(moduleui, 'de');
+const quiz = getQuiz(m.slug);
+const entries = await getCollection('sections');
+const entry =
+  section === 'quiz' ? undefined : entries.find((e) => e.id === `${m.slug}/de/${section}`);
+const Content = entry ? (await render(entry)).Content : null;
+const sectionDef = section === 'quiz' ? null : m.sections[Number(section) - 1]!;
+const title =
+  section === 'quiz'
+    ? `${tr(m.title, 'de')}: Quiz`
+    : `${tr(m.title, 'de')}: ${entry?.data.title ?? tr(sectionDef!.title, 'de')}`;
+const check = section !== 'quiz' && quiz ? quiz.checks[section] : undefined;
 ---
 
-<BaseLayout title={m.title.de} family={m.family}>
-  <section class="container page">
-    <h1 class="h1-module">{m.headline.de}</h1>
-  </section>
+<BaseLayout title={title} description={tr(m.lead, 'de')} nav="path" family={m.family}>
+  <ModuleHeader module={m} current={section} />
+  <div
+    class="container-module mod-main"
+    data-module-page={section === 'quiz' ? 'quiz' : 'section'}
+    data-slug={m.slug}
+    data-section={section}
+  >
+    {section === 'quiz' ? (
+      <article class="mod-article">
+        <h2 class="h2">{t('quiz.lead')}</h2>
+        {quiz && (
+          <Quiz
+            client:load
+            lang="de"
+            mode="quiz"
+            slug={m.slug}
+            questions={quiz.quiz.map((q) => viewQuestion(q, 'de'))}
+          />
+        )}
+      </article>
+    ) : (
+      <article class="mod-article">
+        <h2 class="h2 sec-title">{entry?.data.title ?? tr(sectionDef!.title, 'de')}</h2>
+        <div class="prose" data-gloss-scope>
+          {Content && <Content components={mdxComponents} />}
+        </div>
+        <SectionEnd slug={m.slug} section={section} />
+        {check && (
+          <Quiz
+            client:visible
+            lang="de"
+            mode="check"
+            slug={m.slug}
+            questions={[viewQuestion(check, 'de')]}
+          />
+        )}
+      </article>
+    )}
+    <Pager module={m} current={section} />
+  </div>
 </BaseLayout>
+
+<script>
+  import { initModulePage } from '@/client/module';
+  initModulePage();
+</script>
+
+<style>
+  .mod-main {
+    padding-top: 40px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .mod-article {
+    display: grid;
+    gap: 28px;
+    min-width: 0;
+  }
+  .sec-title {
+    max-width: var(--ff-measure);
+  }
+  @media (max-width: 640px) {
+    .mod-main {
+      padding-top: 28px;
+    }
+  }
+</style>

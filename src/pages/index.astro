@@ -1,13 +1,185 @@
 ---
+/** Home page (§4 «Startseite»): hero, Fund-Zeitraffer, learning path, lab band, cards. */
+import '@/styles/home.css';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import ArrowIcon from '@/components/layout/ArrowIcon.astro';
 import FundZeitraffer from '@/components/figures/FundZeitraffer.astro';
+import LabMini from '@/components/home/LabMini.astro';
+import LearningPath, { type PathModule } from '@/components/islands/LearningPath.tsx';
+import { FAMILIES, MODULES, TOTAL_MINUTES } from '@/data/modules';
+import { LABS } from '@/data/labs';
+import { GPS } from '@/data/gp';
+import { home } from '@/i18n/dict/home';
+import { common } from '@/i18n/dict/common';
+import { tr, translator } from '@/i18n/types';
+import { atlasPath, labPath, labsPath, modulePath, SECTION_KEYS } from '@/i18n/routes';
+import { hoursLabel } from '@/lib/home/path';
+import { fmtNumber } from '@/lib/format';
+import { formatNum, getNum } from '@/lib/nums';
+
+const t = translator(home, 'de');
+const tc = translator(common, 'de');
+const first = MODULES[0]!;
+const pathModules: PathModule[] = MODULES.map((m) => ({
+  slug: m.slug,
+  n: m.n,
+  family: m.family,
+  familyLabel: tr(FAMILIES[m.family].label, 'de'),
+  title: tr(m.title, 'de'),
+  headline: tr(m.headline, 'de'),
+  lead: tr(m.lead, 'de'),
+  interactive: tr(m.interactive, 'de'),
+  minutes: m.minutes,
+  sections: m.sections.map((s, i) => ({
+    label: tr(s.short, 'de'),
+    href: modulePath(m.slug, String(i + 1) as '1'),
+  })),
+  quizHref: modulePath(m.slug, 'quiz'),
+  href: modulePath(m.slug, '1'),
+}));
+const resumeData = {
+  labels: {
+    label: t('resume.label'),
+    start: t('resume.start'),
+    cta: t('resume.cta'),
+    ctaStart: t('resume.ctaStart'),
+  },
+  modules: MODULES.map((m) => ({
+    slug: m.slug,
+    n: m.n,
+    family: m.family,
+    familyLabel: tr(FAMILIES[m.family].label, 'de'),
+    title: tr(m.headline, 'de'),
+    lead: tr(m.lead, 'de'),
+    sections: SECTION_KEYS.map((k, i) => ({
+      key: k,
+      label: k === 'quiz' ? tc('module.quiz') : `${i + 1} ${tr(m.sections[i]!.short, 'de')}`,
+      href: modulePath(m.slug, k),
+    })),
+  })),
+};
+const teasers = import.meta.glob<{ default: unknown }>('../components/atlas/AtlasTeaser.astro', {
+  eager: true,
+});
+const AtlasTeaser = Object.values(teasers)[0]?.default as
+  ((props: Record<string, unknown>) => unknown) | undefined;
+const lead = t('home.lead', {
+  modules: formatNum(getNum('site.modules')),
+  labs: formatNum(getNum('site.labs')),
+  houses: formatNum(getNum('site.houses')),
+});
 ---
 
-<BaseLayout title="Dry Powder" nav="path">
-  <section class="container page">
+<BaseLayout title={t('home.title')} nav="path">
+  <section class="container hero">
+    <span class="chip-dot hero-chip">{t('home.chip')}</span>
     <h1 class="h1-hero">
-      Private Markets <span class="h1-accent">zum Anfassen.</span>
+      {t('home.h1a')}
+      <span class="h1-accent">{t('home.h1b')}</span>
     </h1>
+    <p class="lead">{lead}</p>
+    <div class="hero-actions">
+      <a class="btn btn-dark btn-lg" href={modulePath(first.slug, '1')} data-continue-link>
+        {t('home.ctaStart', { n: first.n, title: tr(first.title, 'de') })}
+        <ArrowIcon />
+      </a>
+      <a class="btn btn-light btn-lg" href={atlasPath()}>
+        {t('home.ctaAtlas')}
+      </a>
+    </div>
+  </section>
+
+  <section class="container">
     <FundZeitraffer />
   </section>
+
+  <section class="container home-section" aria-labelledby="path-title">
+    <div class="home-section-head">
+      <div>
+        <h2 class="h2" id="path-title">
+          {t('path.title')}
+        </h2>
+        <p>
+          {t('path.lead', { hours: fmtNumber(hoursLabel(TOTAL_MINUTES), 'de', { digits: 1 }) })}
+        </p>
+      </div>
+    </div>
+    <LearningPath client:visible modules={pathModules} />
+  </section>
+
+  <section class="lab-band" aria-labelledby="labs-title">
+    <div class="container">
+      <div class="home-section-head">
+        <div>
+          <h2 class="h2" id="labs-title">
+            {t('labs.title')}
+          </h2>
+          <p>{t('labs.lead')}</p>
+        </div>
+        <a class="btn btn-light" href={labsPath()}>
+          {t('labs.all')} <ArrowIcon />
+        </a>
+      </div>
+      <ul class="lab-tiles">
+        {LABS.map((l) => {
+          const m = MODULES.find((x) => x.slug === l.module)!;
+          return (
+            <li>
+              <a class="lab-tile" href={labPath(l.id)} data-family={l.family}>
+                <span class="lab-tile-mini">
+                  <LabMini kind={l.mini} />
+                </span>
+                <span class="lab-tile-title">{tr(l.title, 'de')}</span>
+                <span class="lab-tile-tag">
+                  {m.n} · {tr(l.tag, 'de')}
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+
+  <section class="container home-section home-cards">
+    <article class="card resume-card" data-resume data-family={first.family}>
+      <div class="resume-head">
+        <span data-resume-label>{t('resume.start')}</span>
+        <span class="chip chip-family" data-resume-chip>
+          {first.n} · {tr(FAMILIES[first.family].label, 'de')}
+        </span>
+      </div>
+      <h2 class="h3" data-resume-title>
+        {tr(first.headline, 'de')}
+      </h2>
+      <p class="muted" data-resume-lead>
+        {tr(first.lead, 'de')}
+      </p>
+      <ul class="resume-sections" data-resume-sections>
+        {resumeData.modules[0]!.sections.map((s) => (
+          <li>
+            <a href={s.href}>{s.label}</a>
+          </li>
+        ))}
+      </ul>
+      <a class="btn btn-dark" href={modulePath(first.slug, '1')} data-resume-cta>
+        <span>{t('resume.ctaStart')}</span>
+        <ArrowIcon />
+      </a>
+    </article>
+    {AtlasTeaser ? (
+      <AtlasTeaser />
+    ) : (
+      <div class="card resume-card" data-atlas-placeholder>
+        <h2 class="h3">{tc('nav.atlas')}</h2>
+        <p class="muted">{GPS.length}</p>
+      </div>
+    )}
+  </section>
+  <script type="application/json" id="resume-data" set:html={JSON.stringify(resumeData)} />
 </BaseLayout>
+
+<script>
+  import { initResume } from '@/client/resume';
+  initResume();
+</script>

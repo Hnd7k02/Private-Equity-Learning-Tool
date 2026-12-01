@@ -1,0 +1,54 @@
+---
+/** End of a section: when it becomes visible the section counts as done (src/client/module.ts). */
+import { moduleui } from '@/i18n/dict/moduleui';
+import { translator } from '@/i18n/types';
+interface Props {
+  slug: string;
+  section: string;
+}
+const { slug, section } = Astro.props;
+const t = translator(moduleui, 'de');
+---
+
+<div class="section-end" data-section-end data-slug={slug} data-section={section}>
+  <span class="section-end-line" aria-hidden="true"></span>
+  <span class="section-end-chip" data-section-done hidden>
+    <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M3.5 8.4L6.6 11.4L12.5 4.8"></path>
+    </svg>
+    {t('end.done')}
+  </span>
+</div>
+
+<style>
+  .section-end {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: var(--ff-measure);
+    min-height: 28px;
+  }
+  .section-end-line {
+    flex: 1;
+    height: 1px;
+    background: var(--ff-line);
+  }
+  .section-end-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: var(--ff-r-pill);
+    background: var(--ff-good-soft);
+    color: var(--ff-good-text-strong);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .section-end-chip svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

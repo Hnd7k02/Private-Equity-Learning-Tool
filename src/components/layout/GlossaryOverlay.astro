@@ -1,13 +1,44 @@
 ---
 /**
- * Glossary search overlay: «G» opens it on every page, «Esc» closes it (§5). The island is
- * loaded only when the overlay is opened for the first time.
+ * Glossary data for the client script src/client/glossary.ts (popover, automatic links in
+ * module sections, «G» search overlay). Rendered once per page as JSON.
  */
-import type { Lang } from '@/i18n/types';
+import { GLOSSARY } from '@/data/glossary';
+import { glossary as glossDict } from '@/i18n/dict/glossary';
+import { glossaryPath } from '@/i18n/routes';
+import { translator, type Lang } from '@/i18n/types';
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
+const t = translator(glossDict, lang);
+const data = {
+  href: glossaryPath(lang),
+  labels: {
+    tag: t('gl.tag'),
+    close: t('gl.close'),
+    closeEsc: t('gl.closeEsc'),
+    more: t('gl.more'),
+    search: t('gl.search'),
+    placeholder: t('gl.placeholder'),
+    hits: t('gl.hits'),
+  },
+  entries: GLOSSARY.map(({ id, term, en, def, ex, cat, re, cs, prio }) => ({
+    id,
+    term,
+    en,
+    def,
+    ex,
+    cat,
+    re,
+    cs,
+    prio,
+  })),
+};
 ---
 
-<div data-glossary-overlay-root data-lang={lang}></div>
+<script type="application/json" id="glossary-data" set:html={JSON.stringify(data)} />
+<script>
+  import { initGlossary } from '@/client/glossary';
+  initGlossary();
+</script>
