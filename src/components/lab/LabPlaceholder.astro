@@ -1,0 +1,23 @@
+---
+/** Placeholder shown while a lab is being built. */
+import { getLab } from '@/data/labs';
+import { lab as labDict } from '@/i18n/dict/lab';
+import { translator } from '@/i18n/types';
+interface Props {
+  id: string;
+}
+const t = translator(labDict, 'de');
+const l = getLab(Astro.props.id);
+---
+
+<section class="lab-shell" data-family={l.family} data-lab={l.id} aria-label={l.title.de}>
+  <div class="lab-stage layout-wide">
+    <div class="lab-glow" aria-hidden="true"></div>
+    <div class="lab-head">
+      <p class="lab-eyebrow">{l.title.de}</p>
+    </div>
+    <div class="lab-chart">
+      <p>{t('lab.soon')}</p>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,72 @@
+---
+/** Full-width lab page: /labore/{id}/ (§5). Same island as in the module, good for demos. */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ArrowIcon from '@/components/layout/ArrowIcon.astro';
+import { LABS, type LabDef } from '@/data/labs';
+import { FAMILIES, getModule } from '@/data/modules';
+import { LAB_FIGURES } from '@/components/lab/labFigures';
+import { lab as labDict } from '@/i18n/dict/lab';
+import { common } from '@/i18n/dict/common';
+import { translator } from '@/i18n/types';
+import { homePath, labsPath, modulePath } from '@/i18n/routes';
+
+export function getStaticPaths() {
+  return LABS.map((l) => ({ params: { lab: l.id }, props: { l } }));
+}
+interface Props {
+  l: LabDef;
+}
+const { l } = Astro.props;
+const t = translator(labDict, 'de');
+const tc = translator(common, 'de');
+const m = getModule(l.module);
+const Figure = LAB_FIGURES[l.id];
+if (!Figure) throw new Error(`No figure for lab ${l.id}`);
+---
+
+<BaseLayout title={l.title.de} description={l.lead.de} nav="labs" family={l.family}>
+  <div class="container-module page lab-page">
+    <nav class="crumbs" aria-label={tc('a11y.breadcrumb')}>
+      <a href={homePath()}>{tc('nav.path')}</a>
+      <span aria-hidden="true">/</span>
+      <a href={labsPath()}>{tc('nav.labs')}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{l.title.de}</span>
+    </nav>
+    <header class="page-head">
+      <span class="chip chip-family">
+        {t('lab.module', { n: m.n, family: FAMILIES[m.family].label.de })}
+      </span>
+      <h1 class="h1-module">{l.title.de}</h1>
+      <p class="lead">{l.lead.de}</p>
+    </header>
+    <Figure fullPage />
+    <p class="lab-page-module">
+      <a class="btn btn-dark" href={modulePath(m.slug, l.section)}>
+        {t('lab.toModule', { n: m.n, title: m.title.de })}
+        <ArrowIcon />
+      </a>
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--ff-muted);
+    margin-bottom: 18px;
+  }
+  .crumbs a {
+    color: var(--ff-ink-2);
+  }
+  .crumbs [aria-current] {
+    color: var(--ff-ink);
+    font-weight: 700;
+  }
+  .lab-page-module {
+    margin-top: 28px;
+  }
+</style>

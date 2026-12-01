@@ -1,0 +1,15 @@
+---
+/**
+ * Lab «j-kurve» (placeholder until the island is built). Convention for every lab:
+ * src/components/figures/labs/{id}.astro renders the island with client:visible and accepts
+ * fullPage (on /labore/{id}/) and an optional initial tab.
+ */
+import LabPlaceholder from '@/components/lab/LabPlaceholder.astro';
+
+export interface Props {
+  fullPage?: boolean;
+  tab?: string;
+}
+---
+
+<LabPlaceholder id="j-kurve" />
