@@ -24,6 +24,10 @@ export const about = defineDict({
     'about.supports': 'Belegt',
     'about.series': 'Aus derselben Reihe',
     'about.credits': 'Autorenschaft',
+    'about.shortcuts': 'Tastenkürzel',
+    'about.shortcutsLead':
+      'Die Taste G öffnet auf jeder Seite die Glossar-Suche. Wenn sie dich stört (zum Beispiel mit Spracheingabe), schalte sie hier aus. Die Einstellung bleibt in diesem Browser gespeichert.',
+    'about.shortcutsToggle': 'Taste G öffnet die Glossar-Suche',
   },
   en: {
     'about.title': 'About Dry Powder',
@@ -47,5 +51,9 @@ export const about = defineDict({
     'about.supports': 'Supports',
     'about.series': 'From the same series',
     'about.credits': 'Credits',
+    'about.shortcuts': 'Keyboard shortcuts',
+    'about.shortcutsLead':
+      'The G key opens the glossary search on every page. If it gets in your way (for example with speech input), switch it off here. The setting is stored in this browser.',
+    'about.shortcutsToggle': 'G key opens the glossary search',
   },
 });

@@ -257,11 +257,9 @@ export default function LearningPath({ modules }: LearningPathProps): JSX.Elemen
                   <path d="M3 5L7 9L11 5" fill="none" stroke="currentColor" stroke-width="1.8" />
                 </svg>
               </button>
-              {isOpen && (
-                <div id={`lp-row-${i}`} class="lp-row-body">
-                  <Preview m={m} state={st} titleId={`lp-row-title-${i}`} />
-                </div>
-              )}
+              <div id={`lp-row-${i}`} class="lp-row-body" hidden={!isOpen}>
+                <Preview m={m} state={st} titleId={`lp-row-title-${i}`} />
+              </div>
             </li>
           );
         })}

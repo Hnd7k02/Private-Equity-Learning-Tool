@@ -127,6 +127,23 @@ test.describe('glossary', () => {
   });
 });
 
+test.describe('keyboard shortcut setting', () => {
+  test('«G» can be switched off on the about page (WCAG 2.1.4)', async ({ page }) => {
+    await page.goto('ueber/');
+    const toggle = page.locator('[data-shortcut-toggle]');
+    await expect(toggle).toBeChecked();
+    await toggle.uncheck();
+    await page.goto('labore/');
+    await page.keyboard.press('g');
+    await expect(page.locator('dialog.gloss-overlay')).toHaveCount(0);
+    await page.goto('ueber/');
+    await page.locator('[data-shortcut-toggle]').check();
+    await page.goto('labore/');
+    await page.keyboard.press('g');
+    await expect(page.locator('dialog.gloss-overlay')).toBeVisible();
+  });
+});
+
 test.describe('about page', () => {
   test('methodology, sources and progress reset', async ({ page }) => {
     await page.goto('ueber/');

@@ -208,6 +208,15 @@ const callRates = `${fmtPct(f.rc[0]!, 0)}, dann ${fmtPct(f.rc[1]!, 1)}, danach $
       <ResetProgress client:visible lang="de" />
     </section>
 
+    <section class="prose" id="tastenkuerzel" aria-labelledby="shortcuts-h">
+      <h2 id="shortcuts-h">{t('about.shortcuts')}</h2>
+      <p>{t('about.shortcutsLead')}</p>
+      <label class="shortcut-toggle">
+        <input type="checkbox" checked data-shortcut-toggle />
+        <span>{t('about.shortcutsToggle')}</span>
+      </label>
+    </section>
+
     <section class="prose" aria-labelledby="credits-h">
       <h2 id="credits-h">{t('about.credits')}</h2>
       <p>{tc('footer.credits')}</p>
@@ -216,6 +225,19 @@ const callRates = `${fmtPct(f.rc[0]!, 0)}, dann ${fmtPct(f.rc[1]!, 1)}, danach $
 </BaseLayout>
 
 <script>
+  import { PREFS_KEY, shortcutsEnabled } from '@/client/glossary';
+  const toggle = document.querySelector<HTMLInputElement>('[data-shortcut-toggle]');
+  if (toggle) {
+    toggle.checked = shortcutsEnabled();
+    toggle.addEventListener('change', () => {
+      try {
+        localStorage.setItem(PREFS_KEY, JSON.stringify({ shortcuts: toggle.checked }));
+      } catch {
+        /* storage blocked: the shortcut stays on */
+      }
+    });
+  }
+
   /** A link to #src-… opens the group the source is in (and scrolls to it). */
   function openTarget(): void {
     const id = decodeURIComponent(location.hash.slice(1));
@@ -248,6 +270,19 @@ const callRates = `${fmtPct(f.rc[0]!, 0)}, dann ${fmtPct(f.rc[1]!, 1)}, danach $
     min-height: 44px;
     font-weight: 700;
     color: var(--ff-ink);
+  }
+  .shortcut-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: var(--ff-touch);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .shortcut-toggle input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--ff-ink);
   }
   .src-group {
     max-width: var(--ff-measure);

@@ -211,6 +211,22 @@ function openOverlay(): void {
   overlay.querySelector('input')?.focus();
 }
 
+/**
+ * Single-key shortcuts can be switched off on the about page (WCAG 2.1.4, DECISIONS D-34).
+ * Stored in localStorage `dp-prefs-v1`; without storage the shortcut stays on.
+ */
+export const PREFS_KEY = 'dp-prefs-v1';
+export function shortcutsEnabled(): boolean {
+  try {
+    const raw = localStorage.getItem(PREFS_KEY);
+    if (!raw) return true;
+    const prefs = JSON.parse(raw) as { shortcuts?: boolean };
+    return prefs.shortcuts !== false;
+  } catch {
+    return true;
+  }
+}
+
 export function initGlossary(): void {
   if (!load()) return;
   document.querySelectorAll<HTMLElement>('[data-gloss-scope]').forEach(linkScope);
@@ -233,7 +249,14 @@ export function initGlossary(): void {
     const typing =
       target?.closest('input, textarea, select, [contenteditable="true"]') !== null &&
       target?.closest('input, textarea, select, [contenteditable="true"]') !== undefined;
-    if ((ev.key === 'g' || ev.key === 'G') && !ev.metaKey && !ev.ctrlKey && !ev.altKey && !typing) {
+    if (
+      (ev.key === 'g' || ev.key === 'G') &&
+      !ev.metaKey &&
+      !ev.ctrlKey &&
+      !ev.altKey &&
+      !typing &&
+      shortcutsEnabled()
+    ) {
       ev.preventDefault();
       openOverlay();
     }

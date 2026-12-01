@@ -133,3 +133,7 @@ Format: `D-xx · Datum · Herkunft`, dann Frage, Entscheid, Grund. Herkunft: «A
 ## D-33 · 01.12.2026 · Claude
 
 **Frage:** Welche Eingabedaten des GP-Atlas wurden geändert? **Entscheid:** Nach dem unabhängigen Compliance-Review vier Stellen in `src/data/gp/gp-atlas.json` (die Eingabe in `docs/input/` bleibt unverändert): Partners Group, zwei Watch-outs und Playbook ohne Rendite- und Performancezahlen (Zielrendite, Belastung der Performance, EBITDA-Wachstum p.a.), jetzt qualitativ; EQT, Watch-out ohne erwartetes Closing-Datum (lag in der Vergangenheit), jetzt zeitlos. Anzeige-Korrekturen ohne Datenänderung: «(Skala 0–100)» statt des internen Feldnamens, «EZB» statt «ECB» (`src/lib/atlas/notes.ts`); Sektor-DNA mit deutschem Screenreader-Text und sichtbarer Skala (Selective = vereinzelt … Core Edge = Kernkompetenz). **Grund:** §2 «Produkte nur beschreibend, keine Performance» und Fakten mit Stand; `docs/input/README.md` erlaubt Änderungen mit Grund.
+
+## D-34 · 01.12.2026 · Claude
+
+**Frage:** Wie wird das Tastenkürzel «G» barrierefrei? **Entscheid:** Es bleibt standardmässig an (§5), lässt sich aber auf der Über-Seite unter «Tastenkürzel» ausschalten; die Einstellung liegt in `localStorage` (`dp-prefs-v1`), ohne Speicher bleibt das Kürzel aktiv. In Eingabefeldern und mit Ctrl/Cmd/Alt greift es nie. **Grund:** WCAG 2.1.4 (Character Key Shortcuts, Stufe A) verlangt eine Möglichkeit zum Abschalten.

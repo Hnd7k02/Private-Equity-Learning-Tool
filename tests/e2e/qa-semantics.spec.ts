@@ -37,11 +37,7 @@ const PAGES = [
  * lab page the island's cards start at h3 right under the page h1 (on module pages an h2 sits
  * in between). Remove an entry once the island or src/pages/labore/[lab].astro is fixed.
  */
-const KNOWN_HEADING_JUMPS: Record<string, string> = {
-  'labore/risiko-rendite/ heading jump h1→h3 «Buyout»': 'RiskReturnMap card title is an h3',
-  'labore/fondsstruktur/ heading jump h1→h3 «Zusage (Commitment)»':
-    'StructureLab step title is an h3',
-};
+const KNOWN_HEADING_JUMPS: Record<string, string> = {};
 
 /** Scrolls through the page so every client:visible island hydrates. */
 async function hydrateAll(page: Page): Promise<void> {

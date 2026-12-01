@@ -22,6 +22,7 @@ export const lab = defineDict({
       'Neun Labore auf einem getesteten Rechenkern. Jeder Regler rechnet live; jede Zahl kommt aus derselben Quelle wie im Text.',
     'lab.module': 'Modul {n} · {family}',
     'lab.inModule': 'Im Modul',
+    'lab.stageHeading': 'Labor: {title}',
   },
   en: {
     'lab.scenarios': 'Scenarios',
@@ -43,5 +44,6 @@ export const lab = defineDict({
       'Nine labs on one tested calculation core. Every slider calculates live; every number comes from the same source as the text.',
     'lab.module': 'Module {n} · {family}',
     'lab.inModule': 'In the module',
+    'lab.stageHeading': 'Lab: {title}',
   },
 });
