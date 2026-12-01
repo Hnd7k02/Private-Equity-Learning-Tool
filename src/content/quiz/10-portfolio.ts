@@ -196,7 +196,7 @@ export const quiz: ModuleQuiz = {
         {
           label: { de: 'Den NAV und die offenen Zusagen.' },
           explain: {
-            de: `Richtig. Im Pacing-Planer sind das im Spitzenjahr zusammen ${fmt('m10.solveExposure')} des Portfolios, bei einer Zielquote von ${fmt('m10.target')}.`,
+            de: `Richtig. Im Pacing-Planer sind das im Jahr mit der höchsten Quote zusammen ${fmt('m10.solveExposure')} des Portfolios, bei einer Zielquote von ${fmt('m10.target')}.`,
           },
         },
         {

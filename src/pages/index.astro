@@ -6,6 +6,7 @@ import ArrowIcon from '@/components/layout/ArrowIcon.astro';
 import FundZeitraffer from '@/components/figures/FundZeitraffer.astro';
 import LabMini from '@/components/home/LabMini.astro';
 import LearningPath, { type PathModule } from '@/components/islands/LearningPath.tsx';
+import HeroMonitor from '@/components/islands/HeroMonitor.tsx';
 import { FAMILIES, MODULES, TOTAL_MINUTES } from '@/data/modules';
 import { LABS } from '@/data/labs';
 import { GPS } from '@/data/gp';
@@ -71,22 +72,25 @@ const lead = t('home.lead', {
 ---
 
 <BaseLayout title={t('home.title')} nav="path">
-  <section class="container hero">
-    <span class="chip-dot hero-chip">{t('home.chip')}</span>
-    <h1 class="h1-hero">
-      {t('home.h1a')}
-      <span class="h1-accent">{t('home.h1b')}</span>
-    </h1>
-    <p class="lead">{lead}</p>
-    <div class="hero-actions">
-      <a class="btn btn-dark btn-lg" href={modulePath(first.slug, '1')} data-continue-link>
-        {t('home.ctaStart', { n: first.n, title: tr(first.title, 'de') })}
-        <ArrowIcon />
-      </a>
-      <a class="btn btn-light btn-lg" href={atlasPath()}>
-        {t('home.ctaAtlas')}
-      </a>
+  <section class="container hero hero-grid">
+    <div class="hero-text">
+      <span class="chip-dot hero-chip">{t('home.chip')}</span>
+      <h1 class="h1-hero">
+        {t('home.h1a')}
+        <span class="h1-accent">{t('home.h1b')}</span>
+      </h1>
+      <p class="lead">{lead}</p>
+      <div class="hero-actions">
+        <a class="btn btn-dark btn-lg" href={modulePath(first.slug, '1')} data-continue-link>
+          {t('home.ctaStart', { n: first.n, title: tr(first.title, 'de') })}
+          <ArrowIcon />
+        </a>
+        <a class="btn btn-light btn-lg" href={atlasPath()}>
+          {t('home.ctaAtlas')}
+        </a>
+      </div>
     </div>
+    <HeroMonitor client:load />
   </section>
 
   <section class="container">

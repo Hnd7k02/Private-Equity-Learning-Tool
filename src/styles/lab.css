@@ -486,3 +486,45 @@
     transition: none;
   }
 }
+
+/* Odometer (src/components/ui/Odometer.tsx): digits roll like a mechanical counter */
+.odo {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.odo-vis {
+  display: inline-flex;
+  align-items: flex-start;
+}
+.odo-d {
+  display: inline-block;
+  height: 1.2em;
+  line-height: 1.2em;
+  overflow: hidden;
+  width: 1ch;
+  text-align: center;
+}
+.odo-strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform 700ms var(--dp-spring);
+  will-change: transform;
+}
+.odo-strip > span {
+  display: block;
+  height: 1.2em;
+}
+.odo-c {
+  display: inline-block;
+  line-height: 1.2em;
+  white-space: pre;
+}
+.odo.is-instant .odo-strip {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .odo-strip {
+    transition: none;
+  }
+}

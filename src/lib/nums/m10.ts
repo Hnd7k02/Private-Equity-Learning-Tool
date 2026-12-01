@@ -120,6 +120,12 @@ export const nums: NumTable = {
   },
   'm10.solveNavMax': { value: planNavMax, kind: 'mio', digits: 1, note: 'highest NAV' },
   'm10.solvePeakYear': { value: peakRow.year, kind: 'year' },
+  'm10.solveTotalPeak': {
+    value: peakRow.total,
+    kind: 'mio',
+    digits: 1,
+    note: 'whole portfolio in the peak year',
+  },
   'm10.solveNav': { value: peakRow.nav, kind: 'mio', digits: 1, note: 'NAV in the peak year' },
   'm10.solveUnfunded': {
     value: peakRow.unfunded,

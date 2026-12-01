@@ -190,7 +190,7 @@ export const quiz: ModuleQuiz = {
         {
           label: { de: 'Debt ist immer besichert und deshalb risikolos.' },
           explain: {
-            de: 'Nein. Auch Kredite fallen aus. Warum «Senior» nicht «sicher» heisst, zeigt Modul 08.',
+            de: 'Nein. Auch Kredite fallen aus. Warum Vorrang nicht Sicherheit heisst, zeigt Modul 08.',
           },
         },
         {
@@ -204,14 +204,14 @@ export const quiz: ModuleQuiz = {
       id: 'm01-c3',
       kind: 'number',
       prompt: {
-        de: `Die Firmen im Beispielfonds erzielen brutto ${fmt('ex.grossMoic')}. Welcher Multiple kommt nach Gebühren und Carry netto bei der LP an?`,
+        de: `Die Firmen im Beispielfonds erzielen brutto ${fmt('ex.grossMoic')}. Welcher Multiple kommt nach Gebühren und Carry netto bei dir an?`,
       },
       options: [
         {
           label: { de: fmtMultiple(netTvpi) },
           mono: true,
           explain: {
-            de: `Richtig. Management Fees von ${fmt('ex.fees')} und Carry von ${fmt('ex.carryTotal')} drücken die Netto-TVPI auf ${fmtMultiple(netTvpi)}.`,
+            de: `Richtig. Management Fees von ${fmt('ex.fees')} und Carry von ${fmt('ex.carryTotal')} drücken den Multiple netto auf ${fmtMultiple(netTvpi)}.`,
           },
         },
         {

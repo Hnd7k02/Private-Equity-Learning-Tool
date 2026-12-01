@@ -6,11 +6,13 @@ Zwei Deals melden beide <Num of="m06.multiple" />: Aus jedem eingesetzten Dollar
 
 Der **Multiple** (MOIC, Multiple on Invested Capital) misst, wie viel Geld zurückkommt: Rückflüsse plus Restwert, geteilt durch den Einsatz. Die Zeit spielt keine Rolle. Die **IRR** (Internal Rate of Return) misst, wie schnell das Geld wächst. Sie ist der Zinssatz pro Jahr, bei dem der Barwert aller Zahlungen genau null ergibt. Gibt es nur eine Einzahlung und eine Rückzahlung, folgt die IRR direkt aus dem Multiple.
 
-<Formula label="MOIC gleich Rückflüsse plus Restwert geteilt durch Einsatz. Null gleich Summe über t von CF t geteilt durch, eins plus IRR, hoch t. Bei einer Einzahlung und einer Rückzahlung: IRR gleich MOIC hoch eins durch T, minus eins">
+<Formula label="MOIC gleich Rückflüsse plus Restwert geteilt durch Einsatz. Null gleich Summe über t von CF t geteilt durch, eins plus IRR, hoch t. Bei einer Einzahlung und einer Rückzahlung: IRR gleich MOIC hoch eins durch n, minus eins">
   <p><i>MOIC</i> = (Rückflüsse + Restwert) / Einsatz</p>
   <p>0 = Σ<sub><i>t</i></sub> <i>CF<sub>t</sub></i> / (1 + <i>IRR</i>)<sup><i>t</i></sup></p>
-  <p><i>IRR</i> = <i>MOIC</i><sup>1/<i>T</i></sup> − 1</p>
+  <p><i>IRR</i> = <i>MOIC</i><sup>1/<i>n</i></sup> − 1</p>
 </Formula>
+
+Dabei ist <i>CF<sub>t</sub></i> der Cashflow im Jahr <i>t</i>: Einzahlungen zählen negativ, Rückflüsse positiv. <i>n</i> ist die Haltedauer in Jahren.
 
 ### Gleicher Multiple, andere IRR
 
