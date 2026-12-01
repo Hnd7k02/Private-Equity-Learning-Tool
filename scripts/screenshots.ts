@@ -4,6 +4,7 @@
  *   npm run screenshots                 README set → docs/screenshots/ (deviceScaleFactor 2)
  *   npm run screenshots -- --all        every page at 390, 820, 1180, 1440 → /tmp/dp-shots/ (QA, scale 1)
  *   npm run screenshots -- --all --only=module/05   only paths containing the filter
+ *   --out=<dir>  --widths=390,1440  --jpeg[=quality]  options for --all (before/after sets)
  *
  * Serves dist/ (or DP_OUT_DIR) with scripts/serve-dist.mjs on a free port. Uses the Chromium that
  * comes with @playwright/test.
@@ -19,6 +20,11 @@ import gp from '../src/data/gp/gp-atlas.json' with { type: 'json' };
 const args = process.argv.slice(2);
 const all = args.includes('--all');
 const only = args.find((a) => a.startsWith('--only='))?.slice(7);
+const outArg = args.find((a) => a.startsWith('--out='))?.slice(6);
+const widthsArg = args.find((a) => a.startsWith('--widths='))?.slice(9);
+const jpegArg = args.find((a) => a === '--jpeg' || a.startsWith('--jpeg='));
+const jpegQuality = jpegArg?.includes('=') ? Number(jpegArg.split('=')[1]) : 70;
+const WIDTHS = widthsArg ? widthsArg.split(',').map(Number) : [390, 820, 1180, 1440];
 const port = 4490 + Math.floor(Math.random() * 9);
 const base = `http://localhost:${port}/Private-Equity-Learning-Tool/`;
 
@@ -80,9 +86,9 @@ async function main(): Promise<void> {
       }
       return;
     }
-    const out = '/tmp/dp-shots';
+    const out = outArg ? join(process.cwd(), outArg) : '/tmp/dp-shots';
     mkdirSync(out, { recursive: true });
-    for (const w of [390, 820, 1180, 1440]) {
+    for (const w of WIDTHS) {
       const page = await browser.newPage({ viewport: { width: w, height: w < 500 ? 844 : 900 } });
       for (const p of allPaths()) {
         await page.goto(base + p, { waitUntil: 'networkidle' });
@@ -95,8 +101,15 @@ async function main(): Promise<void> {
           window.scrollTo(0, 0);
         });
         await page.waitForTimeout(400);
-        const name = (p.replace(/\/$/, '').replace(/\//g, '_') || 'home') + `-${w}.png`;
-        await page.screenshot({ path: join(out, name), fullPage: true });
+        const stem = (p.replace(/\/$/, '').replace(/\//g, '_') || 'home') + `-${w}`;
+        if (jpegArg)
+          await page.screenshot({
+            path: join(out, `${stem}.jpg`),
+            fullPage: true,
+            type: 'jpeg',
+            quality: jpegQuality,
+          });
+        else await page.screenshot({ path: join(out, `${stem}.png`), fullPage: true });
       }
       await page.close();
       console.log(`${w}: ${allPaths().length} pages → ${out}`);
