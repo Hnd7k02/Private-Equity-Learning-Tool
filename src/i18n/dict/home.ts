@@ -15,7 +15,7 @@ export const home = defineDict({
     'path.title': 'Dein Lernpfad ist eine J-Kurve.',
     'path.lead':
       'Erst investierst du Zeit, ab Modul 04 zahlt es sich aus. Rund {hours} Stunden insgesamt. Tippe auf eine Station.',
-    'path.percent': '{p} %',
+    'path.percent': '{p}\u00a0%',
     'path.done': '{done} von {total} Modulen erledigt',
     'path.stations': 'Module des Lernpfads',
     'path.state.open': 'offen',
@@ -49,7 +49,7 @@ export const home = defineDict({
     'path.title': 'Your learning path is a J-curve.',
     'path.lead':
       'First you invest time, from module 04 it pays off. About {hours} hours in total. Tap a station.',
-    'path.percent': '{p} %',
+    'path.percent': '{p}%',
     'path.done': '{done} of {total} modules done',
     'path.stations': 'Modules of the learning path',
     'path.state.open': 'open',

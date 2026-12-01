@@ -35,6 +35,29 @@ const sources = collectSources(
   Object.entries(raw).map(([file, markdown]) => ({ file: file.replace(/^.*\//, ''), markdown })),
 ).sort((a, b) => a.title.localeCompare(b.title, 'de-CH'));
 
+/** Groups by source file: models and studies, market and regulation, GP atlas, modules. */
+const groupOf = (file = '') =>
+  file === 'gp.md'
+    ? 'Häuser im GP-Atlas'
+    : file === 'markt.md'
+      ? 'Markt und Regulierung'
+      : /^m\d\d\.md$/.test(file)
+        ? `Modul ${file.slice(1, 3)}`
+        : 'Modelle und Studien';
+const groups = [...new Set(sources.map((e) => groupOf(e.file)))]
+  .sort((a, b) => {
+    const rank = (g: string) =>
+      g === 'Modelle und Studien'
+        ? 0
+        : g === 'Markt und Regulierung'
+          ? 1
+          : g.startsWith('Modul')
+            ? 2
+            : 3;
+    return rank(a) - rank(b) || a.localeCompare(b, 'de-CH');
+  })
+  .map((g) => ({ name: g, items: sources.filter((e) => groupOf(e.file) === g) }));
+
 const f = EXAMPLE_FUND;
 const fund = exampleFund();
 const s = fund.summary;
@@ -143,27 +166,36 @@ const c = EXAMPLE_COMPANY;
     <section class="prose" id="quellen" aria-labelledby="quellen-h">
       <h2 id="quellen-h">{t('about.sources')}</h2>
       <p>{t('about.sourcesLead')}</p>
-      <ol class="src-list">
-        {sources.map((e) => (
-          <li id={`src-${e.id}`} class="src">
-            <p class="src-title">
-              {e.url ? <a href={e.url}>{e.title}</a> : e.title}
-              <span class="src-id mono">{e.id}</span>
-            </p>
-            <p class="src-meta">
-              {[e.publisher, e.date, urlHost(e.url)].filter(Boolean).join(' · ')}
-            </p>
-            {e.supports && (
-              <p class="src-supports">
-                <strong>{t('about.supports')}:</strong>{' '}
-                {inlineSegments(e.supports).map((seg) =>
-                  seg.code ? <code>{seg.text}</code> : seg.text,
-                )}
-              </p>
-            )}
-          </li>
-        ))}
-      </ol>
+      {groups.map((g) => (
+        <details class="disclosure src-group" open={g.name === 'Modelle und Studien'}>
+          <summary>
+            {g.name} <span class="src-count mono">{g.items.length}</span>
+          </summary>
+          <div class="disclosure-body">
+            <ol class="src-list">
+              {g.items.map((e) => (
+                <li id={`src-${e.id}`} class="src">
+                  <p class="src-title">
+                    {e.url ? <a href={e.url}>{e.title}</a> : e.title}
+                    <span class="src-id mono">{e.id}</span>
+                  </p>
+                  <p class="src-meta">
+                    {[e.publisher, e.date, urlHost(e.url)].filter(Boolean).join(' · ')}
+                  </p>
+                  {e.supports && (
+                    <p class="src-supports">
+                      <strong>{t('about.supports')}:</strong>{' '}
+                      {inlineSegments(e.supports).map((seg) =>
+                        seg.code ? <code>{seg.text}</code> : seg.text,
+                      )}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </details>
+      ))}
     </section>
 
     <section class="prose" id="fortschritt" aria-labelledby="fortschritt-h">
@@ -178,6 +210,21 @@ const c = EXAMPLE_COMPANY;
     </section>
   </div>
 </BaseLayout>
+
+<script>
+  /** A link to #src-… opens the group the source is in (and scrolls to it). */
+  function openTarget(): void {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const el = id ? document.getElementById(id) : null;
+    const d = el?.closest('details');
+    if (el && d && !d.open) {
+      d.open = true;
+      el.scrollIntoView();
+    }
+  }
+  openTarget();
+  window.addEventListener('hashchange', openTarget);
+</script>
 
 <style>
   .about {
@@ -197,6 +244,14 @@ const c = EXAMPLE_COMPANY;
     min-height: 44px;
     font-weight: 700;
     color: var(--ff-ink);
+  }
+  .src-group {
+    max-width: var(--ff-measure);
+  }
+  .src-count {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--ff-muted);
   }
   .src-list {
     list-style: none;

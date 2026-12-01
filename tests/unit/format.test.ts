@@ -20,6 +20,12 @@ import {
 } from '@/lib/format';
 
 describe('format de-CH', () => {
+  it('uses a real no-break space (U+00A0) and the typographic minus (U+2212)', () => {
+    expect(NBSP.charCodeAt(0)).toBe(0xa0);
+    expect(MINUS.charCodeAt(0)).toBe(0x2212);
+    expect(fmtPct(0.08, 0).charCodeAt(1)).toBe(0xa0);
+  });
+
   it('groups thousands with ’ and uses a point as decimal sign', () => {
     expect(fmtNumber(1_000_000)).toBe('1’000’000');
     expect(fmtNumber(1234.567, 'de', { digits: 2 })).toBe('1’234.57');

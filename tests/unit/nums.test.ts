@@ -25,18 +25,18 @@ describe('number registry', () => {
   });
 
   it('formats every kind the Swiss way', () => {
-    expect(formatNum({ value: 1_000_000, kind: 'money' })).toBe('USD 1’000’000');
-    expect(formatNum({ value: 2_400_000, kind: 'mio' })).toBe('USD 2.4 Mio.');
-    expect(formatNum({ value: 1_346e9, kind: 'mrd' })).toBe('USD 1’346 Mrd.');
-    expect(formatNum({ value: 0.08, kind: 'pct', digits: 0 })).toBe('8 %');
+    expect(formatNum({ value: 1_000_000, kind: 'money' })).toBe('USD\u00a01’000’000');
+    expect(formatNum({ value: 2_400_000, kind: 'mio' })).toBe('USD\u00a02.4\u00a0Mio.');
+    expect(formatNum({ value: 1_346e9, kind: 'mrd' })).toBe('USD\u00a01’346\u00a0Mrd.');
+    expect(formatNum({ value: 0.08, kind: 'pct', digits: 0 })).toBe('8\u00a0%');
     expect(formatNum({ value: 1.674, kind: 'multiple' })).toBe('1.67×');
     expect(formatNum({ value: 4, kind: 'year' })).toBe('Jahr 4');
-    expect(formatNum({ value: 5, kind: 'years' })).toBe('5 Jahre');
+    expect(formatNum({ value: 5, kind: 'years' })).toBe('5\u00a0Jahre');
     expect(formatNum({ value: 1.5, kind: 'num' }, 'en', { digits: 1 })).toBe('1.5');
-    expect(formatNum({ value: -0.0174, kind: 'pct', digits: 2 })).toBe('−1.74 %');
+    expect(formatNum({ value: -0.0174, kind: 'pct', digits: 2 })).toBe('−1.74\u00a0%');
     expect(formatNum({ value: 5, kind: 'num', sign: true, digits: 0 })).toBe('+5');
     expect(formatNum({ value: 2026, kind: 'num', digits: 0, group: false })).toBe('2026');
-    expect(formatNum(getNum('ex.trough'))).toBe('USD −796’324');
+    expect(formatNum(getNum('ex.trough'))).toBe('USD\u00a0−796’324');
     expect(formatNum(getNum('ex.netTvpi'))).toBe('1.67×');
     expect(() => getNum('nope.nope')).toThrow();
   });

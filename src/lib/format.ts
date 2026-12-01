@@ -12,7 +12,8 @@
 import type { Lang } from '@/i18n/types';
 
 export const MINUS = '−';
-export const NBSP = ' ';
+/** No-break space (U+00A0), written as an escape so editors cannot normalise it. */
+export const NBSP = '\u00a0';
 export const TIMES = '×';
 const GROUP: Record<Lang, string> = { de: '’', en: ',' };
 

@@ -72,7 +72,8 @@ export function lintEszett(file: string, text: string): LintIssue[] {
 /** Percent rule. `code` = .astro/.tsx/.css: only «digit + normal space + %» is flagged. */
 export function lintPercent(file: string, text: string, code: boolean): LintIssue[] {
   const out: LintIssue[] = [];
-  const re = code ? /\d %/g : /\d[ ]?%/g;
+  // text: «8%», «8 %» and «{p} %» (a placeholder before a plain space); code: «8 %» only
+  const re = code ? /\d %/g : /(?<!\\u00a)\d[ ]?%|\} %/g;
   for (const m of text.matchAll(re)) {
     out.push({
       file,
