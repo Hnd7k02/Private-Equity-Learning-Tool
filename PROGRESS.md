@@ -6,7 +6,7 @@ _Wird bis 03:55 ausgefüllt: höchstens 10 Zeilen. Was fertig ist, was offen ist
 
 ## Stand
 
-- Phase: P3/P4 fast fertig (offen: Struktur-Schema, Risiko-Rendite-Karte, Landkarte, Modul 01), P5 GP-Atlas in Arbeit
+- Phase: P0–P5 fertig; P6 Qualität läuft (5 unabhängige Reviews: Inhalt 01–05, Inhalt 06–10, Konsistenz/Compliance, UI, Barrierefreiheit)
 - Start der Nacht-Session: Dienstag, 1. Dezember 2026, 21:39 (Europe/Zurich)
 - Branch: `claude/brave-thompson-i3se5j`
 - Letzter grüner Push: 22:30 (`npm run check` grün im sauberen Worktree vor jedem Push)
@@ -50,4 +50,6 @@ _Fakten ohne belastbare Quelle, Entscheide, die der Auftraggeber prüfen sollte.
 
 ## So siehst du das Ergebnis an
 
-_Wird in P0/P6 ergänzt: lokal `npm ci && npm run build && npm run preview`; nach dem Merge auf `main` unter `https://hnd7k02.github.io/Private-Equity-Learning-Tool/`._
+- **Online:** nach dem Merge des Branches `claude/brave-thompson-i3se5j` auf `main` deployt `.github/workflows/pages.yml` automatisch nach <https://hnd7k02.github.io/Private-Equity-Learning-Tool/> (einmalig: Settings → Pages → Source «GitHub Actions»).
+- **Lokal:** `npm ci && npm run build && npm run preview`, dann <http://localhost:4321/Private-Equity-Learning-Tool/>.
+- **Tests:** `npm run check`, `npm run e2e -- --project=chromium-390 --project=chromium-1440`, `npm run backtest`.
