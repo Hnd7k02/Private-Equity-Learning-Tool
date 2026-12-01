@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import {
   test,
   expect,
@@ -5,6 +7,13 @@ import {
   expectNoHorizontalScroll,
   hydrated,
 } from './fixtures';
+
+/** Houses in data order (the pager follows it); 11 from the input, more with D-10. */
+const GPS = (
+  JSON.parse(readFileSync(join(process.cwd(), 'src/data/gp/gp-atlas.json'), 'utf8')) as {
+    gps: Array<{ id: string }>;
+  }
+).gps;
 
 test.describe('GP-Atlas gallery', () => {
   test('filters, sorts and shows the size comparison', async ({ page }) => {
@@ -15,30 +24,40 @@ test.describe('GP-Atlas gallery', () => {
     await expect(page.locator('.at-nav [aria-current="page"]')).toHaveText('Galerie');
     await hydrated(page, '.at-gallery');
     const cards = page.locator('.at-cards .at-card');
-    await expect(cards).toHaveCount(11);
-    await expect(page.locator('.at-aum-list li')).toHaveCount(9);
+    // at least the 11 houses of the input data (D-06), plus the short profiles of D-10
+    await expect(cards.first()).toBeVisible();
+    const total = await cards.count();
+    expect(total).toBeGreaterThanOrEqual(11);
+    expect(await page.locator('.at-aum-list li').count()).toBeGreaterThanOrEqual(9);
     await expect(page.locator('.at-aum-missing')).toContainText('keine Angabe');
     await expect(page.locator('.at-aum-list li').first()).toContainText('Blackstone');
     await expect(page.locator('.at-aum-list li').first()).toContainText('Stand');
 
+    const regions = await page.locator('.at-card-region').allTextContents();
+    const inEurope = regions.filter((r) => r.includes('Europa')).length;
+    expect(inEurope).toBeGreaterThanOrEqual(4);
     const europa = page.locator('fieldset', { hasText: 'Region' }).getByRole('button', {
       name: 'Europa',
     });
     await europa.click();
     await expect(europa).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('.at-count')).toHaveText(/^4 von 11/);
-    await expect(cards).toHaveCount(4);
+    await expect(page.locator('.at-count')).toHaveText(new RegExp(`^${inEurope} von ${total}`));
+    await expect(cards).toHaveCount(inEurope);
     for (const r of await page.locator('.at-card-region').allTextContents()) {
       expect(r).toContain('Europa');
     }
     await expect(page.locator('.at-aum-item.is-dim').first()).toBeVisible();
 
     await page.getByRole('button', { name: 'partnergehalten' }).click();
-    await expect(page.locator('.at-count')).toHaveText(/^1 von 11/);
-    await expect(cards.first()).toContainText('Permira');
+    await expect(page.locator('.at-count')).toHaveText(new RegExp(`^\\d+ von ${total}`));
+    await expect(cards.filter({ hasText: 'Permira' })).toHaveCount(1);
+    for (const c of await cards.all()) {
+      await expect(c.locator('.at-card-region')).toContainText('Europa');
+      await expect(c).toContainText('partnergehalten');
+    }
 
     await page.getByRole('button', { name: 'Filter zurücksetzen' }).click();
-    await expect(cards).toHaveCount(11);
+    await expect(cards).toHaveCount(total);
     await page.getByRole('button', { name: 'Name', exact: true }).click();
     await expect(cards.first()).toContainText('Advent International');
     await page.getByRole('button', { name: 'Gründung' }).click();
@@ -106,9 +125,10 @@ test.describe('GP-Atlas profile', () => {
       'href',
       /gp-atlas\/kkr\/$/,
     );
+    // the pager wraps around: before the first house comes the last one of the data
     await expect(page.locator('.at-pager-link.is-prev')).toHaveAttribute(
       'href',
-      /gp-atlas\/francisco\/$/,
+      new RegExp(`gp-atlas/${GPS[GPS.length - 1]!.id}/$`),
     );
     await expectNoHorizontalScroll(page);
     await expectNoA11yViolations(page);
@@ -132,7 +152,8 @@ test.describe('GP-Atlas matrix', () => {
     await expect(page.locator('[data-estimate-note]').first()).toBeVisible();
     await hydrated(page, '.at-matrix');
     const dots = page.locator('.at-mx-dot');
-    await expect(dots).toHaveCount(11);
+    await expect(dots).toHaveCount(GPS.length);
+    expect(GPS.length).toBeGreaterThanOrEqual(11);
     const bx = page.locator('.at-mx-dot[data-gp="blackstone"]');
     await expect(bx).toHaveAttribute('aria-label', /Grösse 92, Fokus 18/);
 
@@ -192,7 +213,7 @@ test.describe('GP-Atlas heatmap', () => {
     await page.goto('gp-atlas/heatmap/');
     await hydrated(page, '.at-heat');
     const rows = page.locator('.at-heat tbody tr:not(.at-heat-detail)');
-    await expect(rows).toHaveCount(11);
+    await expect(rows).toHaveCount(GPS.length);
     await expect(rows.first()).toContainText('Advent International');
 
     const software = page.getByRole('button', { name: /^Software/ });
