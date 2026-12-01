@@ -102,7 +102,7 @@ export const quiz: ModuleQuiz = {
       id: 'm04-q3',
       kind: 'number',
       prompt: {
-        de: `Das EBITDA der Beispielfirma wächst über ${fmtYears(c.years)} von ${mio(c.ebitda0, 0)} auf ${mio(base.ebitdaT)}. Wie viel trägt das Wachstum zur Value-Creation-Bridge bei?`,
+        de: `Das EBITDA der Beispielfirma wächst über ${fmtYears(c.years)} von ${mio(c.ebitda0, 0)} auf ${mio(base.ebitdaT)} Wie viel trägt das Wachstum zur Value-Creation-Bridge bei?`,
       },
       options: [
         {

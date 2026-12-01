@@ -211,7 +211,7 @@ export const quiz: ModuleQuiz = {
           label: { de: fmtMultiple(netTvpi) },
           mono: true,
           explain: {
-            de: `Richtig. Management Fees von ${fmt('ex.fees')} und Carry von ${fmt('ex.carryTotal')} drücken den Netto-TVPI auf ${fmtMultiple(netTvpi)}.`,
+            de: `Richtig. Management Fees von ${fmt('ex.fees')} und Carry von ${fmt('ex.carryTotal')} drücken die Netto-TVPI auf ${fmtMultiple(netTvpi)}.`,
           },
         },
         {
@@ -250,7 +250,7 @@ export const quiz: ModuleQuiz = {
         },
         {
           label: {
-            de: 'Um Privatanleger ohne hohe Mindestzusage und mit regelmässiger Zeichnung zu erreichen.',
+            de: 'Um Privatanleger mit tieferen Mindestbeträgen und regelmässiger Zeichnung zu erreichen.',
           },
           explain: {
             de: 'Richtig. Privatanleger halten einen grossen Teil des Vermögens, aber nur einen kleinen Teil der alternativen Fonds. Diese Lücke wollen die Häuser schliessen.',

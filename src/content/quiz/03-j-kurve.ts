@@ -14,6 +14,7 @@ const breakEven = summary.breakEvenYear ?? f.life;
 const tvpiAboveOne = rows.find((r) => r.tvpi > 1)?.t ?? f.life;
 const late = simulateFund({ ...f, bow: 4 }).summary;
 const irr2 = rows[1]!.irr ?? 0;
+const irr8 = rows[7]!.irr ?? 0;
 const netIrr = summary.netIrr ?? 0;
 
 const money = (x: number) => fmtMoney(x);
@@ -98,13 +99,13 @@ export const quiz: ModuleQuiz = {
       id: 'm03-q3',
       kind: 'whatif',
       prompt: {
-        de: 'Im J-Kurven-Labor wählst du «Späte Exits»: Der Fonds verkauft später und gebündelter. Was passiert mit der J-Kurve des Beispielfonds?',
+        de: 'Im J-Kurven-Labor wählst du «Späte Exits»: Die Exits kommen später und gebündelt. Was passiert mit der J-Kurve des Beispielfonds?',
       },
       options: [
         {
           label: { de: 'Der Tiefpunkt wird tiefer, der Break-even kommt später.' },
           explain: {
-            de: `Richtig. Der Tiefpunkt fällt auf ${money(late.trough.value)} in ${yr(late.trough.year)}, der Break-even rückt auf ${yr(late.breakEvenYear ?? f.life)}. Weil das Kapital länger wächst, steigt der Netto-TVPI sogar auf ${fmtMultiple(late.netTvpi)}.`,
+            de: `Richtig. Der Tiefpunkt fällt auf ${money(late.trough.value)} in ${yr(late.trough.year)}, der Break-even rückt auf ${yr(late.breakEvenYear ?? f.life)}. Weil das Kapital länger wächst, steigt die Netto-TVPI sogar auf ${fmtMultiple(late.netTvpi)}.`,
           },
         },
         {
@@ -120,9 +121,9 @@ export const quiz: ModuleQuiz = {
           },
         },
         {
-          label: { de: 'Der Tiefpunkt bleibt gleich, nur der Netto-TVPI sinkt.' },
+          label: { de: 'Der Tiefpunkt bleibt gleich, nur die Netto-TVPI sinkt.' },
           explain: {
-            de: `Nein. Der Tiefpunkt verschiebt sich nach unten und nach hinten. Der Netto-TVPI sinkt nicht, er steigt auf ${fmtMultiple(late.netTvpi)}.`,
+            de: `Nein. Der Tiefpunkt verschiebt sich nach unten und nach hinten. Die Netto-TVPI sinkt nicht, sie steigt auf ${fmtMultiple(late.netTvpi)}.`,
           },
         },
       ],
@@ -160,7 +161,7 @@ export const quiz: ModuleQuiz = {
     '1': {
       id: 'm03-c1',
       prompt: {
-        de: `Nach Jahr 1 hat der Beispielfonds einen TVPI von ${fmtMultiple(rows[0]!.tvpi)}. Warum liegt er unter eins?`,
+        de: `Nach Jahr 1 hat der Beispielfonds eine TVPI von ${fmtMultiple(rows[0]!.tvpi)}. Warum liegt sie unter eins?`,
       },
       options: [
         {
@@ -194,7 +195,7 @@ export const quiz: ModuleQuiz = {
         {
           label: { de: yr(tvpiAboveOne) },
           explain: {
-            de: `Nein. In ${yr(tvpiAboveOne)} liegt der TVPI erstmals über eins, aber nur dank dem NAV. Die J-Kurve zählt nur Cash.`,
+            de: `Nein. In ${yr(tvpiAboveOne)} liegt die TVPI erstmals über eins, aber nur dank dem NAV. Die J-Kurve zählt nur Cash.`,
           },
           mono: true,
         },
@@ -258,7 +259,7 @@ export const quiz: ModuleQuiz = {
     '4': {
       id: 'm03-c4',
       prompt: {
-        de: `Fonds A ist vier Jahre alt und meldet eine IRR von ${fmtPct(-0.05, 0)}. Fonds B ist acht Jahre alt und meldet ${fmtPct(0.12, 0)}. Welcher ist besser?`,
+        de: `Fonds A ist zwei Jahre alt und meldet eine IRR von ${fmtPct(irr2)}. Fonds B ist acht Jahre alt und meldet ${fmtPct(irr8)}. Welcher ist besser?`,
       },
       options: [
         {
@@ -276,7 +277,7 @@ export const quiz: ModuleQuiz = {
         {
           label: { de: 'Das lässt sich so nicht sagen.' },
           explain: {
-            de: 'Richtig. Vergleiche Fonds nur innerhalb desselben Vintage-Jahres. Eine frühe IRR sagt wenig, solange kaum Geld zurückgeflossen ist.',
+            de: `Richtig. Vergleiche Fonds nur innerhalb desselben Vintage-Jahres. Eine frühe IRR sagt wenig, solange kaum Geld zurückgeflossen ist. Beide Zahlen stammen sogar vom selben Beispielfonds: ${fmtPct(irr2)} in ${yr(2)}, ${fmtPct(irr8)} in ${yr(8)}.`,
           },
         },
       ],

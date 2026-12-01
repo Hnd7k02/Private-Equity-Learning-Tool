@@ -6,7 +6,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { NUMS } from '@/lib/nums';
+import { NUMS, formatNum } from '@/lib/nums';
 import { FACTS } from '@/content/facts';
 import { QUIZZES } from '@/content/quiz';
 import { MODULES } from '@/data/modules';
@@ -41,6 +41,12 @@ describe('content references', () => {
         expect(FACTS[m[1]!], m[1]).toBeDefined();
       for (const m of text.matchAll(/^import\s+\w+\s+from\s+'@\/([^']+)';?$/gm)) {
         expect(existsSync(join(ROOT, 'src', m[1]!)), m[1]).toBe(true);
+      }
+      // no double period after an abbreviated amount («USD 2.4 Mio..»)
+      for (const m of text.matchAll(/<Num\s+of="([^"]+)"[^>]*\/>\./g)) {
+        const def = NUMS[m[1]!];
+        if (def)
+          expect(formatNum(def).endsWith('.'), `«${m[0]}» renders a double period`).toBe(false);
       }
       // the section ends with a Merksatz
       const body = text.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').trim();
@@ -86,9 +92,9 @@ describe('quizzes', () => {
       for (const o of x.options) {
         expect(o.label.de.trim(), x.id).not.toBe('');
         expect(o.explain.de.trim(), x.id).not.toBe('');
-        expect(o.label.de + o.explain.de, x.id).not.toMatch(/ß|\d %|\d%/);
+        expect(o.label.de + o.explain.de, x.id).not.toMatch(/ß|\d %|\d%|\.\.(?!\.)/);
       }
-      expect(x.prompt.de, x.id).not.toMatch(/ß|\d %|\d%/);
+      expect(x.prompt.de, x.id).not.toMatch(/ß|\d %|\d%|\.\.(?!\.)/);
     }
   });
 });

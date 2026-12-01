@@ -2,7 +2,7 @@ import PublicPrivateToggle from '@/components/figures/PublicPrivateToggle.astro'
 
 Dieselbe Firma kann an der Börse sein oder einem Fonds gehören. Was ändert sich für dich als Anlegerin oder Anleger, wenn sie die Seite wechselt? Sieben Punkte machen den Unterschied. Zwei davon verdienen einen genaueren Blick: Bewertung und Gebühren.
 
-Schalte im Vergleich zwischen Public und Private um und lies die sieben Zeilen. Achte auf die Skizze: Derselbe Wert sieht als quartalsweise Bewertung viel ruhiger aus denn als Börsenkurs.
+Schalte im Vergleich zwischen Public und Private um und lies die sieben Zeilen. Achte auf die Skizze: Die Quartalsbewertung verläuft viel ruhiger als der Börsenkurs, obwohl dahinter derselbe Wert steckt.
 
 <PublicPrivateToggle />
 
@@ -12,7 +12,7 @@ An der Börse setzt der Markt jeden Tag einen Preis. Bei einem Fonds schätzt de
 
 ### Gebühren: der Abstand zwischen Brutto und Netto
 
-Ein Indexfonds kostet wenig. Ein Private-Equity-Fonds verlangt eine Management Fee und einen Anteil am Gewinn. Im Beispielfonds sind das <Num of="ex.feeIp" /> der Zusage pro Jahr und <Num of="ex.carry" /> Carried Interest über der Hurdle. Über die ganze Laufzeit fliessen so von einer Zusage über <Num of="ex.commitment" /> insgesamt <Num of="ex.fees" /> an Gebühren und <Num of="ex.carryTotal" /> an Carry. Das hinterlässt Spuren:
+Ein Indexfonds kostet wenig. Ein Private-Equity-Fonds verlangt eine Management Fee und einen Anteil am Gewinn. Im Beispielfonds sind das <Num of="ex.feeIp" /> der Zusage pro Jahr (nach der Investitionsperiode <Num of="ex.feePost" /> des NAV) und <Num of="ex.carry" /> des Gewinns als Carried Interest. Den Carry gibt es nur, wenn der Fonds die Hurdle übertrifft. Über die ganze Laufzeit fliessen so von einer Zusage über <Num of="ex.commitment" /> insgesamt <Num of="ex.fees" /> an Gebühren und <Num of="ex.carryTotal" /> an Carry. Das hinterlässt Spuren:
 
 | Beispielfonds | Brutto (in den Firmen) | Netto (bei dir) |
 | --- | --- | --- |

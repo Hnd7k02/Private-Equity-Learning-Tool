@@ -174,7 +174,7 @@ export const quiz: ModuleQuiz = {
         {
           label: { de: 'Die LPs in einer Abstimmung' },
           explain: {
-            de: 'Nein. LPs reden bei einzelnen Deals nicht mit. Sonst würden sie ihre beschränkte Haftung riskieren.',
+            de: 'Nein. LPs reden bei einzelnen Deals nicht mit. Sonst könnten sie ihre beschränkte Haftung riskieren.',
           },
         },
         {

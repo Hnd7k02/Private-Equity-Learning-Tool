@@ -6,18 +6,18 @@ Du sagst dem Beispielfonds <Num of="ex.commitment" /> zu. Am ersten Tag fliesst 
 - **Abgerufen (Paid-in):** was du bisher tatsächlich eingezahlt hast.
 - **Investiert:** was davon in Firmen steckt. Der Rest deckt Gebühren und Kosten.
 
-Was zugesagt, aber noch nicht abgerufen ist, heisst offene Zusage (Unfunded Commitment). Aus Sicht des Fonds ist es sein Dry Powder: Geld, das er jederzeit abrufen darf, das aber noch bei den LPs liegt. Über alle Fonds zusammengezählt ergibt das die Marktgrösse aus <Link to="/module/01-landkarte/4/">Modul 01</Link>.
+Was zugesagt, aber noch nicht abgerufen ist, heisst offene Zusage (Unfunded Commitment). Aus Sicht des Fonds ist es sein Dry Powder: Geld, das er abrufen darf, das aber noch bei den LPs liegt. Über alle Fonds zusammengezählt ergibt das die Marktgrösse aus <Link to="/module/01-landkarte/4/">Modul 01</Link>.
 
 ### So ruft der Beispielfonds ab
 
 Jedes Jahr ruft der Fonds einen festen Anteil der offenen Zusage ab: im ersten Jahr <Num of="ex.rc1" />, im zweiten <Num of="ex.rc2" />, danach <Num of="ex.rc3" />.
 
 <Formula label="Abruf im Jahr t gleich Abrufrate im Jahr t mal Zusage minus bisher abgerufenes Kapital. Dry Powder gleich Zusage minus abgerufenes Kapital.">
-  <p><i>Abruf<sub>t</sub></i> = <i>RC<sub>t</sub></i> · (<i>C</i> − <i>PIC</i><sub>t−1</sub>)</p>
-  <p><i>Dry Powder<sub>t</sub></i> = <i>C</i> − <i>PIC<sub>t</sub></i></p>
+  <p><i>Abruf<sub>t</sub></i> = <i>RC<sub>t</sub></i> · (<i>K</i> − <i>PIC</i><sub>t−1</sub>)</p>
+  <p><i>Dry Powder<sub>t</sub></i> = <i>K</i> − <i>PIC<sub>t</sub></i></p>
 </Formula>
 
-Dabei ist <i>C</i> die Zusage, <i>PIC</i> das bisher abgerufene Kapital (Paid-in Capital) und <i>RC</i> die Abrufrate.
+Dabei ist <i>K</i> die Zusage, <i>PIC</i> das bisher abgerufene Kapital (Paid-in Capital) und <i>RC</i> die Abrufrate.
 
 | Jahr | Abruf | davon Fee | investiert | abgerufen total | offene Zusage |
 | --- | --- | --- | --- | --- | --- |
@@ -47,17 +47,17 @@ Jeder Abruf kommt schriftlich, als Capital Call Notice. Sie nennt Betrag, Zweck,
 | davon für die Management Fee | <Num of="m02.y3.fee" /> |
 | abgerufen inklusive dieses Abrufs | <Num of="ex.calledBy3" /> |
 | offene Zusage danach | <Num of="ex.uncalledAfter3" /> |
-| Zahlungsfrist | meist rund zehn Geschäftstage |
+| Zahlungsfrist | häufig zehn Geschäftstage |
 
 ### Wenn du nicht zahlst
 
-Hinter jedem Abruf steht ein Kauf. Fehlt Geld, platzt im schlimmsten Fall ein Deal. Darum sind die Folgen eines Zahlungsausfalls (Default) im Fondsvertrag hart: Verzugszinsen, Ausschluss von künftigen Investitionen, Verlust eines Teils der bisherigen Einzahlungen oder Zwangsverkauf des Anteils mit hohem Abschlag. Zudem kann der GP die offene Zusage rechtlich einfordern. Die offene Zusage ist also keine Option, sondern eine Schuld auf Abruf. Wie du die Liquidität dafür planst, zeigt <Link to="/module/10-portfolio/2/">Modul 10</Link>.
+Hinter den meisten Abrufen steht ein Kauf. Fehlt Geld, platzt im schlimmsten Fall ein Deal. Darum sind die Folgen eines Zahlungsausfalls (Default) im Fondsvertrag hart: Verzugszinsen, Ausschluss von künftigen Investitionen, Verlust eines Teils der bisherigen Einzahlungen oder Zwangsverkauf des Anteils mit hohem Abschlag. Zudem kann der GP die offene Zusage rechtlich einfordern. Die offene Zusage ist also keine Option, sondern eine Schuld auf Abruf. Wie du die Liquidität dafür planst, zeigt <Link to="/module/10-portfolio/2/">Modul 10</Link>.
 
 <Callout variant="warn" title="Denkfehler">
-  «Die Zusage wird sofort investiert.» Nein: Nach drei Jahren sind im Beispielfonds erst <Num of="ex.calledBy3" /> abgerufen und <Num of="m02.investedBy3" /> investiert. Der Rest liegt bei dir, bis der Fonds ihn braucht, und du musst ihn jederzeit zahlen können.
+  «Die Zusage wird sofort investiert.» Nein: Nach drei Jahren sind im Beispielfonds erst <Num of="ex.calledBy3" /> abgerufen und <Num of="m02.investedBy3" /> investiert. Der Rest liegt bei dir, bis der Fonds ihn braucht. Dann musst du innert weniger Tage zahlen können.
 </Callout>
 
 <Takeaway>
   Die Zusage ist ein Versprechen, der Abruf ist echtes Geld, und nur ein Teil davon arbeitet in
-  Firmen. Die offene Zusage musst du jederzeit zahlen können.
+  Firmen. Die offene Zusage musst du bei jedem Abruf kurzfristig zahlen können.
 </Takeaway>
