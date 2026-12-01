@@ -8,7 +8,7 @@ export const glossary = defineDict({
     'gl.closeEsc': 'Schliessen (Esc)',
     'gl.more': 'Im Glossar ansehen',
     'gl.search': 'Glossar durchsuchen',
-    'gl.placeholder': 'Begriff, z. B. Hurdle oder Capital Call',
+    'gl.placeholder': 'z. B. Hurdle',
     'gl.hits': '{n} Treffer',
     'gl.title': 'Glossar',
     'gl.lead':
@@ -29,7 +29,7 @@ export const glossary = defineDict({
     'gl.closeEsc': 'Close (Esc)',
     'gl.more': 'Open in the glossary',
     'gl.search': 'Search the glossary',
-    'gl.placeholder': 'Term, e.g. hurdle or capital call',
+    'gl.placeholder': 'e.g. hurdle',
     'gl.hits': '{n} results',
     'gl.title': 'Glossary',
     'gl.lead':

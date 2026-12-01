@@ -361,6 +361,7 @@ export default function LboLab(props: LboLabProps): JSX.Element {
             max={LBO_RANGES.paydown.max * 100}
             step={LBO_RANGES.paydown.step * 100}
             valueText={t('lbo.paydownValue', { p: fmtPct(p.paydown, 0) })}
+            hint={t('lbo.paydownHint')}
             onInput={(v) => set({ paydown: Math.round(v) / 100 })}
           />
           <LabSlider

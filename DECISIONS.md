@@ -137,3 +137,7 @@ Format: `D-xx · Datum · Herkunft`, dann Frage, Entscheid, Grund. Herkunft: «A
 ## D-34 · 01.12.2026 · Claude
 
 **Frage:** Wie wird das Tastenkürzel «G» barrierefrei? **Entscheid:** Es bleibt standardmässig an (§5), lässt sich aber auf der Über-Seite unter «Tastenkürzel» ausschalten; die Einstellung liegt in `localStorage` (`dp-prefs-v1`), ohne Speicher bleibt das Kürzel aktiv. In Eingabefeldern und mit Ctrl/Cmd/Alt greift es nie. **Grund:** WCAG 2.1.4 (Character Key Shortcuts, Stufe A) verlangt eine Möglichkeit zum Abschalten.
+
+## D-35 · 01.12.2026 · Claude
+
+**Frage:** Die Designreferenz verlangt im Lernpfad eine dunkle Labor-Box, die Regel erlaubt aber höchstens eine dunkle Fläche pro Seite (das Labor-Band). **Entscheid:** Die Labor-Box in der Vorschaukarte ist hell (Fläche `--ff-surface-2`, Rand, schwarzer Knopf, Kicker in Familienfarbe). **Grund:** Die Regel aus `CLAUDE.md` und §4 hat Vorrang; der UI-Review fand sonst zwei dunkle Flächen auf der Startseite.

@@ -24,13 +24,8 @@ const PAGES = [
  * Selectors are matched with Element.matches(); remove an entry once the target is ≥ 44 px.
  */
 const KNOWN = [
-  '.resume-sections a', // home: 40 px (src/styles/home.css)
-  '.lab-chip', // small chips (.is-sm) on the dark stage: 36 px (src/styles/lab.css)
-  '.at-mx-dot', // atlas matrix dots at 390: 28 px
-  '.at-cmp-who', // atlas compare: 28–32 px
-  '.at-kpi-source a', // atlas profile source link: 19 px
-  '.at-fgroup button', // atlas gallery sort buttons: 40 px
-  '.lab-page .crumbs a', // breadcrumb on /labore/{lab}/: 20 px (src/pages/labore/[lab].astro)
+  '.at-mx-dot', // atlas matrix dots at 390: 28 px, a deliberate exception (DECISIONS D-30)
+  '.shortcut-toggle input', // the whole 44 px label is the target, the box itself is 22 px
 ];
 
 test('touch targets are at least 44 px high on phones', async ({ page }, info) => {

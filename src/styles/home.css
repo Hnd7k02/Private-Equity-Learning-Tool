@@ -268,15 +268,16 @@
   gap: 6px;
   padding: 18px 20px;
   border-radius: 18px;
-  background: var(--ff-ink);
-  color: #fff;
+  background: var(--ff-surface-2);
+  border: 1px solid var(--ff-line);
+  color: var(--ff-ink);
 }
 .lp-labbox-kicker {
   font-family: var(--ff-font-mono);
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ff-on-dark-muted);
+  color: var(--fam-text, var(--ff-muted));
 }
 .lp-labbox-title {
   font-size: 18px;
@@ -285,17 +286,17 @@
 .lp-labbox-meta {
   font-family: var(--ff-font-mono);
   font-size: 12px;
-  color: var(--ff-on-dark-muted);
+  color: var(--ff-muted);
 }
 .lp-labbox-btn {
   margin-top: 8px;
   justify-self: start;
-  background: #fff;
-  color: var(--ff-ink);
+  background: var(--ff-ink);
+  color: #fff;
 }
 .lp-labbox-btn:hover {
-  background: var(--ff-chip);
-  color: var(--ff-ink);
+  background: #262b33;
+  color: #fff;
 }
 .lp-list {
   display: none;
@@ -515,7 +516,7 @@
 .resume-sections a {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: var(--ff-touch);
   padding: 0 12px;
   border-radius: var(--ff-r-pill);
   background: var(--ff-chip);

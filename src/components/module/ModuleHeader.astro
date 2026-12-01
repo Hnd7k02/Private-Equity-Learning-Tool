@@ -201,8 +201,11 @@ const minutes = Math.round(m.minutes / 4);
       overflow-x: auto;
       scrollbar-width: none;
       margin: 0 calc(-1 * var(--ff-gutter));
-      padding: 0 var(--ff-gutter) 2px;
+      padding: 0 40px 2px var(--ff-gutter);
       width: calc(100% + 2 * var(--ff-gutter));
+      /* the fade at the right edge hints that more chips follow */
+      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+      mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
     }
   }
 </style>

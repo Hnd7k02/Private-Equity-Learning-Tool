@@ -353,7 +353,8 @@ export default function JCurveLab({ fullPage, tab }: JCurveLabProps): JSX.Elemen
         {...JC_RANGES.rest}
         value={inp.rest}
         valueText={fmtPct(inp.rest, 0)}
-        hint={t('jc.restHint')}
+        disabled={inp.first >= 0.5}
+        hint={inp.first >= 0.5 ? t('jc.restOff', { limit: fmtPct(0.5, 0) }) : t('jc.restHint')}
         onInput={(v) => set('rest', v)}
       />
       <LabSlider

@@ -213,7 +213,7 @@
 .lab-seg .lab-chip {
   border-color: transparent;
   background: transparent;
-  min-height: 38px;
+  min-height: var(--ff-touch);
   padding: 0 14px;
 }
 .lab-chip:hover {
@@ -229,7 +229,7 @@
   outline-offset: 2px;
 }
 .is-sm .lab-chip {
-  min-height: 36px;
+  min-height: var(--ff-touch);
   padding: 0 12px;
   font-size: 12px;
 }
