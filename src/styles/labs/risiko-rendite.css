@@ -1,0 +1,386 @@
+/* Risiko-Rendite-Karte (lab «risiko-rendite», §8.9). Everything scoped under [data-lab].
+   Family colours of the map: stage tokens only (orange, blue, teal, violet, green). */
+
+[data-lab='risiko-rendite'] .fam-pe {
+  --rr-c: var(--dp-night-orange);
+}
+[data-lab='risiko-rendite'] .fam-credit {
+  --rr-c: var(--dp-night-blue);
+}
+[data-lab='risiko-rendite'] .fam-infra {
+  --rr-c: var(--dp-night-teal);
+}
+[data-lab='risiko-rendite'] .fam-re {
+  --rr-c: var(--dp-night-violet);
+}
+[data-lab='risiko-rendite'] .fam-sec {
+  --rr-c: var(--dp-night-green);
+}
+
+/* Filter chips with a family dot */
+[data-lab='risiko-rendite'] .rr-filters .lab-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+[data-lab='risiko-rendite'] .rr-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--rr-c, #fff);
+  flex: none;
+}
+[data-lab='risiko-rendite'] .rr-filters .lab-chip[aria-pressed='true'] .rr-dot {
+  box-shadow: 0 0 0 2px var(--ff-ink);
+}
+
+/* ---------- Map ---------- */
+[data-lab='risiko-rendite'] .rr-map {
+  position: relative;
+}
+[data-lab='risiko-rendite'] .lab-chart svg.rr-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+[data-lab='risiko-rendite'] .rr-third {
+  stroke: var(--dp-night-line);
+  stroke-width: 1;
+  stroke-dasharray: 4 6;
+}
+[data-lab='risiko-rendite'] .rr-axis {
+  stroke: rgba(255, 255, 255, 0.4);
+  stroke-width: 1.2;
+}
+[data-lab='risiko-rendite'] .rr-axis-head {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[data-lab='risiko-rendite'] .rr-zone {
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  fill: var(--dp-night-faint);
+}
+[data-lab='risiko-rendite'] .rr-zone.is-on {
+  fill: var(--dp-night-text);
+  font-weight: 600;
+}
+[data-lab='risiko-rendite'] .rr-axis-title {
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: var(--dp-night-muted);
+}
+[data-lab='risiko-rendite'] .rr-empty-box {
+  fill: rgba(255, 255, 255, 0.015);
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-dasharray: 3 5;
+}
+[data-lab='risiko-rendite'] .rr-empty {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 10px 16px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--dp-night-muted);
+  pointer-events: none;
+}
+[data-lab='risiko-rendite'] .rr-empty span {
+  padding: 2px 4px;
+  background: var(--dp-night);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+[data-lab='risiko-rendite'] [data-mode='narrow'] .rr-empty {
+  padding: 8px 10px;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+[data-lab='risiko-rendite'] .rr-band {
+  transition: opacity 240ms ease;
+}
+[data-lab='risiko-rendite'] .rr-band.is-dim {
+  opacity: 0.25;
+}
+[data-lab='risiko-rendite'] .rr-band-ribbon {
+  fill: none;
+  stroke: var(--rr-c);
+  stroke-opacity: 0.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[data-lab='risiko-rendite'] .rr-band-line {
+  fill: none;
+  stroke: var(--rr-c);
+  stroke-opacity: 0.55;
+  stroke-width: 1.4;
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
+}
+[data-lab='risiko-rendite'] .rr-cross line {
+  stroke: rgba(255, 255, 255, 0.45);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+[data-lab='risiko-rendite'] .rr-cross circle {
+  fill: var(--dp-night-text);
+}
+
+/* Fields: real buttons over the SVG */
+[data-lab='risiko-rendite'] .rr-field {
+  position: absolute;
+  display: block;
+  padding: 0;
+  border: 1.5px solid color-mix(in srgb, var(--rr-c) 70%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--rr-c) 15%, var(--dp-night));
+  color: var(--dp-night-text);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    opacity 240ms ease,
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+[data-lab='risiko-rendite'] .rr-field:hover {
+  background: color-mix(in srgb, var(--rr-c) 26%, var(--dp-night));
+}
+[data-lab='risiko-rendite'] .rr-field-inner {
+  display: grid;
+  align-content: center;
+  gap: 1px;
+  height: 100%;
+  padding: 4px 10px;
+  overflow: hidden;
+}
+[data-lab='risiko-rendite'] .rr-fam {
+  font-family: var(--ff-font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.25;
+  color: var(--rr-c);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-lab='risiko-rendite'] .rr-name {
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-lab='risiko-rendite'] [data-mode='narrow'] .rr-field {
+  border-radius: 11px;
+}
+[data-lab='risiko-rendite'] [data-mode='narrow'] .rr-field-inner {
+  padding: 3px 7px;
+}
+[data-lab='risiko-rendite'] [data-mode='narrow'] .rr-name {
+  font-size: 12px;
+}
+[data-lab='risiko-rendite'] .rr-field[aria-pressed='true'] {
+  background: var(--rr-c);
+  border-color: var(--rr-c);
+  color: var(--dp-night);
+  box-shadow:
+    0 0 0 3px var(--dp-night),
+    0 0 0 5px var(--dp-night-text);
+  z-index: 2;
+}
+[data-lab='risiko-rendite'] .rr-field[aria-pressed='true'] .rr-fam {
+  color: var(--dp-night);
+}
+[data-lab='risiko-rendite'] .rr-field.is-on .rr-field-inner {
+  animation: rr-pop 380ms var(--dp-spring) both;
+}
+[data-lab='risiko-rendite'] .rr-field:disabled {
+  opacity: 0.2;
+  cursor: default;
+}
+[data-lab='risiko-rendite'] .rr-field:focus-visible {
+  outline: 2px solid var(--dp-night-text);
+  outline-offset: 3px;
+  z-index: 3;
+}
+@keyframes rr-pop {
+  from {
+    transform: scale(0.94);
+  }
+}
+
+/* ---------- Profile card ---------- */
+[data-lab='risiko-rendite'] .rr-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 18px 28px;
+  padding: 20px;
+  border-radius: 18px;
+  background: var(--dp-glass-dark);
+  border: 1px solid var(--dp-glass-dark-line);
+  border-top: 3px solid var(--rr-c);
+}
+[data-lab='risiko-rendite'] .rr-card-main,
+[data-lab='risiko-rendite'] .rr-xref {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+}
+[data-lab='risiko-rendite'] .rr-card-fam {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--ff-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dp-night-muted);
+}
+[data-lab='risiko-rendite'] .rr-card-title {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+[data-lab='risiko-rendite'] .rr-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+}
+[data-lab='risiko-rendite'] .rr-levels div {
+  display: grid;
+  gap: 4px;
+}
+[data-lab='risiko-rendite'] .rr-levels dt,
+[data-lab='risiko-rendite'] .rr-facts dt,
+[data-lab='risiko-rendite'] .rr-xref-title {
+  font-family: var(--ff-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dp-night-muted);
+}
+[data-lab='risiko-rendite'] .rr-levels dd {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+[data-lab='risiko-rendite'] .rr-meter rect {
+  fill: rgba(255, 255, 255, 0.16);
+}
+[data-lab='risiko-rendite'] .rr-meter rect.is-on {
+  fill: var(--rr-c);
+}
+[data-lab='risiko-rendite'] .rr-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 20px;
+  margin: 0;
+}
+[data-lab='risiko-rendite'] .rr-facts div {
+  display: grid;
+  gap: 3px;
+  align-content: start;
+}
+[data-lab='risiko-rendite'] .rr-facts dd {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ff-on-dark-body);
+}
+[data-lab='risiko-rendite'] .rr-xref-group {
+  display: grid;
+  gap: 6px;
+}
+[data-lab='risiko-rendite'] .rr-xref-lead {
+  font-size: 12.5px;
+  color: var(--dp-night-muted);
+}
+[data-lab='risiko-rendite'] .rr-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+[data-lab='risiko-rendite'] .rr-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--ff-touch);
+  padding: 0 14px;
+  border-radius: var(--ff-r-pill);
+  border: 1px solid var(--dp-glass-dark-line);
+  background: var(--dp-glass-dark);
+  color: var(--dp-night-text);
+  font-size: 13px;
+  font-weight: 700;
+  transition: background-color 160ms ease;
+}
+[data-lab='risiko-rendite'] .rr-link:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--dp-night-text);
+}
+[data-lab='risiko-rendite'] .rr-link.is-module {
+  font-weight: 600;
+}
+[data-lab='risiko-rendite'] .rr-link:focus-visible {
+  outline: 2px solid var(--dp-night-text);
+  outline-offset: 2px;
+}
+[data-lab='risiko-rendite'] .rr-arrow {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[data-lab='risiko-rendite'] .rr-card-note {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--dp-night-muted);
+  font-style: italic;
+}
+
+@media (max-width: 760px) {
+  [data-lab='risiko-rendite'] .rr-card {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+  [data-lab='risiko-rendite'] .rr-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-lab='risiko-rendite'] .rr-field,
+  [data-lab='risiko-rendite'] .rr-band,
+  [data-lab='risiko-rendite'] .rr-link {
+    transition: none;
+  }
+  [data-lab='risiko-rendite'] .rr-field.is-on .rr-field-inner {
+    animation: none;
+  }
+}

@@ -258,8 +258,11 @@
 .is-light .lab-chip:hover {
   background: var(--ff-chip);
 }
-.is-light .lab-chip[aria-pressed='true']:hover {
+.is-light:not(.lab-seg) .lab-chip[aria-pressed='true']:hover {
   background: #262b33;
+}
+.is-light.lab-seg .lab-chip[aria-pressed='true']:hover {
+  background: var(--ff-surface);
 }
 
 /* KPI tiles */

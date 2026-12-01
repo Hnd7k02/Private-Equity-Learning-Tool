@@ -1,0 +1,17 @@
+---
+/**
+ * Public vs. Private (§8.12, module 01): light toggle card with seven rows that flip and a sketch
+ * of appraisal smoothing. `initial` picks the side shown first.
+ */
+import PublicPrivateToggleIsland from '@/components/islands/PublicPrivateToggle';
+import '@/styles/labs/landkarte.css';
+import type { PpSide } from '@/lib/labs/landkarte';
+
+export interface Props {
+  initial?: PpSide;
+}
+---
+
+<div class="lk-figure" data-figure-wrap="public-private">
+  <PublicPrivateToggleIsland client:visible initial={Astro.props.initial} />
+</div>

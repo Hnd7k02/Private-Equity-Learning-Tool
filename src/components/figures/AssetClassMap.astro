@@ -1,0 +1,17 @@
+---
+/**
+ * Landkarte der Anlageklassen (§8.12, module 01): light card, Equity / Debt × Unternehmen /
+ * Sachwerte to tap. `initial` picks the cell that is open first.
+ */
+import AssetClassMapIsland from '@/components/islands/AssetClassMap';
+import '@/styles/labs/landkarte.css';
+import type { AssetCellId } from '@/lib/labs/landkarte';
+
+export interface Props {
+  initial?: AssetCellId;
+}
+---
+
+<div class="lk-figure" data-figure-wrap="asset-map">
+  <AssetClassMapIsland client:visible initial={Astro.props.initial} />
+</div>
