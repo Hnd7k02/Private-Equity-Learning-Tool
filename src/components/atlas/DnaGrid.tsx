@@ -10,6 +10,7 @@ import { ATLAS } from '@/data/gp';
 import { atlas as dict } from '@/i18n/dict/atlas';
 import { translator, type Lang } from '@/i18n/types';
 import { defaultSector } from '@/lib/atlas/heat';
+import { levelScale, levelSr } from '@/lib/atlas/levels';
 
 export interface DnaGridProps {
   g: Pick<Gp, 'id' | 'heat' | 'name'>;
@@ -49,6 +50,7 @@ export default function DnaGrid({ g, lang = 'de', idPrefix = 'dna', list = true 
               </span>
               {levels[h.level]}
             </span>
+            <span class="sr-only">{levelSr(h.level, lang)}</span>
           </button>
         ))}
       </div>
@@ -56,6 +58,7 @@ export default function DnaGrid({ g, lang = 'de', idPrefix = 'dna', list = true 
         <p class="at-dna-panel-head">
           <span class="at-dna-panel-sector">{sectors[sel]}</span>
           <span class={`at-heat-chip lv-${cur?.level ?? 0}`}>{levels[cur?.level ?? 0]}</span>
+          <span class="at-dna-panel-de">{t(`level.${(cur?.level ?? 0) as 0 | 1 | 2 | 3}`)}</span>
         </p>
         <p class="at-dna-panel-text">
           {evidence ? (
@@ -68,13 +71,14 @@ export default function DnaGrid({ g, lang = 'de', idPrefix = 'dna', list = true 
           )}
         </p>
       </div>
+      <p class="at-dna-scale">{levelScale(lang)}</p>
       {list && (
         <details class="at-dna-list">
           <summary>{t('dna.allEvidence')}</summary>
           <ul>
             {g.heat.map((h, i) => (
               <li key={i}>
-                <b>{sectors[i]}</b> · {levels[h.level]}
+                <b>{sectors[i]}</b> · {levels[h.level]} ({t(`level.${h.level}`)})
                 {h.evidence.trim() ? `: ${h.evidence}` : ''}
               </li>
             ))}

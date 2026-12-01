@@ -3,7 +3,7 @@
  * «Positionen sind eigene Einschätzungen» (docs/input/README.md): shown wherever positions or heat
  * levels appear, with a link to the methodology section of the about page.
  */
-import { ATLAS } from '@/data/gp';
+import { POSITIONS_NOTE } from '@/lib/atlas/notes';
 import { atlas as dict } from '@/i18n/dict/atlas';
 import { translator, type Lang } from '@/i18n/types';
 import { aboutPath } from '@/i18n/routes';
@@ -25,7 +25,7 @@ const t = translator(dict, lang);
   </svg>
   <span>
     <b>{t('note.estimate')}</b>
-    {compact ? t('note.short') : ATLAS.meta.positionsNote}
+    {compact ? t('note.short') : POSITIONS_NOTE}
     <a href={aboutPath(lang, 'methodik')}>{t('note.method')}</a>
   </span>
 </p>

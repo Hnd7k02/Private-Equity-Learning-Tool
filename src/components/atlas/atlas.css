@@ -2843,3 +2843,21 @@
 .at-dna {
   grid-template-columns: minmax(0, 1fr);
 }
+
+/* German glosses of the heat levels (Selective … Core Edge stay as industry terms) */
+.at-dna-panel-de {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ff-ink-2);
+}
+.at-dna-scale,
+.at-heat-scale {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ff-muted);
+}
+@media (max-width: 720px) {
+  .at-heat-scale {
+    padding: 0 6px;
+  }
+}

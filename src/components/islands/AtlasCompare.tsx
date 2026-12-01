@@ -25,6 +25,7 @@ import {
   type CategoricalKey,
 } from '@/lib/atlas/compare';
 import TickerTile from '@/components/atlas/TickerTile';
+import { levelSr } from '@/lib/atlas/levels';
 
 export interface AtlasCompareProps {
   lang?: Lang;
@@ -204,6 +205,7 @@ export default function AtlasCompare({ lang = 'de' }: AtlasCompareProps) {
                     />
                   </span>
                   <span class="at-cmp-bar-val">{levels[h.level]}</span>
+                  <span class="sr-only">{levelSr(h.level, lang)}</span>
                 </li>
               ))}
             </ul>

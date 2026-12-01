@@ -4,10 +4,9 @@
  * H1, sub-navigation on the right, lead underneath. Counts and date come from the data.
  */
 import AtlasNav, { type AtlasView } from './AtlasNav.astro';
-import { ATLAS, GPS } from '@/data/gp';
+import { GPS } from '@/data/gp';
 import { atlas as dict } from '@/i18n/dict/atlas';
 import { translator, type Lang } from '@/i18n/types';
-import { fmtDate } from '@/lib/format';
 
 interface Props {
   lang?: Lang;
@@ -17,7 +16,7 @@ interface Props {
 }
 const { lang = 'de', current, title, lead } = Astro.props;
 const t = translator(dict, lang);
-const eyebrow = t('eyebrow', { n: GPS.length, date: fmtDate(ATLAS.meta.asOf, lang) });
+const eyebrow = t('eyebrow', { n: GPS.length });
 ---
 
 <header class="at-head">

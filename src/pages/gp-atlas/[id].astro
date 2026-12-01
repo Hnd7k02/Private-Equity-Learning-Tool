@@ -15,7 +15,8 @@ import { getModule } from '@/data/modules';
 import { atlas as dict } from '@/i18n/dict/atlas';
 import { tr, translator } from '@/i18n/types';
 import { aboutPath, atlasPath, modulePath } from '@/i18n/routes';
-import { aumText, asOfText, metricText } from '@/lib/atlas/aum';
+import { aumText, asOfText, metricText, normalizeAmounts } from '@/lib/atlas/aum';
+import { FX_NOTE, cleanFxNote } from '@/lib/atlas/notes';
 import { crossLinks, dealText, dealTimeline, dealYear, STATUS_TONE } from '@/lib/atlas/deals';
 import { compareQuery } from '@/lib/atlas/compare';
 import { fmtBn } from '@/lib/format';
@@ -63,13 +64,14 @@ const fields = FIELD_ORDER.filter((k) => (g.fields[k] ?? '').trim() !== '');
 const aum = g.aum as Aum & { sourceId?: string };
 const deals = dealTimeline(g.deals);
 // One explanatory line: the note of the data if there is one, else the metric detail.
-const kpiNote =
+const rawNote =
   aum.note ?? (aum.metricDetail && aum.metricDetail !== aum.metric ? aum.metricDetail : null);
+const kpiNote = rawNote ? normalizeAmounts(rawNote, lang) : null;
 const fxText =
   aum.original && aum.fx
-    ? t('profile.fx', { original: aum.original, fx: aum.fx })
+    ? t('profile.fx', { original: normalizeAmounts(aum.original, lang), fx: cleanFxNote(aum.fx) })
     : aum.fx
-      ? ATLAS.meta.fxNote
+      ? FX_NOTE
       : null;
 const links = crossLinks(g).map((l) => {
   const m = getModule(l.slug);

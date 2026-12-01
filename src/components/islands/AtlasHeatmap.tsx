@@ -21,6 +21,7 @@ import {
 } from '@/lib/atlas/heat';
 import { usePrefersReducedMotion } from '@/components/ui/hooks';
 import TickerTile from '@/components/atlas/TickerTile';
+import { levelScale, levelSr } from '@/lib/atlas/levels';
 import { createFlip } from '@/components/atlas/flip';
 
 export interface AtlasHeatmapProps {
@@ -131,6 +132,7 @@ export default function AtlasHeatmap({ lang = 'de' }: AtlasHeatmapProps) {
           </ul>
         </div>
       </div>
+      <p class="at-heat-scale">{levelScale(lang)}</p>
       <p class="at-heat-status" role="status" aria-live="polite">
         {sortedText}
       </p>
@@ -214,6 +216,7 @@ export default function AtlasHeatmap({ lang = 'de' }: AtlasHeatmapProps) {
                               {h.level}
                             </span>
                             <span class="at-heat-lbl">{levels[h.level]}</span>
+                            <span class="sr-only">{levelSr(h.level, lang)}</span>
                             {h.evidence.trim() !== '' && <span class="at-heat-ev" />}
                           </button>
                         </td>
@@ -228,6 +231,7 @@ export default function AtlasHeatmap({ lang = 'de' }: AtlasHeatmapProps) {
                             <b>{g.name}</b>
                             <span>{sectors[open.s]}</span>
                             <span class={`at-heat-chip lv-${cur.level}`}>{levels[cur.level]}</span>
+                            <span class="at-dna-panel-de">{t(`level.${cur.level}`)}</span>
                           </p>
                           <p class="at-heat-detail-text">
                             {cur.evidence.trim() ? (

@@ -10,6 +10,8 @@ test.describe('GP-Atlas gallery', () => {
   test('filters, sorts and shows the size comparison', async ({ page }) => {
     await page.goto('gp-atlas/');
     await expect(page.locator('h1')).toHaveText('GP-Atlas');
+    await expect(page.locator('.at-head .eyebrow')).toContainText('AuM-Stand je Haus');
+    await expect(page.locator('.at-gallery')).not.toContainText('~USD');
     await expect(page.locator('.at-nav [aria-current="page"]')).toHaveText('Galerie');
     await hydrated(page, '.at-gallery');
     const cards = page.locator('.at-cards .at-card');
@@ -64,6 +66,9 @@ test.describe('GP-Atlas profile', () => {
     await expect(page.locator('.at-pchips')).toContainText('NYSE: BX');
     await expect(page.locator('.at-kpi')).toContainText('Stand');
     await expect(page.locator('.at-kpi')).toContainText('Quelle');
+    // one number format: no decimals for the AuM, also inside the note
+    await expect(page.locator('.at-kpi')).not.toContainText('.3 Mrd.');
+    await expect(page.locator('.at-dna-scale')).toContainText('Core Edge = Kernkompetenz');
     await expect(page.locator('.at-cue')).toContainText('Think Blackstone');
     // fields: DNA open, the rest closed
     await expect(page.locator('details.at-field[data-field="dna"]')).toHaveAttribute('open', '');
@@ -324,4 +329,13 @@ test.describe('GP-Atlas with reduced motion', () => {
     await page.keyboard.press('Escape');
     await expect(bx).toBeFocused();
   });
+});
+
+test('data texts without dated forecasts or unsourced return figures', async ({ page }) => {
+  await page.goto('gp-atlas/eqt/');
+  await expect(page.locator('.at-watch')).not.toContainText('erwartet');
+  await page.goto('gp-atlas/partners/');
+  await expect(page.locator('.at-watch')).not.toContainText('%');
+  await expect(page.locator('main')).not.toContainText('(pos,');
+  await expect(page.locator('main')).not.toContainText('ECB');
 });

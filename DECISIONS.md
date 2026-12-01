@@ -129,3 +129,7 @@ Format: `D-xx · Datum · Herkunft`, dann Frage, Entscheid, Grund. Herkunft: «A
 ## D-32 · 01.12.2026 · Claude
 
 **Frage:** Wie heisst das Pacing-Szenario mit doppelter Zusage? **Entscheid:** «Zu viel zugesagt» statt «Overcommitment». **Grund:** Modul 10 und das Glossar verwenden Overcommitment für die nötige, bewusste Mehrzusage; das Szenario zeigt dagegen ein Übermass.
+
+## D-33 · 01.12.2026 · Claude
+
+**Frage:** Welche Eingabedaten des GP-Atlas wurden geändert? **Entscheid:** Nach dem unabhängigen Compliance-Review vier Stellen in `src/data/gp/gp-atlas.json` (die Eingabe in `docs/input/` bleibt unverändert): Partners Group, zwei Watch-outs und Playbook ohne Rendite- und Performancezahlen (Zielrendite, Belastung der Performance, EBITDA-Wachstum p.a.), jetzt qualitativ; EQT, Watch-out ohne erwartetes Closing-Datum (lag in der Vergangenheit), jetzt zeitlos. Anzeige-Korrekturen ohne Datenänderung: «(Skala 0–100)» statt des internen Feldnamens, «EZB» statt «ECB» (`src/lib/atlas/notes.ts`); Sektor-DNA mit deutschem Screenreader-Text und sichtbarer Skala (Selective = vereinzelt … Core Edge = Kernkompetenz). **Grund:** §2 «Produkte nur beschreibend, keine Performance» und Fakten mit Stand; `docs/input/README.md` erlaubt Änderungen mit Grund.

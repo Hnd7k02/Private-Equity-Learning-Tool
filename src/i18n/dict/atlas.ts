@@ -3,7 +3,7 @@ import { defineDict } from '../types';
 /** UI strings of the GP-Atlas (§9): gallery, profile, matrix, heatmap, comparison, quiz, teaser. */
 export const atlas = defineDict({
   de: {
-    eyebrow: 'GP-Atlas · {n} Häuser · Stand {date}',
+    eyebrow: 'GP-Atlas · {n} Häuser · AuM-Stand je Haus',
     'nav.label': 'Ansichten im GP-Atlas',
     'nav.gallery': 'Galerie',
     'nav.matrix': 'Matrix',
@@ -48,7 +48,14 @@ export const atlas = defineDict({
     'tile.listed': '{exchange}: {ticker}',
 
     'dna.title': 'Sektor-DNA',
-    'dna.aria': 'Sektor-DNA von {name}: {summary}',
+    'dna.aria': 'Sektor-DNA von {name}, eigene Einschätzung: {summary}',
+    'dna.scale': 'Stufen 0 bis 3, eigene Einschätzung: {list}.',
+    'level.0': 'vereinzelt',
+    'level.1': 'aktiv',
+    'level.2': 'stark',
+    'level.3': 'Kernkompetenz',
+    'level.aria': 'Stufe {n} von 3, {de}',
+    'level.sr': '(Stufe {n} von 3: {de})',
     'dna.hint': 'Tippe auf einen Sektor für den Beleg.',
     'dna.evidence': 'Beleg',
     'dna.noEvidence': 'Für diese Stufe ist kein einzelner Beleg erfasst.',
@@ -214,10 +221,11 @@ export const atlas = defineDict({
     'teaser.title': 'GP-Atlas · Wer kann was?',
     'teaser.lead': '{n} Häuser, ihre DNA und wofür man sie kennt.',
     'teaser.open': 'Atlas öffnen',
+    'teaser.note': 'Sektor-DNA: eigene Einschätzung, keine Angabe der Häuser.',
     'links.title': 'Im GP-Atlas',
   },
   en: {
-    eyebrow: 'GP atlas · {n} houses · as of {date}',
+    eyebrow: 'GP atlas · {n} houses · AuM date per house',
     'nav.label': 'Views of the GP atlas',
     'nav.gallery': 'Gallery',
     'nav.matrix': 'Matrix',
@@ -262,7 +270,14 @@ export const atlas = defineDict({
     'tile.listed': '{exchange}: {ticker}',
 
     'dna.title': 'Sector DNA',
-    'dna.aria': 'Sector DNA of {name}: {summary}',
+    'dna.aria': 'Sector DNA of {name}, own estimate: {summary}',
+    'dna.scale': 'Levels 0 to 3, own estimate: {list}.',
+    'level.0': 'selective',
+    'level.1': 'active',
+    'level.2': 'strong',
+    'level.3': 'core edge',
+    'level.aria': 'level {n} of 3, {de}',
+    'level.sr': '(level {n} of 3: {de})',
     'dna.hint': 'Tap a sector for the evidence.',
     'dna.evidence': 'Evidence',
     'dna.noEvidence': 'No single piece of evidence is recorded for this level.',
@@ -425,6 +440,7 @@ export const atlas = defineDict({
     'teaser.title': 'GP atlas · Who does what?',
     'teaser.lead': '{n} houses, their DNA and what they are known for.',
     'teaser.open': 'Open the atlas',
+    'teaser.note': 'Sector DNA: own estimate, not a figure from the houses.',
     'links.title': 'In the GP atlas',
   },
 });

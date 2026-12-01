@@ -21,6 +21,7 @@ import {
 } from '@/lib/pm';
 import { fmtMio, fmtMoney, fmtMultiple, fmtNumber, fmtPct, fmtYear } from '@/lib/format';
 import { ATLAS } from '@/data/gp';
+import { FX_NOTE, POSITIONS_NOTE } from '@/lib/atlas/notes';
 
 const t = translator(about, 'de');
 const tc = translator(common, 'de');
@@ -160,9 +161,9 @@ const callRates = `${fmtPct(f.rc[0]!, 0)}, dann ${fmtPct(f.rc[1]!, 1)}, danach $
         </li>
       </ul>
       <h3 id="einschaetzungen">{t('about.estimates')}</h3>
-      <p>{ATLAS.meta.positionsNote}</p>
+      <p>{POSITIONS_NOTE}</p>
       <p>
-        {ATLAS.meta.origin} {ATLAS.meta.fxNote}
+        {ATLAS.meta.origin} {FX_NOTE}
       </p>
     </section>
 

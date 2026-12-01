@@ -4,11 +4,18 @@
  * of links (text alternative built in); bars of houses outside the current gallery filter dim.
  */
 import type { Gp } from '@/data/gp/types';
-import { ATLAS } from '@/data/gp';
 import { atlas as dict } from '@/i18n/dict/atlas';
 import { translator, type Lang } from '@/i18n/types';
 import { atlasPath } from '@/i18n/routes';
-import { aumBars, aumText, aumTicks, asOfText, metricText } from '@/lib/atlas/aum';
+import {
+  aumBars,
+  aumText,
+  aumTicks,
+  asOfText,
+  metricText,
+  normalizeAmounts,
+} from '@/lib/atlas/aum';
+import { FX_NOTE } from '@/lib/atlas/notes';
 import { fmtNumber } from '@/lib/format';
 import TickerTile from './TickerTile';
 
@@ -88,7 +95,7 @@ export default function AumChart({ gps, lang = 'de', active }: AumChartProps) {
                   </a>
                   <span class="at-aum-none">{t('aum.none')}</span>
                   <span class="at-aum-missing-note">
-                    {g.aum.display} · {metricText(g.aum)} ·{' '}
+                    {normalizeAmounts(g.aum.display, lang)} · {metricText(g.aum)} ·{' '}
                     {t('aum.asOf', { date: asOfText(g.aum.asOf, lang) })}
                   </span>
                 </li>
@@ -97,7 +104,7 @@ export default function AumChart({ gps, lang = 'de', active }: AumChartProps) {
           </ul>
         </div>
       )}
-      <p class="at-aum-fx">{ATLAS.meta.fxNote}</p>
+      <p class="at-aum-fx">{FX_NOTE}</p>
     </section>
   );
 }

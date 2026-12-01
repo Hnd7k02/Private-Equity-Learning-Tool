@@ -10,7 +10,7 @@ import DnaBar from './DnaBar';
 import { GPS, getGp } from '@/data/gp';
 import { atlas as dict } from '@/i18n/dict/atlas';
 import { translator, type Lang } from '@/i18n/types';
-import { atlasPath } from '@/i18n/routes';
+import { aboutPath, atlasPath } from '@/i18n/routes';
 import { aumText, asOfText, metricText } from '@/lib/atlas/aum';
 import './atlas-base.css';
 
@@ -58,6 +58,10 @@ const H = level === 3 ? 'h3' : 'h2';
       </li>
     ))}
   </ul>
+  <p class="at-teaser-note">
+    {t('teaser.note')}
+    <a href={aboutPath(lang, 'methodik')}>{t('note.method')}</a>
+  </p>
 </section>
 
 <style>
@@ -148,6 +152,16 @@ const H = level === 3 ? 'h3' : 'h2';
     color: var(--ff-ink-2);
     margin-bottom: auto;
     padding-bottom: 8px;
+  }
+  .at-teaser-note {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ff-muted);
+  }
+  .at-teaser-note a {
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
   @media (prefers-reduced-motion: reduce) {
     .at-teaser-item,

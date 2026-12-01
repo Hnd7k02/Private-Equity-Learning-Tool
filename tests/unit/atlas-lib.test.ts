@@ -7,6 +7,7 @@ import {
   aumText,
   aumTicks,
   metricText,
+  normalizeAmounts,
   tileText,
 } from '@/lib/atlas/aum';
 import {
@@ -58,6 +59,8 @@ import {
   positionRows,
   setSlot,
 } from '@/lib/atlas/compare';
+import { FX_NOTE, POSITIONS_NOTE, cleanFxNote, cleanPositionsNote } from '@/lib/atlas/notes';
+import { levelScale, levelSr, spokenLevels } from '@/lib/atlas/levels';
 
 const NBSP = ' ';
 const ids = GPS.map((g) => g.id);
@@ -73,7 +76,8 @@ describe('aum', () => {
 
   it('formats AuM in de-CH with the qualifier', () => {
     expect(aumText({ display: 'USD 1 346 Mrd.', usdBn: 1346 })).toBe(`USD${NBSP}1’346${NBSP}Mrd.`);
-    expect(aumText({ display: '~USD 228 Mrd.', usdBn: 228 })).toBe(`~USD${NBSP}228${NBSP}Mrd.`);
+    expect(aumText({ display: '~USD 228 Mrd.', usdBn: 228 })).toBe(`rund USD${NBSP}228${NBSP}Mrd.`);
+    expect(aumText({ display: '~USD 228 Mrd.', usdBn: 228 }, 'en')).toBe(`around USD${NBSP}228bn`);
     expect(aumText({ display: 'über USD 1 000 Mrd.', usdBn: 1000 })).toBe(
       `über USD${NBSP}1’000${NBSP}Mrd.`,
     );
@@ -237,6 +241,7 @@ describe('heat', () => {
 
   it('summarises DNA and counts levels', () => {
     const s = dnaSummary(getGp('francisco'), ATLAS.sectors, ATLAS.meta.heatLevels);
+    expect(s).toContain('; Healthcare: Strong');
     expect(s.startsWith('Software: Core Edge')).toBe(true);
     const counts = levelCounts(GPS, 0);
     expect(counts.reduce((a, b) => a + b, 0)).toBe(GPS.length);
@@ -404,5 +409,52 @@ describe('dodge', () => {
         }
       }
     }
+  });
+});
+
+describe('display texts', () => {
+  it('normalises amounts in AuM notes', () => {
+    expect(normalizeAmounts('Total AuM USD 1’368.3 Mrd.; PE-Segment USD 465 Mrd.')).toBe(
+      `Total AuM USD${NBSP}1’368${NBSP}Mrd.; PE-Segment USD${NBSP}465${NBSP}Mrd.`,
+    );
+    expect(normalizeAmounts('FAUM EUR 195 Mrd. / ~USD 222 Mrd.')).toBe(
+      `FAUM EUR${NBSP}195${NBSP}Mrd. / rund USD${NBSP}222${NBSP}Mrd.`,
+    );
+    expect(normalizeAmounts('Total AuM USD 1 346 Mrd.')).toBe(
+      `Total AuM USD${NBSP}1’346${NBSP}Mrd.`,
+    );
+    expect(normalizeAmounts('rund USD 4.75 Mrd.')).toBe(`rund USD${NBSP}4.8${NBSP}Mrd.`);
+    expect(normalizeAmounts('EUR 740 Mio. Kaufpreis')).toBe(`EUR${NBSP}740${NBSP}Mio. Kaufpreis`);
+    expect(normalizeAmounts('~USD 35 Mrd.', 'en')).toBe(`around USD${NBSP}35bn`);
+    expect(normalizeAmounts('über 400 Tech-Investments')).toBe('über 400 Tech-Investments');
+  });
+
+  it('cleans the meta notes for display', () => {
+    expect(cleanPositionsNote('Positionen (pos, 0–100) und Stufen')).toBe(
+      'Positionen (Skala 0–100) und Stufen',
+    );
+    expect(POSITIONS_NOTE).not.toContain('pos,');
+    expect(POSITIONS_NOTE).toContain('Skala 0–100');
+    expect(cleanFxNote('zum ECB-Referenzkurs')).toBe('zum EZB-Referenzkurs');
+    expect(FX_NOTE).not.toContain('ECB');
+  });
+
+  it('explains the heat levels in German', () => {
+    expect(spokenLevels()).toEqual([
+      'Stufe 0 von 3, vereinzelt',
+      'Stufe 1 von 3, aktiv',
+      'Stufe 2 von 3, stark',
+      'Stufe 3 von 3, Kernkompetenz',
+    ]);
+    expect(spokenLevels('en')[3]).toBe('level 3 of 3, core edge');
+    expect(levelSr(3)).toBe('(Stufe 3 von 3: Kernkompetenz)');
+    expect(levelSr(7)).toBe('(Stufe 3 von 3: Kernkompetenz)');
+    expect(levelScale()).toBe(
+      'Stufen 0 bis 3, eigene Einschätzung: Selective = vereinzelt, Active = aktiv, Strong = stark, Core Edge = Kernkompetenz.',
+    );
+    const aria = dnaSummary(getGp('blackstone'), ATLAS.sectors, spokenLevels());
+    expect(
+      aria.startsWith('Software: Stufe 1 von 3, aktiv; Healthcare: Stufe 2 von 3, stark'),
+    ).toBe(true);
   });
 });

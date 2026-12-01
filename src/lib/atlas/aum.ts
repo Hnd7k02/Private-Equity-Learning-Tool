@@ -5,7 +5,7 @@
  * same ("USD 1’346 Mrd."). The qualifier of the display text ("~", "über", "rund") is kept.
  */
 import type { Aum, Gp } from '@/data/gp/types';
-import { fmtBn, fmtDate, fmtMonthYear } from '@/lib/format';
+import { fmtBn, fmtDate, fmtMio, fmtMonthYear } from '@/lib/format';
 import type { Lang } from '@/i18n/types';
 
 export type AumQualifier = 'approx' | 'over' | 'about' | null;
@@ -19,9 +19,10 @@ export function aumQualifier(display: string): AumQualifier {
   return null;
 }
 
+/** One wording for approximate values: «rund USD 228 Mrd.» (never «~USD»). */
 const QUALIFIER: Record<Lang, Record<Exclude<AumQualifier, null>, string>> = {
-  de: { approx: '~', over: 'über ', about: 'rund ' },
-  en: { approx: '~', over: 'over ', about: 'around ' },
+  de: { approx: 'rund ', over: 'über ', about: 'rund ' },
+  en: { approx: 'around ', over: 'over ', about: 'around ' },
 };
 
 /**
@@ -83,6 +84,25 @@ export function aumTicks(max: number, count = 4): number[] {
   const out: number[] = [];
   for (let v = 0; v <= max + 1e-9; v += step) out.push(Math.round(v * 1e6) / 1e6);
   return out;
+}
+
+const AMOUNT =
+  /(~\s?)?\b(USD|EUR|CHF)\s?(\d{1,3}(?:[’' \u00a0]\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?)\s?(Mrd\.|Mio\.)/g;
+
+/**
+ * Amounts inside the free texts of the AuM data (note, metric detail) in the same format as the
+ * value itself: de-CH grouping, no decimals from 100 up, «rund» instead of «~»
+ * ("Total AuM USD 1’368.3 Mrd.; ~USD 177 Mrd." → "Total AuM USD 1’368 Mrd.; rund USD 177 Mrd.").
+ */
+export function normalizeAmounts(text: string, lang: Lang = 'de'): string {
+  return text.replace(AMOUNT, (_m, approx: string | undefined, ccy: string, num: string, unit) => {
+    const v = Number(num.replace(/[’' \u00a0]/g, ''));
+    // whole numbers from 100 up (and for whole values), one decimal below
+    const digits = v >= 100 || Number.isInteger(v) ? 0 : 1;
+    const value =
+      unit === 'Mrd.' ? fmtBn(v, ccy, digits, lang) : fmtMio(v * 1e6, ccy, digits, false, lang);
+    return `${approx ? QUALIFIER[lang].approx : ''}${value}`;
+  });
 }
 
 /** Metric name without a date in brackets ("Total AuM (per Dez. 2024)" → "Total AuM"). */

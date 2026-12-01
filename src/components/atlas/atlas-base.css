@@ -82,7 +82,7 @@
 }
 .at-dnabar-labels span {
   font-family: var(--ff-font-mono);
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--ff-muted);

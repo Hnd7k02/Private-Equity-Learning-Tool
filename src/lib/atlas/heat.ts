@@ -38,13 +38,16 @@ export function defaultSector(g: Pick<Gp, 'heat'>): number {
   return strong.find((i) => (g.heat[i]?.evidence ?? '').trim() !== '') ?? strong[0] ?? 0;
 }
 
-/** "Software: Active, Healthcare: Strong, …" for aria labels and tables. */
+/**
+ * "Software: Stufe 1 von 3, aktiv; Healthcare: …" for aria labels: `levels` are the spoken
+ * level texts (German glosses from the dictionary), one per level 0–3.
+ */
 export function dnaSummary(
   g: Pick<Gp, 'heat'>,
   sectors: readonly string[],
   levels: readonly string[],
 ): string {
-  return g.heat.map((h, i) => `${sectors[i] ?? ''}: ${levels[h.level] ?? ''}`).join(', ');
+  return g.heat.map((h, i) => `${sectors[i] ?? ''}: ${levels[h.level] ?? ''}`).join('; ');
 }
 
 /** Number of houses per level in one sector (column summary of the heatmap). */

@@ -5,6 +5,7 @@
  */
 import type { Gp } from '@/data/gp/types';
 import { ATLAS } from '@/data/gp';
+import { spokenLevels } from '@/lib/atlas/levels';
 import { atlas as dict } from '@/i18n/dict/atlas';
 import { translator, type Lang } from '@/i18n/types';
 import { SECTOR_SHORT, dnaSummary } from '@/lib/atlas/heat';
@@ -19,7 +20,7 @@ export interface DnaBarProps {
 
 export default function DnaBar({ g, lang = 'de', compact = false }: DnaBarProps) {
   const t = translator(dict, lang);
-  const summary = dnaSummary(g, ATLAS.sectors, ATLAS.meta.heatLevels);
+  const summary = dnaSummary(g, ATLAS.sectors, spokenLevels(lang));
   return (
     <div class="at-dnabar" role="img" aria-label={t('dna.aria', { name: g.name, summary })}>
       <div class="at-dnabar-bars">
