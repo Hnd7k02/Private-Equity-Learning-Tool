@@ -1,0 +1,249 @@
+/* Chart kit of the labs (src/components/lab/ChartTip.tsx, GhostLegend.tsx): tooltip with the
+   derivation, keyboard focus of the chart, hover dimming, base-case ghost and callouts. All on
+   the dark stage; colours from src/styles/tokens.css. */
+
+.ct-frame {
+  --ct-ghost: rgba(255, 255, 255, 0.42);
+  --ct-tip-bg: rgba(20, 25, 34, 0.97);
+  --ct-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  min-width: 0;
+  border-radius: 12px;
+  -webkit-tap-highlight-color: transparent;
+}
+.ct-frame:focus {
+  outline: none;
+}
+.ct-frame:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+/* Hit rects: invisible, but they take the pointer */
+.ct-hit {
+  fill: rgba(0, 0, 0, 0);
+  pointer-events: all;
+  cursor: pointer;
+}
+
+/* While a mark is under the cursor the others step back */
+.ct-frame [data-ct-mark] {
+  transition: opacity 120ms ease;
+}
+.ct-frame[data-ct-active] [data-ct-mark]:not([data-ct-on]) {
+  opacity: 0.5;
+}
+.ct-frame [data-ct-on] .ct-target {
+  stroke: rgba(255, 255, 255, 0.7);
+  stroke-width: 1.5;
+}
+.ct-cross {
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  pointer-events: none;
+}
+
+/* Tooltip */
+.ct-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 270px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--ct-tip-bg);
+  border: 1px solid var(--dp-glass-dark-line);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
+  color: var(--dp-night-text);
+  pointer-events: none;
+  animation: ct-fade 100ms ease both;
+}
+.ct-tip[data-docked='true'] {
+  max-width: none;
+}
+.ct-tip-title {
+  margin: 0 0 6px;
+  font-family: var(--ff-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dp-night-muted);
+}
+.ct-tip-rows {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+}
+.ct-tip-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+.ct-tip-row dt {
+  font-size: 12.5px;
+  color: var(--dp-night-muted);
+}
+.ct-tip-row dd {
+  margin: 0;
+  font-family: var(--ff-font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--dp-night-text);
+}
+.ct-tip-row dd.is-lp,
+.ct-tip-row dd.is-blue {
+  color: var(--dp-night-blue);
+}
+.ct-tip-row dd.is-gp,
+.ct-tip-row dd.is-warn {
+  color: var(--dp-night-orange);
+}
+.ct-tip-row dd.is-good {
+  color: var(--dp-night-green);
+}
+.ct-tip-row dd.is-teal {
+  color: var(--dp-night-teal);
+}
+.ct-tip-row dd.is-violet {
+  color: var(--dp-night-violet);
+}
+.ct-tip-row dd.is-muted {
+  color: var(--dp-night-muted);
+}
+.ct-tip-derive {
+  margin: 8px 0 0;
+  padding-top: 7px;
+  border-top: 1px solid var(--dp-glass-dark-line);
+  font-family: var(--ff-font-mono);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: rgb(255 255 255 / 0.88);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes ct-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Base-case ghost: behind the live marks, decorative (the legend carries the meaning) */
+.ghost-line {
+  fill: none;
+  stroke: var(--ct-ghost, rgba(255, 255, 255, 0.42));
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+.ghost-bar {
+  fill: none;
+  stroke: var(--ct-ghost, rgba(255, 255, 255, 0.42));
+  stroke-width: 1.2;
+  stroke-dasharray: 3 3;
+}
+.ghost-area {
+  fill: rgb(255 255 255 / 0.04);
+  stroke: var(--ct-ghost, rgba(255, 255, 255, 0.42));
+  stroke-dasharray: 4 4;
+}
+.ghost-value {
+  font-family: var(--ff-font-mono);
+  font-size: 10px;
+  fill: var(--dp-night-faint);
+  font-variant-numeric: tabular-nums;
+}
+.ghost-in {
+  animation: ct-fade 240ms var(--ct-ease-out, ease-out) both;
+  pointer-events: none;
+}
+
+/* Legend entry of the ghost: keeps its space while hidden */
+.ghost-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--dp-night-muted);
+  transition: opacity 200ms ease;
+}
+.ghost-key[data-on='false'] {
+  opacity: 0;
+}
+.lab-chart svg.ghost-key-sw {
+  width: 22px;
+  height: 10px;
+  flex: none;
+}
+.ghost-key-sw rect {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.6);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 2;
+}
+
+.ghost-key-svg text {
+  font-family: var(--ff-font-ui);
+  font-size: 11px;
+  fill: var(--dp-night-muted);
+}
+.ghost-key-sw-svg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.6);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 2;
+}
+
+/* Callouts that point into the chart */
+.ct-callout {
+  animation: ct-rise 200ms var(--ct-ease-out, ease-out) 40ms both;
+  pointer-events: none;
+}
+.ct-callout-line {
+  stroke: rgb(255 255 255 / 0.55);
+  stroke-width: 1;
+}
+.ct-callout-dot {
+  fill: #fff;
+}
+.ct-callout-box {
+  fill: rgba(20, 25, 34, 0.92);
+  stroke: var(--dp-glass-dark-line);
+  stroke-width: 1;
+}
+.ct-callout-text {
+  font-family: var(--ff-font-ui);
+  font-size: 12.5px;
+  font-weight: 600;
+  fill: #fff;
+}
+.ct-callout.is-warn .ct-callout-dot {
+  fill: var(--dp-night-orange);
+}
+.ct-callout.is-warn .ct-callout-box {
+  stroke: rgb(251 146 60 / 0.55);
+}
+@keyframes ct-rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ct-frame [data-ct-mark],
+  .ghost-key {
+    transition: none;
+  }
+  .ct-tip,
+  .ghost-in,
+  .ct-callout {
+    animation: none;
+  }
+}
