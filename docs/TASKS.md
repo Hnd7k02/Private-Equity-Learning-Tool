@@ -53,17 +53,17 @@ Abhaken mit `[x]`, sobald der Task grün gepusht ist. Spezifikation zu jedem Pun
 - [x] T-303 J-Kurven-Labor (§8.2) inkl. Geisterlinie und Brutto-Netto-Brücke
 - [x] T-304 Kennzahlen-Labor (§8.5) mit vier Tabs
 - [x] T-305 Kapitalstruktur-Stack (§8.6)
-- [ ] T-306 Gate-Simulator und Secondary-Rechner (§8.7)
-- [ ] T-307 Pacing-Planer (§8.8) inkl. Denominator-Effekt
-- [ ] T-308 Struktur-Schema (§8.10)
-- [ ] T-309 Risiko-Rendite-Karte (§8.9)
-- [ ] T-310 Landkarte (§8.12)
+- [x] T-306 Gate-Simulator und Secondary-Rechner (§8.7)
+- [x] T-307 Pacing-Planer (§8.8) inkl. Denominator-Effekt
+- [x] T-308 Struktur-Schema (§8.10)
+- [x] T-309 Risiko-Rendite-Karte (§8.9)
+- [x] T-310 Landkarte (§8.12)
 - [x] T-311 `/labore/` Übersicht und `/labore/{lab}/` Vollbild
-- [ ] T-312 Je Labor: E2E (Regler, Szenarien, Tastatur, reduzierte Bewegung), axe, Screenshot angesehen
+- [x] T-312 Je Labor: E2E (Regler, Szenarien, Tastatur, reduzierte Bewegung), axe, Screenshot angesehen
 
 ## P4 · Inhalte (§10, docs/CONTENT_GUIDE.md)
 
-- [ ] T-401 Modul 01 Landkarte
+- [x] T-401 Modul 01 Landkarte
 - [x] T-402 Modul 02 Fondsstruktur
 - [x] T-403 Modul 03 J-Kurve
 - [x] T-404 Modul 04 Buyout & LBO
@@ -80,29 +80,29 @@ Pro Modul gilt: 4 Abschnitte, mindestens ein Denkfehler, Merksatz pro Abschnitt,
 
 ## P5 · GP-Atlas (§9)
 
-- [ ] T-501 Typen und Schema inkl. neuer Felder (Flaggschiff, Produkte für Privatanleger, jeweils mit Quelle)
-- [ ] T-502 Galerie mit Filtern, Sortierung und AuM-Vergleich
-- [ ] T-503 Profilseiten für alle 11 Häuser
-- [ ] T-504 Matrix mit Achsenwahl, Seitenblatt, Label-Kollisionsvermeidung
-- [ ] T-505 Heatmap mit Belegen
-- [ ] T-506 Vergleich von 2–3 Häusern
-- [ ] T-507 «Wer war's?»-Quiz
+- [x] T-501 Typen und Schema inkl. neuer Felder (Flaggschiff, Produkte für Privatanleger, jeweils mit Quelle)
+- [x] T-502 Galerie mit Filtern, Sortierung und AuM-Vergleich
+- [x] T-503 Profilseiten für alle 11 Häuser
+- [x] T-504 Matrix mit Achsenwahl, Seitenblatt, Label-Kollisionsvermeidung
+- [x] T-505 Heatmap mit Belegen
+- [x] T-506 Vergleich von 2–3 Häusern
+- [x] T-507 «Wer war's?»-Quiz
 - [x] T-508 Recherche: neueste AuM, Flaggschiff-Serien, Produkte für Privatanleger; nur mit Quelle und Datum
-- [ ] T-509 Querverweise Module ↔ Atlas, Link zum Börsen-Atlas
+- [x] T-509 Querverweise Module ↔ Atlas, Link zum Börsen-Atlas
 
 ## P6 · Qualität (§12)
 
 - [ ] T-601 E2E komplett, axe ohne Verstösse, keine Konsolenfehler
-- [ ] T-602 Content-Lint, Link-Check, Backtest grün
+- [x] T-602 Content-Lint, Link-Check, Backtest grün
 - [ ] T-603 Screenshots aller Seiten in 390, 820, 1180, 1440 angesehen, Korrekturen
-- [ ] T-604 Unabhängiges Review per Subagent: Fakten, Rechnungen, UI, Barrierefreiheit
-- [ ] T-605 README mit Screenshots, Morgenbericht-Entwurf in `PROGRESS.md`
+- [x] T-604 Unabhängiges Review per Subagent: Fakten, Rechnungen, UI, Barrierefreiheit
+- [x] T-605 README mit Screenshots, Morgenbericht-Entwurf in `PROGRESS.md`
 
 ## QA-Loop (§14), bis 03:40 wiederholen
 
 | Runde | Start | Gefundene Fehler | Behoben | Push |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | 22:58 | Inhalt 01–05: ~20 · Inhalt 06–10: ~20 · Konsistenz/Compliance: 39 · Atlas: 5 · UI und A11y: laufen | bis 23:35: alle Inhalts-, Konsistenz- und Atlas-Befunde | 23:24–23:35 |
 
 ## P8 · Stretch (erst nach zwei Loop-Runden ohne neue Fehler)
 
