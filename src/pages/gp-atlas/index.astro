@@ -14,7 +14,11 @@ const lang = 'de';
 const t = translator(dict, lang);
 ---
 
-<BaseLayout title={t('gallery.title')} description={t('gallery.desc')} nav="atlas">
+<BaseLayout
+  title={t('gallery.title')}
+  description={t('gallery.desc', { n: GPS.length })}
+  nav="atlas"
+>
   <div class="container page at-page">
     <AtlasHead
       lang={lang}

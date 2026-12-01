@@ -82,6 +82,15 @@ export interface PlacedDot {
 }
 
 /**
+ * Tab order of dots as drawn (after `dodge`): left to right, then top to bottom. In dense
+ * clusters the pushed-apart dots can swap their left-to-right order, so focus follows the
+ * picture rather than the raw positions (WCAG 2.4.3).
+ */
+export function visualOrder<T extends PlacedDot>(dots: readonly T[]): T[] {
+  return [...dots].sort((a, b) => a.px - b.px || a.py - b.py || a.id.localeCompare(b.id));
+}
+
+/**
  * Pushes dots apart until no two square tap targets of `minDist` px overlap (WCAG 2.5.8):
  * afterwards max(|dx|, |dy|) ≥ minDist for every pair. Each overlapping pair moves apart along
  * the axis where it is already further apart (the smaller move), symmetric and deterministic;
