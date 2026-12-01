@@ -1,0 +1,47 @@
+---
+/**
+ * Note box. variant «warn» is the «Denkfehler» callout (amber, docs/design/A-Modul.dc.html):
+ * <Callout variant="warn" title="Denkfehler">…</Callout>.
+ */
+interface Props {
+  variant?: 'note' | 'warn' | 'bad' | 'good';
+  title?: string;
+}
+const { variant = 'note', title } = Astro.props;
+---
+
+<aside
+  class:list={[
+    'callout',
+    variant === 'warn' && 'callout--warn',
+    variant === 'bad' && 'callout--bad',
+    variant === 'good' && 'callout--good',
+  ]}
+>
+  {title && <strong class="callout-title">{title}</strong>}
+  <div class="callout-body">
+    <slot />
+  </div>
+</aside>
+
+<style>
+  .callout {
+    display: flex;
+    gap: 6px 14px;
+    flex-wrap: wrap;
+  }
+  .callout-title {
+    font-weight: 800;
+    color: inherit;
+    flex: 0 0 auto;
+  }
+  .callout-body {
+    flex: 1 1 260px;
+    min-width: 0;
+  }
+  .callout :global(p) {
+    font-size: 15px;
+    line-height: 1.6;
+    color: inherit;
+  }
+</style>

@@ -1,0 +1,20 @@
+---
+/**
+ * Manual glossary link: <Gloss id="carry">Carried Interest</Gloss>. Renders a button that opens
+ * the glossary popover (src/client/glossary-popover.ts); without JavaScript a link to the
+ * glossary entry.
+ */
+import { GLOSSARY } from '@/data/glossary';
+import { glossaryPath } from '@/i18n/routes';
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const entry = GLOSSARY.find((g) => g.id === id);
+if (!entry) throw new Error(`<Gloss id="${id}"> is not in src/data/glossary.ts`);
+---
+
+<a class="gloss" href={`${glossaryPath()}#term-${id}`} data-gloss={id}>
+  <slot />
+</a>

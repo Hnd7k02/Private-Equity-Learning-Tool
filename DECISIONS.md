@@ -3,46 +3,89 @@
 Format: `D-xx · Datum · Herkunft`, dann Frage, Entscheid, Grund. Herkunft: «Auftrag» (aus `docs/MASTER_PROMPT.md`), «Auftraggeber» (Anweisung des Auftraggebers), «Claude», «Claude, bestätigt» (vom Auftraggeber bestätigt).
 
 ## D-01 · 01.12.2026 · Claude, bestätigt
+
 **Frage:** Was ist das Produkt? **Entscheid:** Interaktives Lerntool für Private Markets mit GP-Atlas als Unterrubrik, drittes Tool nach Forward First und Börsen-Atlas. Arbeitstitel und Name «Dry Powder». **Grund:** Konzept vom Auftraggeber abgenommen; beim Namen hat er freie Hand gegeben. «Dry Powder» ist ein echter Branchenbegriff, kurz und einprägsam.
 
 ## D-02 · 01.12.2026 · Auftraggeber
+
 **Frage:** Bezug zum Arbeitgeber? **Entscheid:** Rein privat, öffentliches Repo. Kein Arbeitgeber, keine internen Produkte, keine Produktpalette einer Bank, keine Personennamen. **Grund:** Ausdrücklicher Wunsch; wie bei Forward First und Börsen-Atlas.
 
 ## D-03 · 01.12.2026 · Auftraggeber
+
 **Frage:** Struktur des Lernpfads? **Entscheid:** 10 Module in 4 Familien: Mechanik (01 Landkarte, 02 Fondsstruktur, 03 J-Kurve), Rendite (04 Buyout & LBO, 05 Waterfall, 06 Kennzahlen), Strategien (07 Spektrum, 08 Private Credit, 09 Secondaries, Co-Invest & Evergreen), Praxis (10 Portfolio). **Grund:** Vom Auftraggeber so bestätigt.
 
 ## D-04 · 01.12.2026 · Auftraggeber
+
 **Frage:** Wie viel Storytelling? **Entscheid:** Nur ein durchgehendes Rechenbeispiel (Beispielfonds, Beispielfirma) im Hintergrund, ohne Handlung und ohne Personen. Fokus auf Lernen, Wow-Effekt, schönes Design und Interaktivität (Regler, Aufklappen, Popovers). **Grund:** Feedback des Auftraggebers zum Konzept.
 
 ## D-05 · 01.12.2026 · Auftraggeber
+
 **Frage:** Welche Designrichtung? **Entscheid:** Richtung A «Zeitstrahl» als Basis, dezent ergänzt um kreative, farbige Elemente aus C «Nachtflug» (dunkle Labor-Bühne, Lernpfad als J-Kurve, Labor-Band, Farbakzent im H1). Aus B nur die Interaktion des GP-Atlas. **Grund:** Auftraggeber fand A und C am ansprechendsten, will aber nicht übertreiben. Details in `docs/design/README.md`.
 
 ## D-06 · 01.12.2026 · Auftraggeber
+
 **Frage:** Woher kommen die GP-Inhalte? **Entscheid:** Aus dem früheren Schulungsprojekt «Wer kann was» (11 Häuser, Matrix, Heatmap, Glossar, Pattern-Quiz), bereinigt in `docs/input/`. Neu pro Haus: Flaggschiff-Serie, Produkte für Privatanleger, Vorzeige-Deals, Börse und Ticker. **Grund:** Wunsch des Auftraggebers, die GP-Teile als Unterrubrik zu übernehmen und mit interaktiven Grafiken zu zeigen.
 
 ## D-07 · 01.12.2026 · Claude
+
 **Frage:** Welcher Stack? **Entscheid:** Wie Forward First und Börsen-Atlas: Astro 7, TypeScript strict, Preact, MDX, handgeschriebenes SVG, Vitest, Playwright + axe, Node 24. Bausteine aus den Geschwister-Repos übernehmen. **Grund:** Bewährt, testbar, schnell in einer Nacht aufzusetzen.
 
 ## D-08 · 01.12.2026 · Claude
+
 **Frage:** Auslieferung? **Entscheid:** Primär GitHub Pages (Basis-Pfad `/Private-Equity-Learning-Tool/`). Offline-Einzeldatei nach Forward First nur als Stretch-Ziel. **Grund:** Pages deckt iPhone, iPad und Desktop ab; die Offline-Pipeline ist aufwendig und lohnt sich erst, wenn alles andere steht.
 
 ## D-09 · 01.12.2026 · Claude
+
 **Frage:** Sprachen? **Entscheid:** V1 Deutsch, alle UI-Strings über `defineDict` vorbereitet. Englisch komplett als Stretch-Ziel. **Grund:** Qualität vor Breite; Englisch ist später reine Übersetzung.
 
 ## D-10 · 01.12.2026 · Claude
+
 **Frage:** Mehr Häuser im Atlas? **Entscheid:** V1 mit den 11 vorhandenen Häusern. Fünf zusätzliche Kurzprofile (Apollo, Ares, Thoma Bravo, Ardian, Hg) als Stretch-Ziel, nur vollständig belegt. **Grund:** Jedes Profil braucht dieselbe Belegqualität; lieber 11 sehr gute als 16 halbe.
 
 ## D-11 · 01.12.2026 · Claude
+
 **Frage:** Welches Rechenmodell für den Fonds? **Entscheid:** Takahashi-Alexander (Yale) in Jahresschritten mit Management Fee (2 % der Zusage in der Investitionsperiode, danach 1.5 % des NAV), zeitbasierter European Waterfall (8 % Hurdle, 100 % Catch-up, 20 % Carry), Netto-NAV per hypothetischer Liquidation. Spezifikation und Referenzwerte in `docs/reference/`. **Grund:** Anerkanntes, erklärbares Modell; erzeugt eine realistische J-Kurve und eine plausible Brutto-Netto-Spanne (2.17× / 15.5 % brutto → 1.67× / 10.9 % netto).
 
 ## D-12 · 01.12.2026 · Auftraggeber
+
 **Frage:** Wie lange arbeitet Claude Code in der Nacht? **Entscheid:** Durcharbeiten bis Mittwoch, 2. Dezember 2026, 04:00 Europe/Zurich oder bis das Opus-Kontingent aufgebraucht ist. Ist das Tool früher fertig: Rerun, Tests, Backtests, Korrekturen im QA-Loop. **Grund:** Ausdrücklicher Wunsch, das verbleibende Kontingent vollständig für Qualität zu nutzen.
 
 ## D-13 · 01.12.2026 · Auftraggeber
+
 **Frage:** Wo liegt der Schwerpunkt bei Grafiken? **Entscheid:** Aufwendige, interaktive Grafiken mit Zeit investieren: Zeitraffer, Labore mit Szenarien, Matrix mit Achsenwahl, animierte Kaskaden und Brücken. Jede Animation mit Lerninhalt. **Grund:** Der Auftraggeber ist ausdrücklich Fan davon.
 
 ## D-14 · 01.12.2026 · Claude
+
 **Frage:** Produkte der Häuser zeigen? **Entscheid:** Ja, aber nur beschreibend (Name, Anlageklasse, Struktur, Lancierungsjahr, Quelle), ohne Performance, Gebührenvergleich oder Zeichnungslink, mit Hinweis «Beispiele zur Veranschaulichung, keine Empfehlung». **Grund:** Lernwert ohne Werbe- oder Beratungscharakter.
 
 ## D-15 · 01.12.2026 · Claude
+
 **Frage:** Wie werden Logos der Häuser dargestellt? **Entscheid:** Gar nicht. Ticker-Kachel (kotierte Häuser) oder Monogramm (partnergehaltene) in Mono-Schrift. **Grund:** Keine fremden Marken im öffentlichen Repo; einheitlicher Look.
+
+## D-16 · 01.12.2026 · Claude
+
+**Frage:** Woher kommt das Gerüst? **Entscheid:** Aus den Geschwister-Repos übernommen und angepasst: von Forward First Format-Helfer (`src/lib/format.ts`), `defineDict`, Fortschrittsmodell, Glossar-Suche, Quellen-Parser, Content-Bausteine (Num, Fact, Formula, Derivation, Takeaway, Callout, Figure, Table; «Am Desk» wird zu «In der Praxis»), Basis-CSS, ESLint/Prettier/Vitest-Konfiguration und Unit-Tests; vom Börsen-Atlas Pages-Workflow mit Basis-Pfad, Playwright-Projekte (Chromium 390 mit Touch und 1440, WebKit iPhone und iPad nur in CI), Telemetrie aus in `astro.config.mjs`, `@playwright/test` 1.63.0 passend zum vorinstallierten Chromium. **Grund:** Bewährt, testbar, in einer Nacht aufsetzbar (§3).
+
+## D-17 · 01.12.2026 · Claude
+
+**Frage:** Wie viel Englisch in V1? **Entscheid:** UI-Strings in `src/i18n/dict/*.ts` vollständig zweisprachig (`defineDict` erzwingt gleiche Schlüssel). Inhaltsdaten (Module, Quiz, Glossar, Fakten) haben `en` als optionales Feld; `tr()` fällt auf Deutsch zurück. Routen-Helfer kennen `/en/…`, gebaut wird V1 nur auf Deutsch; der EN-Schalter im Kopf ist deaktiviert mit Tooltip «Englisch folgt bald». **Grund:** D-09, Qualität vor Breite.
+
+## D-18 · 01.12.2026 · Claude
+
+**Frage:** Darf die Typografie der Eingabedaten angepasst werden? **Entscheid:** Ja, nur das: Beim Übernehmen von `docs/input/*.json` nach `src/data/` wird «8%» zu «8 %» (geschütztes Leerzeichen), damit der Content-Lint greift. Inhalte bleiben unverändert. **Grund:** §2 verlangt das Prozentformat überall in `src/`; `docs/input/README.md` erlaubt Änderungen mit Grund.
+
+## D-19 · 01.12.2026 · Claude
+
+**Frage:** Wie werden Seitenübergänge umgesetzt? **Entscheid:** Native Cross-Document View Transitions (`@view-transition { navigation: auto; }`) statt Astros ClientRouter; Elemente mit gleichem `view-transition-name` (Station im Lernpfad → Modulkopf) morphen. Browser ohne Unterstützung laden die Seite normal (Fallback), bei `prefers-reduced-motion` aus. **Grund:** Kein Client-Router nötig, Inseln und Skripte bleiben einfach, natürlicher Fallback.
+
+## D-20 · 01.12.2026 · Claude
+
+**Frage:** Wie prüft der Content-Lint «abgetippte Zahlen» in MDX? **Entscheid:** Im Fliesstext (ohne Frontmatter, Code, Formeln, Tags und JSX-Ausdrücke) sind Beträge mit Währung, Prozentwerte, Multiples, Zahlen mit Tausendertrenner, Dezimalzahlen und «Mio./Mrd.» verboten; sie kommen aus `<Num>` oder `<Fact>`. Kleine ganze Zahlen (Anzahl Stufen, Modulnummern) sind erlaubt. Prozent-Regel: In Texten (MDX, Daten, Wörterbücher, Inhalte) muss vor «%» ein geschütztes Leerzeichen stehen; in Code- und Style-Dateien wird nur «Ziffer + normales Leerzeichen + %» beanstandet, weil CSS «50%» braucht. Sperrwörter: jedes Wort und jeder Bindestrich-Teil wird gehasht. **Grund:** §2; Muster aus Forward First, auf Dry Powder zugeschnitten.
+
+## D-21 · 01.12.2026 · Claude
+
+**Frage:** Wo stehen die Quellen? **Entscheid:** `src/content/sources.md` ist die Hauptliste; thematische Ergänzungen dürfen in `src/content/sources/*.md` stehen (gleiches Format). Parser, Über-Seite und Tests lesen beide. **Grund:** Mehrere Module werden parallel geschrieben; getrennte Dateien vermeiden Konflikte, die Über-Seite zeigt trotzdem eine Liste.
+
+## D-22 · 01.12.2026 · Claude
+
+**Frage:** Link-Check im `npm run check`? **Entscheid:** `scripts/check-links.ts` prüft immer die Links in MDX gegen die bekannten Routen und, wenn `dist/` existiert, alle internen Links und Anker der gebauten Seiten. `npm run build` ruft den Check nach dem Build auf, damit kaputte Links den Build scheitern lassen. **Grund:** `check` läuft in CI vor dem Build; der vollständige Check braucht die gebauten Seiten.

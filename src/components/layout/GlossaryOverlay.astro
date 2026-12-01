@@ -1,0 +1,13 @@
+---
+/**
+ * Glossary search overlay: «G» opens it on every page, «Esc» closes it (§5). The island is
+ * loaded only when the overlay is opened for the first time.
+ */
+import type { Lang } from '@/i18n/types';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+
+<div data-glossary-overlay-root data-lang={lang}></div>

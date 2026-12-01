@@ -1,0 +1,18 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { MODULES } from '@/data/modules';
+import { SECTION_KEYS } from '@/i18n/routes';
+
+export function getStaticPaths() {
+  return MODULES.flatMap((m) =>
+    SECTION_KEYS.map((section) => ({ params: { slug: m.slug, section }, props: { m } })),
+  );
+}
+const { m } = Astro.props;
+---
+
+<BaseLayout title={m.title.de} family={m.family}>
+  <section class="container page">
+    <h1 class="h1-module">{m.headline.de}</h1>
+  </section>
+</BaseLayout>

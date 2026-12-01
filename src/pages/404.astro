@@ -1,0 +1,38 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ArrowIcon from '@/components/layout/ArrowIcon.astro';
+import { common } from '@/i18n/dict/common';
+import { translator } from '@/i18n/types';
+import { glossaryPath, homePath } from '@/i18n/routes';
+const t = translator(common, 'de');
+---
+
+<BaseLayout title={t('notfound.title')}>
+  <section class="container page notfound">
+    <p class="eyebrow">404</p>
+    <h1 class="h1-module">{t('notfound.title')}</h1>
+    <p class="lead">{t('notfound.lead')}</p>
+    <div class="notfound-actions">
+      <a class="btn btn-dark btn-lg" href={homePath()}>
+        {t('notfound.home')} <ArrowIcon />
+      </a>
+      <a class="btn btn-light btn-lg" href={glossaryPath()}>
+        {t('notfound.glossary')}
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .notfound {
+    display: grid;
+    gap: 18px;
+    padding-top: 80px;
+    padding-bottom: 40px;
+  }
+  .notfound-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>

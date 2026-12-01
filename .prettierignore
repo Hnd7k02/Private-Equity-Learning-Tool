@@ -1,0 +1,10 @@
+dist/
+.astro/
+node_modules/
+coverage/
+playwright-report/
+test-results/
+package-lock.json
+docs/
+*.mdx
+src/data/gp/*.json

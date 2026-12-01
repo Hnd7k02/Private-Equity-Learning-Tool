@@ -1,0 +1,591 @@
+[
+  {
+    "id": "q01",
+    "difficulty": "easy",
+    "category": "sector",
+    "text": "Ein börsenkotierter Enterprise-Software-Anbieter wird nach einer Phase schwacher Kapitalmarktperformance privatisiert.",
+    "gp": "francisco",
+    "deal": "New Relic, 2023",
+    "status": "CLOSED",
+    "cues": [
+      "Enterprise Software",
+      "Take-private",
+      "Technology Specialist"
+    ],
+    "why": "Ungeliebtes, kotiertes Software-Asset im mittleren Grössenband — das Standardmuster eines reinen Technologiespezialisten.",
+    "notThis": {
+      "gp": "permira",
+      "why": "Permira kauft Software als Teil einer Vier-Sektoren-Strategie; bei Francisco IST Technologie die Strategie."
+    }
+  },
+  {
+    "id": "q02",
+    "difficulty": "easy",
+    "category": "geography",
+    "text": "Ein japanischer Industriekonzern trennt sich von einer nicht zum Kerngeschäft gehörenden Division. Der neue Eigentümer soll das Geschäft operativ transformieren und international weiterentwickeln.",
+    "gp": "bain",
+    "deal": "Kioxia, 2018",
+    "status": "IPO",
+    "cues": [
+      "Japan",
+      "Konzern-Separation",
+      "operative Transformation"
+    ],
+    "why": "Japanischer Konzernabgang, gefunden aus der Sektoranalyse heraus und operativ weiterentwickelt.",
+    "notThis": {
+      "gp": "kkr",
+      "why": "KKR sourct in Japan ebenfalls Carve-outs, sucht dort aber unspektakuläre, unverzichtbare Geschäfte; Bain kommt aus der Sektorthese."
+    }
+  },
+  {
+    "id": "q03",
+    "difficulty": "easy",
+    "category": "sourcing",
+    "text": "Ein europäischer Gründer sucht einen Partner für eine bilaterale Nachfolgelösung und möchte weiterhin beteiligt bleiben.",
+    "gp": "cvc",
+    "deal": "Quality Group, 2022",
+    "status": "CLOSED",
+    "cues": [
+      "Europa",
+      "Founder Succession",
+      "bilaterales Sourcing"
+    ],
+    "why": "Kein Auktionsverfahren, Gründer bleiben an Bord: Zugang über lokal verankerte Teams statt Kapitalgrösse.",
+    "notThis": {
+      "gp": "permira",
+      "why": "Permira ist ebenfalls europäisch verankert, kauft Marken aber, um sie zu internationalisieren; hier ist der bilaterale Zugang das Merkmal."
+    }
+  },
+  {
+    "id": "q04",
+    "difficulty": "easy",
+    "category": "sector",
+    "text": "Ein kapitalintensives Unternehmen an der Schnittstelle von Energie und Infrastruktur benötigt sehr viel langfristiges Eigenkapital.",
+    "gp": "brookfield",
+    "deal": "Clarios, 2019",
+    "status": "CLOSED",
+    "cues": [
+      "kapitalintensiv",
+      "Infrastruktur-Nähe",
+      "langfristiges Kapital"
+    ],
+    "why": "Permanentes Kapital erlaubt Eigentümerschaft über Jahrzehnte, statt das Asset an einen Fondszyklus zu binden.",
+    "notThis": {
+      "gp": "blackstone",
+      "why": "Blackstone könnte das Ticket schreiben, spielt Energie aber als Megatrend; Brookfield besitzt die Anlage selbst."
+    }
+  },
+  {
+    "id": "q05",
+    "difficulty": "easy",
+    "category": "sector",
+    "text": "Ein europäisches Healthcare-Unternehmen passt klar zu einem langfristigen strukturellen Wachstumsthema und soll mit Industrieberatern weiterentwickelt werden.",
+    "gp": "eqt",
+    "deal": "Galderma, 2019",
+    "status": "IPO",
+    "cues": [
+      "Healthcare",
+      "thematisch",
+      "Industrial Advisors"
+    ],
+    "why": "Thematische Vorauswahl plus Steuerung über ein Netzwerk ehemaliger Vorstände — nicht opportunistischer Zukauf.",
+    "notThis": {
+      "gp": "advent",
+      "why": "Advent löst Pharma- und Payments-Divisionen aus Konzernen heraus; hier steht das strukturelle Thema im Vordergrund."
+    }
+  },
+  {
+    "id": "q06",
+    "difficulty": "easy",
+    "category": "archetype",
+    "text": "Ein Pharmakonzern trennt sich von einer eigenständigen regionalen Geschäftseinheit.",
+    "gp": "advent",
+    "deal": "Zentiva, 2018",
+    "status": "CLOSED",
+    "cues": [
+      "Pharma",
+      "Corporate Carve-out",
+      "Europa"
+    ],
+    "why": "Verselbständigung einer Konzerndivision ist die operativ anspruchsvollste Deal-Art — und die Kernader dieses Hauses.",
+    "notThis": {
+      "gp": "eqt",
+      "why": "EQT kauft Healthcare ebenfalls in Europa, wählt aber thematisch vor; bei Advent ist die Herauslösung selbst die Kompetenz."
+    }
+  },
+  {
+    "id": "q07",
+    "difficulty": "easy",
+    "category": "sector",
+    "text": "Ein Dienstleister wird von der Börse genommen, dessen wichtigster Kunde die US-Regierung ist.",
+    "gp": "carlyle",
+    "deal": "ManTech, 2022",
+    "status": "CLOSED",
+    "cues": [
+      "Government Services",
+      "Take-private",
+      "USA"
+    ],
+    "why": "Nähe zu Regierung und Verteidigungsapparat war das Gründungsmodell und ist die tiefste Kompetenzader des Hauses.",
+    "notThis": {
+      "gp": "kkr",
+      "why": "KKR kauft ebenfalls unverzichtbare Dienstleister, hat aber keine Regierungsader; bei Carlyle ist sie der Ursprung."
+    }
+  },
+  {
+    "id": "q08",
+    "difficulty": "easy",
+    "category": "value",
+    "text": "Ein US-Hersteller von Garagentoren wird verkauft; die Belegschaft erhält beim Verkauf Aktienerlöse.",
+    "gp": "kkr",
+    "deal": "CHI Overhead Doors, 2022",
+    "status": "EXITED",
+    "cues": [
+      "unspektakuläre Industrials",
+      "Mitarbeiterbeteiligung",
+      "operative Wertschöpfung"
+    ],
+    "why": "Gewinnwachstum statt Multiple-Expansion, getragen von einer ungewöhnlich weit ausgebauten Mitarbeiterbeteiligung.",
+    "notThis": {
+      "gp": "partners",
+      "why": "Partners Group baut Mittelständler zum Branchenführer aus; die breite Belegschaftsbeteiligung ist hier die Signatur."
+    }
+  },
+  {
+    "id": "q09",
+    "difficulty": "easy",
+    "category": "value",
+    "text": "Eine europäische Konsummarke soll international skalieren.",
+    "gp": "permira",
+    "deal": "Golden Goose, 2020",
+    "status": "CLOSED",
+    "cues": [
+      "Konsummarke",
+      "Europa",
+      "internationale Expansion"
+    ],
+    "why": "Die Internationalisierung europäischer Endkundenmarken ist die Kernkompetenz — nicht ein Nebenprodukt.",
+    "notThis": {
+      "gp": "cvc",
+      "why": "CVC kauft europäische Marken vor allem über bilaterale Nachfolgelösungen; hier ist die Skalierung das Programm."
+    }
+  },
+  {
+    "id": "q10",
+    "difficulty": "easy",
+    "category": "specialism",
+    "text": "Ein kotierter Rechenzentrumsbetreiber wird für rund USD 10 Mrd. privatisiert, um einen Megatrend im grössten Format zu besetzen.",
+    "gp": "blackstone",
+    "deal": "QTS Realty, 2021",
+    "status": "CLOSED",
+    "cues": [
+      "digitale Infrastruktur",
+      "Take-private",
+      "Mega-Cap-Ticket"
+    ],
+    "why": "Eigenkapitaltickets dieser Grösse allein schreiben, um einen Trend früh zu besetzen und darin die Plattform auszubauen.",
+    "notThis": {
+      "gp": "brookfield",
+      "why": "Brookfield besitzt Rechenzentren als Infrastruktur; hier wird digitale Infrastruktur als Megatrend im Buyout-Format gespielt."
+    }
+  },
+  {
+    "id": "q11",
+    "difficulty": "medium",
+    "category": "value",
+    "text": "Ein regionaler Messdienstleister mit hoher Marge soll zum europäischen Branchenführer ausgebaut werden; EV rund USD 2 Mrd.",
+    "gp": "partners",
+    "deal": "Techem, 2018",
+    "status": "EXITED",
+    "cues": [
+      "Mid-Market",
+      "Transformational Investing",
+      "Buy-and-Build"
+    ],
+    "why": "Aus einem regionalen Anbieter einen Branchenführer machen — das definierte Mid-Cap-Muster dieses Hauses.",
+    "notThis": {
+      "gp": "cvc",
+      "why": "CVC spielt oberes Mid-Market bis Large Cap über bilaterales Sourcing; hier ist die Transformation im Mid-Cap der Kern."
+    }
+  },
+  {
+    "id": "q12",
+    "difficulty": "medium",
+    "category": "archetype",
+    "text": "Ein Informationskonzern gibt seine Finanzdatensparte ab; der Käufer bildet dafür ein Konsortium mit zwei Staatsfonds.",
+    "gp": "blackstone",
+    "deal": "Refinitiv, 2018",
+    "status": "EXITED",
+    "cues": [
+      "Mega-Cap-Carve-out",
+      "Konsortialdeal",
+      "USA"
+    ],
+    "why": "Carve-out in einer Grösse, die selbst für ein Mega-Cap-Haus ein Konsortium erfordert.",
+    "notThis": {
+      "gp": "kkr",
+      "why": "KKRs Schwerpunkt liegt bei EV USD 1–4 Mrd.; dieses Format erreichen nur die grössten Häuser."
+    }
+  },
+  {
+    "id": "q13",
+    "difficulty": "medium",
+    "category": "specialism",
+    "text": "Eine nationale Fussballliga verkauft eine Minderheit an ihrer Medienrechtsgesellschaft.",
+    "gp": "cvc",
+    "deal": "LaLiga-Medienrechte, 2021",
+    "status": "CLOSED",
+    "cues": [
+      "Sportrechte",
+      "Minderheitsbeteiligung",
+      "Europa"
+    ],
+    "why": "Eine in der Branche ungewöhnlich ausgeprägte Sportrechte-Historie, gepaart mit europäischem Zugang.",
+    "notThis": {
+      "gp": "blackstone",
+      "why": "Blackstone spielt Consumer und Erlebnisgüter at Scale; die Sportrechte-Ader ist hier einem einzigen Haus zugeordnet."
+    }
+  },
+  {
+    "id": "q14",
+    "difficulty": "medium",
+    "category": "sector",
+    "text": "Ein Gesundheitskonzern gibt eine Benefits-Software-Division für rund USD 740 Mio. ab.",
+    "gp": "francisco",
+    "deal": "bswift, 2022",
+    "status": "CLOSED",
+    "cues": [
+      "Software-Carve-out",
+      "Healthcare-IT",
+      "mittlere Grösse"
+    ],
+    "why": "Randdivision eines Konzerns, vertikale Software, mittleres Ticket — genau das Jagdrevier eines Tech-Spezialisten.",
+    "notThis": {
+      "gp": "advent",
+      "why": "Advent löst Divisionen in Payments und Pharma heraus; hier entscheidet die Software-Tiefe, nicht die Carve-out-Mechanik."
+    }
+  },
+  {
+    "id": "q15",
+    "difficulty": "medium",
+    "category": "archetype",
+    "text": "Ein Nukleartechnik-Unternehmen wird aus der Insolvenz heraus gekauft.",
+    "gp": "brookfield",
+    "deal": "Westinghouse, 2018",
+    "status": "EXITED",
+    "cues": [
+      "notleidende Situation",
+      "kapitalintensiv",
+      "Komplexität"
+    ],
+    "why": "Komplexe und ungeliebte Situationen, die andere meiden — finanziert aus Kapital ohne Rückgabedruck.",
+    "notThis": {
+      "gp": "blackstone",
+      "why": "Blackstone käme über die Grösse infrage, sucht aber Megatrends; hier ist die Komplexität selbst der Einstiegsgrund."
+    }
+  },
+  {
+    "id": "q16",
+    "difficulty": "medium",
+    "category": "geography",
+    "text": "Ein japanischer Logistikkonzern wird über ein Übernahmeangebot mit strategischer Partnerschaft von der Börse genommen.",
+    "gp": "kkr",
+    "deal": "Hitachi Transport System, 2022",
+    "status": "CLOSED",
+    "cues": [
+      "Japan",
+      "Take-private",
+      "Konzern-Restrukturierung"
+    ],
+    "why": "Eine der tiefsten Japan-Franchises: Deals aus der dortigen Konzern-Restrukturierung, die anderen gar nicht angeboten werden.",
+    "notThis": {
+      "gp": "bain",
+      "why": "Bains Japan-Franchise ist ebenso tief, folgt aber der Sektoranalyse; hier ist die operative Eigentümerschaft unverzichtbarer Geschäfte das Muster."
+    }
+  },
+  {
+    "id": "q17",
+    "difficulty": "medium",
+    "category": "sector",
+    "text": "Eine Bank verkauft 80 Prozent ihres Zahlungsverkehrsgeschäfts an zwei Finanzinvestoren.",
+    "gp": "advent",
+    "deal": "Worldpay, 2010",
+    "status": "EXITED",
+    "cues": [
+      "Payments",
+      "Carve-out",
+      "Konsortialdeal"
+    ],
+    "why": "Im Payments-Bereich eine der längsten Erfolgsbilanzen der hier gezeigten Häuser, von Worldpay bis Nets.",
+    "notThis": {
+      "gp": "bain",
+      "why": "Bain war beim selben Deal Co-Investor; die durchgehende Payments-Ader ist im Deck jedoch Advent zugeordnet."
+    }
+  },
+  {
+    "id": "q18",
+    "difficulty": "medium",
+    "category": "combination",
+    "text": "Ein europäischer Anbieter von Unternehmenssoftware wird gekauft und später an die Börse gebracht; die Auswahl folgt einem definierten Technologie-Thema, nicht einer Sanierungslogik.",
+    "gp": "eqt",
+    "deal": "SUSE",
+    "status": "IPO",
+    "cues": [
+      "Unternehmenssoftware",
+      "Europa",
+      "thematisch"
+    ],
+    "why": "Software als strukturelles Thema, begleitet von Industrial Advisors — nicht als Turnaround-Fall.",
+    "notThis": {
+      "gp": "francisco",
+      "why": "Francisco kauft ungeliebte Software-Assets zur operativen Sanierung; hier steht die thematische Vorauswahl im Zentrum."
+    }
+  },
+  {
+    "id": "q19",
+    "difficulty": "medium",
+    "category": "sector",
+    "text": "Ein Anbieter von Kinderbetreuung im Mid-Market wird gekauft und geht später an die Börse.",
+    "gp": "partners",
+    "deal": "KinderCare",
+    "status": "IPO",
+    "cues": [
+      "Bildung und Betreuung",
+      "Mid-Market",
+      "Branchenführer"
+    ],
+    "why": "Bildung und Betreuung sind ein definiertes Sektorfeld dieses Mid-Cap-Investors, nicht ein Zufallsfund.",
+    "notThis": {
+      "gp": "eqt",
+      "why": "EQT hält Bildung über ein Konsortium; hier entscheidet der Mid-Market-Transformationsansatz."
+    }
+  },
+  {
+    "id": "q20",
+    "difficulty": "medium",
+    "category": "archetype",
+    "text": "Ein US-Industriekonzern gibt seine Kälte- und Klimatechniksparte ab; das Thema ist Energiewende im grössten Format.",
+    "gp": "blackstone",
+    "deal": "Copeland, 2023",
+    "status": "CLOSED",
+    "cues": [
+      "Carve-out",
+      "Energiewende",
+      "Mega-Cap"
+    ],
+    "why": "Megatrend plus Milliarden-Ticket: den Trend besetzen und die Plattform darin ausbauen.",
+    "notThis": {
+      "gp": "brookfield",
+      "why": "Brookfield käme über die Kapitalintensität infrage; hier ist es ein Buyout auf ein Trendthema, keine Anlagen-Eigentümerschaft."
+    }
+  },
+  {
+    "id": "q21",
+    "difficulty": "hard",
+    "category": "combination",
+    "text": "Ein Anbieter vertikaler Branchensoftware wechselt 2026 von einem anderen Technologie-Investor zum nächsten; das Ticket liegt deutlich unter dem Mega-Cap-Bereich.",
+    "gp": "francisco",
+    "deal": "Command Alkon, 2026",
+    "status": "ANNOUNCED",
+    "cues": [
+      "vertikale Branchensoftware",
+      "Sekundärtransaktion zwischen Tech-Investoren",
+      "EV unter USD 5 Mrd."
+    ],
+    "why": "Ausschliesslich Technologie, mit besonderer Tiefe in vertikaler Branchensoftware — und zwei klar getrennten Grössenklassen.",
+    "notThis": {
+      "gp": "permira",
+      "why": "Permira kauft Software als einen von vier Sektoren; hier ist Technologie die gesamte Firmenstrategie."
+    }
+  },
+  {
+    "id": "q22",
+    "difficulty": "hard",
+    "category": "combination",
+    "text": "Ein Versicherungsmakler wird für rund USD 17 Mrd. an einen strategischen Käufer verkauft. Der Verkäufer ist ein kotiertes Haus, das Business Services und eine eigene Versicherungsbilanz verbindet.",
+    "gp": "kkr",
+    "deal": "USI Insurance, 2026",
+    "status": "EXITED",
+    "cues": [
+      "Business Services",
+      "Versicherungsbilanz",
+      "Multi-Asset"
+    ],
+    "why": "Business Services als Kernsektor plus eigene Versicherungsplattform — diese Kombination fällt hier zusammen.",
+    "notThis": {
+      "gp": "blackstone",
+      "why": "Blackstone hält ebenfalls eine Versicherungsplattform, ist im Business-Services-Buyout aber weniger der operative Eigentümer."
+    }
+  },
+  {
+    "id": "q23",
+    "difficulty": "hard",
+    "category": "combination",
+    "text": "Ein Haus mit nordeuropäischen Wurzeln schliesst einen der grössten dedizierten Asien-Buyout-Fonds unter globalen Managern mit USD 15.6 Mrd. Gesamtzusagen.",
+    "gp": "eqt",
+    "deal": "BPEA IX",
+    "status": "",
+    "cues": [
+      "Nordics-Wurzeln",
+      "Asien-Plattform",
+      "thematisch"
+    ],
+    "why": "Europäisches thematisches Investieren verbunden mit einer der grössten Asien-Plattformen überhaupt.",
+    "notThis": {
+      "gp": "kkr",
+      "why": "KKRs APAC-Stärke ist vor allem Japan; hier geht es um eine dedizierte pan-asiatische Buyout-Plattform."
+    }
+  },
+  {
+    "id": "q24",
+    "difficulty": "hard",
+    "category": "combination",
+    "text": "Ein japanischer Anbieter von Personalsoftware wird übernommen: Technologie-Sektorteam und Japan-Präsenz fallen beim Käufer zusammen.",
+    "gp": "bain",
+    "deal": "Works Human Intelligence",
+    "status": "CLOSED",
+    "cues": [
+      "Unternehmenssoftware",
+      "Japan",
+      "Sektorführung"
+    ],
+    "why": "Marktanalyse zuerst, Deal danach — und eine der stärksten Japan-Franchises unter den US-Häusern.",
+    "notThis": {
+      "gp": "francisco",
+      "why": "Francisco ist reiner Technologiespezialist, hat aber keine Japan-Franchise; hier ist die Kombination entscheidend."
+    }
+  },
+  {
+    "id": "q25",
+    "difficulty": "hard",
+    "category": "combination",
+    "text": "Ein Mess- und Datenkonzern wird 2022 in einem Konsortium von der Börse genommen; der führende Käufer sucht Essential Services und meidet Modethemen.",
+    "gp": "brookfield",
+    "deal": "Nielsen, 2022",
+    "status": "CLOSED",
+    "cues": [
+      "Take-private",
+      "Konsortialdeal",
+      "Essential Services"
+    ],
+    "why": "Take-privates in Marktverwerfungen, Fokus auf essenzielle, infrastrukturnahe Geschäfte.",
+    "notThis": {
+      "gp": "carlyle",
+      "why": "Carlyle nimmt vor allem regierungsnahe Dienstleister von der Börse; hier zählt der Essential-Services-Charakter."
+    }
+  },
+  {
+    "id": "q26",
+    "difficulty": "hard",
+    "category": "combination",
+    "text": "Zwei Finanzinvestoren bringen einen 2020 aus einem Konzern herausgelösten Aufzugsanbieter in einen Zusammenschluss mit einem strategischen Wettbewerber ein und bleiben überwiegend über Aktien investiert.",
+    "gp": "advent",
+    "deal": "TK Elevator",
+    "status": "ANNOUNCED",
+    "cues": [
+      "Carve-out",
+      "Industrials",
+      "Aktientransaktion statt Barexit"
+    ],
+    "why": "Herauslösung einer Konzerndivision und deren Verselbständigung über Jahre — bis in eine strategische Konsolidierung hinein.",
+    "notThis": {
+      "gp": "kkr",
+      "why": "KKR kauft Industrials ebenfalls aus Konzernen, hier ist es aber die klassische Carve-out-Ader des Käufers."
+    }
+  },
+  {
+    "id": "q27",
+    "difficulty": "hard",
+    "category": "combination",
+    "text": "Ein US-Softwareanbieter wird gemeinsam mit einem zweiten Haus von der Börse genommen. Der Käufer ist europäisch verankert und gleichzeitig tief in Luxusmode investiert.",
+    "gp": "permira",
+    "deal": "Zendesk, 2022",
+    "status": "CLOSED",
+    "cues": [
+      "Take-private",
+      "Unternehmenssoftware",
+      "Europa plus Konsummarken"
+    ],
+    "why": "Dieselbe Firma ist gleichzeitig in Luxusmode und in Enterprise Software tief drin — das gibt es hier nur einmal.",
+    "notThis": {
+      "gp": "francisco",
+      "why": "Francisco nimmt Software ebenfalls von der Börse, hat aber kein Konsumgeschäft; die Doppelrolle ist das Erkennungsmerkmal."
+    }
+  },
+  {
+    "id": "q28",
+    "difficulty": "hard",
+    "category": "combination",
+    "text": "Ein Schweizer Uhrenhersteller wechselt im Rahmen einer Nachfolgelösung den Eigentümer — ohne Bieterverfahren, mit einem Käufer, dessen Nicht-PE-Geschäft über die Hälfte ausmacht.",
+    "gp": "cvc",
+    "deal": "Breitling, 2017",
+    "status": "CLOSED",
+    "cues": [
+      "Nachfolgelösung",
+      "europäische Marke",
+      "Multi-Asset-Plattform"
+    ],
+    "why": "Bilateraler Zugang zu einer europäischen Markennachfolge, getragen von lokal verankerten Teams.",
+    "notThis": {
+      "gp": "permira",
+      "why": "Permira ist im europäischen Konsum ebenso stark, kauft aber zum Skalieren; hier ist der auktionsfreie Zugang der Kern."
+    }
+  },
+  {
+    "id": "q29",
+    "difficulty": "hard",
+    "category": "combination",
+    "text": "Ein Anbieter von Software für den öffentlichen Sektor wird 2023 gekauft — obwohl der Käufer ausdrücklich kein Software-First-Haus ist.",
+    "gp": "partners",
+    "deal": "Civica, 2023",
+    "status": "CLOSED",
+    "cues": [
+      "technologiegestützte Dienstleistungen",
+      "Mid-Market",
+      "kein Software-Spezialist"
+    ],
+    "why": "Technologiegestützte Dienstleistungen im Mid-Cap-Format, ausgewählt nach Transformationspotenzial statt nach Sektorlabel.",
+    "notThis": {
+      "gp": "francisco",
+      "why": "Bei Francisco IST Software die Strategie; hier ist sie das Mittel in einem Mid-Cap-Transformationsfall."
+    }
+  },
+  {
+    "id": "q30",
+    "difficulty": "hard",
+    "category": "combination",
+    "text": "Eine globale Hotelgruppe wird 2007 übernommen und wird zu einem der profitabelsten Private-Equity-Deals der Geschichte.",
+    "gp": "blackstone",
+    "deal": "Hilton, 2007",
+    "status": "EXITED",
+    "cues": [
+      "Consumer und Erlebnisgüter",
+      "Mega-Cap",
+      "Immobiliennahe Wurzeln"
+    ],
+    "why": "Gross geworden mit Immobilien, stark in Consumer und Erlebnisgütern — und in der Lage, allein sehr grosse Tickets zu schreiben.",
+    "notThis": {
+      "gp": "cvc",
+      "why": "CVC ist im europäischen Consumer tief verankert; Tickets dieser Grössenordnung schreiben nur die Mega-Cap-Häuser."
+    }
+  },
+  {
+    "id": "q31",
+    "difficulty": "hard",
+    "category": "combination",
+    "text": "Ein deutscher Automobilkonzern gibt 2026 die Mehrheit an seiner Grossmotorensparte ab; der Käufer denkt zuerst in Marktanalyse, dann im Deal.",
+    "gp": "bain",
+    "deal": "Everllence, 2026",
+    "status": "ANNOUNCED",
+    "cues": [
+      "Industrials-Carve-out",
+      "Europa",
+      "sektorgeführtes Sourcing"
+    ],
+    "why": "Konzernseparation, ausgewählt aus der Sektorthese und operativ weiterentwickelt.",
+    "notThis": {
+      "gp": "advent",
+      "why": "Advents Carve-out-Ader liegt in Payments und Pharma; hier ist es ein industrieller Konzernabgang aus der Sektoranalyse."
+    }
+  }
+]

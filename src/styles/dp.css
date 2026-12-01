@@ -1,0 +1,150 @@
+/* Dry Powder – additions on top of the Forward First base (D-05): view transitions, page
+   sections, blueprint grid, dark lab stage, glass chips, KPI tiles, ticker numbers. */
+
+@view-transition {
+  navigation: auto;
+}
+
+main {
+  display: block;
+  outline: none;
+}
+
+.page {
+  padding-top: 40px;
+}
+.page-head {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 32px;
+}
+.page-head .lead {
+  max-width: 720px;
+}
+.eyebrow {
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ff-muted);
+}
+.h1-accent {
+  color: var(--dp-mechanik);
+  display: block;
+}
+.section-gap {
+  margin-top: 72px;
+}
+
+/* Blueprint grid behind light charts */
+.blueprint {
+  background-image:
+    linear-gradient(var(--dp-blueprint) 1px, transparent 1px),
+    linear-gradient(90deg, var(--dp-blueprint) 1px, transparent 1px);
+  background-size: var(--dp-blueprint-size) var(--dp-blueprint-size);
+}
+
+/* Chips with a coloured dot */
+.chip-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: var(--ff-r-pill);
+  background: var(--ff-surface);
+  border: 1px solid var(--ff-line);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ff-ink);
+}
+.chip-dot::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fam, var(--dp-mechanik));
+}
+
+/* Tables in a scroll frame below 760 px */
+.scroll-frame {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+/* Generic "Werte als Tabelle" and "Was du siehst" disclosures */
+details.disclosure {
+  border: 1px solid var(--ff-line);
+  border-radius: var(--ff-r-box);
+  background: var(--ff-surface);
+}
+details.disclosure > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--ff-touch);
+  padding: 10px 16px;
+  font-weight: 700;
+  font-size: 14px;
+}
+details.disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+details.disclosure > summary::before {
+  content: '';
+  width: 0;
+  height: 0;
+  border-left: 6px solid currentColor;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  transition: transform 150ms ease;
+}
+details.disclosure[open] > summary::before {
+  transform: rotate(90deg);
+}
+details.disclosure > .disclosure-body {
+  padding: 0 16px 16px;
+}
+
+/* Data tables (light) */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.data-table th,
+.data-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--ff-row);
+  text-align: right;
+  white-space: nowrap;
+}
+.data-table th:first-child,
+.data-table td:first-child {
+  text-align: left;
+}
+.data-table thead th {
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ff-muted);
+}
+.data-table td {
+  font-family: var(--ff-font-mono);
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+  details.disclosure > summary::before {
+    transition: none;
+  }
+}

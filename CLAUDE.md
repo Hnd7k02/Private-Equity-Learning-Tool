@@ -31,12 +31,24 @@ Ein helles, interaktives Lerntool für Private Markets: zehn Module vom Capital 
 
 Astro 7 (static) · TypeScript strict · Preact-Inseln · MDX · Vitest · Playwright + axe · ESLint · Prettier · Node 24. GitHub Pages mit Basis-Pfad `/Private-Equity-Learning-Tool/`.
 
-Befehle werden in P0 eingerichtet und hier nachgetragen: `npm run check`, `npm run build`, `npm run preview`, `npm run e2e`, `npm run backtest`, `npm run screenshots`. Referenz: `python3 docs/reference/pm_reference.py`.
+Sandbox: `export PATH=/opt/node24/bin:$PATH` (Node 24 vor Node 22). `@playwright/test` 1.63.0 passt zum vorinstallierten Chromium in `/opt/pw-browsers`; WebKit läuft nur in CI.
+
+- `npm run check` = `astro check` + ESLint + Prettier-Check + Vitest mit Coverage (≥ 90 % Zeilen in `src/lib`) + `lint:content` (`scripts/lint-content.ts`: Sperrwörter, ß, Prozent-Leerzeichen, abgetippte Zahlen in MDX) + `lint:links` (`scripts/check-links.ts`). Der Exit-Code entscheidet.
+- `npm run build` = Astro-Build nach `dist/` (Basis-Pfad `/Private-Equity-Learning-Tool/`), danach Link-Check der gebauten Seiten.
+- `npm run e2e` = Playwright gegen `astro preview` (braucht vorher `npm run build`): Chromium 390 × 844 mit Touch und 1440 × 900, in CI zusätzlich WebKit iPhone und iPad; axe in jedem Test. Lokal: `npm run e2e -- --project=chromium-390 --project=chromium-1440`.
+- `npm run backtest` = TypeScript-Kern gegen `docs/reference/pm_reference.py` mit ≥ 200 Zufallssätzen je Modell (`scripts/backtest.ts`, Seed als Argument).
+- `npm run screenshots` = Screenshots aller Seiten (390, 820, 1180, 1440) nach `docs/screenshots/`.
+- Referenz: `python3 docs/reference/pm_reference.py`.
 
 ## Wo was liegt
 
 - `docs/MASTER_PROMPT.md` Auftrag · `docs/TASKS.md` Aufgaben · `docs/CONTENT_GUIDE.md` Schreibregeln · `docs/design/` Designreferenz und Tokens · `docs/input/` GP-Daten, Quiz, Glossar-Seed · `docs/reference/` Python-Referenz und Referenzwerte.
-- Code-Struktur: siehe `docs/MASTER_PROMPT.md` §3 (wird in P0 angelegt und hier ergänzt).
+- `src/lib/pm/` Rechenkern (reine Funktionen) · `src/lib/format.ts` Formate · `src/lib/progress.ts` Fortschritt (`dp-progress-v1`) · `src/lib/nums/` Zahlen-Registry für `<Num>`.
+- `src/data/modules.ts` Module · `src/data/labs.ts` Labore · `src/data/gp/` GP-Atlas (JSON aus `docs/input`, Typen, Zugriff) · `src/data/glossary.ts` Glossar.
+- `src/content/modules/{slug}/de/{1..4}.mdx` Abschnitte · `src/content/quiz/{slug}.ts` Quiz und Check-Fragen · `src/content/facts/` belegte Fakten · `src/content/sources.md` (+ `sources/*.md`) Quellen.
+- `src/components/content/` MDX-Bausteine (Num, Fact, Formula, Derivation, Takeaway, Callout, Praxis, Figure, Gloss) · `islands/` Preact-Inseln · `figures/` Astro-Wrapper · `lab/` Labor-Bühne · `atlas/` GP-Atlas · `layout/` Kopf, Footer.
+- `src/i18n/` UI-Strings (`defineDict`) und Routen-Helfer (`withBase`) · `src/styles/` Tokens, Basis-CSS, `dp.css`.
+- `scripts/` Lints, Backtest, Screenshots · `tests/unit` Vitest · `tests/e2e` Playwright + axe.
 
 ## Arbeitsweise
 

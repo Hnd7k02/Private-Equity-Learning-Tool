@@ -1,0 +1,66 @@
+---
+import '@fontsource/plus-jakarta-sans/latin-400.css';
+import '@fontsource/plus-jakarta-sans/latin-500.css';
+import '@fontsource/plus-jakarta-sans/latin-600.css';
+import '@fontsource/plus-jakarta-sans/latin-700.css';
+import '@fontsource/plus-jakarta-sans/latin-800.css';
+import '@fontsource/jetbrains-mono/latin-500.css';
+import '@fontsource/jetbrains-mono/latin-600.css';
+import '@fontsource/stix-two-text/latin-400.css';
+import '@fontsource/stix-two-text/latin-400-italic.css';
+import '@/styles/tokens.css';
+import '@/styles/base.css';
+import '@/styles/ui.css';
+import '@/styles/dp.css';
+import TopNav, { type NavKey } from '@/components/layout/TopNav.astro';
+import Footer from '@/components/layout/Footer.astro';
+import GlossaryOverlay from '@/components/layout/GlossaryOverlay.astro';
+import { common } from '@/i18n/dict/common';
+import { translator, type Lang } from '@/i18n/types';
+import { withBase } from '@/i18n/routes';
+
+interface Props {
+  lang?: Lang;
+  title: string;
+  description?: string;
+  nav?: NavKey;
+  /** Module family for accent colours (module and lab pages). */
+  family?: string;
+}
+
+const { lang = 'de', title, description, nav = null, family } = Astro.props;
+const t = translator(common, lang);
+const site = Astro.site ?? new URL('http://localhost:4321');
+const canonical = new URL(Astro.url.pathname, site).href;
+const desc = description ?? t('site.description');
+const fullTitle = title === t('site.name') ? title : `${title} · ${t('site.name')}`;
+---
+
+<!doctype html>
+<html lang={lang === 'de' ? 'de-CH' : 'en'} data-family={family}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <meta name="theme-color" content="#F4F5F7" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:locale" content={lang === 'de' ? 'de_CH' : 'en_GB'} />
+    <meta property="og:url" content={canonical} />
+  </head>
+  <body data-family={family}>
+    <a class="skip-link" href="#main">
+      {t('a11y.skip')}
+    </a>
+    <TopNav lang={lang} current={nav} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <GlossaryOverlay lang={lang} />
+  </body>
+</html>

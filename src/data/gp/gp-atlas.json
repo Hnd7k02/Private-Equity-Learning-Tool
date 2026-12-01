@@ -1,0 +1,1164 @@
+{
+  "meta": {
+    "asOf": "2026-06-30",
+    "origin": "Eigene Recherche aus öffentlichen Quellen (Geschäftsberichte, Firmenangaben, Presse), übernommen aus dem Vorgängerprojekt «Wer kann was» und für dieses Repo bereinigt.",
+    "fxNote": "Nicht-USD-Beträge zum ECB-Referenzkurs vom 30.06.2026 umgerechnet (1 EUR = 1.1394 USD). Umgerechnete Werte sind approximativ.",
+    "positionsNote": "Positionen (pos, 0–100) und Heatmap-Stufen sind eigene Einschätzungen auf Basis von Strategie-Mix, Investmenthistorie und öffentlich verfügbaren Managerinformationen, keine offiziellen Angaben der Häuser.",
+    "heatLevels": [
+      "Selective",
+      "Active",
+      "Strong",
+      "Core Edge"
+    ],
+    "dealStatus": {
+      "EXITED": "verkauft",
+      "CLOSED": "abgeschlossen, im Portfolio",
+      "IPO": "Börsengang",
+      "ANNOUNCED": "angekündigt"
+    }
+  },
+  "axes": [
+    {
+      "id": "size",
+      "lo": "Mid-Market",
+      "hi": "Mega-Cap",
+      "why": "Grösse bestimmt, wer überhaupt mitbieten kann: Tickets über USD 1 Mrd. schreiben nur fünf Häuser allein."
+    },
+    {
+      "id": "spec",
+      "lo": "Generalist",
+      "hi": "Spezialist",
+      "why": "Generalisten decken viele Sektoren ab, Spezialisten leben von einem — und verlieren mit ihm."
+    },
+    {
+      "id": "fin",
+      "lo": "Operativ",
+      "hi": "Financial Engineering",
+      "why": "Operative Häuser verdienen über Gewinnwachstum, Financial Engineers über Kapitalstruktur und Multiple."
+    },
+    {
+      "id": "them",
+      "lo": "Bottom-up",
+      "hi": "Thematisch",
+      "why": "Bottom-up sourct Deal für Deal aus dem Netzwerk, thematisch besetzt zuerst den Trend und sucht dann die Plattform."
+    },
+    {
+      "id": "multi",
+      "lo": "PE-fokussiert",
+      "hi": "Multi-Asset",
+      "why": "Bei Multi-Asset-Plattformen ist Private Equity selten das grösste Geschäft — bei CVC macht Nicht-PE über 55 % aus."
+    },
+    {
+      "id": "own",
+      "lo": "Partnergehalten",
+      "hi": "Kotiert",
+      "why": "Kotierte Häuser haben strukturellen Druck, AuM und Gebührenerträge zu steigern — das erklärt die Expansion in Credit, Infrastruktur und Wealth."
+    }
+  ],
+  "sectors": [
+    "Software",
+    "Healthcare",
+    "Industrials",
+    "Consumer",
+    "Financial Services",
+    "Infrastructure"
+  ],
+  "gps": [
+    {
+      "id": "blackstone",
+      "abbr": "BX",
+      "name": "Blackstone",
+      "fullProfile": true,
+      "region": "USA",
+      "regionLabel": "USA · New York",
+      "segment": "Mega-Cap",
+      "spec": "Generalist",
+      "founded": 1985,
+      "listing": {
+        "exchange": "NYSE",
+        "ticker": "BX"
+      },
+      "aum": {
+        "display": "USD 1 346 Mrd.",
+        "metric": "Total AuM",
+        "usdBn": 1346,
+        "note": null,
+        "source": "Blackstone Q2 2026 Results",
+        "asOf": "30.06.2026",
+        "metricDetail": "Total AuM; PE-Segment USD 454 Mrd.",
+        "original": null,
+        "fx": null
+      },
+      "facts": "1985 · New York · Total AuM USD 1 346 Mrd. · PE-Segment USD 454 Mrd. · kotiert",
+      "pos": {
+        "size": 92,
+        "spec": 18,
+        "fin": 62,
+        "them": 78,
+        "multi": 95,
+        "own": 96
+      },
+      "fields": {
+        "dna": "Aus einer M&A-Boutique zweier Ex-Lehman-Banker gewachsen, gross geworden mit Immobilien. Kernkompetenz ist nicht ein Sektor, sondern Grösse: Eigenkapitalschecks, die ausser KKR und Brookfield kaum ein Haus allein schreiben kann.",
+        "strategies": "Buyout, Real Estate, Credit & Insurance, Infrastruktur, Growth, Life Sciences, Secondaries (Strategic Partners), Tactical Opportunities.",
+        "sector": "Digitale Infrastruktur und Rechenzentren, Energie und Energiewende, Consumer und Erlebnisgüter, Life Sciences. Software ist vorhanden, aber nicht die Kernkompetenz — dort sind Thoma Bravo und Vista tiefer.",
+        "sweet": "Enterprise Value über USD 1 Mrd., im Schnitt rund USD 4 Mrd. Mega-Cap. Equity-Tickets regelmässig über USD 1 Mrd., einzelne Deals allein finanzierbar.",
+        "archetypes": "Grosse Konzern-Carve-outs, Take-privates, thematische Plattform-Aufbauten in einem Megatrend, Minderheiten über Blackstone Growth, Konsortialdeals bei Mega-Cap-Transaktionen.",
+        "geo": "USA klar dominant (rund 77 %). EMEA und APAC wachsen, sind aber weniger lokal verankert als CVC in Europa oder KKR in Japan.",
+        "playbook": "Skaleneffekte über das Portfolio — gemeinsamer Einkauf, Datenzugang und Benchmarks über mehr als 250 Beteiligungen. Dazu Sektor-Thematik: den richtigen Trend früh besetzen und die Plattform darin ausbauen."
+      },
+      "cue": "Think Blackstone, wenn ein Megatrend Kapital in Milliardenhöhe und Tempo braucht.",
+      "watch": [
+        "Im Mega-Cap-Segment konkurrieren dieselben fünf Häuser um dieselben Assets — Renditen nähern sich dem Aktienmarkt an.",
+        "Retail-Zuflüsse sind heute ein Ertragspfeiler; BREIT zeigte 2022/23, was passiert, wenn Rücknahmen kippen."
+      ],
+      "deals": [
+        {
+          "n": "Hilton",
+          "y": "2007, Buyout — einer der profitabelsten Private-Equity-Deals der Geschichte",
+          "s": "EXITED"
+        },
+        {
+          "n": "QTS Realty",
+          "y": "2021, Take-private, Rechenzentren, rund USD 10 Mrd.",
+          "s": "CLOSED"
+        },
+        {
+          "n": "Refinitiv",
+          "y": "2018, Carve-out aus Thomson Reuters, Konsortium mit CPPIB und GIC",
+          "s": "EXITED"
+        },
+        {
+          "n": "Copeland",
+          "y": "2023, Carve-out aus Emerson",
+          "s": "CLOSED"
+        },
+        {
+          "n": "Medline",
+          "y": "2021, Konsortium mit Carlyle und Hellman & Friedman, Bewertung rund USD 34 Mrd.; Börsengang Dez. 2025",
+          "s": "IPO"
+        }
+      ],
+      "heat": [
+        {
+          "level": 1,
+          "evidence": ""
+        },
+        {
+          "level": 2,
+          "evidence": "Blackstone Life Sciences als eigene Sparte"
+        },
+        {
+          "level": 1,
+          "evidence": ""
+        },
+        {
+          "level": 3,
+          "evidence": "Hilton, Merlin Entertainments"
+        },
+        {
+          "level": 2,
+          "evidence": "Versicherungsplattform, GP Stakes"
+        },
+        {
+          "level": 3,
+          "evidence": "QTS, Blackstone Infrastructure Partners"
+        }
+      ],
+      "research": {
+        "flagshipHintUnverified": "Buyout-Serie «Blackstone Capital Partners»",
+        "wealthProductsHintUnverified": "BREIT (Immobilien), BCRED (Private Credit), BXPE (Private Equity), BXINFRA (Infrastruktur)",
+        "todo": "Flaggschiff-Serie (letzter Fonds, Grösse, Vintage) und Produkte für Privatanleger recherchieren; nur mit Quelle und Datum übernehmen. AuM auf die neueste publizierte Zahl aktualisieren."
+      }
+    },
+    {
+      "id": "kkr",
+      "abbr": "KKR",
+      "name": "KKR",
+      "fullProfile": true,
+      "region": "USA",
+      "regionLabel": "USA · New York",
+      "segment": "Large",
+      "spec": "Generalist",
+      "founded": 1976,
+      "listing": {
+        "exchange": "NYSE",
+        "ticker": "KKR"
+      },
+      "aum": {
+        "display": "USD 796 Mrd.",
+        "metric": "Total AuM",
+        "usdBn": 796,
+        "note": null,
+        "source": "KKR Q2 2026 Results",
+        "asOf": "30.06.2026",
+        "metricDetail": "Total AuM",
+        "original": null,
+        "fx": null
+      },
+      "facts": "1976 · New York · Total AuM USD 796 Mrd. · PE ca. USD 231 Mrd. · kotiert",
+      "pos": {
+        "size": 78,
+        "spec": 22,
+        "fin": 22,
+        "them": 35,
+        "multi": 85,
+        "own": 94
+      },
+      "fields": {
+        "dna": "Pionier des modernen institutionellen Buyout-Modells. Aus dem Ruf der Achtzigerjahre ist das Gegenteil geworden: gute, unspektakuläre, mission-kritische Unternehmen kaufen und operativ besser machen. Keine Turnarounds, keine Modethemen.",
+        "strategies": "Buyout, Infrastruktur, Real Estate, Credit, Growth Tech, Core Private Equity (Langfristhalten), Versicherung über Global Atlantic, neu Secondaries und GP Stakes.",
+        "sector": "Industrials und Industriedienstleistungen, Healthcare, Business Services, digitale Infrastruktur, Energie. Bewusst weniger Software als EQT oder Permira — das war 2025/26 ein Vorteil.",
+        "sweet": "Enterprise Value USD 1–4 Mrd., also systematisch unter dem Blackstone-Durchschnitt. Large Cap mit klarem Schwerpunkt am unteren Rand des Segments.",
+        "archetypes": "Konzern-Carve-outs, besonders in Japan. Nachfolgelösungen bei Familienunternehmen. Take-privates. Corporate Partnerships. Buy-and-Build in fragmentierten Dienstleistungsmärkten.",
+        "geo": "USA und Europa je rund 42 %, APAC 16 %. Eine der tiefsten und etabliertesten Japan-Franchises unter globalen Private-Equity-Managern — dort sourcen sie Deals, die anderen gar nicht angeboten werden.",
+        "playbook": "Operative Teams (Capstone) plus die ungewöhnlich weit ausgebaute Mitarbeiterbeteiligung: Belegschaften der Portfoliounternehmen erhalten Aktien, was Fluktuation senkt und Produktivität hebt. Wertsteigerung über Gewinnwachstum, nicht Multiple-Expansion."
+      },
+      "cue": "Think KKR, wenn ein langweiliges, unverzichtbares Unternehmen einen operativen Eigentümer braucht.",
+      "watch": [
+        "Global Atlantic koppelt das Ergebnis an den Kreditzyklus — KKR ist konjunktursensitiver als ein reines Gebührenhaus.",
+        "Die Japan-Story hängt an der Fortsetzung der dortigen Konzern-Restrukturierung."
+      ],
+      "deals": [
+        {
+          "n": "CHI Overhead Doors",
+          "y": "2022, Verkauf an Nucor — Referenzfall der Mitarbeiterbeteiligung",
+          "s": "EXITED"
+        },
+        {
+          "n": "Hitachi Transport System",
+          "y": "2022, Take-private / Übernahmeangebot mit strategischer Partnerschaft",
+          "s": "CLOSED"
+        },
+        {
+          "n": "CoolIT",
+          "y": "2026, Verkauf an Ecolab, rund USD 4.75 Mrd.",
+          "s": "EXITED"
+        },
+        {
+          "n": "USI Insurance",
+          "y": "2026, Verkauf an Aon, rund USD 17 Mrd.",
+          "s": "EXITED"
+        }
+      ],
+      "heat": [
+        {
+          "level": 1,
+          "evidence": ""
+        },
+        {
+          "level": 2,
+          "evidence": "Eigenes Healthcare-Growth-Team"
+        },
+        {
+          "level": 3,
+          "evidence": "CHI Overhead Doors, Hitachi Transport"
+        },
+        {
+          "level": 0,
+          "evidence": ""
+        },
+        {
+          "level": 2,
+          "evidence": "Global Atlantic, USI"
+        },
+        {
+          "level": 3,
+          "evidence": "Telecom Italia NetCo, eigene Infra-Fondsserie"
+        }
+      ],
+      "research": {
+        "flagshipHintUnverified": "Regionale Buyout-Serien (Nordamerika, Europa, Asien)",
+        "wealthProductsHintUnverified": "K-Series für Privatanleger (u. a. Private Equity und Infrastruktur)",
+        "todo": "Flaggschiff-Serie (letzter Fonds, Grösse, Vintage) und Produkte für Privatanleger recherchieren; nur mit Quelle und Datum übernehmen. AuM auf die neueste publizierte Zahl aktualisieren."
+      }
+    },
+    {
+      "id": "cvc",
+      "abbr": "CVC",
+      "name": "CVC",
+      "fullProfile": true,
+      "region": "Europa",
+      "regionLabel": "Europa · Luxemburg/London",
+      "segment": "Large",
+      "spec": "Generalist",
+      "founded": 1981,
+      "listing": {
+        "exchange": "Euronext Amsterdam",
+        "ticker": "CVC"
+      },
+      "aum": {
+        "display": "~USD 228 Mrd.",
+        "metric": "Total AuM",
+        "usdBn": 228,
+        "note": "Total AuM, letzte publizierte Angabe EUR 200 Mrd.",
+        "source": "CVC, letzte publizierte Angabe",
+        "asOf": "30.06.2026",
+        "metricDetail": "Total AuM; FPAUM separat EUR 153 Mrd. / ~USD 174 Mrd.",
+        "original": "EUR 200 Mrd.",
+        "fx": "30.06.2026, 1 EUR = 1.1394 USD"
+      },
+      "facts": "1981, MBO 1993 · Luxemburg und London · Total AuM ~USD 228 Mrd. · FPAUM ~USD 174 Mrd. (EUR 153 Mrd., 30.06.2026) · kotiert seit 2024",
+      "pos": {
+        "size": 62,
+        "spec": 40,
+        "fin": 38,
+        "them": 25,
+        "multi": 62,
+        "own": 82
+      },
+      "fields": {
+        "dna": "Aus dem europäischen Arm von Citicorp entstanden. Kernkompetenz ist Zugang, nicht Kapital: über 30 Büros, davon 16 in Europa, mit langjährig lokal verankerten Teams. Rund 60 % der Deals kommen bilateral.",
+        "strategies": "Europäischer und asiatischer Buyout, Strategic Opportunities (Langfristhalten), Secondaries (Glendower), Credit, Infrastruktur (DIF), Wachstum.",
+        "sector": "Consumer und Marken, Business Services, Healthcare, Finanzdienstleistungen — dazu eine in der Branche ungewöhnlich ausgeprägte Sportrechte-Historie. Software ist bewusst untergewichtet.",
+        "sweet": "Oberes Mid-Market bis Large Cap. Breiter aufgestellt als Permira, kleiner als Blackstone.",
+        "archetypes": "Proprietäre bilaterale Transaktionen ohne Auktion. Nachfolgelösungen bei Familienunternehmen mit weiterhin beteiligten Gründern. Sportrechte-Partnerschaften. Carve-outs. Minderheitsbeteiligungen an Institutionen.",
+        "geo": "Ungewöhnlich tiefe lokale Verankerung in Europa — Iberien, Italien, Nordics und DACH deutlich stärker als bei den US-Häusern. Der fragmentierte europäische Markt ist weniger kompetitiv als der amerikanische.",
+        "playbook": "Professionalisierung von Familienunternehmen, Management-Upgrade, internationale Expansion, Buy-and-Build. Getragen von einem ungewöhnlichen Anreizmodell: Das Deal-Team wird am Einzeldeal gemessen, inklusive Verlustbeteiligung."
+      },
+      "cue": "Think CVC, wenn ein europäischer Gründer verkauft und keine Auktion stattfindet.",
+      "watch": [
+        "Sportrechte sind politisch und öffentlich exponiert — LaLiga und Six Nations stiessen bei Klubs und Fans auf erheblichen Widerstand.",
+        "Europalastigkeit bedeutet Währungs- und Konjunkturklumpen."
+      ],
+      "deals": [
+        {
+          "n": "Formel 1",
+          "y": "2006, Buyout; Verkauf an Liberty Media 2016/17",
+          "s": "EXITED"
+        },
+        {
+          "n": "Douglas",
+          "y": "2015, Buyout; Börsengang 2024",
+          "s": "IPO"
+        },
+        {
+          "n": "Breitling",
+          "y": "2017, Buyout, Nachfolgelösung",
+          "s": "CLOSED"
+        },
+        {
+          "n": "LaLiga-Medienrechte",
+          "y": "2021, Minderheit an der Medienrechtsgesellschaft",
+          "s": "CLOSED"
+        },
+        {
+          "n": "Quality Group",
+          "y": "2022, bilaterale Nachfolgelösung, EBITDA rund verdoppelt",
+          "s": "CLOSED"
+        },
+        {
+          "n": "DistroKid",
+          "y": "angekündigt 6. Juli 2026, Mehrheit über CVC Fund IX, Insight Partners behält signifikante Minderheit; Closing für Q3 2026 erwartet",
+          "s": "ANNOUNCED"
+        }
+      ],
+      "heat": [
+        {
+          "level": 0,
+          "evidence": ""
+        },
+        {
+          "level": 2,
+          "evidence": "Eigenes Healthcare-Team, mehrere Plattformen"
+        },
+        {
+          "level": 1,
+          "evidence": ""
+        },
+        {
+          "level": 3,
+          "evidence": "Douglas, Breitling, Quality Group"
+        },
+        {
+          "level": 2,
+          "evidence": "TMF Group"
+        },
+        {
+          "level": 1,
+          "evidence": "DIF"
+        }
+      ],
+      "research": {
+        "flagshipHintUnverified": "Buyout-Serie «CVC Capital Partners» (Europa/Amerika)",
+        "wealthProductsHintUnverified": "Evergreen-Angebote für Privatanleger prüfen",
+        "todo": "Flaggschiff-Serie (letzter Fonds, Grösse, Vintage) und Produkte für Privatanleger recherchieren; nur mit Quelle und Datum übernehmen. AuM auf die neueste publizierte Zahl aktualisieren."
+      }
+    },
+    {
+      "id": "partners",
+      "abbr": "PG",
+      "name": "Partners Group",
+      "fullProfile": true,
+      "region": "Europa",
+      "regionLabel": "Europa · Baar-Zug",
+      "segment": "Mid-Market",
+      "spec": "Generalist",
+      "founded": 1996,
+      "listing": {
+        "exchange": "SIX Swiss Exchange",
+        "ticker": "PGHN"
+      },
+      "aum": {
+        "display": "USD 186 Mrd.",
+        "metric": "Total AuM",
+        "usdBn": 186,
+        "note": null,
+        "source": "Partners Group H1 2026",
+        "asOf": "30.06.2026",
+        "metricDetail": "Total AuM; PE USD 79 Mrd.",
+        "original": null,
+        "fx": null
+      },
+      "facts": "1996 · Baar-Zug · Total AuM USD 186 Mrd. · PE USD 79 Mrd. · kotiert seit 2006",
+      "pos": {
+        "size": 34,
+        "spec": 12,
+        "fin": 35,
+        "them": 72,
+        "multi": 75,
+        "own": 72
+      },
+      "fields": {
+        "dna": "Von drei Ex-Goldman-Bankern als Fund-of-Funds gestartet. Diese Herkunft prägt bis heute alles: Sie allozieren zwischen Direktinvestments, Secondaries und Fondsbeteiligungen statt nur zu kaufen. Lancierte 2001 ihr erstes Evergreen-Programm und gehört zu den frühen Pionieren von Evergreen-Strukturen in Private Markets.",
+        "strategies": "Mid-Cap-Buyout direkt, Secondaries, Primaries, Infrastruktur, Private Credit, Real Estate, Royalties. Mit einem ungewöhnlich hohen Evergreen-Anteil von rund einem Drittel des AuM.",
+        "sector": "Industrielle Güter, Gesundheit, technologiegestützte Dienstleistungen, Bildung und Betreuung, Infrastruktur-nahe Geschäftsmodelle. Kein Software-First-Haus — dort sind Hg und Francisco deutlich tiefer.",
+        "sweet": "Enterprise Value USD 0.5–2.5 Mrd., EBITDA-Marge über 20 %. Klar Mid-Market — das kleinste Segment der fünf Vollprofile.",
+        "archetypes": "Transformationale Mid-Cap-Buyouts mit dem Ziel, aus einem regionalen Anbieter einen Branchenführer zu machen. Dazu LP-led und GP-led Secondaries sowie Fondsbeteiligungen bei anderen Häusern.",
+        "geo": "Breit über Europa und Nordamerika verteilt, ohne einzelnen dominanten Heimatvorteil. Der Schweizer Sitz ist eher Vertriebs- als Sourcing-Vorteil.",
+        "playbook": "„Transformational Investing“ — thematische Vorauswahl, dann aktiver Verwaltungsrat, Zukäufe und internationale Expansion. Wertschöpfung über EBITDA-Wachstum von rund 14 % p.a. im Zehnjahresschnitt bis 2025 (Managerangabe)."
+      },
+      "cue": "Think Partners Group, wenn ein solider Mittelständler zum Branchenführer ausgebaut werden soll.",
+      "watch": [
+        "Die breiteste Streuung aller fünf bedeutet marktnähere Renditen — Zielwert nur 10 %+ statt 12–15 %.",
+        "Rund 40 % Exposure in 2021/22-Vintages belastet die Performance bis heute."
+      ],
+      "deals": [
+        {
+          "n": "Techem",
+          "y": "2018, Buyout Messdienstleistung; Verkauf an TPG und GIC",
+          "s": "EXITED"
+        },
+        {
+          "n": "USIC",
+          "y": "2017, Buyout Leitungsortung; Exit 2021",
+          "s": "EXITED"
+        },
+        {
+          "n": "KinderCare",
+          "y": "Buyout Betreuung; Börsengang 2024",
+          "s": "IPO"
+        },
+        {
+          "n": "Civica",
+          "y": "2023, Buyout Software für den öffentlichen Sektor",
+          "s": "CLOSED"
+        }
+      ],
+      "heat": [
+        {
+          "level": 0,
+          "evidence": ""
+        },
+        {
+          "level": 2,
+          "evidence": "Health & Life als definierte Sparte"
+        },
+        {
+          "level": 3,
+          "evidence": "Techem, Rovensa"
+        },
+        {
+          "level": 1,
+          "evidence": ""
+        },
+        {
+          "level": 0,
+          "evidence": ""
+        },
+        {
+          "level": 3,
+          "evidence": "Eigene Infrastruktur-Sparte"
+        }
+      ],
+      "research": {
+        "flagshipHintUnverified": "Direct-Equity-Programme",
+        "wealthProductsHintUnverified": "Evergreen-Programme seit 2001, u. a. Global-Value-Programm",
+        "todo": "Flaggschiff-Serie (letzter Fonds, Grösse, Vintage) und Produkte für Privatanleger recherchieren; nur mit Quelle und Datum übernehmen. AuM auf die neueste publizierte Zahl aktualisieren."
+      }
+    },
+    {
+      "id": "brookfield",
+      "abbr": "BAM",
+      "name": "Brookfield",
+      "fullProfile": true,
+      "region": "USA",
+      "regionLabel": "Nordamerika · Toronto/New York",
+      "segment": "Mega-Cap",
+      "spec": "Spezialist",
+      "founded": 1899,
+      "listing": {
+        "exchange": "NYSE",
+        "ticker": "BAM"
+      },
+      "aum": {
+        "display": "über USD 1 000 Mrd.",
+        "metric": "Total AuM",
+        "usdBn": 1000,
+        "note": null,
+        "source": "Brookfield Q2 2026",
+        "asOf": "30.06.2026",
+        "metricDetail": "Total AuM; Fee-bearing Capital USD 672 Mrd.",
+        "original": null,
+        "fx": null
+      },
+      "facts": "Ursprünge 1899 · Toronto und New York · Total AuM über USD 1 000 Mrd. · Fee-bearing Capital USD 672 Mrd. · kotiert",
+      "pos": {
+        "size": 88,
+        "spec": 62,
+        "fin": 48,
+        "them": 70,
+        "multi": 92,
+        "own": 90
+      },
+      "fields": {
+        "dna": "Die Ursprünge reichen ins Jahr 1899 zurück, zur Sao Paulo Tramway, Light and Power Company; der Name Brascan entstand später. Kernkompetenz ist der Besitz kapitalintensiver Infrastruktur über Jahrzehnte. Private Equity ist das kleinste Standbein und folgt derselben Logik.",
+        "strategies": "Infrastruktur, erneuerbare Energie und Übergangsenergie, Immobilien, Private Equity (essential services), Credit über Oaktree, Versicherung, neu AI-Infrastruktur.",
+        "sector": "Energie und Stromerzeugung, Transport- und Datennetze, kapitalintensive Industrie, Immobilien. Das Private-Equity-Exposure ist deutlich stärker auf industrielle, infrastrukturnahe und Essential-Services-Geschäfte konzentriert als bei klassischen diversifizierten Buyout-Häusern.",
+        "sweet": "Sehr grosse, kapitalintensive Transaktionen. Equity-Tickets regelmässig über USD 1 Mrd., häufig in Partnerschaft mit den eigenen kotierten Vehikeln.",
+        "archetypes": "Komplexe und notleidende Situationen, die andere meiden. Carve-outs kapitalintensiver Konzernteile. Take-privates in Marktverwerfungen. Strukturierte Partnerschaften mit Industriekonzernen.",
+        "geo": "Nordamerika als Basis, dazu ungewöhnlich starke Positionen in Brasilien, Indien und Australien — Märkte, in denen die US-Buyout-Häuser kaum aktiv sind.",
+        "playbook": "Kapitalstruktur und Betrieb zugleich. Der eigentliche Vorteil ist die Kapitalkostenseite: permanentes Kapital aus kotierten Vehikeln und Versicherungsbilanzen erlaubt Käufe, wenn andere Investoren Rücknahmen bedienen müssen."
+      },
+      "cue": "Think Brookfield, wenn ein Asset komplex, kapitalintensiv und ungeliebt ist.",
+      "watch": [
+        "Der PE-Arm ist gegenüber der eigenen Infrastruktur-Sparte wenig differenziert — man kauft selten Brookfield wegen des Buyout-Geschäfts.",
+        "Verschachtelte Konzernstruktur und hoher Leverage erschweren die Durchsicht."
+      ],
+      "deals": [
+        {
+          "n": "Westinghouse",
+          "y": "2018, Kauf aus der Insolvenz; Teilverkauf 2023",
+          "s": "EXITED"
+        },
+        {
+          "n": "Clarios",
+          "y": "2019, Carve-out aus Johnson Controls, gemeinsam mit CDPQ, rund USD 13.2 Mrd.",
+          "s": "CLOSED"
+        },
+        {
+          "n": "Nielsen",
+          "y": "2022, Take-private im Konsortium",
+          "s": "CLOSED"
+        },
+        {
+          "n": "Compass Datacenters",
+          "y": "2023, Buyout Rechenzentren",
+          "s": "CLOSED"
+        }
+      ],
+      "heat": [
+        {
+          "level": 0,
+          "evidence": ""
+        },
+        {
+          "level": 0,
+          "evidence": ""
+        },
+        {
+          "level": 3,
+          "evidence": "Clarios, Westinghouse"
+        },
+        {
+          "level": 0,
+          "evidence": ""
+        },
+        {
+          "level": 2,
+          "evidence": "Brookfield Wealth Solutions, Oaktree"
+        },
+        {
+          "level": 3,
+          "evidence": "Eigene kotierte Infrastruktur-Vehikel"
+        }
+      ],
+      "research": {
+        "flagshipHintUnverified": "Buyout-Serie «Brookfield Capital Partners», Infrastruktur-Serie",
+        "wealthProductsHintUnverified": "Infrastruktur- und Immobilien-Vehikel für Privatanleger prüfen",
+        "todo": "Flaggschiff-Serie (letzter Fonds, Grösse, Vintage) und Produkte für Privatanleger recherchieren; nur mit Quelle und Datum übernehmen. AuM auf die neueste publizierte Zahl aktualisieren."
+      }
+    },
+    {
+      "id": "eqt",
+      "abbr": "EQT",
+      "name": "EQT",
+      "fullProfile": false,
+      "region": "Europa",
+      "regionLabel": "Europa · Stockholm",
+      "segment": "Large",
+      "spec": "Thematisch",
+      "founded": 1994,
+      "listing": {
+        "exchange": "Nasdaq Stockholm",
+        "ticker": "EQT"
+      },
+      "aum": {
+        "display": "~USD 332 Mrd.",
+        "metric": "Total AuM",
+        "usdBn": 332,
+        "note": "Total AuM EUR 291 Mrd.; FAUM ~USD 177 Mrd. (EUR 155 Mrd.)",
+        "source": "EQT Half-year Report 2026",
+        "asOf": "30.06.2026",
+        "metricDetail": "Total AuM; zusätzlich FAUM EUR 155 Mrd. / ~USD 177 Mrd.",
+        "original": "EUR 291 Mrd.",
+        "fx": "30.06.2026, 1 EUR = 1.1394 USD"
+      },
+      "facts": "1994 · Stockholm · Total AuM ~USD 332 Mrd. · FAUM ~USD 177 Mrd. · kotiert seit 2019",
+      "pos": {
+        "size": 66,
+        "spec": 58,
+        "fin": 25,
+        "them": 88,
+        "multi": 60,
+        "own": 78
+      },
+      "fields": {
+        "dna": "Aus dem Umfeld der schwedischen Beteiligungsgesellschaft Investor AB entstanden, geprägt von industrieller Eigentümertradition statt Finanzlogik. Steuert Beteiligungen über ein Netzwerk von Industrial Advisors, also ehemaligen Vorständen und Branchenexperten.",
+        "sector": "Healthcare und Life Sciences, Unternehmenssoftware, industrielle Technologie, Infrastruktur. Thematisch statt opportunistisch ausgewählt.",
+        "sweet": "Grosse europäische und asiatische Buyouts. Über BPEA eine der grössten dedizierten Private-Equity-Plattformen in Asien unter globalen Alternative-Managern; BPEA IX mit USD 15.6 Mrd. Gesamtzusagen, davon USD 14.9 Mrd. fee-generating."
+      },
+      "cue": "Think EQT, wenn ein nordisches oder DACH-Asset einen thematischen Eigentümer braucht.",
+      "watch": [
+        "Über 20 Fonds gleichzeitig im Markt — die Strategiedichte wächst schneller als der Nachweis.",
+        "Coller Capital unterzeichnet 22. Januar 2026, Closing für Mitte bis Ende Q3 2026 erwartet (fee-generating AuM EUR 31 Mrd. / rund USD 35 Mrd.) — die Integration läuft parallel zu BPEA."
+      ],
+      "deals": [
+        {
+          "n": "Galderma",
+          "y": "2019, Carve-out aus Nestlé, EQT-geführtes Konsortium; Börsengang 2024",
+          "s": "IPO"
+        },
+        {
+          "n": "Cerba Healthcare",
+          "y": "Buyout Labordiagnostik",
+          "s": "EXITED"
+        },
+        {
+          "n": "SUSE",
+          "y": "Buyout Unternehmenssoftware; Börsengang 2021",
+          "s": "IPO"
+        },
+        {
+          "n": "Nord Anglia Education",
+          "y": "Buyout Bildung, Konsortium",
+          "s": "CLOSED"
+        }
+      ],
+      "heat": [
+        {
+          "level": 3,
+          "evidence": "SUSE, IFS"
+        },
+        {
+          "level": 3,
+          "evidence": "Galderma, Cerba"
+        },
+        {
+          "level": 1,
+          "evidence": ""
+        },
+        {
+          "level": 0,
+          "evidence": ""
+        },
+        {
+          "level": 0,
+          "evidence": ""
+        },
+        {
+          "level": 2,
+          "evidence": "Eigene Infra-Fondsserie"
+        }
+      ],
+      "research": {
+        "flagshipHintUnverified": "Buyout-Serie «EQT» mit römischer Nummerierung",
+        "wealthProductsHintUnverified": "EQT Nexus (Evergreen) prüfen",
+        "todo": "Flaggschiff-Serie (letzter Fonds, Grösse, Vintage) und Produkte für Privatanleger recherchieren; nur mit Quelle und Datum übernehmen. AuM auf die neueste publizierte Zahl aktualisieren."
+      }
+    },
+    {
+      "id": "carlyle",
+      "abbr": "CG",
+      "name": "Carlyle",
+      "fullProfile": false,
+      "region": "USA",
+      "regionLabel": "USA · Washington",
+      "segment": "Large",
+      "spec": "Generalist",
+      "founded": 1987,
+      "listing": {
+        "exchange": "Nasdaq",
+        "ticker": "CG"
+      },
+      "aum": {
+        "display": "USD 485 Mrd.",
+        "metric": "Total AuM",
+        "usdBn": 485,
+        "note": null,
+        "source": "Carlyle Q2 2026 Results",
+        "asOf": "30.06.2026",
+        "metricDetail": "Total AuM",
+        "original": null,
+        "fx": null
+      },
+      "facts": "1987 · Washington D.C. · Total AuM USD 485 Mrd. · kotiert",
+      "pos": {
+        "size": 70,
+        "spec": 30,
+        "fin": 55,
+        "them": 40,
+        "multi": 70,
+        "own": 88
+      },
+      "fields": {
+        "dna": "In Washington gegründet, nicht in New York. Die Nähe zu Regierung und Verteidigungsapparat war das Gründungsmodell und ist bis heute die tiefste Kompetenzader des Hauses.",
+        "sector": "Aerospace, Defense und Government Services. Dazu Healthcare, Industrials und Finanzdienstleistungen. AlpInvest als eigenständige Secondaries-Kompetenz.",
+        "sweet": "Enterprise Value USD 1–5 Mrd., stark USA-lastig, viele parallele Fondsfamilien mit eigenen Sektorteams."
+      },
+      "cue": "Think Carlyle, wenn Kunde oder Regulator des Unternehmens die US-Regierung ist.",
+      "watch": [
+        "Das PE-Kerngeschäft schrumpfte zuletzt, während AlpInvest im Jahresvergleich per Q2 2026 rund 16 % wuchs — der Motor ist nicht mehr der Buyout-Arm.",
+        "Der Umbau läuft seit dem Führungswechsel 2022/23."
+      ],
+      "deals": [
+        {
+          "n": "Medline",
+          "y": "2021, Konsortium mit Blackstone und Hellman & Friedman, Bewertung rund USD 34 Mrd.; Börsengang Dez. 2025 — einer der grössten Leveraged Buyouts seit der Finanzkrise",
+          "s": "IPO"
+        },
+        {
+          "n": "ManTech",
+          "y": "2022, Take-private Government Services",
+          "s": "CLOSED"
+        },
+        {
+          "n": "StandardAero",
+          "y": "Buyout Aerospace; Börsengang 2024",
+          "s": "IPO"
+        }
+      ],
+      "heat": [
+        {
+          "level": 1,
+          "evidence": ""
+        },
+        {
+          "level": 2,
+          "evidence": "Medline (Konsortium)"
+        },
+        {
+          "level": 3,
+          "evidence": "Aerospace und Defense, StandardAero"
+        },
+        {
+          "level": 1,
+          "evidence": ""
+        },
+        {
+          "level": 2,
+          "evidence": "Carlyle Global Financial Services Partners (eigene Fondsserie)"
+        },
+        {
+          "level": 1,
+          "evidence": ""
+        }
+      ],
+      "research": {
+        "flagshipHintUnverified": "Buyout-Serie «Carlyle Partners»",
+        "wealthProductsHintUnverified": "Evergreen-Angebote für Privatanleger prüfen",
+        "todo": "Flaggschiff-Serie (letzter Fonds, Grösse, Vintage) und Produkte für Privatanleger recherchieren; nur mit Quelle und Datum übernehmen. AuM auf die neueste publizierte Zahl aktualisieren."
+      }
+    },
+    {
+      "id": "advent",
+      "abbr": "ADV",
+      "name": "Advent International",
+      "fullProfile": false,
+      "region": "USA",
+      "regionLabel": "USA · Boston",
+      "segment": "Large",
+      "spec": "Generalist",
+      "founded": 1984,
+      "listing": null,
+      "aum": {
+        "display": "rund USD 95 Mrd.",
+        "metric": "Total AuM (per Dez. 2024)",
+        "usdBn": 95,
+        "note": "Advent-Firmenangabe per Dez. 2024, nicht aktuell",
+        "source": "Advent Firmenangabe",
+        "asOf": "Dez. 2024",
+        "metricDetail": "Total AuM, nicht aktuell",
+        "original": null,
+        "fx": null
+      },
+      "facts": "1984 · Boston · Total AuM rund USD 95 Mrd. (per Dez. 2024) · partnergehalten",
+      "pos": {
+        "size": 68,
+        "spec": 38,
+        "fin": 30,
+        "them": 45,
+        "multi": 8,
+        "own": 5
+      },
+      "fields": {
+        "dna": "Partnergeführt, öffentlich zurückhaltend, institutionell erstklassig angesehen. Kernkompetenz ist die Herauslösung von Konzerndivisionen und deren Verselbständigung — eine der operativ anspruchsvollsten Deal-Arten.",
+        "sector": "Zahlungsverkehr und Finanzdienstleistungen, Pharma und Healthcare, Industrials, Retail und Consumer. Im Payments-Bereich mit einer der längsten Erfolgsbilanzen der hier gezeigten Häuser.",
+        "sweet": "Enterprise Value USD 1–10 Mrd. Historisch eine der stärksten Lateinamerika-Franchises der grossen Häuser."
+      },
+      "cue": "Think Advent, wenn ein Konzern eine Payments- oder Pharmadivision abgibt.",
+      "watch": [
+        "Carve-outs binden operative Ressourcen über Jahre — Fehlschläge sind teurer als bei normalen Buyouts.",
+        "Kaum Präsenz im Wealth-Kanal, entsprechend wenig Sichtbarkeit bei Privatanlegern."
+      ],
+      "deals": [
+        {
+          "n": "Worldpay",
+          "y": "2010, gemeinsam mit Bain Capital, 80 Prozent von RBS",
+          "s": "EXITED"
+        },
+        {
+          "n": "Nets",
+          "y": "Buyout Payments, Konsortium",
+          "s": "EXITED"
+        },
+        {
+          "n": "Zentiva",
+          "y": "2018, Carve-out aus Sanofi",
+          "s": "CLOSED"
+        },
+        {
+          "n": "TK Elevator",
+          "y": "Carve-out aus thyssenkrupp 2020; Zusammenschluss mit KONE angekündigt 29. April 2026, gemeinsam mit Cinven, Bar- und Aktientransaktion, impliziter Enterprise Value rund USD 34.4 Mrd. (EUR 29.4 Mrd.), Closing frühestens Q2 2027 — Advent und Cinven bleiben überwiegend über KONE-Aktien investiert",
+          "s": "ANNOUNCED"
+        }
+      ],
+      "heat": [
+        {
+          "level": 1,
+          "evidence": ""
+        },
+        {
+          "level": 3,
+          "evidence": "Zentiva"
+        },
+        {
+          "level": 2,
+          "evidence": "TK Elevator"
+        },
+        {
+          "level": 2,
+          "evidence": "Olaplex"
+        },
+        {
+          "level": 3,
+          "evidence": "Worldpay, Nets"
+        },
+        {
+          "level": 0,
+          "evidence": ""
+        }
+      ],
+      "research": {
+        "flagshipHintUnverified": "Serie «Global Private Equity» (GPE)",
+        "wealthProductsHintUnverified": "keine bekannt, prüfen",
+        "todo": "Flaggschiff-Serie (letzter Fonds, Grösse, Vintage) und Produkte für Privatanleger recherchieren; nur mit Quelle und Datum übernehmen. AuM auf die neueste publizierte Zahl aktualisieren."
+      }
+    },
+    {
+      "id": "bain",
+      "abbr": "BAIN",
+      "name": "Bain Capital",
+      "fullProfile": false,
+      "region": "USA",
+      "regionLabel": "USA · Boston",
+      "segment": "Large",
+      "spec": "Generalist",
+      "founded": 1984,
+      "listing": null,
+      "aum": {
+        "display": "rund USD 185 Mrd.",
+        "metric": "Total AuM",
+        "usdBn": 185,
+        "note": null,
+        "source": "Bain Capital Firmenangabe",
+        "asOf": "30.06.2026",
+        "metricDetail": "Total AuM",
+        "original": null,
+        "fx": null
+      },
+      "facts": "1984 · Boston · Total AuM rund USD 185 Mrd. · 24 Büros, über 1 850 Mitarbeitende · partnergehalten",
+      "pos": {
+        "size": 66,
+        "spec": 28,
+        "fin": 28,
+        "them": 50,
+        "multi": 55,
+        "own": 12
+      },
+      "fields": {
+        "dna": "Ableger von Bain & Company. Denkt wie eine Strategieberatung: Marktanalyse zuerst, Deal danach. Ungewöhnlich hohes Eigenkapital der Partner in den eigenen Fonds.",
+        "sector": "Technologie und Software, Healthcare und Life Sciences, Finanz- und Unternehmensdienstleistungen, Consumer. Fünf Geschäftsfelder: Private Equity, Growth & Venture, Capital Solutions, Credit & Capital Markets, Real Assets.",
+        "sweet": "Enterprise Value USD 1–5 Mrd. im Flagship, daneben eigene Mid-Market- und Wachstumsvehikel. Eine der stärksten Japan-Franchises unter US-Häusern."
+      },
+      "cue": "Think Bain, wenn ein japanischer Konzern eine Division abgibt.",
+      "watch": [
+        "Die Plattformbreite verwischt das Profil — bei vielen Deals ist nicht erkennbar, warum gerade Bain der Käufer ist.",
+        "Asien-Exposure konzentriert sich stark auf Japan."
+      ],
+      "deals": [
+        {
+          "n": "Kioxia",
+          "y": "2018, Konsortium unter Bain-Führung, Carve-out aus Toshiba; Börsengang Dez. 2024",
+          "s": "IPO"
+        },
+        {
+          "n": "Works Human Intelligence",
+          "y": "Buyout Unternehmenssoftware, Japan",
+          "s": "CLOSED"
+        },
+        {
+          "n": "Everllence",
+          "y": "2026, Mehrheit von Volkswagen",
+          "s": "ANNOUNCED"
+        }
+      ],
+      "heat": [
+        {
+          "level": 3,
+          "evidence": "Eigenes Tech-Opportunities-Vehikel"
+        },
+        {
+          "level": 3,
+          "evidence": "Eigene Life-Sciences-Sparte"
+        },
+        {
+          "level": 2,
+          "evidence": "Apex Tool Group, Everllence"
+        },
+        {
+          "level": 2,
+          "evidence": "Canada Goose, Varsity Brands"
+        },
+        {
+          "level": 2,
+          "evidence": "Bain Capital Insurance als eigene Sparte; esure"
+        },
+        {
+          "level": 0,
+          "evidence": ""
+        }
+      ],
+      "research": {
+        "flagshipHintUnverified": "Bain Capital Fund (nummerierte Serie)",
+        "wealthProductsHintUnverified": "prüfen",
+        "todo": "Flaggschiff-Serie (letzter Fonds, Grösse, Vintage) und Produkte für Privatanleger recherchieren; nur mit Quelle und Datum übernehmen. AuM auf die neueste publizierte Zahl aktualisieren."
+      }
+    },
+    {
+      "id": "permira",
+      "abbr": "PERM",
+      "name": "Permira",
+      "fullProfile": false,
+      "region": "Europa",
+      "regionLabel": "Europa · London",
+      "segment": "Upper-Mid",
+      "spec": "Thematisch",
+      "founded": 1985,
+      "listing": null,
+      "aum": {
+        "display": "über USD 103 Mrd.",
+        "metric": "Total Committed Capital",
+        "usdBn": null,
+        "note": "Keine vergleichbare AuM-Kennzahl; Total Committed Capital, Permira-Firmenangabe (EUR 90 Mrd.+)",
+        "source": "Permira Firmenangabe",
+        "asOf": "2026",
+        "metricDetail": "Total Committed Capital, keine AuM-Kennzahl",
+        "original": "EUR 90 Mrd.+",
+        "fx": "30.06.2026, 1 EUR = 1.1394 USD"
+      },
+      "facts": "1985 als Schroder Ventures Europe gegründet, seit 2001 Permira · London · über USD 103 Mrd. Total Committed Capital · partnergehalten",
+      "pos": {
+        "size": 52,
+        "spec": 68,
+        "fin": 45,
+        "them": 60,
+        "multi": 20,
+        "own": 10
+      },
+      "fields": {
+        "dna": "1985 als Schroder Ventures Europe gegründet, seit 2001 Permira. Kernkompetenz ist die Internationalisierung europäischer Marken und Softwarefirmen — ungewöhnlich eng mit Endkundenmarken identifiziert.",
+        "sector": "Konsummarken, Unternehmenssoftware, Healthcare, Dienstleistungen. Auffällig: dieselbe Firma ist gleichzeitig in Luxusmode und in Enterprise Software tief drin.",
+        "sweet": "Oberes Mid-Market bis Large Cap, europäisch verankert mit wachsendem US-Softwaregeschäft."
+      },
+      "cue": "Think Permira, wenn eine europäische Marke global skalieren soll.",
+      "watch": [
+        "Konsum ist zyklisch und exitabhängig — der Golden-Goose-Börsengang wurde 2024 kurzfristig abgesagt.",
+        "Dr. Martens lieferte nach dem IPO deutlich unter Erwartung."
+      ],
+      "deals": [
+        {
+          "n": "Hugo Boss",
+          "y": "2007, Buyout Konsummarke",
+          "s": "EXITED"
+        },
+        {
+          "n": "Dr. Martens",
+          "y": "2013, Buyout; Börsengang 2021",
+          "s": "IPO"
+        },
+        {
+          "n": "Golden Goose",
+          "y": "2020, Buyout Konsummarke",
+          "s": "CLOSED"
+        },
+        {
+          "n": "Zendesk",
+          "y": "2022, Take-private, gemeinsam mit Hellman & Friedman",
+          "s": "CLOSED"
+        },
+        {
+          "n": "Squarespace",
+          "y": "2024, Take-private",
+          "s": "CLOSED"
+        }
+      ],
+      "heat": [
+        {
+          "level": 3,
+          "evidence": "Zendesk, Squarespace"
+        },
+        {
+          "level": 2,
+          "evidence": "Neuraxpharm, Quotient Sciences"
+        },
+        {
+          "level": 0,
+          "evidence": ""
+        },
+        {
+          "level": 3,
+          "evidence": "Hugo Boss, Golden Goose"
+        },
+        {
+          "level": 0,
+          "evidence": ""
+        },
+        {
+          "level": 0,
+          "evidence": ""
+        }
+      ],
+      "research": {
+        "flagshipHintUnverified": "Permira-Buyout-Serie (römische Nummerierung)",
+        "wealthProductsHintUnverified": "prüfen",
+        "todo": "Flaggschiff-Serie (letzter Fonds, Grösse, Vintage) und Produkte für Privatanleger recherchieren; nur mit Quelle und Datum übernehmen. AuM auf die neueste publizierte Zahl aktualisieren."
+      }
+    },
+    {
+      "id": "francisco",
+      "abbr": "FP",
+      "name": "Francisco Partners",
+      "fullProfile": false,
+      "region": "USA",
+      "regionLabel": "USA · San Francisco",
+      "segment": "Upper-Mid",
+      "spec": "Spezialist",
+      "founded": 1999,
+      "listing": null,
+      "aum": {
+        "display": "über 400 Tech-Investments",
+        "metric": "Keine AuM-Angabe",
+        "usdBn": null,
+        "note": "Keine belastbare AuM-Kennzahl publiziert; über 400 Technologie-Investments seit 1999",
+        "source": "Francisco Partners Firmenangabe",
+        "asOf": "2026",
+        "metricDetail": "Keine AuM-Kennzahl publiziert; über 400 Tech-Investments",
+        "original": null,
+        "fx": null
+      },
+      "facts": "1999 · San Francisco · über 400 Technologie-Investments seit 1999 · partnergehalten",
+      "pos": {
+        "size": 40,
+        "spec": 95,
+        "fin": 32,
+        "them": 55,
+        "multi": 5,
+        "own": 15
+      },
+      "fields": {
+        "dna": "Seit der Gründung 1999 ausschliesslich Technologie. Kernkompetenz ist der Kauf ungeliebter Software-Assets — abgestrafte Kleinstkotierte oder Divisionen, die ein Grosskonzern loswerden will — und deren operative Sanierung.",
+        "sector": "Ausschliesslich Software und technologiegestützte Dienstleistungen, mit besonderer Tiefe in Healthcare-IT, Sicherheit und vertikaler Branchensoftware.",
+        "sweet": "Enterprise Value USD 0.5–5 Mrd. im Flagship, darunter die Agility-Serie für kleinere Transaktionen. Zwei klar getrennte Grössenklassen."
+      },
+      "cue": "Think Francisco, wenn ein Tech-Konzern eine Randdivision abstösst.",
+      "watch": [
+        "Kein Sektorschutz — verliert Software als Klasse, verliert die ganze Firma.",
+        "Vertikale Software ist genau dort exponiert, wo KI Aufgaben zu übernehmen beginnt."
+      ],
+      "deals": [
+        {
+          "n": "Verifone",
+          "y": "2018, Take-private",
+          "s": "CLOSED"
+        },
+        {
+          "n": "New Relic",
+          "y": "2023, Take-private, gemeinsam mit TPG, rund USD 6.5 Mrd.",
+          "s": "CLOSED"
+        },
+        {
+          "n": "bswift",
+          "y": "2022, Carve-out von CVS Health, rund USD 740 Mio. (Vollzug Nov. 2022)",
+          "s": "CLOSED"
+        },
+        {
+          "n": "Command Alkon",
+          "y": "2026, Kauf von Thoma Bravo",
+          "s": "ANNOUNCED"
+        }
+      ],
+      "heat": [
+        {
+          "level": 3,
+          "evidence": "Ausschliessliche Tech-Ausrichtung, über 400 Tech-Investments"
+        },
+        {
+          "level": 2,
+          "evidence": "bswift, GoodRx, Healthcare-IT-Team"
+        },
+        {
+          "level": 0,
+          "evidence": ""
+        },
+        {
+          "level": 0,
+          "evidence": ""
+        },
+        {
+          "level": 0,
+          "evidence": ""
+        },
+        {
+          "level": 0,
+          "evidence": ""
+        }
+      ],
+      "research": {
+        "flagshipHintUnverified": "Francisco Partners (nummerierte Serie) und Agility-Fonds",
+        "wealthProductsHintUnverified": "prüfen",
+        "todo": "Flaggschiff-Serie (letzter Fonds, Grösse, Vintage) und Produkte für Privatanleger recherchieren; nur mit Quelle und Datum übernehmen. AuM auf die neueste publizierte Zahl aktualisieren."
+      }
+    }
+  ]
+}

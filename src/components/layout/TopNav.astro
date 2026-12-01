@@ -1,0 +1,189 @@
+---
+/**
+ * Glass header (docs/design/A-Start.dc.html): logo, navigation pills, DE/EN switch (EN disabled
+ * in V1, D-09) and «Weiterlernen». The continue link is updated client-side from the progress
+ * stored in the browser (src/client/topnav.ts); without JavaScript it points to module 01.
+ */
+import Logo from './Logo.astro';
+import ArrowIcon from './ArrowIcon.astro';
+import { common } from '@/i18n/dict/common';
+import { translator, type Lang } from '@/i18n/types';
+import { atlasPath, glossaryPath, homePath, labsPath, modulePath } from '@/i18n/routes';
+import { MODULES } from '@/data/modules';
+
+export type NavKey = 'path' | 'labs' | 'atlas' | 'glossary' | 'about' | null;
+
+interface Props {
+  lang: Lang;
+  current: NavKey;
+}
+const { lang, current } = Astro.props;
+const t = translator(common, lang);
+const items: Array<{ key: Exclude<NavKey, null>; href: string; label: string }> = [
+  { key: 'path', href: homePath(lang), label: t('nav.path') },
+  { key: 'labs', href: labsPath(lang), label: t('nav.labs') },
+  { key: 'atlas', href: atlasPath('', lang), label: t('nav.atlas') },
+  { key: 'glossary', href: glossaryPath(lang), label: t('nav.glossary') },
+];
+const firstModule = modulePath(MODULES[0]!.slug, '1', lang);
+---
+
+<header class="topnav">
+  <div class="topnav-inner">
+    <a class="brand" href={homePath(lang)} aria-label={t('a11y.home')}>
+      <Logo />
+      <span class="brand-name">{t('site.name')}</span>
+    </a>
+    <nav class="topnav-nav" aria-label={t('a11y.mainNav')}>
+      {items.map((it) => (
+        <a
+          href={it.href}
+          class:list={['nav-pill', { 'is-active': current === it.key }]}
+          aria-current={current === it.key ? 'page' : undefined}
+        >
+          {it.label}
+        </a>
+      ))}
+    </nav>
+    <div class="topnav-right">
+      <div class="lang-switch" role="group" aria-label={t('a11y.language')}>
+        <span class="lang-btn is-on" aria-current="true">
+          {t('lang.de')}
+        </span>
+        <button
+          type="button"
+          class="lang-btn"
+          disabled
+          title={t('lang.soon')}
+          aria-label={t('lang.soon')}
+        >
+          {t('lang.en')}
+        </button>
+      </div>
+      <a class="btn btn-dark btn-continue" href={firstModule} data-continue-link>
+        <span>{t('nav.continue')}</span>
+        <ArrowIcon />
+      </a>
+    </div>
+  </div>
+</header>
+
+<script>
+  import { initTopNav } from '@/client/topnav';
+  initTopNav();
+</script>
+
+<style>
+  .topnav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--dp-glass-light);
+    -webkit-backdrop-filter: var(--dp-glass-blur);
+    backdrop-filter: var(--dp-glass-blur);
+    border-bottom: 1px solid rgba(14, 17, 22, 0.08);
+  }
+  .topnav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px var(--ff-gutter);
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ff-ink);
+    min-height: var(--ff-touch);
+  }
+  .brand:hover {
+    color: var(--ff-ink);
+  }
+  .brand-name {
+    font-weight: 800;
+    font-size: 17px;
+    letter-spacing: -0.02em;
+  }
+  .topnav-nav {
+    display: flex;
+    gap: 4px;
+  }
+  .nav-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--ff-touch);
+    padding: 0 16px;
+    border-radius: var(--ff-r-pill);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ff-ink-2);
+    white-space: nowrap;
+  }
+  .nav-pill:hover {
+    background: var(--ff-chip);
+    color: var(--ff-ink);
+  }
+  .nav-pill.is-active {
+    background: var(--ff-chip);
+    color: var(--ff-ink);
+    font-weight: 700;
+  }
+  .topnav-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .lang-switch {
+    display: flex;
+    padding: 3px;
+    border-radius: var(--ff-r-pill);
+    background: var(--ff-chip);
+  }
+  .lang-btn {
+    border: 0;
+    padding: 7px 12px;
+    border-radius: var(--ff-r-pill);
+    background: transparent;
+    color: var(--ff-muted);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .lang-btn.is-on {
+    background: #fff;
+    color: var(--ff-ink);
+    font-weight: 700;
+    box-shadow: var(--ff-shadow-control);
+  }
+  .lang-btn:disabled {
+    cursor: not-allowed;
+  }
+  @media (max-width: 900px) {
+    .topnav-inner {
+      flex-wrap: wrap;
+      row-gap: 6px;
+      padding-top: 8px;
+      padding-bottom: 6px;
+    }
+    .topnav-nav {
+      order: 3;
+      width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin: 0 -4px;
+    }
+    .lang-switch {
+      display: none;
+    }
+    .nav-pill {
+      padding: 0 13px;
+    }
+  }
+  @media (max-width: 420px) {
+    .btn-continue {
+      padding: 0 16px;
+    }
+  }
+</style>
