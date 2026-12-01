@@ -6,10 +6,10 @@ _Wird bis 03:55 ausgefüllt: höchstens 10 Zeilen. Was fertig ist, was offen ist
 
 ## Stand
 
-- Phase: P0 Gerüst in Arbeit
+- Phase: P2 fertig, P3 Labore, P4 Inhalte, P5 GP-Atlas parallel in Arbeit
 - Start der Nacht-Session: Dienstag, 1. Dezember 2026, 21:39 (Europe/Zurich)
 - Branch: `claude/brave-thompson-i3se5j`
-- Letzter grüner Push: –
+- Letzter grüner Push: 22:30 (`npm run check` grün im sauberen Worktree vor jedem Push)
 
 Vorbereitet (1. Dezember 2026): Konzept und Designrichtung vom Auftraggeber abgenommen, Master-Prompt, Aufgabenliste, Content Guide, Designreferenz mit Tokens, bereinigte GP-Daten, Python-Referenz mit Referenzwerten.
 
@@ -38,6 +38,11 @@ Vorbereitet (1. Dezember 2026): Konzept und Designrichtung vom Auftraggeber abge
 ## Offene Fragen
 
 _Fakten ohne belastbare Quelle, Entscheide, die der Auftraggeber prüfen sollte._
+
+- **Quellen-Links prüfen:** Die Sandbox konnte nur `www.sec.gov` direkt öffnen. Alle anderen Quellen (Geschäftsberichte der Häuser, Preqin, McKinsey, IMF, FCA, Bundesrat, FINMA, NACUBO, Jefferies) wurden über die Websuche gegengeprüft (Titel, URL, Datum und Zahl stimmten über mehrere Treffer überein), aber nicht im Original geöffnet. Details in `docs/research/RESEARCH_NOTES.md`.
+- Treemap im Modul 01 nutzt Preqin-Zahlen per Ende 2023 (neuere Aufteilung nach Anlageklasse aus einer einzigen Quelle nicht gefunden).
+- Offen aus der Recherche: Dry Powder aller Private-Markets-Fonds, Anteil Privatanleger 2025/26, Schulden/EBITDA in LBOs, Quartilsspanne zwischen Managern (Modul 06), Allokationen von Pensionskassen, mehrere Lancierungsjahre von Produkten.
+- Secondaries-Volumen stammen aus einem Marktbericht einer Investmentbank (nur als Quelle genannt, nicht als Akteur im Text) – bitte bestätigen.
 
 ## So siehst du das Ergebnis an
 
