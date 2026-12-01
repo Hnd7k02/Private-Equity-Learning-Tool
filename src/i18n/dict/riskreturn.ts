@@ -126,7 +126,7 @@ export const riskreturn = defineDict({
     'rr.infra-core.investors':
       'Pensionskassen und Versicherungen mit langfristigen Verpflichtungen.',
     'rr.infra-coreplus.what':
-      'Core-nahe Anlagen mit etwas mehr Nachfrage- oder Marktrisiko, etwa Häfen, Flughäfen oder Datenzentren.',
+      'Core-nahe Anlagen mit etwas mehr Nachfrage- oder Marktrisiko, etwa Häfen, Flughäfen oder Rechenzentren.',
     'rr.infra-coreplus.risks':
       'Die Nachfrage schwankt mit der Wirtschaft; Verträge laufen aus; mehr Hebel.',
     'rr.infra-coreplus.liquidity': 'Lange Haltedauer in offenen oder geschlossenen Fonds.',

@@ -90,7 +90,7 @@ export const landkarte = defineDict({
       'Diese Grafik zeigt Zahlen erst mit belegter Quelle und Stand. Die Recherche läuft noch.',
     'lk.tm.total': 'Total {value}',
     'lk.tm.share': '{share} des Totals',
-    'lk.tm.chartLabel': 'Treemap der Marktgrösse, {asOf}: {list}.',
+    'lk.tm.chartLabel': 'Treemap der Marktgrösse, {asOf}: {list}',
     'lk.tm.tile': '{label}: {value}, {share}',
     'lk.tm.tileMore': ', {share}',
     'lk.tm.caption': 'Fläche proportional zum verwalteten Vermögen.',

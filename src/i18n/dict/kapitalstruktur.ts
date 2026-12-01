@@ -82,7 +82,7 @@ export const kapitalstruktur = defineDict({
 
     'cs.wys.none': 'Der Unternehmenswert ist unverändert. Alle Tranchen sind voll gedeckt.',
     'cs.wys.drop':
-      'Der Unternehmenswert fällt um {drop}. Der Verlust trifft zuerst das Equity: {eq} davon sind weg.',
+      'Der Unternehmenswert fällt um {drop}. Der Verlust trifft zuerst die Equity: {eq} davon sind weg.',
     'cs.wys.mezz': 'Die Mezzanine verliert {mz} ihres Werts.',
     'cs.wys.mezzSafe': 'Die Mezzanine ist noch gedeckt.',
     'cs.wys.seniorSafe':

@@ -58,7 +58,7 @@ export const zeitraffer = defineDict({
     'zr.f.legend':
       'RC: Abrufrate ({rc}) · t: Fondsjahr · L: Laufzeit ({life}) · B: Bow ({bow}) · G: Wertzuwachs pro Jahr ({growth})',
     'zr.f.note':
-      'Modell nach Takahashi und Alexander (Yale), in Jahresschritten. Gebühren und Carry gehen danach ab: Die Kurve zeigt deine Netto-Sicht als LP.',
+      'Yale-Modell (Takahashi-Alexander) in Jahresschritten. Gebühren und Carry gehen danach ab: Die Kurve zeigt deine Netto-Sicht als LP.',
     'zr.table': 'Werte als Tabelle',
     'zr.tableScroll': 'Tabelle (seitlich scrollbar)',
     'zr.caption': 'Beispielfonds, Zusage {commitment}, Werte in USD am Ende jedes Jahres',
@@ -129,7 +129,7 @@ export const zeitraffer = defineDict({
     'zr.f.legend':
       'RC: rate of contribution ({rc}) · t: fund year · L: fund life ({life}) · B: bow ({bow}) · G: growth per year ({growth})',
     'zr.f.note':
-      'Model by Takahashi and Alexander (Yale), in yearly steps. Fees and carry come off afterwards: the curve shows your net view as an LP.',
+      'Yale model (Takahashi-Alexander) in yearly steps. Fees and carry come off afterwards: the curve shows your net view as an LP.',
     'zr.table': 'Values as a table',
     'zr.tableScroll': 'Table (scrolls sideways)',
     'zr.caption': 'Example fund, commitment {commitment}, values in USD at each year end',

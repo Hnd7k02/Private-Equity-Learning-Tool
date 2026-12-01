@@ -62,7 +62,7 @@ export const waterfall = defineDict({
     'wf.story.noCatchUp':
       'Ohne Catch-up bekommt der GP Carry nur auf den Gewinn über der Hurdle: {share} vom Gewinn statt {carry}.',
     'wf.story.irr':
-      'Die LP erzielt eine IRR von {lpIrr} statt brutto {grossIrr}. Die Differenz ist der Carry.',
+      'Die LP erzielt eine IRR von {lpIrr} statt brutto {grossIrr}. Den Unterschied macht der Carry.',
     'wf.two.title': 'Zwei Deals: European oder American?',
     'wf.two.sub': 'Zwei Deals à {invest} · Hurdle {hurdle} · Carry {carry} · Catch-up {catchUp}',
     'wf.two.toggle': 'Waterfall-Typ',

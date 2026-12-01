@@ -36,6 +36,20 @@ export interface LabDef {
 
 export const LABS: LabDef[] = [
   {
+    id: 'fondsstruktur',
+    spec: '8.10',
+    module: '02-fondsstruktur',
+    section: '2',
+    family: 'mechanik',
+    title: { de: 'Struktur-Schema' },
+    tag: { de: 'LP, GP, Geldflüsse' },
+    lead: {
+      de: 'LPs, Fonds, Management Company und Portfoliofirmen: die Geldflüsse Schritt für Schritt.',
+    },
+    mini: 'schema',
+    dark: true,
+  },
+  {
     id: 'j-kurve',
     spec: '8.2',
     module: '03-j-kurve',
@@ -58,7 +72,7 @@ export const LABS: LabDef[] = [
     title: { de: 'LBO-Labor' },
     tag: { de: 'Value-Creation-Bridge' },
     lead: {
-      de: 'Woher die Rendite eines Buyouts kommt: Gewinnwachstum, Multiple und Entschuldung. Dreh an den Reglern.',
+      de: 'Woher die Rendite eines Buyouts kommt: EBITDA-Wachstum, Multiple und Entschuldung. Dreh an den Reglern.',
     },
     mini: 'bridge',
     dark: true,
@@ -141,20 +155,6 @@ export const LABS: LabDef[] = [
     tag: { de: 'Zusagen, NAV, Zielquote' },
     lead: { de: 'Jährliche Zusagen, Jahrgänge als gestapelte Flächen und der Denominator-Effekt.' },
     mini: 'pacing',
-    dark: true,
-  },
-  {
-    id: 'fondsstruktur',
-    spec: '8.10',
-    module: '02-fondsstruktur',
-    section: '2',
-    family: 'mechanik',
-    title: { de: 'Struktur-Schema' },
-    tag: { de: 'LP, GP, Geldflüsse' },
-    lead: {
-      de: 'LPs, Fonds, Management Company und Portfoliofirmen: die Geldflüsse Schritt für Schritt.',
-    },
-    mini: 'schema',
     dark: true,
   },
 ];

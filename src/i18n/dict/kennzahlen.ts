@@ -90,7 +90,7 @@ export const kennzahlen = defineDict({
     'kz.cmp.title': 'Wert am Ende der Laufzeit',
     'kz.cmp.fund': 'Fonds: Ausschüttungen im Index angelegt + NAV',
     'kz.cmp.index': 'Index: dieselben Capital Calls im Index',
-    'kz.chart.cmp': 'Vergleich am Ende der Laufzeit: Fonds {fund}, Index {index}.',
+    'kz.chart.cmp': 'Vergleich am Ende der Laufzeit: Fonds {fund}, Index {index}',
     'kz.kpi.pme': 'KS-PME',
     'kz.kpi.pmeOver': 'über 1: Fonds besser',
     'kz.kpi.pmeUnder': 'unter 1: Index besser',
@@ -107,7 +107,7 @@ export const kennzahlen = defineDict({
     'kz.wys.pmeUnder':
       'Unter 1: Der Index wäre besser gewesen. Am Ende stehen nur {fund} aus dem Fonds gegen {index} aus denselben Capital Calls im Index.',
     'kz.wys.pme3':
-      'Gleichstand liegt bei rund {breakEven} Indexrendite, nahe der Netto-IRR des Fonds von {irr}.',
+      'Gleichstand liegt bei {breakEven} Indexrendite. Das ist genau die Netto-IRR des Fonds ({irr}).',
     'kz.da.summary': 'Direct Alpha aufklappen',
     'kz.da.text':
       'Direct Alpha zinst jeden Cashflow mit dem Index bis zum Ende auf und rechnet daraus die Überrendite pro Jahr: {alpha} (stetig verzinst). Positiv heisst: Der Fonds lag vor dem Index.',
@@ -261,7 +261,7 @@ export const kennzahlen = defineDict({
     'kz.wys.pmeUnder':
       'Below 1: the index would have been better. At the end there are only {fund} from the fund against {index} from the same capital calls in the index.',
     'kz.wys.pme3':
-      'Break-even is at an index return of about {breakEven}, close to the fund net IRR of {irr}.',
+      'Break-even is at an index return of {breakEven}. That is exactly the fund net IRR ({irr}).',
     'kz.da.summary': 'Show Direct Alpha',
     'kz.da.text':
       'Direct Alpha compounds every cash flow with the index to the end and derives the excess return per year: {alpha} (continuously compounded). Positive means the fund was ahead of the index.',

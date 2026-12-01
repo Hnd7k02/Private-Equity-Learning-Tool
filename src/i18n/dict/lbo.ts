@@ -17,7 +17,7 @@ export const lbo = defineDict({
     'lbo.g': 'EBITDA-Wachstum p.a.',
     'lbo.mOut': 'Exit-Multiple',
     'lbo.paydown': 'Schuldenabbau p.a.',
-    'lbo.paydownValue': '{p} der Schuld',
+    'lbo.paydownValue': '{p} der Anfangsschuld',
     'lbo.years': 'Haltedauer',
     'lbo.mode': 'Darstellung der Bridge',
     'lbo.mode.abs': 'absolut',

@@ -23,7 +23,7 @@ export const evergreen = defineDict({
     'eg.gate.profile.wave': 'Welle',
     'eg.gate.requests': 'Rücknahmeanträge pro Quartal',
     'eg.gate.requestsWave': 'Anträge in der Welle ({from}–{to})',
-    'eg.gate.requestsHint': 'Anteil der NAV vor Auszahlung, dazu kommt die Warteschlange',
+    'eg.gate.requestsHint': 'Anteil des NAV vor Auszahlung, dazu kommt die Warteschlange',
     'eg.gate.waveHint': 'Sonst {base} pro Quartal',
     'eg.gate.gate': 'Gate pro Quartal',
     'eg.gate.gateOff': 'aus',
@@ -46,7 +46,7 @@ export const evergreen = defineDict({
 
     'eg.gate.aria':
       'Gate-Simulator über {n} Quartale. Q1: beantragt {req}, ausbezahlt {paid}, Quote {fill}, Warteschlange {queued}. Total ausbezahlt {total}, Warteschlange am Ende {queue}, Reserve übrig {reserve}.',
-    'eg.gate.axis': 'in % der Start-NAV',
+    'eg.gate.axis': 'in % des Start-NAV',
     'eg.gate.rowFill': 'Quote',
     'eg.gate.rowReserve': 'Reserve',
     'eg.gate.lid': 'Gate {gate}',
@@ -62,7 +62,7 @@ export const evergreen = defineDict({
     'eg.gate.lg.reserve': 'Reserve nach Auszahlung',
     'eg.gate.lg.sale': 'Verkauf von Anlagen',
 
-    'eg.gate.caption': 'Gate-Simulator pro Quartal. Beträge in % der Start-NAV von 100.',
+    'eg.gate.caption': 'Gate-Simulator pro Quartal. Beträge in % des Start-NAV von 100.',
     'eg.gate.th.q': 'Quartal',
     'eg.gate.th.nav': 'NAV vor Auszahlung',
     'eg.gate.th.new': 'Neu beantragt',
@@ -76,20 +76,20 @@ export const evergreen = defineDict({
     'eg.gate.th.reserve': 'Reserve danach',
 
     'eg.gate.see.q1Gated':
-      'Im ersten Quartal wollen Anleger {req} der NAV zurück. Das Gate lässt nur {gate} durch: Quote {fill}. {queued} warten in der Warteschlange.',
+      'Im ersten Quartal wollen Anleger {req} des NAV zurück. Das Gate lässt nur {gate} durch: Quote {fill}. In der Warteschlange warten {queued}.',
     'eg.gate.see.q1Full':
       'Im ersten Quartal reicht das Gate von {gate}: Alle Anträge werden voll bezahlt.',
     'eg.gate.see.noGate':
-      'Ohne Gate zahlt der Fonds jeden Antrag sofort, total {paid} der Start-NAV. Davon stammen {sales} aus dem Verkauf von Anlagen. Bei Private Markets geht das oft nur mit Abschlag.',
+      'Ohne Gate zahlt der Fonds jeden Antrag sofort, total {paid} des Start-NAV. Davon stammen {sales} aus dem Verkauf von Anlagen. Bei Private Markets geht das oft nur mit Abschlag.',
     'eg.gate.see.wave':
       'Die Welle in {from} und {to} füllt die Warteschlange bis {peak}. Danach baut sie sich nur langsam ab, denn das Gate bleibt jedes Quartal gleich.',
     'eg.gate.see.queueGrows':
       'Die Warteschlange wächst bis {q} auf {queue}: Jedes Quartal kommen neue Anträge dazu, das Gate bleibt gleich. Wer heute verkaufen will, wartet immer länger.',
     'eg.gate.see.queueNone': 'Am Ende wartet niemand: Die Anträge passen unter das Gate.',
     'eg.gate.see.reserveEmpty':
-      'Die Reserve von {reserve} der NAV hält nicht lange: Ab {q} muss der Fonds Anlagen verkaufen, um auszuzahlen.',
+      'Die Reserve von {reserve} des NAV hält nicht lange: Ab {q} muss der Fonds Anlagen verkaufen, um auszuzahlen.',
     'eg.gate.see.reserveOk':
-      'Die Reserve reicht für alle Auszahlungen: {left} der Start-NAV bleiben übrig.',
+      'Die Reserve reicht für alle Auszahlungen: {left} des Start-NAV bleiben übrig.',
     'eg.gate.see.noReserve':
       'Ohne Liquiditätsreserve kommt jede Auszahlung aus dem Verkauf von Anlagen.',
 
@@ -233,7 +233,7 @@ export const evergreen = defineDict({
     'eg.gate.th.reserve': 'Reserve after',
 
     'eg.gate.see.q1Gated':
-      'In the first quarter investors want {req} of NAV back. The gate lets only {gate} through: fill rate {fill}. {queued} wait in the queue.',
+      'In the first quarter investors want {req} of NAV back. The gate lets only {gate} through: fill rate {fill}. The queue holds {queued}.',
     'eg.gate.see.q1Full':
       'In the first quarter the gate of {gate} is enough: all requests are paid in full.',
     'eg.gate.see.noGate':

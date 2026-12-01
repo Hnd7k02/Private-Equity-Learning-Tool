@@ -75,7 +75,7 @@ export const MODULES: ModuleDef[] = [
       s(
         'Der Vergleich zum Umschalten',
         'Vergleich',
-        'Liquidität, Bewertung, Information, Gebühren, Zugang und Kontrolle im direkten Vergleich.',
+        'Liquidität, Bewertung, Information, Gebühren, Zugang, Mindestbeträge und Kontrolle im Vergleich.',
       ),
       s(
         'Der Markt heute',

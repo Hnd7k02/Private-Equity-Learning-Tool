@@ -101,7 +101,7 @@ export const fondsstruktur = defineDict({
     'role.gp.does':
       'Wählt Firmen aus, kauft, entwickelt und verkauft sie. Ruft Kapital ab und entscheidet über Ausschüttungen.',
     'role.gp.earns':
-      'Den Carried Interest: einen Anteil am Gewinn über der Hurdle. Im Beispielfonds {carry} über {hurdle}.',
+      'Den Carried Interest: einen Anteil am Gewinn, sobald die LPs ihr Kapital plus Hurdle zurückhaben. Im Beispielfonds {carry} über {hurdle} Hurdle, dank vollem Catch-up auf den ganzen Gewinn.',
     'role.fonds.name': 'Fonds (Limited Partnership)',
     'role.fonds.who':
       'Eine Kommanditgesellschaft mit fester Laufzeit. GP und LPs sind ihre Gesellschafter.',
@@ -152,7 +152,7 @@ export const fondsstruktur = defineDict({
 
     'lpa.title': 'Der Fondsvertrag: die wichtigsten Klauseln',
     'lpa.lead':
-      'Der Limited Partnership Agreement (LPA) regelt, wer was darf und wer was bekommt. Tippe eine Klausel an.',
+      'Das Limited Partnership Agreement (LPA) regelt, wer was darf und wer was bekommt. Tippe eine Klausel an.',
     'lpa.example': 'Beispielfonds: {value}',
     'lpa.laufzeit.title': 'Laufzeit',
     'lpa.laufzeit.text':
@@ -163,11 +163,11 @@ export const fondsstruktur = defineDict({
     'lpa.fee.title': 'Management Fee',
     'lpa.fee.text':
       'Eine jährliche Gebühr für Team und Verwaltung. In der Investitionsperiode wird sie meist auf die Zusage berechnet, danach auf das investierte Kapital oder den NAV.',
-    'lpa.fee.value': '{ip}, danach {post}',
+    'lpa.fee.value': '{ip} Zusage, dann {post} NAV',
     'lpa.carry.title': 'Carry und Hurdle',
     'lpa.carry.text':
       'Der GP bekommt einen Anteil am Gewinn, aber erst, wenn die LPs ihr Kapital plus eine Mindestrendite zurückhaben: die Hurdle. Ein Catch-up holt danach den Rückstand des GP auf.',
-    'lpa.carry.value': '{carry} über {hurdle}',
+    'lpa.carry.value': 'Carry {carry}, Hurdle {hurdle}',
     'lpa.gpCommitment.title': 'GP Commitment',
     'lpa.gpCommitment.text':
       'Der GP investiert eigenes Geld in den Fonds, meist einen kleinen Teil der Fondsgrösse. So sitzt er im selben Boot: Verluste treffen auch ihn.',
@@ -279,7 +279,7 @@ export const fondsstruktur = defineDict({
     'role.gp.does':
       'Selects, buys, develops and sells companies. Calls capital and decides on distributions.',
     'role.gp.earns':
-      'The carried interest: a share of the gain above the hurdle. In the example fund {carry} above {hurdle}.',
+      'The carried interest: a share of the gain once the LPs have their capital plus hurdle back. In the example fund {carry} over a {hurdle} hurdle, on the whole gain thanks to a full catch-up.',
     'role.fonds.name': 'Fund (limited partnership)',
     'role.fonds.who':
       'A limited partnership with a fixed life. The GP and the LPs are its partners.',
@@ -341,11 +341,11 @@ export const fondsstruktur = defineDict({
     'lpa.fee.title': 'Management fee',
     'lpa.fee.text':
       'A yearly fee for team and administration. In the investment period it is usually charged on commitments, afterwards on invested capital or NAV.',
-    'lpa.fee.value': '{ip}, then {post}',
+    'lpa.fee.value': '{ip} commitments, then {post} NAV',
     'lpa.carry.title': 'Carry and hurdle',
     'lpa.carry.text':
       'The GP gets a share of the gain, but only once the LPs have their capital back plus a minimum return: the hurdle. A catch-up then lets the GP make up its share.',
-    'lpa.carry.value': '{carry} above {hurdle}',
+    'lpa.carry.value': 'Carry {carry}, hurdle {hurdle}',
     'lpa.gpCommitment.title': 'GP commitment',
     'lpa.gpCommitment.text':
       'The GP invests its own money in the fund, usually a small part of the fund size. So it sits in the same boat: losses hit it too.',

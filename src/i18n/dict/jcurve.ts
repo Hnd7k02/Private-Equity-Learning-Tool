@@ -72,7 +72,7 @@ export const jcurve = defineDict({
     'jc.bridgeNote':
       'Gebühren und Carry als Anteil am eingezahlten Kapital. «Gebührengeld ohne Rendite»: Die Gebühr bezahlst du aus deinen Abrufen. Dieses Geld wird nie investiert und wächst nicht mit.',
     'jc.w.trough':
-      'Die J-Kurve fällt bis {year} auf {value}. So viel Geld steckt im Tiefpunkt im Fonds, bevor die Rückflüsse überwiegen.',
+      'Die J-Kurve fällt bis {year} auf {value}. So viel Geld steckt am Tiefpunkt im Fonds, bevor die Rückflüsse überwiegen.',
     'jc.w.be':
       'In {year} ist der Break-even erreicht: Ab dann ist mehr zurückgeflossen als hinein.',
     'jc.w.noBe':
