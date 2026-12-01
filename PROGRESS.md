@@ -6,7 +6,7 @@ _Wird bis 03:55 ausgefüllt: höchstens 10 Zeilen. Was fertig ist, was offen ist
 
 ## Stand
 
-- Phase: P0–P5 fertig; P6 Qualität läuft (5 unabhängige Reviews: Inhalt 01–05, Inhalt 06–10, Konsistenz/Compliance, UI, Barrierefreiheit)
+- Phase: P0–P6 fertig, QA-Runde 1 abgeschlossen, QA-Runde 2 läuft
 - Start der Nacht-Session: Dienstag, 1. Dezember 2026, 21:39 (Europe/Zurich)
 - Branch: `claude/brave-thompson-i3se5j`
 - Letzter grüner Push: 22:30 (`npm run check` grün im sauberen Worktree vor jedem Push)

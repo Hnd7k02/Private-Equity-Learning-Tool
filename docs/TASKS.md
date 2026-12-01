@@ -44,7 +44,7 @@ Abhaken mit `[x]`, sobald der Task grün gepusht ist. Spezifikation zu jedem Pun
 - [x] T-207 Labor-Bühne als Komponente: Glow je Familie, Glas-Chips, KPI-Kacheln mit Ticker, Regler, Szenario-Knöpfe, «Was du siehst», «Werte als Tabelle»
 - [x] T-208 Glossar-Popover und Overlay mit `G`
 - [x] T-209 Fortschritt (`dp-progress-v1`, Fallback ohne Speicher)
-- [ ] T-210 E2E-Smoke, axe, Screenshots 390/820/1440 angesehen und korrigiert
+- [x] T-210 E2E-Smoke, axe, Screenshots 390/820/1440 angesehen und korrigiert
 
 ## P3 · Labore (§8)
 
@@ -92,9 +92,9 @@ Pro Modul gilt: 4 Abschnitte, mindestens ein Denkfehler, Merksatz pro Abschnitt,
 
 ## P6 · Qualität (§12)
 
-- [ ] T-601 E2E komplett, axe ohne Verstösse, keine Konsolenfehler
+- [x] T-601 E2E komplett, axe ohne Verstösse, keine Konsolenfehler
 - [x] T-602 Content-Lint, Link-Check, Backtest grün
-- [ ] T-603 Screenshots aller Seiten in 390, 820, 1180, 1440 angesehen, Korrekturen
+- [x] T-603 Screenshots aller Seiten in 390, 820, 1180, 1440 angesehen, Korrekturen
 - [x] T-604 Unabhängiges Review per Subagent: Fakten, Rechnungen, UI, Barrierefreiheit
 - [x] T-605 README mit Screenshots, Morgenbericht-Entwurf in `PROGRESS.md`
 
@@ -102,7 +102,8 @@ Pro Modul gilt: 4 Abschnitte, mindestens ein Denkfehler, Merksatz pro Abschnitt,
 
 | Runde | Start | Gefundene Fehler | Behoben | Push |
 |---|---|---|---|---|
-| 1 | 22:58 | Inhalt 01–05: ~20 · Inhalt 06–10: ~20 · Konsistenz/Compliance: 39 · Atlas: 5 · UI und A11y: laufen | bis 23:35: alle Inhalts-, Konsistenz- und Atlas-Befunde | 23:24–23:35 |
+| 1 | 22:58 | Inhalt 01–05: ~20 · Inhalt 06–10: ~20 · Konsistenz/Compliance: 39 · Atlas: 5 · UI: ~15 · A11y: 9 | alle bis auf bewusste Ausnahmen (Matrix-Punkte 28 px, D-30) | 23:24–23:59 |
+| 2 | 00:00 | | | |
 
 ## P8 · Stretch (erst nach zwei Loop-Runden ohne neue Fehler)
 

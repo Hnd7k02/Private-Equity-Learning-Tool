@@ -13,7 +13,8 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # a running check finishes; newer pushes queue behind it (the newest pending run replaces older ones)
+  cancel-in-progress: false
 
 permissions:
   contents: read
