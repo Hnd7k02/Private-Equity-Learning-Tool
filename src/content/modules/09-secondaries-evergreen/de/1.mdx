@@ -1,0 +1,50 @@
+import EvergreenLab from '@/components/figures/labs/evergreen.astro';
+
+Ein Fonds bindet dein Geld über zehn Jahre. Was, wenn du früher raus willst? Du verkaufst deinen Fondsanteil an einen anderen Investor. Das ist ein LP-led Secondary: Die Initiative kommt vom LP. Entscheidend ist der Preis, und der wird in Prozent des NAV verhandelt.
+
+### Was den Besitzer wechselt
+
+Der Käufer übernimmt den ganzen Anteil: den NAV, also den geschätzten Wert der Beteiligungen, und die offene Zusage. Künftige Capital Calls zahlt er, künftige Ausschüttungen bekommt er. Der GP muss dem Wechsel zustimmen, am Portfolio ändert sich nichts.
+
+Gründe für einen Verkauf gibt es viele: Der LP braucht Liquidität, seine Quote ist nach einem Börseneinbruch zu hoch (<Link to="/module/10-portfolio/3/">Denominator-Effekt</Link>), oder er räumt alte Restpositionen auf. Der Markt ist gross: Im Jahr 2025 wechselten LP-Anteile für <Fact id="m09.secLpLed2025" /> den Besitzer, bei einem Secondary-Volumen von total <Fact id="m09.secVolume2025" />.
+
+### Der Preis in Prozent des NAV
+
+Ein Preis von <Num of="m09.secPrice" /> heisst: Für einen Anteil mit NAV 100 zahlst du <Num of="m09.secPricePer100" />. Umgekehrt bekommst du für 100 Einsatz NAV im Wert von <Num of="m09.secNavPer100" />, ein Plus von <Num of="m09.secUplift" /> am ersten Tag. Der Abschlag ist der Preis der Liquidität. Er ist gross, wenn der Fonds jung ist, viel offene Zusage hat oder der Markt dem NAV misstraut. Denn der NAV ist eine Schätzung, oft vom letzten Quartal.
+
+Der Secondary-Rechner unten startet im Szenario «Referenz»: Kauf zu <Num of="m09.secPrice" />, NAV-Wachstum <Num of="m09.secGrowth" /> pro Jahr, Haltedauer <Num of="m09.secYears" />, danach Verkauf zum NAV. Du siehst einen MOIC von <Num of="m09.secMoic" /> und eine IRR von <Num of="m09.secIrr" />. Zum NAV gekauft wären es <Num of="m09.secIrrPar" />. Wähle dann «Lange Haltedauer», also <Num of="m09.secYearsLong" />: Die IRR sinkt auf <Num of="m09.secIrrLong" />. Der Abschlag wirkt nur einmal, und je länger du hältst, desto mehr verdünnt er sich.
+
+<EvergreenLab tab="secondary" />
+
+<Formula label="MOIC gleich eins plus g hoch n, geteilt durch p. IRR gleich MOIC hoch eins durch n, minus eins. p ist der Preis in Prozent des NAV, g das NAV-Wachstum pro Jahr, n die Haltedauer.">
+  <p><i>MOIC</i> = (1 + <i>g</i>)<sup><i>n</i></sup> / <i>p</i></p>
+  <p><i>IRR</i> = <i>MOIC</i><sup>1/<i>n</i></sup> − 1</p>
+</Formula>
+
+<Derivation title="Herleitung: Woher kommen die Zahlen im Szenario «Referenz»?">
+  <p>Du kaufst NAV für den Preis <i>p</i> = <Num of="m09.secPrice" />. Der NAV wächst über <Num of="m09.secYears" /> um <Num of="m09.secGrowth" /> pro Jahr. Zum NAV gekauft wäre der MOIC also <Num of="m09.secMoicPar" />.</p>
+  <p>Weil du nur <i>p</i> bezahlt hast, teilst du durch den Preis: MOIC <Num of="m09.secMoic" />. Die IRR ist die n-te Wurzel daraus minus eins: <Num of="m09.secIrr" />.</p>
+  <p>Nach einem Jahr wäre die IRR sogar <Num of="m09.secIrr1" />: Der ganze Abschlag fällt in ein einziges Jahr.</p>
+</Derivation>
+
+### Wer gewinnt? Der Beispielfonds als Secondary
+
+Angenommen, die Beispiel-LP verkauft ihren Anteil am Beispielfonds Ende <Num of="m09.saleYear" />. Der NAV ihres Anteils beträgt <Num of="m09.saleNav" />, offen sind noch <Num of="m09.saleUnfunded" />. Der Käufer übernimmt beides.
+
+|                                         | Kauf zum NAV                        | Kauf zu <Num of="m09.secPrice" />  |
+| --------------------------------------- | ----------------------------------- | ---------------------------------- |
+| Kaufpreis                               | <Num of="m09.saleNav" />            | <Num of="m09.salePrice" />         |
+| IRR der Verkäuferin bis zum Verkauf     | <Num of="m09.sellerIrrPar" />       | <Num of="m09.sellerIrr" />         |
+| IRR des Käufers ab dem Kauf             | <Num of="m09.buyerIrrPar" />        | <Num of="m09.buyerIrr" />          |
+| TVPI des Käufers                        | <Num of="m09.buyerTvpiPar" />       | <Num of="m09.buyerTvpi" />         |
+| Zeit, bis der Käufer sein Geld zurück hat | <Num of="m09.buyerBreakEvenPar" />  | <Num of="m09.buyerBreakEven" />    |
+
+Hätte die Beispiel-LP bis zum Schluss gehalten, wären es <Num of="ex.netIrr" /> gewesen. Mit dem Verkauf tauscht sie Rendite gegen Liquidität.
+
+Für den Käufer ist die J-Kurve milder. Er steigt in ein fertiges Portfolio ein: keine Jahre mit Gebühren ohne Firmen, die Ausschüttungen beginnen schon im ersten Jahr. Die Beispiel-LP brauchte als Erstzeichnerin bis <Num of="ex.breakEvenYear" />, der Käufer zu <Num of="m09.secPrice" /> braucht dafür nur <Num of="m09.buyerBreakEven" />.
+
+<Takeaway>
+  Im LP-led Secondary kaufst du einen bestehenden Fondsanteil, meist mit Abschlag auf den NAV.
+  Der Abschlag hebt die Rendite des Käufers und ist der Preis, den der Verkäufer für Liquidität
+  zahlt.
+</Takeaway>

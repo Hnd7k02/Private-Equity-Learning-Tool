@@ -1,0 +1,51 @@
+import PacingLab from '@/components/figures/labs/pacing.astro';
+
+Du willst <Num of="m10.target" /> deines Portfolios in Private Markets. Sagst du also einmal <Num of="m10.target" /> zu? Nein. Der GP ruft das Geld erst über Jahre ab, und die ersten Firmen sind verkauft, bevor die letzten gekauft sind. Commitment Pacing heisst: Zusagen so takten, dass die Quote dort landet, wo du sie willst, und dort bleibt.
+
+### Ein Programm aus Jahrgängen
+
+Sag in <Num of="m10.paceVintages" /> aufeinanderfolgenden Jahren je <Num of="m10.paceCommit" /> zu, an Fonds wie den Beispielfonds (hier ohne Gebühren gerechnet). Jeder Jahrgang ruft ab, wächst und schüttet aus. Der NAV des Programms ist die Summe aller Jahrgänge:
+
+| Jahr | NAV des Programms | Offene Zusagen |
+| --- | --- | --- |
+| 1 | <Num of="m10.pace1" /> | <Num of="m10.unf1" /> |
+| 2 | <Num of="m10.pace2" /> | <Num of="m10.unf2" /> |
+| 3 | <Num of="m10.pace3" /> | <Num of="m10.unf3" /> |
+| 4 | <Num of="m10.pace4" /> | <Num of="m10.unf4" /> |
+| 5 | <Num of="m10.pace5" /> | <Num of="m10.unf5" /> |
+| 6 | <Num of="m10.pace6" /> | <Num of="m10.unf6" /> |
+| 7 | <Num of="m10.pace7" /> | <Num of="m10.unf7" /> |
+| 8 | <Num of="m10.pace8" /> | <Num of="m10.unf8" /> |
+| 9 | <Num of="m10.pace9" /> | <Num of="m10.unf9" /> |
+| 10 | <Num of="m10.pace10" /> | <Num of="m10.unf10" /> |
+| 11 | <Num of="m10.pace11" /> | <Num of="m10.unf11" /> |
+| 12 | <Num of="m10.pace12" /> | <Num of="m10.unf12" /> |
+
+Zugesagt sind <Num of="m10.paceTotal" />. Der NAV erreicht aber höchstens <Num of="m10.paceNavPeak" /> in <Num of="m10.paceNavPeakYear" />, zwei Jahre nach der letzten Zusage. Das sind <Num of="m10.paceNavPeakShare" /> der Zusagen. Danach sinkt er, weil die Fonds ausschütten. Wer seine Quote halten will, muss jedes Jahr wieder zusagen.
+
+### Im Pacing-Planer
+
+Der Planer rechnet dasselbe für ein ganzes Portfolio: <Num of="m10.planPortfolio" />, das übrige Portfolio wächst <Num of="m10.planGrowth" /> pro Jahr, jedes Jahr kommt eine Zusage dazu. Im Szenario «Basis» sagst du <Num of="m10.planCommit" /> pro Jahr zu. Die Quote steigt bis <Num of="m10.planPeak" /> in <Num of="m10.planPeakYear" />, über das Ziel von <Num of="m10.target" />.
+
+Drück «Zusage für Zielquote berechnen». Die Zusage sinkt auf <Num of="m10.solveCommit" /> pro Jahr, das sind <Num of="m10.solveRate" /> des Start-Portfolios, und die Spitze trifft das Ziel. Vergleiche danach «Overcommitment» mit <Num of="m10.planCommitOver" /> und «Zu vorsichtig» mit <Num of="m10.planCommitHalf" /> pro Jahr.
+
+<PacingLab />
+
+### Overcommitment
+
+Mit der gerechneten Zusage sagst du über die Jahre <Num of="m10.solveTotal" /> zu. Der NAV steigt aber nie über <Num of="m10.solveNavMax" /> hinaus. Im Spitzenjahr sind NAV und offene Zusagen zusammen <Num of="m10.overRatio" /> des Zielbetrags. Dieses bewusste Mehr heisst Overcommitment. Es ist nötig, weil nie die ganze Zusage gleichzeitig investiert ist. Es verlangt aber Liquidität für die offenen Zusagen.
+
+<Callout variant="warn" title="Denkfehler">
+  «Ich sage nur zu, was ich investieren will.» Nein: Zusagen werden über Jahre abgerufen, und
+  frühe Jahrgänge zahlen schon zurück, bevor späte investiert sind. Im Programm oben bleibt der NAV
+  unter den Zusagen. Wer genau seine Zielquote zusagt, erreicht sie nie.
+</Callout>
+
+### Jahrgänge streuen
+
+Gleichmässige Zusagen verteilen das Risiko über viele Vintages. Ein einziger Jahrgang hängt am Einstiegsmoment: teure Kaufpreise, eine Rezession, ein schwacher Exit-Markt. Viele Jahrgänge glätten das (<Link to="/module/03-j-kurve/4/">Modul 03</Link>). Deshalb gilt: lieber jedes Jahr etwas als alles in einem Jahr.
+
+<Takeaway>
+  Eine Zusage wird erst über Jahre zum NAV und ist dann schon teilweise zurückgezahlt. Wer eine
+  Zielquote halten will, sagt jedes Jahr zu und bewusst mehr zu, als er investiert halten will.
+</Takeaway>
