@@ -94,11 +94,10 @@ const cats = GLOSSARY_CATEGORIES.filter((c) => GLOSSARY.some((e) => e.cat === c)
                     <strong>{t('gl.see')}:</strong>{' '}
                     {e.see
                       .filter((id) => byId.has(id))
-                      .map((id, i) => (
-                        <>
-                          {i > 0 && ', '}
+                      .map((id) => (
+                        <span class="gl-see-item">
                           <a href={`#${termAnchor(id)}`}>{byId.get(id)!.term}</a>
-                        </>
+                        </span>
                       ))}
                   </dd>
                 )}
@@ -186,7 +185,7 @@ const cats = GLOSSARY_CATEGORIES.filter((c) => GLOSSARY.some((e) => e.cat === c)
   .gl-group {
     display: grid;
     gap: 10px;
-    scroll-margin-top: 90px;
+    scroll-margin-top: 8px;
   }
   .gl-letter {
     font-family: var(--ff-font-mono);
@@ -203,7 +202,7 @@ const cats = GLOSSARY_CATEGORIES.filter((c) => GLOSSARY.some((e) => e.cat === c)
     gap: 6px;
     align-content: start;
     padding: 16px 18px;
-    scroll-margin-top: 90px;
+    scroll-margin-top: 8px;
   }
   .gl-entry:target {
     border-color: var(--dp-mechanik);
@@ -237,6 +236,15 @@ const cats = GLOSSARY_CATEGORIES.filter((c) => GLOSSARY.some((e) => e.cat === c)
   }
   .gl-entry .gl-ex {
     color: var(--ff-ink-2);
+  }
+  /* a flex row drops the template whitespace, so the comma sits right after its term */
+  .gl-entry .gl-see {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.3em;
+  }
+  .gl-see-item:not(:last-child)::after {
+    content: ',';
   }
   .gl-empty {
     padding: 16px;

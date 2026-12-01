@@ -292,6 +292,11 @@ const callRates = `${fmtPct(f.rc[0]!, 0)}, dann ${fmtPct(f.rc[1]!, 1)}, danach $
     gap: 4px 12px;
     font-weight: 700;
   }
+  /* touch target ≥ 44 px (§2) for the source links, without changing the card layout */
+  .src-title a {
+    padding-block: 12px;
+    margin-block: -12px;
+  }
   .src-id {
     font-size: 11px;
     color: var(--ff-muted);

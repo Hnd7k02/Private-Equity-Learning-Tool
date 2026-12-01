@@ -74,6 +74,17 @@ const firstModule = modulePath(MODULES[0]!.slug, '1', lang);
 </script>
 
 <style>
+  /* The sticky header must not cover a focused element or an anchor target (WCAG 2.4.11).
+     src/client/topnav.ts sets the exact value from the real header height; these are the
+     fallbacks without JavaScript (one row from 900 px, two rows below). */
+  :global(:root) {
+    scroll-padding-top: calc(var(--dp-topnav-h, 72px) + 16px);
+  }
+  @media (max-width: 900px) {
+    :global(:root) {
+      scroll-padding-top: calc(var(--dp-topnav-h, 112px) + 16px);
+    }
+  }
   .topnav {
     position: sticky;
     top: 0;

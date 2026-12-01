@@ -117,6 +117,11 @@ const minutes = Math.round(m.minutes / 4);
   }
   .crumbs a {
     color: var(--ff-ink-2);
+    /* touch target ≥ 44 px (§2) without moving the 13 px line: the padding grows the hit
+       area, the negative margin keeps the layout */
+    display: inline-block;
+    padding-block: 12px;
+    margin-block: -12px;
   }
   .crumbs a:last-child {
     color: var(--ff-ink);
