@@ -24,6 +24,17 @@ import {
   lboTip,
   multipleFlat,
 } from '@/lib/labs/lbo';
+import {
+  CS_DEFAULTS,
+  baseYieldInput,
+  isBaseYield,
+  makeStack,
+  stackCallout,
+  trancheSpan,
+  trancheTip,
+  yieldModel,
+  yieldTip,
+} from '@/lib/labs/kapitalstruktur';
 
 describe('chart kit: tooltip placement', () => {
   const frame = { w: 800, h: 320 };
@@ -218,5 +229,52 @@ describe('LBO lab: tips, ghost and callouts from the core', () => {
     const c2 = lboCallouts(r2, 'abs', g2, f2, [], r);
     expect(c2.map((c) => c.id)).toContain('lessEquity');
     expect(lboCallouts(r, 'share', g2, f2, [], null)).toEqual([]);
+  });
+});
+
+describe('Kapitalstruktur: tranche and yield tips from the core', () => {
+  const stack = makeStack(CS_DEFAULTS.senior, CS_DEFAULTS.mezz);
+
+  it('derives the tranche loss from drop, cushion and size', () => {
+    const mz = trancheTip(stack, 0.5, 'mezz');
+    expect(mz.derivation?.replace(/\u00a0/g, ' ')).toBe('(50 % − 40 %) ÷ 20 % = 50 %');
+    expect(mz.rows.at(-1)!.tone).toBe('warn');
+    expect(trancheTip(stack, 0.5, 'senior').derivation?.replace(/\u00a0/g, ' ')).toBe(
+      '(50 % − 60 %) ÷ 40 % → 0 %',
+    );
+    expect(trancheTip(stack, 0.5, 'equity').derivation?.replace(/\u00a0/g, ' ')).toBe(
+      '(50 % − 0 %) ÷ 40 % → 100 %',
+    );
+    expect(trancheSpan(stack, 'unitranche')).toEqual({ size: 0.6, cushion: 0.4 });
+    expect(trancheTip(stack, 0.7, 'unitranche').derivation?.replace(/\u00a0/g, ' ')).toBe(
+      '(70 % − 40 %) ÷ 60 % = 50 %',
+    );
+  });
+
+  it('calls out the cushion that is used up', () => {
+    expect(stackCallout(stack, 0.3, false)).toBeNull();
+    expect(stackCallout(stack, 0.5, false)!.key).toBe('equity');
+    expect(stackCallout(stack, 0.7, false)!.key).toBe('mezz');
+    expect(stackCallout(stack, 0.7, true)!.key).toBe('equity');
+  });
+
+  it('explains every yield step with the actual values', () => {
+    const input = baseYieldInput();
+    expect(isBaseYield(input)).toBe(true);
+    expect(isBaseYield({ ...input, pd: 0.05 })).toBe(false);
+    const m = yieldModel(input);
+    const tips = m.steps.map((_, i) => yieldTip(input, m, i));
+    expect(tips[0]!.derivation).toBeUndefined();
+    expect(tips[1]!.derivation?.replace(/\u00a0/g, ' ')).toBe('3.75 % + 5.25 % = 9.00 %');
+    expect(tips[2]!.derivation?.replace(/\u00a0/g, ' ')).toBe('3.75 % + 5.25 % = 9.00 %');
+    expect(tips[3]!.derivation?.replace(/\u00a0/g, ' ')).toBe('2.00 % ÷ 5 = 0.40 %');
+    expect(tips[4]!.derivation?.replace(/\u00a0/g, ' ')).toBe('2.0 % × 40 % = 0.80 %');
+    expect(tips[5]!.derivation?.replace(/\u00a0/g, ' ')).toBe('9.00 % + 0.40 % − 0.80 % = 8.60 %');
+    const u = { ...input, unitranche: true };
+    const mu = yieldModel(u);
+    const blend = yieldTip(u, mu, 2);
+    expect(blend.derivation?.replace(/\u00a0/g, ' ')).toBe(
+      '(40 % × 9.00 % + 20 % × 13.00 %) ÷ 60 % = 10.33 %',
+    );
   });
 });

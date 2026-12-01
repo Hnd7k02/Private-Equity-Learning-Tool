@@ -104,3 +104,30 @@ test('reduced motion: scenarios jump to their values', async ({ page }) => {
   await expect(page.locator(kpi('loss-unitranche'))).toHaveText('0 %');
   await expectNoHorizontalScroll(page);
 });
+
+test('tranches and yield steps explain themselves; base ghost and cushion callout', async ({
+  page,
+}) => {
+  await open(page);
+  const lab = page.locator(LAB);
+  await setRange(page, '#cs-drop', 0.5);
+  await expect(lab.locator('[data-callout="cushion-equity"]')).toContainText('aufgebraucht');
+  const stack = lab.locator('.cs-chart .ct-frame');
+  await stack.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  const tip = stack.locator('.ct-tip');
+  await expect(tip).toContainText('Mezzanine');
+  await expect(tip).toContainText('(50 % − 40 %) ÷ 20 % = 50 %');
+  await page.keyboard.press('ArrowRight');
+  await expect(tip).toContainText('→ 0 %');
+  // the yield bridge: derivation with the actual values, ghost once an input leaves the base
+  const bridge = lab.locator('.cs-bridge .ct-frame');
+  await expect(lab.locator('.cs-bridge [data-ghost]')).toHaveCount(0);
+  await bridge.focus();
+  await page.keyboard.press('End');
+  await expect(bridge.locator('.ct-tip')).toContainText('9.00 % + 0.40 % − 0.80 % = 8.60 %');
+  await setRange(page, '#cs-pd', 0.05);
+  await expect(lab.locator('.cs-bridge [data-ghost]')).toHaveCount(1);
+  await expectNoA11yViolations(page);
+});

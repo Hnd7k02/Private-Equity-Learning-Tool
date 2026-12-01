@@ -74,6 +74,10 @@
 [data-lab='kapitalstruktur'] .cs-newev rect {
   fill: #fff;
 }
+/* nothing lost yet: the line rests on the top edge, a little quieter */
+[data-lab='kapitalstruktur'] .cs-line.is-rest line {
+  stroke-opacity: 0.6;
+}
 [data-lab='kapitalstruktur'] .cs-newev text {
   font-family: var(--ff-font-mono);
   font-size: 11.5px;
@@ -285,7 +289,7 @@
   max-width: 420px;
 }
 [data-lab='kapitalstruktur'] .cs-loan {
-  fill: rgba(255, 255, 255, 0.28);
+  fill: rgba(255, 255, 255, 0.4);
 }
 [data-lab='kapitalstruktur'] .cs-loan.is-def {
   fill: var(--dp-night);
