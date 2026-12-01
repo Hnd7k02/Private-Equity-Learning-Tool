@@ -1,0 +1,37 @@
+Ein Fonds bringt zwei Seiten zusammen: die Investoren (LPs), die das Geld geben, und den Manager (GP), der es anlegt. Der GP verdient auf zwei Wegen. Wie viel jeder Weg bringt, entscheidet, wie viel vom Ertrag am Ende bei dir ankommt.
+
+### Fixum und Erfolgsbeteiligung
+
+Die **Management Fee** ist das Fixum. Der GP bekommt sie jedes Jahr, egal wie der Fonds läuft. Damit bezahlt er Team, Büro, Due Diligence und Reisen. Der **Carried Interest**, kurz Carry, ist die Erfolgsbeteiligung: ein Anteil am Gewinn. Den gibt es erst, wenn die Investoren ihr Kapital und eine Mindestrendite zurückhaben.
+
+Als verbreitete Grössenordnung gilt «2 und 20»: zwei Prozent Fee pro Jahr und zwanzig Prozent Carry. Der Beispielfonds folgt diesem Muster.
+
+|                     | Management Fee                                   | Carried Interest                      |
+| ------------------- | ------------------------------------------------ | ------------------------------------- |
+| Was                 | fixe Gebühr pro Jahr                             | Anteil am Gewinn                      |
+| Basis               | Zusage, später investiertes Kapital oder NAV     | Gewinn, erst nach Kapital und Hurdle  |
+| Hängt vom Erfolg ab | nein                                             | ja                                    |
+| Im Beispielfonds    | <Num of="ex.feeIp" /> der Zusage, also <Num of="ex.feeIpAmount" /> pro Jahr | <Num of="ex.carry" /> des Gewinns |
+| Ganze Laufzeit      | <Num of="ex.fees" />                             | <Num of="ex.carryTotal" />            |
+
+### Wohin der Gewinn geht
+
+Über die ganze Laufzeit verdient das Portfolio des Beispielfonds brutto <Num of="m05.grossProfit" />. So teilt sich dieser Bruttogewinn auf, gerechnet auf deine Zusage von <Num of="ex.commitment" />:
+
+| Wer                       | Betrag                     | Anteil am Bruttogewinn         |
+| ------------------------- | -------------------------- | ------------------------------ |
+| GP: Management Fees       | <Num of="ex.fees" />       | <Num of="m05.feeShareGross" />  |
+| GP: Carried Interest      | <Num of="ex.carryTotal" /> | <Num of="m05.carryShareGross" /> |
+| LP: dein Nettogewinn      | <Num of="ex.netProfit" />  | <Num of="m05.lpShareGross" />   |
+
+«2 und 20» heisst also nicht, dass der GP zwanzig Prozent bekommt. Fee und Carry zusammen machen im Beispielfonds <Num of="m05.gpShareGross" /> des Bruttogewinns aus. Und die Fee fällt auch an, wenn der Fonds Geld verliert.
+
+### Warum es den Carry gibt
+
+Der Carry soll den GP an deinen Erfolg binden: Er verdient nur dann viel, wenn auch du viel verdienst. Die Fee dagegen wächst mit der Grösse des Fonds, nicht mit dem Erfolg. Ein sehr grosser Fonds kann allein mit Gebühren gut leben. Darum schauen LPs genau hin, wie hoch die Fee ist und worauf sie berechnet wird.
+
+Beide Klauseln stehen im Fondsvertrag (<Link to="/module/02-fondsstruktur/2/">Modul 02</Link>). Kotierte Häuser wie <Link to="/gp-atlas/blackstone/">Blackstone</Link> oder <Link to="/gp-atlas/eqt/">EQT</Link> zeigen in ihren Berichten getrennt, wie viel sie mit Gebühren und wie viel mit Carry verdienen. Wie das Geld genau zwischen LP und GP fliesst, regelt der Waterfall im nächsten Abschnitt.
+
+<Takeaway>
+Die Fee verdient der GP immer, den Carry nur bei Erfolg. Zusammen kosten beide im Beispielfonds <Num of="m05.gpShareGross" /> des Bruttogewinns.
+</Takeaway>

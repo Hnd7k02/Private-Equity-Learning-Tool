@@ -1,0 +1,38 @@
+Aus deiner Sicht als LP besteht ein Fonds aus drei Grössen: Geld geht hinaus, Geld kommt zurück, und dazwischen steckt ein geschätzter Wert. Wer die drei auseinanderhält, liest jeden Fondsbericht richtig und weiss, wie viel Geld wann gebunden ist.
+
+### Drei Grössen
+
+- **Capital Call (Abruf).** Der GP fordert einen Teil deiner Zusage an, mit kurzer Zahlungsfrist. Im Beispielfonds sind es in den ersten drei Jahren je <Num of="ex.call1" />, danach jedes Jahr <Num of="ex.rc3" /> der noch offenen Zusage. Die Abrufe werden darum kleiner.
+- **Distribution (Ausschüttung).** Verkauft der Fonds eine Firma, zahlt er den Erlös aus. Gebühren und Carry gehen vorher ab (<Link to="/module/05-waterfall/1/">Modul 05</Link>).
+- **NAV (Net Asset Value).** Der geschätzte Wert der Firmen, die noch nicht verkauft sind. Der GP bewertet sie jedes Quartal neu. Der NAV ist kein Geld auf deinem Konto, sondern eine Schätzung.
+
+### Die J-Kurve als Formel
+
+Die J-Kurve ist der kumulierte Netto-Cashflow: alles, was bis zum Jahr *t* zurückkam, minus alles, was du bis dahin eingezahlt hast. Der NAV zählt nicht mit.
+
+<Formula label="J im Jahr t gleich Summe der Ausschüttungen bis t minus Summe der Abrufe bis t">
+  <p><i>J</i><sub><i>t</i></sub> = Σ<sub><i>s</i> ≤ <i>t</i></sub> <i>D</i><sub><i>s</i></sub> − Σ<sub><i>s</i> ≤ <i>t</i></sub> <i>C</i><sub><i>s</i></sub></p>
+</Formula>
+
+Die Tabelle zeigt ausgewählte Jahre des Beispielfonds, jeweils am Jahresende.
+
+| Jahr | Abruf | Ausschüttung | NAV netto | J-Kurve |
+| :-- | --: | --: | --: | --: |
+| 1 | <Num of="m03.y1.call" /> | <Num of="m03.y1.dist" /> | <Num of="m03.y1.nav" /> | <Num of="m03.y1.cum" /> |
+| 2 | <Num of="m03.y2.call" /> | <Num of="m03.y2.dist" /> | <Num of="m03.y2.nav" /> | <Num of="m03.y2.cum" /> |
+| 3 | <Num of="m03.y3.call" /> | <Num of="m03.y3.dist" /> | <Num of="m03.y3.nav" /> | <Num of="m03.y3.cum" /> |
+| 4 | <Num of="m03.y4.call" /> | <Num of="m03.y4.dist" /> | <Num of="m03.y4.nav" /> | <Num of="m03.y4.cum" /> |
+| 6 | <Num of="m03.y6.call" /> | <Num of="m03.y6.dist" /> | <Num of="m03.y6.nav" /> | <Num of="m03.y6.cum" /> |
+| 8 | <Num of="m03.y8.call" /> | <Num of="m03.y8.dist" /> | <Num of="m03.y8.nav" /> | <Num of="m03.y8.cum" /> |
+| 10 | <Num of="m03.y10.call" /> | <Num of="m03.y10.dist" /> | <Num of="m03.y10.nav" /> | <Num of="m03.y10.cum" /> |
+| 12 | <Num of="m03.y12.call" /> | <Num of="m03.y12.dist" /> | <Num of="m03.y12.nav" /> | <Num of="m03.y12.cum" /> |
+
+### Tiefpunkt und Break-even
+
+Lies die letzte Spalte von oben nach unten. Bis <Num of="ex.troughYear" /> hast du <Num of="m03.calledToTrough" /> eingezahlt und erst <Num of="m03.distToTrough" /> zurückbekommen. Hier liegt der **Tiefpunkt**: <Num of="ex.trough" />. So viel Geld ist höchstens gebunden, rund <Num of="m03.troughShare" /> deiner Zusage. Für diesen Betrag brauchst du Liquidität, die du jahrelang nicht anrühren kannst.
+
+Danach übersteigen die Ausschüttungen die Abrufe. In <Num of="ex.breakEvenYear" /> ist der **Break-even** erreicht: Zum ersten Mal ist mehr Geld zurückgeflossen als hinein.
+
+<Callout variant="warn" title="Denkfehler">«Der NAV ist so gut wie Geld.» Nein: Der NAV ist eine Schätzung des GP. Rechnest du ihn mit, liegt der Beispielfonds schon in <Num of="m03.tvpiAboveOneYear" /> über dem eingezahlten Kapital (TVPI <Num of="m03.tvpiYear3" />). In Cash ist der Break-even erst in <Num of="ex.breakEvenYear" /> erreicht.</Callout>
+
+<Takeaway>Die J-Kurve zählt nur Cash: Ausschüttungen minus Abrufe. Der Tiefpunkt zeigt, wie viel Geld höchstens gebunden ist, der Break-even, ab wann es zurück ist.</Takeaway>

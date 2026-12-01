@@ -18,4 +18,4 @@ Format pro Eintrag: `## id`, dann `- Titel:`, `- Herausgeber:`, `- Datum:`, `- U
 - Herausgeber: The Journal of Finance, Vol. 60, No. 4
 - Datum: 2005
 - URL: https://doi.org/10.1111/j.1540-6261.2005.00775.x
-- Belegt: Die Kennzahl KS-PME (Public Market Equivalent) und die Persistenz der Renditen zwischen Fonds desselben Managers.
+- Belegt: Die Kennzahl KS-PME (Public Market Equivalent), die grossen Unterschiede der Renditen zwischen Fonds und die Persistenz der Renditen zwischen Fonds desselben Managers.

@@ -1,0 +1,27 @@
+import FundZeitraffer from '@/components/figures/FundZeitraffer.astro';
+
+Du sagst dem Beispielfonds <Num of="ex.commitment" /> zu. Ein paar Jahre später zeigt dein Konto: Es ist viel mehr Geld hinausgeflossen als zurückgekommen. Ist der Fonds schlecht? Nein. So beginnt fast jeder Private-Equity-Fonds. Die Form dieses Verlaufs heisst J-Kurve: erst runter, dann rauf.
+
+Drück im Zeitraffer auf «Abspielen». Du siehst die <Num of="ex.life" /> des Beispielfonds in wenigen Sekunden. Achte auf die J-Kurve, den kumulierten Netto-Cashflow: Sie fällt bis <Num of="ex.troughYear" />, dreht dann und kreuzt in <Num of="ex.breakEvenYear" /> die Nulllinie.
+
+<FundZeitraffer compact />
+
+### Warum es zuerst nach unten geht
+
+Drei Dinge sorgen dafür, dass du in den ersten Jahren hinten liegst:
+
+- **Abrufe.** Der Fonds holt deine Zusage in Raten, sobald er Firmen kauft. In Jahr 1 sind es <Num of="ex.call1" />. Zurück kommt noch nichts. Das zieht die Kurve nach unten.
+- **Gebühren.** Die Management Fee läuft ab dem ersten Jahr, im Beispielfonds <Num of="ex.feeIpAmount" /> pro Jahr. Sie wird aus deinem Abruf bezahlt. In Firmen fliessen in Jahr 1 deshalb nur <Num of="ex.invested1" />.
+- **Bewertung zu Kosten.** Eine frisch gekaufte Firma steht zum Kaufpreis in den Büchern. Wertsteigerung braucht Zeit und zeigt sich erst später.
+
+Gebühren und Bewertung zu Kosten erklären, warum auch der Wert deines Anteils zuerst unter dem liegt, was du eingezahlt hast. Nach Jahr 1 hat der Beispielfonds einen TVPI von <Num of="m03.tvpiYear1" />: Für jeden eingezahlten Dollar hältst du weniger als einen Dollar an Wert.
+
+### Warum es danach nach oben geht
+
+Die Firmen im Portfolio wachsen. Nach einigen Jahren verkauft der Fonds die ersten: Das sind die Exits. Den Erlös schüttet er an dich aus. Gleichzeitig werden die Abrufe kleiner, weil der grösste Teil der Zusage investiert ist. Nach dem Tiefpunkt in <Num of="ex.troughYear" /> fliesst Jahr für Jahr mehr zurück als hinein.
+
+Am Ende hast du <Num of="ex.paidIn" /> eingezahlt und <Num of="ex.lpDistributions" /> zurückbekommen, nach Gebühren und Carry. Das ist ein Netto-TVPI von <Num of="ex.netTvpi" />.
+
+Tipp auf die Phasen «Abrufe», «Tiefpunkt», «Exits» und «Bilanz». Die Kacheln zeigen, wie DPI, TVPI und Netto-IRR mit dem Fonds älter werden. Wie man diese Kennzahlen liest, lernst du in <Link to="/module/06-kennzahlen/2/">Modul 06</Link>.
+
+<Takeaway>Die J-Kurve ist der normale Lebenslauf eines Fonds: erst Abrufe, Gebühren und Bewertung zu Kosten, dann Exits. Ein Minus in den ersten Jahren ist eingebaut und noch kein Verlust.</Takeaway>

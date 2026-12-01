@@ -1,0 +1,42 @@
+Das L in LBO steht für «leveraged»: Der Fonds bezahlt einen grossen Teil des Kaufpreises mit Schulden. Das hebt die Rendite auf sein eigenes Geld. Es macht die Firma aber auch verletzlicher. Beides zusammen ist der Kern jedes Buyouts.
+
+### Zwei Kennzahlen für Schulden
+
+<Formula label="Leverage gleich Nettoschulden durch EBITDA. Zinsdeckung gleich EBITDA durch Zinsaufwand.">
+  <p><i>Leverage</i> = <i>Nettoschulden</i> / <i>EBITDA</i></p>
+  <p><i>Zinsdeckung</i> = <i>EBITDA</i> / <i>Zinsaufwand</i></p>
+</Formula>
+
+**Leverage** misst die Schulden in Jahresgewinnen. Die Beispielfirma hat <Num of="ex.debt0" /> Schulden bei einem EBITDA von <Num of="ex.ebitda" />: Leverage <Num of="ex.leverage" />. **Zinsdeckung** misst, wie oft das EBITDA die Zinsen bezahlt. Je höher Schulden und Zinsen, desto kleiner die Zahl und desto weniger bleibt für Investitionen und Tilgung. Kreditgeber setzen für beide Kennzahlen Grenzen, die Covenants (<Link to="/module/08-private-credit/4/">Modul 08</Link>).
+
+### Warum Hebel die Rendite hebt
+
+Die Schuld bleibt gleich, egal wie gut es der Firma geht. Jeder Dollar Wertsteigerung gehört deshalb der Equity. Ist die Equity klein, ist derselbe Gewinn ein grösserer Prozentsatz. Die Tabelle rechnet das für die Beispielfirma mit drei Hebeln. Damit nur der Hebel wirkt, tilgt die Firma hier nichts, und Zinsen sind weggelassen. Im Basisfall steigt der Unternehmenswert um <Num of="m04.upEvChange" sign={false} />, im Abschwung fällt er um <Num of="m04.downEvLoss" />. Die letzten zwei Spalten zeigen, was das für die Equity heisst.
+
+| Leverage | Equity rein | Puffer | Equity im Basisfall | Equity im Abschwung |
+| :-- | --: | --: | --: | --: |
+| <Num of="m04.lev0.lev" /> | <Num of="m04.lev0.eq0" /> | <Num of="m04.lev0.buffer" /> | <Num of="m04.lev0.up" /> | <Num of="m04.lev0.down" /> |
+| <Num of="m04.lev5.lev" /> | <Num of="m04.lev5.eq0" /> | <Num of="m04.lev5.buffer" /> | <Num of="m04.lev5.up" /> | <Num of="m04.lev5.down" /> |
+| <Num of="m04.lev65.lev" /> | <Num of="m04.lev65.eq0" /> | <Num of="m04.lev65.buffer" /> | <Num of="m04.lev65.up" /> | <Num of="m04.lev65.down" /> |
+
+Im Basisfall wächst der Unternehmenswert auf <Num of="m04.upEvT" />, ohne Schulden gewinnt die Equity also <Num of="m04.lev0.up" sign={false} />. Mit Leverage <Num of="m04.lev65.lev" /> sind es <Num of="m04.lev65.up" sign={false} />. Im Abschwung wächst das EBITDA nicht, und der Exit-Multiple fällt auf <Num of="m04.downMOut" />. Der Unternehmenswert sinkt auf <Num of="m04.downEvT" />, die Schulden bleiben gleich hoch. Bei Leverage <Num of="m04.lev5.lev" /> bleiben der Equity noch <Num of="m04.downEq5" /> von <Num of="ex.eq0" />: Sie verliert <Num of="m04.lev5.loss" />, doppelt so viel wie der Unternehmenswert.
+
+### Der Puffer
+
+Die Spalte «Puffer» zeigt den Anteil der Equity am Kaufpreis. Um so viel darf der Unternehmenswert fallen, bevor die Equity ganz weg ist. Bei Leverage <Num of="m04.lev5.lev" /> sind es <Num of="m04.lev5.buffer" />, bei <Num of="m04.lev65.lev" /> nur noch <Num of="m04.lev65.buffer" />. Was die Gläubiger in dieser Lage verlieren, zeigt der Kapitalstruktur-Stack in <Link to="/module/08-private-credit/2/">Modul 08</Link>.
+
+<Derivation title="Herleitung: der Hebelfaktor">
+
+Ohne Tilgung bleibt die Schuld *D* gleich. Dann ändert sich die Equity genau um die Änderung des Unternehmenswerts:
+
+<Formula label="Equity-Veränderung durch Equity gleich EV-Veränderung durch EV mal EV durch Equity">
+  <p>Δ<i>E</i> / <i>E</i><sub>0</sub> = Δ<i>EV</i> / <i>EV</i><sub>0</sub> · <i>EV</i><sub>0</sub> / <i>E</i><sub>0</sub></p>
+</Formula>
+
+Der Faktor *EV* / *E* ist der Hebel auf die Rendite. Ohne Schulden ist er <Num of="m04.lev0.evToEq" />, bei Leverage <Num of="m04.lev5.lev" /> ist er <Num of="m04.lev5.evToEq" />, bei <Num of="m04.lev65.lev" /> schon <Num of="m04.lev65.evToEq" />. Aus <Num of="m04.upEvChange" /> beim Unternehmenswert werden so <Num of="m04.lev5.up" /> beziehungsweise <Num of="m04.lev65.up" /> bei der Equity. Aus <Num of="m04.downEvChange" /> werden <Num of="m04.lev5.down" /> beziehungsweise <Num of="m04.lev65.down" />.
+
+</Derivation>
+
+<Callout variant="warn" title="Denkfehler">«Hebel ist Gratisrendite.» Nein: Hebel verschiebt Risiko auf die Equity. Er vergrössert Gewinne und Verluste im selben Verhältnis. Dazu kostet jeder Dollar Schuld Zins, den die Tabelle weglässt. Läuft es schlecht, verletzt die Firma die Covenants, und die Gläubiger reden mit oder übernehmen sie.</Callout>
+
+<Takeaway>Hebel wirkt in beide Richtungen: Er vergrössert die Rendite auf die Equity, im Gewinn wie im Verlust. Je mehr Schulden, desto kleiner der Puffer, bevor die Equity ganz verloren ist.</Takeaway>

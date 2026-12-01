@@ -1,0 +1,47 @@
+Ein Fonds hat viele Deals, gute und schlechte. Rechnet der GP Deal für Deal ab oder über den ganzen Fonds? Davon hängt ab, wann er Carry bekommt und wer das Risiko trägt, wenn später ein Deal schiefgeht.
+
+### Zwei Deals, zwei Abrechnungen
+
+Ein Fonds investiert in zwei Deals je <Num of="m05.dealIn" />. Deal A wird in <Num of="m05.aYear" /> für <Num of="m05.aOut" /> verkauft (<Num of="m05.aMoic" />). Deal B wird in <Num of="m05.bYear" /> für <Num of="m05.bOut" /> verkauft (<Num of="m05.bMoic" />), ein Verlust von <Num of="m05.bLoss" />. Hurdle, Carry und Catch-up sind dieselben wie im Beispielfonds.
+
+- **American Waterfall** (Deal für Deal): Nach dem Exit von Deal A bekommt der GP sofort <Num of="m05.amCarry" /> Carry.
+- **European Waterfall** (ganzer Fonds): Zuerst bekommt die LP über den ganzen Fonds Kapital plus Hurdle. Der GP erhält erst in <Num of="m05.euCarryYear" /> Carry: <Num of="m05.euCarry" />.
+
+|                                     | American                    | European                  |
+| ----------------------------------- | --------------------------- | ------------------------- |
+| Carry nach Deal A, <Num of="m05.aYear" /> | <Num of="m05.amCarry" /> | –                         |
+| Clawback, <Num of="m05.bYear" />    | <Num of="m05.clawback" />   | –                         |
+| Carry am Ende                       | <Num of="m05.allowed" />    | <Num of="m05.euCarry" />  |
+
+Im <Link to="/module/05-waterfall/3/">Waterfall-Rechner</Link> siehst du das Beispiel als Zeitstrahl. Schalte auf American: Der Carry springt in <Num of="m05.aYear" /> hoch und fällt in <Num of="m05.bYear" /> mit dem Clawback zurück.
+
+### Clawback
+
+Über beide Deals verdient der Fonds nur <Num of="m05.fundProfit" />. Davon stehen dem GP <Num of="ex.carry" /> zu, also <Num of="m05.allowed" />. Im American Waterfall hat er aber schon <Num of="m05.amCarry" /> erhalten. Die Clawback-Klausel verpflichtet ihn, <Num of="m05.clawback" /> zurückzuzahlen. Das Problem: Das Geld ist dann oft verteilt oder versteuert. Darum verlangen LPs Sicherheiten, etwa ein Sperrkonto (Escrow) für einen Teil des Carry. Am Ende bekommt der GP in beiden Fällen gleich viel. Der Unterschied ist der Zeitpunkt.
+
+### Fee-Basis und Fee Offsets
+
+In der Investitionsperiode zahlt die LP die Management Fee auf die ganze Zusage: im Beispielfonds <Num of="ex.feeIp" />, also <Num of="ex.feeIpAmount" /> pro Jahr. Danach wechselt die Basis auf <Num of="ex.feePost" /> des NAV. Die Fee sinkt damit sofort und fällt weiter, weil der NAV mit den Exits schrumpft: in <Num of="m05.year6" /> auf <Num of="m05.feeYear6" />, in <Num of="m05.year10" /> auf <Num of="m05.feeYear10" />.
+
+Manche GPs verrechnen den Portfoliofirmen zusätzliche Gebühren, etwa für Transaktionen oder Beratung. Ein Fee Offset zieht diese Einnahmen ganz oder teilweise von der Management Fee ab. So verdient der GP nicht doppelt am selben Deal.
+
+### Von brutto zu netto
+
+Fee und Carry öffnen die Lücke zwischen dem, was das Portfolio verdient, und dem, was bei dir ankommt:
+
+|          | Brutto (Portfolio)        | Netto (LP)              |
+| -------- | ------------------------- | ----------------------- |
+| Multiple | <Num of="ex.grossMoic" /> | <Num of="ex.netTvpi" /> |
+| IRR      | <Num of="ex.grossIrr" />  | <Num of="ex.netIrr" />  |
+
+Der Multiple sinkt um <Num of="m05.moicGap" />, die IRR um <Num of="m05.irrGapPp" /> Prozentpunkte. Wie man diese Kennzahlen liest, zeigt <Link to="/module/06-kennzahlen/1/">Modul 06</Link>.
+
+<Praxis title="Worauf LPs im Vertrag achten">
+  - **European oder American:** Der European Waterfall schützt die LP. Der American Waterfall braucht einen starken Clawback mit Sicherheiten.
+  - **Hurdle und Catch-up:** Mit vollem Catch-up kostet die Hurdle den GP bei einem guten Fonds keinen Carry, sie verschiebt ihn nur.
+  - **Fee-Basis und Offsets:** Wie stark sinkt die Fee nach der Investitionsperiode? Welcher Teil der Zusatzgebühren wird angerechnet?
+</Praxis>
+
+<Takeaway>
+Im European Waterfall verdient der GP erst, wenn der ganze Fonds Kapital und Hurdle zurückbezahlt hat; im American Waterfall früher, abgesichert mit einem Clawback. Fee und Carry machen aus <Num of="ex.grossMoic" /> brutto <Num of="ex.netTvpi" /> netto.
+</Takeaway>

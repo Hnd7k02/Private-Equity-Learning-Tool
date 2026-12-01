@@ -1,0 +1,49 @@
+Beim Exit wird das Geld nicht einfach geteilt. Es fliesst wie Wasser über eine Treppe aus vier Becken: Erst wenn ein Becken voll ist, läuft der Rest ins nächste. Diese Reihenfolge heisst Waterfall und steht im Fondsvertrag. Wer sie kennt, weiss, wann der GP mitverdient und wann nicht.
+
+### Vier Becken nacheinander
+
+1. **Kapital zurück** (Return of Capital): Die LP bekommt zuerst ihr ganzes eingezahltes Kapital zurück.
+2. **Hurdle** (Preferred Return): Danach erhält die LP eine Mindestverzinsung, im Beispielfonds <Num of="ex.hurdle" /> pro Jahr mit Zinseszins.
+3. **Catch-up**: Jetzt holt der GP auf. Bei <Num of="ex.catchUp" /> Catch-up geht jeder Dollar an ihn, bis er <Num of="ex.carry" /> des gesamten bisherigen Gewinns hält.
+4. **Split**: Alles Weitere wird geteilt, <Num of="ex.lpShare" /> an die LP und <Num of="ex.carry" /> an den GP.
+
+Der Hurdle-Betrag wächst mit der Zeit. Für eingezahltes Kapital <i>P</i>, Hurdle <i>h</i> und Haltedauer <i>T</i> gilt:
+
+<Formula label="H gleich P mal, Klammer, eins plus h hoch T, minus eins">
+  <p><i>H</i> = <i>P</i> · ((1 + <i>h</i>)<sup><i>T</i></sup> − 1)</p>
+</Formula>
+
+### Ein Deal, Stufe für Stufe
+
+Die LP zahlt <Num of="m05.paidIn" /> ein. <Num of="m05.years" /> später kommen <Num of="m05.proceeds" /> zurück, also <Num of="m05.moic" />. Der Gewinn beträgt <Num of="m05.profit" />. Die Hurdle verlangt für diese Zeit einen Gewinn von <Num of="m05.pref" />.
+
+| Stufe              | an LP                     | an GP                     |
+| ------------------ | ------------------------- | ------------------------- |
+| 1 · Kapital zurück | <Num of="m05.roc" />      | –                         |
+| 2 · Hurdle         | <Num of="m05.pref" />     | –                         |
+| 3 · Catch-up       | –                         | <Num of="m05.catchUp" />  |
+| 4 · Split          | <Num of="m05.lpSplit" />  | <Num of="m05.gpSplit" />  |
+| **Total**          | <Num of="m05.lpTotal" />  | <Num of="m05.gpTotal" />  |
+
+Der GP erhält <Num of="m05.gpTotal" />, genau <Num of="m05.gpShare" /> des Gewinns. Die Hurdle hat seinen Carry nicht verkleinert, nur nach hinten geschoben: Erst kommt die LP zum Zug, dann holt der GP im Catch-up auf.
+
+<Derivation title="Herleitung: Wie gross ist der Catch-up?">
+  Nach Stufe 2 hat die LP den Hurdle-Betrag <i>H</i> als Gewinn erhalten, der GP noch nichts. Im Catch-up fliessen <i>x</i> Dollar, davon der Anteil <i>c</i> an den GP. Gesucht ist das <i>x</i>, bei dem der GP genau den Carry-Anteil <i>k</i> am bisher verteilten Gewinn hält:
+
+  <Formula label="c mal x gleich k mal, H plus x. Daraus folgt x gleich k mal H geteilt durch, c minus k">
+    <p><i>c</i> · <i>x</i> = <i>k</i> · (<i>H</i> + <i>x</i>)</p>
+    <p><i>x</i> = <i>k</i> · <i>H</i> / (<i>c</i> − <i>k</i>)</p>
+  </Formula>
+
+  Mit <Num of="ex.catchUp" /> Catch-up und <Num of="ex.carry" /> Carry ist der Faktor <i>k</i> / (<i>c</i> − <i>k</i>) gleich <Num of="m05.cuFactor" />. Also fliessen <Num of="m05.cuFactor" /> · <Num of="m05.pref" /> = <Num of="m05.catchUp" /> an den GP. Danach hält er <Num of="m05.gpShare" /> aller bisher verteilten Gewinne, und jeder weitere Dollar wird im Split geteilt.
+
+  Ist <i>c</i> nicht grösser als <i>k</i>, zum Beispiel ganz ohne Catch-up, holt der GP nie auf. Dann bekommt er Carry nur auf den Gewinn über der Hurdle.
+</Derivation>
+
+### GP Commitment
+
+Der GP investiert auch eigenes Geld in den Fonds, das GP Commitment. Dieses Geld fliesst durch denselben Waterfall wie deines. So trägt der GP Verluste mit und verdient nicht nur am Carry. Für LPs ist ein spürbares GP Commitment ein Zeichen, dass der GP an seine Deals glaubt: Er hat «Skin in the Game».
+
+<Takeaway>
+Der Waterfall verteilt in vier Stufen: Kapital, Hurdle, Catch-up, Split. Erst wenn die LP Kapital und Hurdle zurückhat, verdient der GP mit; im Catch-up holt er dann seinen ganzen Carry auf.
+</Takeaway>

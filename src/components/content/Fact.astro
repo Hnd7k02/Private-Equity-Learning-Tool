@@ -15,12 +15,7 @@ const fact = getFact(id);
 const href = aboutPath(l, `src-${fact.source}`);
 ---
 
-<span class="fact" data-fact={id} data-source={fact.source}>
-  {tr(fact, l)}
-  <a class="fact-src" href={href} aria-label={`Quelle: ${fact.source}`}>
-    <sup aria-hidden="true">Q</sup>
-  </a>
-</span>
+<span class="fact" data-fact={id} data-source={fact.source}>{tr(fact, l)}<a class="fact-src" href={href} aria-label={`Quelle: ${fact.source}`}><sup aria-hidden="true">Q</sup></a></span>
 
 <style>
   .fact-src {

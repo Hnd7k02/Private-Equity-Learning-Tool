@@ -1,0 +1,55 @@
+import LboLab from '@/components/figures/labs/lbo.astro';
+
+Der Fonds hält die Beispielfirma <Num of="ex.holding" /> lang. In dieser Zeit werden aus <Num of="ex.eq0" /> Equity <Num of="ex.eqT" />, ein MOIC von <Num of="ex.lboMoic" /> und eine IRR von <Num of="ex.lboIrr" />. Woher kommt dieser Gewinn? Die Value-Creation-Bridge zerlegt ihn in drei Werttreiber. Sie zeigt, ob ein Fonds Wert geschaffen oder vor allem vom Markt profitiert hat.
+
+### Drei Werttreiber
+
+- **Wachstum.** Das EBITDA wächst <Num of="ex.ebitdaGrowth" /> pro Jahr. Bis zum Exit steigt es um <Num of="m04.ebitdaGain" /> auf <Num of="ex.ebitdaT" />, zum Einstiegs-Multiple bewertet sind das <Num of="ex.bridgeGrowth" /> mehr Unternehmenswert.
+- **Multiple.** Verkauft der Fonds zu einem höheren Multiple, als er beim Kauf bezahlt hat, gewinnt er zusätzlich. Im Basisfall sind Einstiegs- und Exit-Multiple gleich (<Num of="ex.exitMultiple" />). Der Multiple trägt darum nichts bei (<Num of="ex.bridgeMultiple" />).
+- **Entschuldung.** Die Firma tilgt jedes Jahr <Num of="ex.paydown" /> der Anfangsschuld aus ihrem Cashflow. Die Schulden sinken um <Num of="ex.bridgeDelever" /> auf <Num of="ex.debtT" />, und jeder getilgte Dollar gehört der Equity.
+
+<Formula label="Equity raus minus Equity rein gleich EBITDA-Zuwachs mal Einstiegs-Multiple plus Multiple-Veränderung mal Exit-EBITDA plus Schuldenabbau">
+  <p><i>E</i><sub><i>T</i></sub> − <i>E</i><sub>0</sub> = (<i>EBITDA</i><sub><i>T</i></sub> − <i>EBITDA</i><sub>0</sub>) · <i>m</i><sub>ein</sub> + (<i>m</i><sub>exit</sub> − <i>m</i><sub>ein</sub>) · <i>EBITDA</i><sub><i>T</i></sub> + (<i>D</i><sub>0</sub> − <i>D</i><sub><i>T</i></sub>)</p>
+</Formula>
+
+Zusammen ergibt das eine Wertsteigerung von <Num of="m04.valueCreation" />: <Num of="m04.shareGrowth" /> aus Wachstum, <Num of="m04.shareDelever" /> aus Entschuldung.
+
+### Im Labor
+
+Klick auf «Multiple <Num of="m04.mdDelta" />». Der Exit-Multiple fällt auf <Num of="m04.mdMOut" />, und der Multiple-Balken kippt mit <Num of="m04.mdMultiple" /> nach unten. Der MOIC sinkt auf <Num of="m04.mdMoic" />, die IRR auf <Num of="m04.mdIrr" />. Wachstum und Entschuldung tragen den Deal trotzdem. Klick dann auf «Nullwachstum»: Ohne Wachstum bleibt nur die Entschuldung, der MOIC fällt auf <Num of="m04.ngMoic" />. «Mehr Hebel» setzt schliesslich Leverage <Num of="m04.mlLev" />. Der MOIC springt auf <Num of="m04.mlMoic" />, und der Warnchip «hoher Hebel: kleiner Puffer» erscheint.
+
+<LboLab />
+
+Schalte die Bridge auf «Anteil an der Wertsteigerung». Du siehst, welcher Treiber wie viel beiträgt, unabhängig von der Grösse des Deals. Ein Deal, der fast nur vom Multiple lebt, hat vom Markt profitiert. Ein Deal mit viel Wachstum hat die Firma besser gemacht.
+
+<Derivation title="Herleitung: Warum die drei Balken genau aufgehen">
+
+Die Equity ist der Unternehmenswert minus die Schulden, beim Kauf wie beim Exit. Also ist der Gewinn der Equity:
+
+<Formula label="E T minus E 0 gleich EV T minus EV 0 plus D 0 minus D T">
+  <p><i>E</i><sub><i>T</i></sub> − <i>E</i><sub>0</sub> = (<i>EV</i><sub><i>T</i></sub> − <i>EV</i><sub>0</sub>) + (<i>D</i><sub>0</sub> − <i>D</i><sub><i>T</i></sub>)</p>
+</Formula>
+
+Der zweite Teil ist die Entschuldung. Den ersten Teil zerlegst du, indem du <i>m</i><sub>ein</sub> · <i>EBITDA</i><sub><i>T</i></sub> einmal abziehst und einmal addierst:
+
+<Formula label="EV T minus EV 0 gleich EBITDA-Zuwachs mal Einstiegs-Multiple plus Multiple-Veränderung mal Exit-EBITDA">
+  <p><i>m</i><sub>exit</sub> · <i>EBITDA</i><sub><i>T</i></sub> − <i>m</i><sub>ein</sub> · <i>EBITDA</i><sub>0</sub> = <i>m</i><sub>ein</sub> · (<i>EBITDA</i><sub><i>T</i></sub> − <i>EBITDA</i><sub>0</sub>) + (<i>m</i><sub>exit</sub> − <i>m</i><sub>ein</sub>) · <i>EBITDA</i><sub><i>T</i></sub></p>
+</Formula>
+
+Der erste Summand ist das Wachstum, der zweite der Multiple-Effekt. Für die Beispielfirma:
+
+| Baustein | Rechnung | Betrag |
+| :-- | :-- | --: |
+| Wachstum | <Num of="m04.ebitdaGain" /> · <Num of="ex.entryMultiple" /> | <Num of="ex.bridgeGrowth" /> |
+| Multiple | (<Num of="ex.exitMultiple" /> − <Num of="ex.entryMultiple" />) · <Num of="ex.ebitdaT" /> | <Num of="ex.bridgeMultiple" /> |
+| Entschuldung | <Num of="m04.paydownYear" /> pro Jahr über <Num of="ex.holding" /> | <Num of="ex.bridgeDelever" /> |
+| Wertsteigerung | Summe der drei Treiber | <Num of="m04.valueCreation" /> |
+| Equity raus | <Num of="ex.eq0" /> + <Num of="m04.valueCreation" /> | <Num of="ex.eqT" /> |
+
+Die Aufteilung ist eine Konvention. Bewertet man das Wachstum zum Exit-Multiple und den Multiple-Effekt auf dem Einstiegs-EBITDA, verschieben sich die zwei Balken. Die Summe bleibt gleich.
+
+Weil es nur einen Zufluss und einen Rückfluss gibt, folgt die IRR direkt aus dem MOIC: <i>IRR</i> = <i>MOIC</i><sup>1/<i>n</i></sup> − 1 mit <i>n</i> = <Num of="ex.holding" />. Das Modell lässt Zinsen, Gebühren und Zwischenausschüttungen weg. Fällt der Unternehmenswert unter die Schulden, ist die Equity null, und die Gläubiger tragen den Rest.
+
+</Derivation>
+
+<Takeaway>Die Rendite eines Buyouts kommt aus drei Quellen: Wachstum, Multiple und Entschuldung. Wachstum und Entschuldung erarbeitet die Firma selbst, der Multiple beim Exit hängt am Markt.</Takeaway>

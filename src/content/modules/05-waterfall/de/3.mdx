@@ -1,0 +1,35 @@
+import WaterfallLab from '@/components/figures/labs/waterfall.astro';
+
+Die Reihenfolge steht im Fondsvertrag. Zuerst kommt das eingezahlte Kapital zurück, dann die Hurdle von <Num of="ex.hurdle" /> pro Jahr. Danach holt der GP im Catch-up auf, bis er seinen Carried Interest am ganzen Gewinn hat. Der Rest wird geteilt. Im Waterfall-Rechner siehst du, wie das Geld Stufe für Stufe fliesst, und wo es aufhört zu fliessen.
+
+Der Rechner startet mit dem Deal aus Abschnitt 2: <Num of="m05.paidIn" /> eingezahlt, <Num of="m05.moic" /> über <Num of="m05.years" />. Die LP erhält <Num of="m05.lpTotal" />, also <Num of="m05.lpMoic" /> und eine IRR von <Num of="m05.lpIrr" /> statt brutto <Num of="m05.grossIrr" />. Die Differenz ist der Carry.
+
+<WaterfallLab />
+
+### Vier Aufträge
+
+1. **Hurdle verfehlen.** Tippe auf «Hurdle verfehlt» oder stell den Brutto-Multiple auf <Num of="m05.missMoic" />. Der Gewinn von <Num of="m05.missProfit" /> reicht nicht für die Hurdle von <Num of="m05.pref" />. Stufe 3 und 4 bleiben leer: kein Carry. Die LP behält alles und kommt auf eine IRR von <Num of="m05.missLpIrr" />.
+2. **Catch-up füllen.** Zieh den Multiple in kleinen Schritten nach oben. Ab <Num of="m05.hurdleMultiple" /> ist die Hurdle gedeckt, dann fliesst jeder weitere Dollar an den GP. Erst ab <Num of="m05.fullCatchUpMultiple" /> hält er seine vollen <Num of="ex.carry" />.
+3. **Catch-up wegnehmen.** Stell den Multiple zurück auf <Num of="m05.moic" /> und wähle Catch-up <Num of="m05.noCatchUp" />. Der GP bekommt Carry nur noch auf den Gewinn über der Hurdle: <Num of="m05.noCuGp" />, also <Num of="m05.noCuShare" /> statt <Num of="m05.gpShare" />. Die IRR der LP steigt auf <Num of="m05.noCuLpIrr" />. Mit <Num of="m05.halfCu" /> Catch-up landet der GP wieder bei <Num of="m05.halfCuTotal" />, nur langsamer: In Stufe 3 geht jeder zweite Dollar an die LP.
+4. **Zeit kostet.** Wähle wieder <Num of="ex.catchUp" /> Catch-up und zieh die Haltedauer auf <Num of="m05.longYears" />. Die Hurdle wächst auf <Num of="m05.longPref" />. Der Catch-up füllt sich nur noch teilweise: Der GP bekommt <Num of="m05.longGp" />, das sind <Num of="m05.longShare" /> des Gewinns. Die LP landet genau auf der Hurdle: <Num of="m05.longLpIrr" /> IRR.
+
+Der Rechner hat ausserdem einen Umschalter European / American mit zwei Deals. Was dahintersteckt, erklärt <Link to="/module/05-waterfall/4/">Abschnitt 4</Link>.
+
+<Callout variant="warn" title="Denkfehler">
+  «<Num of="ex.hurdle" /> Hurdle heisst <Num of="ex.hurdle" /> garantiert.» Nein: Die Hurdle regelt nur die Reihenfolge, nicht den Erlös. Sie sagt: Zuerst bekommt die LP Kapital plus Hurdle, erst danach verdient der GP mit. Ist der Erlös zu klein, gibt es auch keine <Num of="ex.hurdle" />. Bei <Num of="m05.missMoic" /> über <Num of="m05.years" /> erzielt die LP nur <Num of="m05.missLpIrr" />.
+</Callout>
+
+<Derivation title="Herleitung: Ab welchem Multiple verdient der GP voll mit?">
+  Die Hurdle ist gedeckt, sobald der Erlös Kapital plus Hurdle-Betrag erreicht. Geteilt durch das Kapital <i>P</i> ergibt das den Multiple <i>M<sub>H</sub></i>. Der Catch-up ist voll, wenn zusätzlich <i>x</i> = <i>k</i> · <i>H</i> / (1 − <i>k</i>) geflossen ist (Herleitung in Abschnitt 2, mit <i>c</i> = 1). Das ergibt <i>M<sub>C</sub></i>:
+
+  <Formula label="M H gleich, eins plus h, hoch T. M C gleich eins plus H geteilt durch, P mal, eins minus k">
+    <p><i>M<sub>H</sub></i> = (1 + <i>h</i>)<sup><i>T</i></sup></p>
+    <p><i>M<sub>C</sub></i> = 1 + <i>H</i> / (<i>P</i> · (1 − <i>k</i>))</p>
+  </Formula>
+
+  Mit <Num of="ex.hurdle" /> Hurdle über <Num of="m05.years" /> ist <i>M<sub>H</sub></i> = <Num of="m05.hurdleMultiple" />. Mit <Num of="ex.carry" /> Carry ist <i>M<sub>C</sub></i> = <Num of="m05.fullCatchUpMultiple" />. Dazwischen gehört jeder zusätzliche Dollar dem GP. Darum bleibt die IRR der LP in diesem Bereich genau bei der Hurdle.
+</Derivation>
+
+<Takeaway>
+Der Waterfall teilt nicht einfach <Num of="ex.lpShare" /> zu <Num of="ex.carry" />. Unter der Hurdle bekommt der GP nichts, im Catch-up alles, darüber seinen Anteil.
+</Takeaway>
