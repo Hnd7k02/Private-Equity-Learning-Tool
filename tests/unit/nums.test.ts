@@ -35,6 +35,9 @@ describe('number registry', () => {
     expect(formatNum({ value: 1.5, kind: 'num' }, 'en', { digits: 1 })).toBe('1.5');
     expect(formatNum({ value: -0.0174, kind: 'pct', digits: 2 })).toBe('−1.74 %');
     expect(formatNum({ value: 5, kind: 'num', sign: true, digits: 0 })).toBe('+5');
+    expect(formatNum({ value: 2026, kind: 'num', digits: 0, group: false })).toBe('2026');
+    expect(formatNum(getNum('ex.trough'))).toBe('USD −796’324');
+    expect(formatNum(getNum('ex.netTvpi'))).toBe('1.67×');
     expect(() => getNum('nope.nope')).toThrow();
   });
 });

@@ -52,6 +52,7 @@ for (const f of walk(join(ROOT, 'src/content'), /\.mdx$/)) {
   const links = [
     ...text.matchAll(/\]\((\/[^)\s#?]*)[^)]*\)/g),
     ...text.matchAll(/href="(\/[^"#?]*)[^"]*"/g),
+    ...text.matchAll(/\sto="(\/[^"#?]*)[^"]*"/g),
   ];
   for (const m of links) {
     let path = m[1]!;

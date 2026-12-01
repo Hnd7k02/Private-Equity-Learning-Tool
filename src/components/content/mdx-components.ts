@@ -12,6 +12,7 @@ import Figure from './Figure.astro';
 import Callout from './Callout.astro';
 import Table from './Table.astro';
 import Gloss from './Gloss.astro';
+import Link from './Link.astro';
 
 export const mdxComponents = {
   Num,
@@ -23,6 +24,7 @@ export const mdxComponents = {
   Figure,
   Callout,
   Gloss,
+  Link,
   // Markdown tables render through the focusable scroll wrapper.
   table: Table,
 };

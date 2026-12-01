@@ -18,6 +18,8 @@ export interface NumDef {
   digits?: number;
   /** Show "+" for positive values. */
   sign?: boolean;
+  /** Thousands separators (default true; false for years such as 2026). */
+  group?: boolean;
   /** Short description for maintainers. */
   note?: string;
 }

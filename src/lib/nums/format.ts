@@ -36,6 +36,10 @@ export function formatNum(def: NumDef, lang: Lang = 'de', o: NumOverrides = {}):
     case 'years':
       return fmtYears(def.value, o.digits ?? def.digits ?? 0, lang);
     case 'num':
-      return fmtNumber(def.value, lang, { digits: o.digits ?? def.digits ?? 2, sign });
+      return fmtNumber(def.value, lang, {
+        digits: o.digits ?? def.digits ?? 2,
+        sign,
+        group: def.group ?? true,
+      });
   }
 }
