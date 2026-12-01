@@ -348,6 +348,12 @@ p {
 .prose > h2 + p {
   margin-top: -16px;
 }
+/* Running text (paragraphs and lists) sits 16 px apart like p + p; headings, figures and
+   boxes keep the 32 px gap. A list belongs to the sentence or heading that introduces it. */
+.prose > :is(p, ul, ol, h2, h3, h4) + :is(ul, ol),
+.prose > :is(ul, ol) + p {
+  margin-top: -16px;
+}
 .prose ul:not(:where(astro-island, .not-prose) *),
 .prose ol:not(:where(astro-island, .not-prose) *) {
   margin: 0;
@@ -355,6 +361,10 @@ p {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+/* Room for two-digit markers (10.) inside the column. */
+.prose ol:not(:where(astro-island, .not-prose) *) {
+  padding-left: 1.75em;
 }
 .prose li:not(:where(astro-island, .not-prose) *)::marker {
   color: var(--fam, var(--ff-muted));
@@ -422,6 +432,26 @@ p {
   display: table;
   max-width: none;
 }
+/* Phones: text tables with 2–3 columns wrap instead of scrolling sideways. Only long German
+   compounds (Investitionsperiode, Institutionelle) hyphenate; numbers (Num) stay unbroken.
+   Tables with 4 or more columns keep readable columns in the sideways scroll frame. */
+@media (max-width: 640px) {
+  .prose table:not(:where(astro-island, .not-prose) *) {
+    font-size: 14px;
+  }
+  .prose th:not(:where(astro-island, .not-prose) *),
+  .prose td:not(:where(astro-island, .not-prose) *) {
+    padding: 8px;
+  }
+  .prose thead th:not(:where(astro-island, .not-prose) *) {
+    font-size: 12px;
+  }
+  .prose .table-wrap > table:not(:has(tr > :nth-child(4))) :is(th, td) {
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    hyphenate-limit-chars: 10 4 4;
+  }
+}
 
 /* ---------- Formula boxes ---------- */
 .formula {
@@ -443,6 +473,10 @@ p {
 .formula > p {
   display: block;
   margin: 0;
+  /* A line too long for a phone wraps with a hanging indent, so the continuation reads as
+     part of the same equation and not as a new line. */
+  padding-left: 1.2em;
+  text-indent: -1.2em;
 }
 .formula > span:not(.num):not(.fact) + span:not(.num):not(.fact),
 .formula > p + p {
@@ -509,6 +543,14 @@ details.derivation > .derivation-body {
   gap: 18px;
   padding: 4px 20px 24px;
 }
+@media (max-width: 640px) {
+  details.derivation > summary {
+    padding: 12px 16px;
+  }
+  details.derivation > .derivation-body {
+    padding: 4px 16px 20px;
+  }
+}
 
 /* ---------- Am Desk ---------- */
 .desk {
@@ -556,6 +598,14 @@ details.derivation > .derivation-body {
 .desk a {
   color: #93c5fd;
 }
+/* <p> written inside MDX JSX is wrapped once more by MDX (<p><p>…), and the parser leaves
+   empty paragraphs behind. In a flex column with gap they would add phantom spacing. */
+.desk > p:empty,
+.prose > p:empty,
+.callout-body > p:empty,
+.derivation-body > p:empty {
+  display: none;
+}
 
 /* ---------- Takeaway (Merksatz) ---------- */
 .takeaway {
@@ -576,11 +626,23 @@ details.derivation > .derivation-body {
   color: var(--fam-text, var(--ff-linear-text));
   padding-top: 3px;
 }
+/* The body may hold a <p> or bare text (MDX without blank lines): same look either way. */
+.takeaway .takeaway-body,
 .takeaway p {
   font-size: 17px;
   line-height: 1.55;
   font-weight: 700;
   color: var(--ff-ink);
+}
+/* Phones: label above the sentence, so the sentence gets the full card width. */
+@media (max-width: 640px) {
+  .takeaway {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .takeaway .takeaway-label {
+    padding-top: 0;
+  }
 }
 
 /* ---------- Callouts ---------- */
