@@ -34,6 +34,7 @@ Vorbereitet (1. Dezember 2026): Konzept und Designrichtung vom Auftraggeber abge
 | 21:39                | Start, Dokumente gelesen                                                                   | Branch `claude/brave-thompson-i3se5j`               |
 | 21:45                | T-002 Geschwister-Repos nach `/tmp` geklont, `CLAUDE.md`, `DECISIONS.md`, Struktur gelesen | ok                                                  |
 | 21:46                | T-003 `python3 docs/reference/pm_reference.py`                                             | Exit 0, Ausgabe identisch mit `REFERENCE_VALUES.md` |
+| 00:29                | T-803: fünf GP-Kurzprofile (Apollo, Ares, Thoma Bravo, Ardian, Hg), Quiz q32 bis q41       | Branch `feat/gp-atlas-five-houses`, Tests grün      |
 
 ## Offene Fragen
 
@@ -46,6 +47,7 @@ _Fakten ohne belastbare Quelle, Entscheide, die der Auftraggeber prüfen sollte.
 - Ungeprüftes Lehrbuchwissen im Modul 02 (bitte gegenlesen): Zahlungsfrist im Capital Call Notice «meist rund zehn Geschäftstage»; Abwahl «For Cause» mit tieferer Schwelle als No-Fault Divorce; Gebührenrabatt für frühe Zusagen; Steuertransparenz der Limited Partnership; Vergleich mit der Schweizer Kommanditgesellschaft.
 - Modul 08: IMF- und BIS-Seiten waren gesperrt; die zwei IMF-Zitate sind über Suchauszüge geprüft. Ein BIS-Artikel 2026 sieht andere Wachstumstreiber von Private Credit als das IMF; der Text folgt dem IMF.
 - Modul 09: EUR-Lex, fedlex und FCA waren gesperrt; ELTIF-2.0-Details über mehrere Sekundärquellen geprüft, Quelle ist die Verordnung selbst. Die Grenzen der BVV 2 für Pensionskassen fehlen deshalb.
+- GP-Atlas, fünf neue Kurzprofile (D-36): Grösse und Final Close von Hg Saturn 4 nicht belegt; Hg-AuM ohne Stichtag; Ardian-AuM ist «verwaltet oder beraten»; kein Privatanleger-Produkt von Thoma Bravo gefunden; Vollzug des Intel-Rückkaufs (Fab 34) offen. Details in `docs/research/RESEARCH_NOTES.md`, Fragen 14–18.
 - Forward First: Die Pages-Adresse zeigt nicht das Tool (es wird als Offline-Datei über GitHub Releases verteilt); Modul 10 verlinkt darum das Repo.
 
 ## So siehst du das Ergebnis an

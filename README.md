@@ -20,7 +20,7 @@ Ein helles, interaktives Lerntool für Private Markets: **zehn Module** vom Capi
 
 - **Lernpfad** in vier Familien: Mechanik (01 Landkarte, 02 Fondsstruktur, 03 J-Kurve), Rendite (04 Buyout & LBO, 05 Waterfall, 06 Kennzahlen), Strategien (07 Spektrum, 08 Private Credit, 09 Secondaries & Evergreen), Praxis (10 Portfolio). Je vier Abschnitte (Intuition, Mechanik, Rechnen/Labor, In der Praxis), Denkfehler, Merksätze, Check-Fragen und ein Quiz.
 - **Labore** auf dunkler Bühne: J-Kurve, LBO, Waterfall, Kennzahlen (Timing, DPI · RVPI · TVPI, PME, Subscription Line), Kapitalstruktur-Stack, Gate-Simulator und Secondary-Rechner, Pacing-Planer, Struktur-Schema, Risiko-Rendite-Karte. Dazu der Fund-Zeitraffer auf der Startseite und die Landkarte der Anlageklassen.
-- **GP-Atlas** mit elf Häusern: Galerie mit AuM-Vergleich, Profile mit Sektor-DNA, Ankerdeals, Flaggschiff-Fonds und Produkten für Privatanleger (beschreibend, mit Quelle), Matrix mit sechs umschaltbaren Achsen, Heatmap, Vergleich und das Pattern-Quiz «Wer war's?». Positionen und Heatmap sind als eigene Einschätzung gekennzeichnet.
+- **GP-Atlas** mit 16 Häusern (elf aus dem Vorgängerprojekt, fünf recherchierte Kurzprofile): Galerie mit AuM-Vergleich, Profile mit Sektor-DNA, Ankerdeals, Flaggschiff-Fonds und Produkten für Privatanleger (beschreibend, mit Quelle), Matrix mit sechs umschaltbaren Achsen, Heatmap, Vergleich und das Pattern-Quiz «Wer war's?». Positionen und Heatmap sind als eigene Einschätzung gekennzeichnet.
 - **Glossar** mit über 150 Begriffen, Popover im Text, Suche (Taste `G` auf jeder Seite).
 - **Fortschritt** nur im Browser (`localStorage`, ohne Tracking), mit Fallback bei gesperrtem Speicher.
 
