@@ -1,58 +1,33 @@
-/** «Weiter, wo du warst» on the home page: fills the resume card from the stored progress. */
-import { isSectionDone, loadProgress, resumeTarget, type ContentSection } from '@/lib/progress';
+/**
+ * Home page: the hero button follows the stored progress. Without progress it reads «Mit 01
+ * Landkarte starten»; once anything is done it reads «Weiter mit 04 Buyout & LBO» (the module of
+ * the first open unit, the same target as «Weiterlernen», whose href TopNav sets). The labels are
+ * rendered on the server into `data-hero-continue` (slug → label), so no number is typed here.
+ */
+import { firstOpen, loadProgress, onProgress, type Progress } from '@/lib/progress';
 
-interface ResumeModule {
-  slug: string;
-  n: string;
-  family: string;
-  familyLabel: string;
-  title: string;
-  lead: string;
-  sections: { key: string; label: string; href: string }[];
+/** Label for the hero button, or null to keep the server label (nothing started yet). */
+export function heroContinueLabel(p: Progress, labels: Record<string, string>): string | null {
+  const started = Object.keys(p.sections).length > 0 || Object.keys(p.quiz).length > 0;
+  if (!started) return null;
+  return labels[firstOpen(p).slug] ?? null;
 }
 
 export function initResume(): void {
-  const card = document.querySelector<HTMLElement>('[data-resume]');
-  const dataEl = document.getElementById('resume-data');
-  if (!card || !dataEl?.textContent) return;
-  const data = JSON.parse(dataEl.textContent) as {
-    modules: ResumeModule[];
-    labels: Record<string, string>;
-  };
-  const p = loadProgress();
-  const target = resumeTarget(p);
-  const m = data.modules.find((x) => x.slug === target.slug);
-  if (!m) return;
-  const set = (sel: string, text: string) => {
-    const el = card.querySelector(sel);
-    if (el) el.textContent = text;
-  };
-  card.dataset.family = m.family;
-  set('[data-resume-label]', target.started ? data.labels.label! : data.labels.start!);
-  set('[data-resume-chip]', `${m.n} · ${m.familyLabel}`);
-  set('[data-resume-title]', m.title);
-  set('[data-resume-lead]', m.lead);
-  const list = card.querySelector('[data-resume-sections]');
-  if (list) {
-    list.replaceChildren(
-      ...m.sections.map((s) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = s.href;
-        a.textContent = s.label;
-        if (s.key !== 'quiz' && isSectionDone(p, m.slug, s.key as ContentSection))
-          a.dataset.done = 'true';
-        if (s.key === target.section) a.dataset.next = 'true';
-        li.append(a);
-        return li;
-      }),
-    );
+  const a = document.querySelector<HTMLAnchorElement>('a[data-hero-continue]');
+  const span = a?.querySelector<HTMLElement>('[data-hero-continue-label]');
+  if (!a || !span) return;
+  let labels: Record<string, string> = {};
+  try {
+    labels = JSON.parse(a.dataset.heroContinue ?? '{}') as Record<string, string>;
+  } catch {
+    return;
   }
-  const cta = card.querySelector<HTMLAnchorElement>('[data-resume-cta]');
-  const next = m.sections.find((s) => s.key === target.section);
-  if (cta && next) {
-    cta.href = next.href;
-    const span = cta.querySelector('span');
-    if (span) span.textContent = target.started ? data.labels.cta! : data.labels.ctaStart!;
-  }
+  const initial = span.textContent ?? '';
+  const apply = (p: Progress) => {
+    const next = heroContinueLabel(p, labels) ?? initial;
+    if (span.textContent !== next) span.textContent = next;
+  };
+  apply(loadProgress());
+  onProgress(apply);
 }
