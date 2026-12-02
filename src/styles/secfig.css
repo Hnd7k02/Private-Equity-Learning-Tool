@@ -534,10 +534,39 @@
   font-size: 12px;
   font-weight: 600;
 }
+/* «abgerufen» bracket over invested + fees: paid-in is both together */
+.sfc-pic {
+  margin-top: 10px;
+}
+.sfc-brace {
+  position: relative;
+  display: flex;
+  width: calc(var(--k) * 100%);
+  min-width: 12px;
+  padding-bottom: 12px;
+}
+.sfc-brace::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 8px;
+  border: 2px solid var(--dp-call);
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+}
+.sfc-brace-label {
+  font-family: var(--ff-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ff-exotics-text);
+}
 .sfc-tank {
   position: relative;
   height: 60px;
-  margin-top: 8px;
+  margin-top: -6px;
   border: 2px dashed var(--ff-ref);
   border-radius: 14px;
   background: var(--ff-surface);
