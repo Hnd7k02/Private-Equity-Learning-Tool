@@ -59,6 +59,19 @@ export function setSlot(ids: readonly string[], slot: number, id: string | null)
   return out;
 }
 
+/**
+ * Which values stand out: those that differ from the most frequent value. Nothing when all are
+ * equal; everything when no value repeats (BX = KKR = «USA», PG = «Schweiz» → only PG).
+ */
+export function outliers(values: readonly (string | number | null)[]): boolean[] {
+  const count = new Map<string | number | null, number>();
+  for (const v of values) count.set(v, (count.get(v) ?? 0) + 1);
+  const top = Math.max(0, ...count.values());
+  if (top <= 1) return values.map(() => values.length > 1);
+  if (top === values.length) return values.map(() => false);
+  return values.map((v) => count.get(v)! < top);
+}
+
 export function allEqual(values: readonly (string | number | null)[]): boolean {
   return values.every((v) => v === values[0]);
 }

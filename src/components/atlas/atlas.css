@@ -3995,6 +3995,25 @@
   stroke-width: 2.5;
   stroke-dasharray: 3 2.5;
 }
+.at-tlg-acq {
+  fill: var(--ff-ink);
+  stroke: var(--ff-surface);
+  stroke-width: 1.5;
+}
+.at-tlg-acq-core {
+  fill: var(--ff-surface);
+}
+.at-tlg-key.is-ann {
+  border-radius: 50%;
+  border: 2px dashed var(--ff-warn);
+}
+.at-tlg-key.is-acq {
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--ff-surface) 0 2px, var(--ff-ink) 2.5px);
+}
+.at-tlg-founded-cap {
+  margin-left: auto;
+}
 .at-tlg-legend {
   display: flex;
   flex-wrap: wrap;
@@ -4042,5 +4061,74 @@
 @media (prefers-reduced-motion: reduce) {
   .at-tlg-bar {
     animation: none;
+  }
+}
+
+/* Quiz: the recognition cue of the solution opens the explanation (the thing the quiz trains) */
+.at-q-why .at-q-cue {
+  padding-left: 12px;
+  border-left: 2px solid var(--ff-ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--ff-ink);
+}
+
+/* Profile below 960 px: the identity of the house (sector DNA, positions) comes right after the
+   head, before the long texts; links and actions keep their place at the end */
+@media (max-width: 960px) {
+  .at-pmain,
+  .at-pside {
+    display: contents;
+  }
+  .at-pmain > *,
+  .at-pside > * {
+    order: 5;
+  }
+  .at-pside > [aria-labelledby='sec-dna'] {
+    order: 1;
+  }
+  .at-pside > [aria-labelledby='sec-pos'] {
+    order: 2;
+  }
+  .at-pmain > [aria-labelledby='sec-deals'] {
+    order: 3;
+  }
+  .at-pmain > [aria-labelledby='sec-fields'] {
+    order: 4;
+  }
+  .at-pside > [aria-labelledby='sec-cross'],
+  .at-pside > .at-boerse,
+  .at-pside > .at-pactions {
+    order: 6;
+  }
+}
+
+/* Heatmap footer: distribution of the levels per sector (stacked, in heat colours) */
+.at-heat-dist {
+  display: flex;
+  gap: 1px;
+  height: 8px;
+  margin: 0 4px 6px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--ff-grid);
+}
+.at-heat-dist > .lv-0 {
+  background: var(--dp-heat-0);
+  box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.18);
+}
+.at-heat-dist > .lv-1 {
+  background: var(--dp-heat-1);
+}
+.at-heat-dist > .lv-2 {
+  background: var(--dp-heat-2);
+}
+.at-heat-dist > .lv-3 {
+  background: var(--dp-heat-3);
+}
+@media (max-width: 720px) {
+  .at-heat tfoot th {
+    font-size: 11px;
   }
 }
