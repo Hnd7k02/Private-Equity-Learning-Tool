@@ -4,6 +4,7 @@ import { defineDict } from '../types';
 export const about = defineDict({
   de: {
     'about.title': 'Über Dry Powder',
+    'about.version': 'Offline-Datei Version {n} vom {date}',
     'about.lead':
       'Ein interaktives Lerntool für Private Markets: zehn Module, neun Labore und ein GP-Atlas. Hier steht, wie gerechnet wird, woher die Fakten kommen und was eigene Einschätzung ist.',
     'about.toc': 'Auf dieser Seite',
@@ -44,6 +45,7 @@ export const about = defineDict({
   },
   en: {
     'about.title': 'About Dry Powder',
+    'about.version': 'Offline file version {n} of {date}',
     'about.lead':
       'An interactive learning tool for private markets: ten modules, nine labs and a GP atlas. This page explains how it calculates, where the facts come from and what is our own assessment.',
     'about.toc': 'On this page',

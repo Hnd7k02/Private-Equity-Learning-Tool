@@ -7,6 +7,8 @@ export default [
   {
     ignores: [
       'dist/',
+      '.claude/',
+      'release/',
       '.astro/',
       'node_modules/',
       'coverage/',

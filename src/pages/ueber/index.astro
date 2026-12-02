@@ -129,6 +129,8 @@ const UNITS = ['1', '2', '3', '4', 'quiz'] as const;
             <strong class="callout-title">{t('about.disclaimer')}</strong>
             <p data-disclaimer-about>{tc('footer.disclaimer')}</p>
           </aside>
+          {/* only the offline file shows it (D-48): src/offline/main.tsx fills the template */}
+          <p class="muted" data-dp-version data-template={t('about.version')} hidden></p>
         </section>
 
         <section class="prose" id="methodik" aria-labelledby="methodik-h">
@@ -589,7 +591,7 @@ const UNITS = ['1', '2', '3', '4', 'quiz'] as const;
     overflow-wrap: anywhere;
     scroll-margin-top: 8px;
   }
-  .src:target {
+  .src:is(:target, [data-target]) {
     border-color: var(--dp-mechanik);
     box-shadow: 0 0 0 3px var(--dp-mechanik-soft);
   }

@@ -4,6 +4,7 @@
  * are prepared under /en/ (DECISIONS D-09).
  */
 import type { Lang } from './types';
+import { isHashRouted } from '@/lib/url';
 
 /** Section keys of a module page: four content sections plus the quiz. */
 export const SECTION_KEYS = ['1', '2', '3', '4', 'quiz'] as const;
@@ -15,10 +16,14 @@ export const BASE: string = (() => {
   return b.endsWith('/') ? b : `${b}/`;
 })();
 
-/** Prefixes a site path ("/glossar/") with the base path. */
+/**
+ * Prefixes a site path ("/glossar/") with the base path. In the offline file (hash routing,
+ * D-48) the same call gives the hash route ("#/glossar/"), so links built at runtime by islands
+ * and page scripts stay inside the file.
+ */
 export function withBase(path: string): string {
   const clean = path.replace(/^\/+/, '');
-  return `${BASE}${clean}`;
+  return isHashRouted() ? `#/${clean}` : `${BASE}${clean}`;
 }
 
 /** Removes the base path from a pathname (for comparisons and the language switch). */

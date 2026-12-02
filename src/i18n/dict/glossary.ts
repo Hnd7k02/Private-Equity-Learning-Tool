@@ -12,7 +12,7 @@ export const glossary = defineDict({
     'gl.hits': '{n} Treffer',
     'gl.title': 'Glossar',
     'gl.lead':
-      'Die Fachbegriffe der Private Markets, kurz erklärt. Im Text öffnet ein Klick auf einen unterstrichenen Begriff die Erklärung; die Taste G öffnet die Suche auf jeder Seite.',
+      'Die Fachbegriffe der Private Markets, kurz erklärt. Im Text öffnet ein Klick auf einen unterstrichenen Begriff die Erklärung; mit Tastatur öffnet die Taste G die Suche auf jeder Seite.',
     'gl.az': 'A bis Z',
     'gl.categories': 'Kategorien',
     'gl.all': 'Alle',
@@ -39,7 +39,7 @@ export const glossary = defineDict({
     'gl.hits': '{n} results',
     'gl.title': 'Glossary',
     'gl.lead':
-      'The terms of private markets, briefly explained. In the text, a click on an underlined term opens its explanation; the G key opens the search on every page.',
+      'The terms of private markets, briefly explained. In the text, a click on an underlined term opens its explanation; with a keyboard, the G key opens the search on every page.',
     'gl.az': 'A to Z',
     'gl.categories': 'Categories',
     'gl.all': 'All',

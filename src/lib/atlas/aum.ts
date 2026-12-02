@@ -86,8 +86,14 @@ export function aumTicks(max: number, count = 4): number[] {
   return out;
 }
 
+/**
+ * Amount with an optional «~». The currency must not follow a word character: the character
+ * before it is captured (pre) and written back, instead of \b, which is not on the list of
+ * escapes that travel by mail with the offline file (D-48), and instead of a lookbehind, which
+ * older WebKit does not parse.
+ */
 const AMOUNT =
-  /(~\s?)?\b(USD|EUR|CHF)\s?(\d{1,3}(?:[’' \u00a0]\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?)\s?(Mrd\.|Mio\.)/g;
+  /(^|[^\w~])(~\s?)?(USD|EUR|CHF)\s?(\d{1,3}(?:[\u2019' \u00a0]\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?)\s?(Mrd\.|Mio\.)/g;
 
 /**
  * Amounts inside the free texts of the AuM data (note, metric detail) in the same format as the
@@ -95,19 +101,19 @@ const AMOUNT =
  * ("Total AuM USD 1’368.3 Mrd.; ~USD 177 Mrd." → "Total AuM USD 1’368 Mrd.; rund USD 177 Mrd.").
  */
 export function normalizeAmounts(text: string, lang: Lang = 'de'): string {
-  return text.replace(AMOUNT, (_m, approx: string | undefined, ccy: string, num: string, unit) => {
-    const v = Number(num.replace(/[’' \u00a0]/g, ''));
+  return text.replace(AMOUNT, (_m, pre: string, approx: string | undefined, ccy, num, unit) => {
+    const v = Number(num.replace(/[\u2019' \u00a0]/g, ''));
     // whole numbers from 100 up (and for whole values), one decimal below
     const digits = v >= 100 || Number.isInteger(v) ? 0 : 1;
     const value =
       unit === 'Mrd.' ? fmtBn(v, ccy, digits, lang) : fmtMio(v * 1e6, ccy, digits, false, lang);
-    return `${approx ? QUALIFIER[lang].approx : ''}${value}`;
+    return `${pre}${approx ? QUALIFIER[lang].approx : ''}${value}`;
   });
 }
 
 /** Metric name without a date in brackets ("Total AuM (per Dez. 2024)" → "Total AuM"). */
 export function metricText(aum: Pick<Aum, 'metric'>): string {
-  return aum.metric.replace(/\s*\([^)]*\)\s*$/, '').trim();
+  return aum.metric.replace(/\s*\u0028[^)]*\u0029\s*$/, '').trim();
 }
 
 /** Monogram or ticker for the tile: listed houses show the ticker, the others their abbreviation. */

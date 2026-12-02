@@ -11,6 +11,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && tsx scripts/check-links.ts",
+    "build:offline": "astro build && tsx scripts/build-offline.ts",
     "preview": "astro preview",
     "astro": "astro",
     "typecheck": "astro check",
@@ -22,6 +23,7 @@
     "test:coverage": "vitest run --coverage",
     "check": "npm run typecheck && npm run lint && npm run test:coverage && npm run lint:content && npm run lint:links",
     "e2e": "playwright test",
+    "e2e:offline": "playwright test -c playwright.offline.config.ts",
     "backtest": "tsx scripts/backtest.ts",
     "screenshots": "tsx scripts/screenshots.ts"
   },
@@ -37,12 +39,16 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@axe-core/playwright": "4.14.0",
+    "@eslint-community/regexpp": "4.12.2",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.63.0",
     "@types/node": "24.19.2",
     "@vitest/coverage-v8": "5.0.5",
+    "acorn": "8.19.0",
+    "esbuild": "0.28.2",
     "eslint": "10.13.0",
     "eslint-plugin-astro": "3.2.1",
+    "fflate": "0.8.3",
     "globals": "17.13.0",
     "prettier": "3.9.10",
     "prettier-plugin-astro": "1.1.1",

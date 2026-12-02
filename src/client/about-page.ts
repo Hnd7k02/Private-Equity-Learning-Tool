@@ -12,23 +12,29 @@ import {
   onProgress,
   type Progress,
 } from '@/lib/progress';
+import { scope, type Scope } from '@/lib/lifecycle';
+import { readAnchor } from '@/lib/url';
 
-function shortcutToggle(): void {
+function shortcutToggle({ signal }: Scope): void {
   const toggle = document.querySelector<HTMLInputElement>('[data-shortcut-toggle]');
   if (!toggle) return;
   toggle.checked = shortcutsEnabled();
-  toggle.addEventListener('change', () => {
-    try {
-      localStorage.setItem(PREFS_KEY, JSON.stringify({ shortcuts: toggle.checked }));
-    } catch {
-      /* storage blocked: the shortcut stays on */
-    }
-  });
+  toggle.addEventListener(
+    'change',
+    () => {
+      try {
+        localStorage.setItem(PREFS_KEY, JSON.stringify({ shortcuts: toggle.checked }));
+      } catch {
+        /* storage blocked: the shortcut stays on */
+      }
+    },
+    { signal },
+  );
 }
 
 /** A link to #src-… opens the group the source is in (and scrolls to it). */
 function openTarget(): void {
-  const id = decodeURIComponent(location.hash.slice(1));
+  const id = readAnchor();
   const el = id ? document.getElementById(id) : null;
   const d = el?.closest('details');
   if (el && d && !d.open) {
@@ -48,7 +54,7 @@ function storageWorks(): boolean {
   }
 }
 
-function progressGrid(): void {
+function progressGrid(sc: Scope): void {
   const grid = document.querySelector<HTMLElement>('[data-progress-grid]');
   if (!grid) return;
   const sum = grid.querySelector<HTMLElement>('[data-progress-sum]');
@@ -72,7 +78,7 @@ function progressGrid(): void {
         .replace('{total}', String(cells.length));
   };
   render(loadProgress());
-  onProgress(render);
+  sc.cleanup(onProgress(render));
   if (!storageWorks()) {
     const note = document.querySelector<HTMLElement>('[data-storage-off]');
     if (note) note.hidden = false;
@@ -81,7 +87,7 @@ function progressGrid(): void {
 
 /** Sticky table of contents: the strip's height joins the scroll padding; scroll-spy marks
  *  the section you are reading with aria-current. */
-function toc(): void {
+function toc(sc: Scope): void {
   const nav = document.querySelector<HTMLElement>('[data-about-toc]');
   if (!nav) return;
   const links = [...nav.querySelectorAll<HTMLAnchorElement>('a[data-toc]')];
@@ -96,8 +102,13 @@ function toc(): void {
       strip.matches ? `${Math.ceil(nav.getBoundingClientRect().height)}px` : '0px',
     );
   measure();
-  strip.addEventListener?.('change', measure);
-  if (typeof ResizeObserver === 'function') new ResizeObserver(measure).observe(nav);
+  strip.addEventListener?.('change', measure, { signal: sc.signal });
+  if (typeof ResizeObserver === 'function') {
+    const ro = new ResizeObserver(measure);
+    ro.observe(nav);
+    sc.cleanup(() => ro.disconnect());
+  }
+  sc.cleanup(() => root.style.removeProperty('--dp-sticky-extra'));
 
   if (typeof IntersectionObserver !== 'function') return;
   const visible = new Set<string>();
@@ -128,12 +139,15 @@ function toc(): void {
     { rootMargin: '-30% 0px -60% 0px' },
   );
   sections.forEach((s) => io.observe(s));
+  sc.cleanup(() => io.disconnect());
 }
 
+/** Idempotent (D-48): each call first ends the listeners and observers of the previous one. */
 export function initAboutPage(): void {
-  shortcutToggle();
+  const sc = scope('about');
+  shortcutToggle(sc);
   openTarget();
-  addEventListener('hashchange', openTarget);
-  progressGrid();
-  toc();
+  addEventListener('hashchange', openTarget, { signal: sc.signal });
+  progressGrid(sc);
+  toc(sc);
 }

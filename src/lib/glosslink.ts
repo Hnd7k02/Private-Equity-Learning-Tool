@@ -11,11 +11,14 @@ export interface CompiledTerm {
   prio: number;
 }
 
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// The regexes of this file write ], (, ) and | as unicode escapes (backslash u005d and so on)
+// instead of backslash + the character: only tested escapes travel by mail with the offline
+// file (D-48).
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\u005d\\]/g, '\\$&');
 
 /** Term without a trailing abbreviation in brackets: «General Partner (GP)» → «General Partner». */
 export function baseTerm(term: string): string {
-  return term.replace(/\s*\([^)]*\)\s*$/, '').trim();
+  return term.replace(/\s*\u0028[^)]*\u0029\s*$/, '').trim();
 }
 
 /** Builds the regex of an entry: its own `re`, or the term literally on word boundaries. */
@@ -26,7 +29,17 @@ export function compileTerm(e: GlossaryEntry): CompiledTerm {
 }
 
 export function compileTerms(entries: readonly GlossaryEntry[]): CompiledTerm[] {
-  return entries.map(compileTerm);
+  const out: CompiledTerm[] = [];
+  for (const e of entries) {
+    // A browser without lookbehind (Safari before 16.4) cannot compile some term patterns: that
+    // term stays unlinked instead of stopping the glossary (D-49, review I9).
+    try {
+      out.push(compileTerm(e));
+    } catch {
+      /* skip this term */
+    }
+  }
+  return out;
 }
 
 export interface Match {
@@ -98,14 +111,14 @@ export function mdxTextBlocks(body: string): string[] {
     .replace(/^(?:import|export)\s.*$/gm, '')
     .replace(/```[\s\S]*?```/g, '')
     .replace(/`[^`\n]*`/g, ' ')
-    .replace(/<Formula\b[\s\S]*?<\/Formula>/g, '\n\n')
-    .replace(/<(?:Num|Fact)\b[^>]*\/>/g, ' ')
+    .replace(/<Formula(?![\w])[\s\S]*?<\/Formula>/g, '\n\n')
+    .replace(/<(?:Num|Fact)(?![\w])[^>]*\/>/g, ' ')
     .replace(/^#{1,6}\s.*$/gm, '\n')
-    .replace(/<summary\b[\s\S]*?<\/summary>/g, ' ')
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, ' ')
+    .replace(/<summary(?![\w])[\s\S]*?<\/summary>/g, ' ')
+    .replace(/\u005b([^\u005d]*)\u005d\u0028[^)]*\u0029/g, ' ')
     .replace(/<\/?[A-Za-z][^>]*>/g, '\n\n')
     .replace(/\{[^{}]*\}/g, ' ')
-    .replace(/^\s*\|?\s*:?-{3,}.*$/gm, '')
+    .replace(/^\s*\u007c?\s*:?-{3,}.*$/gm, '')
     .replace(/[*_|]/g, ' ');
   return text
     .split(/\n\s*\n/)

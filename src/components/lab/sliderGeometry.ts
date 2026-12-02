@@ -2,13 +2,20 @@
  * Pure geometry of the lab slider (LabSlider.tsx): position of a value on the rail, automatic
  * ruler ticks and the layout of the mark labels under the rail. No DOM, unit-tested.
  *
- * The thumb of a native range input travels from thumb/2 to width − thumb/2. Every visual part of
- * the slider (fill, ticks, base notch, bubble, labels) uses the same rule, so the fill ends exactly
- * under the thumb centre at min, mid and max.
+ * The thumb of a native range input travels from hit/2 to width − hit/2 (hit = the native thumb
+ * width). Every visual part of the slider (fill, ticks, base notch, bubble, labels, the drawn
+ * thumb) uses the same rule, so the fill ends exactly under the thumb centre at min, mid and max.
  */
 
-/** Width of the (invisible) native thumb and of the drawn thumb in px. */
+/** Width of the drawn thumb in px. */
 export const THUMB = 22;
+
+/**
+ * Width of the invisible native thumb in px: the touch target and the value mapping. iOS WebKit
+ * starts a drag only on the native thumb, so it is 44 px wide (the project's touch rule, review
+ * I6, D-49); the drawn 22 px thumb sits at its centre.
+ */
+export const HIT = 44;
 
 /** Share 0..1 of a value between min and max (clamped; 0 for an empty range). */
 export function sliderShare(value: number, min: number, max: number): number {
@@ -18,8 +25,30 @@ export function sliderShare(value: number, min: number, max: number): number {
 }
 
 /** Centre of the thumb in px for a rail of `width` px at share `p`. */
-export function thumbCenter(p: number, width: number, thumb = THUMB): number {
-  return thumb / 2 + Math.max(0, width - thumb) * p;
+export function thumbCenter(p: number, width: number, hit = HIT): number {
+  return hit / 2 + Math.max(0, width - hit) * p;
+}
+
+/**
+ * The value under a point `x` px from the left edge of the rail (the inverse of `thumbCenter`),
+ * on the step grid and inside min..max. Used for a tap on the rail outside the thumb, which iOS
+ * WebKit ignores.
+ */
+export function valueAt(
+  x: number,
+  width: number,
+  min: number,
+  max: number,
+  step: number,
+  hit = HIT,
+): number {
+  const travel = Math.max(1, width - hit);
+  const share = Math.min(1, Math.max(0, (x - hit / 2) / travel));
+  const raw = min + share * (max - min);
+  if (!(step > 0)) return raw;
+  const snapped = min + Math.round((raw - min) / step) * step;
+  const digits = (String(step).split('.')[1] ?? '').length;
+  return Math.min(max, Math.max(min, Number(snapped.toFixed(digits))));
 }
 
 /**

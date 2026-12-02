@@ -29,4 +29,8 @@ export default defineConfig({
   devToolbar: { enabled: false },
   // HTML-aware whitespace compression (Astro 7 defaults to JSX rules, which can eat spaces).
   compressHTML: true,
+  // CSS for the browsers of the iPad and the work PC (D-49, review I5): without targets, Lightning
+  // CSS drops -webkit-backdrop-filter (Safari 17 needs it for the glass) and writes media queries
+  // in range syntax (width<=640px), which Safari before 16.4 ignores.
+  vite: { build: { cssTarget: ['safari15', 'ios15', 'chrome100', 'edge100'] } },
 });

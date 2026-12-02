@@ -1,0 +1,87 @@
+# Manual release of the offline file release/dry-powder.html (Phase O, docs/OFFLINE.md §6,
+# DECISIONS D-47 and D-48). No schedule.
+#
+# Actions → "Release" → "Run workflow":
+#   1. check (types, lint, unit tests with coverage, content lint, links) and backtest,
+#   2. build the website and the offline file (with its transport check),
+#   3. test the website (end-to-end with axe) and the offline file (Chromium and WebKit, network
+#      blocked),
+#   4. publish a GitHub Release vYYYY.MM.DD-<run> with dry-powder.html as download.
+# Any failing step stops the run before anything is released.
+#
+# Adapted from Forward First, .github/workflows/release.yml (Hnd7k02/FX-and-ETD-Learning-File).
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - run: npm ci
+
+      - name: Check (types, ESLint, Prettier, unit tests with coverage, content lint, links)
+        run: npm run check
+
+      - name: Backtest (TypeScript core against the Python reference)
+        run: npm run backtest
+
+      - name: Build the website and the offline file
+        run: npm run build:offline
+
+      - name: Install Playwright Chromium and WebKit
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: End-to-end tests of the website (all four devices, axe)
+        run: npx playwright test
+
+      - name: Offline file tests (Chromium and WebKit, network blocked)
+        run: npx playwright test -c playwright.offline.config.ts
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SIZE=$(du -k release/dry-powder.html | cut -f1)
+          VERSION=$(node -p "require('fs').readFileSync('release/dry-powder.html','utf8').match(/name=\"dp-version\" content=\"(\\d+)\"/)[1]")
+          BUILT=$(node -p "require('fs').readFileSync('release/dry-powder.html','utf8').match(/name=\"dp-built\" content=\"([0-9-]+)\"/)[1]")
+          TAG="v$(date -u +%Y.%m.%d)-${GITHUB_RUN_NUMBER}"
+          {
+            echo "Dry Powder als eine Offline-Datei, Version ${VERSION} vom ${BUILT}."
+            echo
+            echo "- Grösse: ${SIZE} KB"
+            echo "- Branch: ${GITHUB_REF_NAME} · Commit: $(git rev-parse --short HEAD)"
+            echo
+            echo "Arbeits-PC: herunterladen, Doppelklick, öffnet in Chrome oder Edge. Kein Netz, kein Login."
+            echo "iPad: Die Vorschau der Dateien-App führt kein JavaScript aus, und iPadOS öffnet lokale HTML-Dateien nicht im Browser. Auf dem iPad darum die Website öffnen: https://hnd7k02.github.io/Private-Equity-Learning-Tool/"
+            echo
+            echo "Nur zu Bildungszwecken. Keine Anlageberatung. Beispielwerte, keine Marktdaten."
+          } > notes.md
+          gh release create "$TAG" release/dry-powder.html release/dry-powder-v*.html \
+            --target "$(git rev-parse HEAD)" \
+            --title "Dry Powder ${VERSION} · ${BUILT}" \
+            --notes-file notes.md \
+            --latest

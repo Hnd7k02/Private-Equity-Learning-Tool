@@ -27,6 +27,7 @@ import {
 } from '@/lib/atlas/compare';
 import TickerTile from '@/components/atlas/TickerTile';
 import { levelSr } from '@/lib/atlas/levels';
+import { readQuery, writeQuery } from '@/lib/url';
 
 export interface AtlasCompareProps {
   lang?: Lang;
@@ -49,17 +50,15 @@ export default function AtlasCompare({ lang = 'de' }: AtlasCompareProps) {
   const known = GPS.map((g) => g.id);
 
   useEffect(() => {
-    const fromUrl = parseCompare(window.location.search, known);
+    const fromUrl = parseCompare(readQuery().toString(), known);
     if (fromUrl.join() !== ids.join()) setIds(fromUrl);
   }, []);
 
   const update = (next: string[]) => {
     setIds(next);
-    try {
-      window.history.replaceState(null, '', compareQuery(next));
-    } catch {
-      /* history not available (sandboxed preview): selection still works */
-    }
+    // query of the page or of the hash route in the offline file (src/lib/url.ts, D-48);
+    // without history (sandboxed preview) the selection still works
+    writeQuery(new URLSearchParams(compareQuery(next).slice(1)));
   };
 
   const gps = ids.map((id) => getGp(id));

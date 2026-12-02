@@ -5,15 +5,17 @@
  * JavaScript the complete A–Z list is shown, entries collapsed to term and definition.
  */
 import { matchesTokens, searchText, searchTokens } from '@/lib/glossary';
+import { scope, type Scope } from '@/lib/lifecycle';
+import { readAnchor, readQuery, writeQuery } from '@/lib/url';
 
 function openTarget(): void {
-  const id = decodeURIComponent(location.hash.slice(1));
+  const id = readAnchor();
   const el = id ? document.getElementById(id) : null;
   if (el instanceof HTMLDetailsElement && el.matches('[data-term]')) el.open = true;
 }
 
 /** The bar height joins the page's scroll padding, so anchors and focus land below it. */
-function followBar(bar: HTMLElement): void {
+function followBar(bar: HTMLElement, sc: Scope): void {
   const root = document.documentElement;
   const apply = () =>
     root.style.setProperty(
@@ -21,15 +23,21 @@ function followBar(bar: HTMLElement): void {
       `${Math.ceil(bar.getBoundingClientRect().height)}px`,
     );
   apply();
-  if (typeof ResizeObserver === 'function') new ResizeObserver(apply).observe(bar);
+  if (typeof ResizeObserver === 'function') {
+    const ro = new ResizeObserver(apply);
+    ro.observe(bar);
+    sc.cleanup(() => ro.disconnect());
+  }
+  sc.cleanup(() => root.style.removeProperty('--dp-sticky-extra'));
 }
 
 /** Shadow once the bar sticks: a 1 px sentinel right above it falls behind the bar. */
-function stuckShadow(bar: HTMLElement): void {
+function stuckShadow(bar: HTMLElement, sc: Scope): void {
   const sentinel = document.createElement('div');
   sentinel.setAttribute('aria-hidden', 'true');
   sentinel.style.cssText = 'height:1px;margin-bottom:-1px';
   bar.before(sentinel);
+  sc.cleanup(() => sentinel.remove());
   let ticking = false;
   const check = () => {
     ticking = false;
@@ -43,13 +51,13 @@ function stuckShadow(bar: HTMLElement): void {
       ticking = true;
       requestAnimationFrame(check);
     },
-    { passive: true },
+    { passive: true, signal: sc.signal },
   );
   check();
 }
 
 /** Scroll-spy: the letter whose group crosses the line under the bar is current. */
-function letterSpy(root: HTMLElement, groups: HTMLElement[]): void {
+function letterSpy(root: HTMLElement, groups: HTMLElement[], sc: Scope): void {
   const strip = root.querySelector<HTMLElement>('[data-gl-az]');
   if (!strip || typeof IntersectionObserver !== 'function') return;
   const links = new Map(
@@ -95,13 +103,24 @@ function letterSpy(root: HTMLElement, groups: HTMLElement[]): void {
   };
   watch();
   let t = 0;
-  addEventListener('resize', () => {
+  addEventListener(
+    'resize',
+    () => {
+      clearTimeout(t);
+      t = window.setTimeout(watch, 200);
+    },
+    { signal: sc.signal },
+  );
+  sc.cleanup(() => {
     clearTimeout(t);
-    t = window.setTimeout(watch, 200);
+    io?.disconnect();
   });
 }
 
+/** Idempotent (D-48): each call first ends the listeners and observers of the previous one. */
 export function initGlossaryPage(): void {
+  const sc = scope('glossary-page');
+  const { signal } = sc;
   const root = document.querySelector<HTMLElement>('[data-glossary-page]');
   if (!root) return;
   const input = root.querySelector<HTMLInputElement>('#glossary-q');
@@ -143,30 +162,35 @@ export function initGlossaryPage(): void {
       const filter = cat ? (status.dataset.filterTemplate ?? '{cat}').replace('{cat}', cat) : '';
       status.textContent = filter ? `${count} · ${filter}` : count;
     }
-    const url = new URL(location.href);
+    // query of the page or of the hash route in the offline file (D-48)
+    const params = readQuery();
     const q = input?.value.trim() ?? '';
-    if (q) url.searchParams.set('q', q);
-    else url.searchParams.delete('q');
-    history.replaceState(history.state, '', url);
+    if (q) params.set('q', q);
+    else params.delete('q');
+    writeQuery(params);
   };
 
-  const q = new URL(location.href).searchParams.get('q');
+  const q = readQuery().get('q');
   if (q && input) input.value = q;
-  input?.addEventListener('input', apply);
+  input?.addEventListener('input', apply, { signal });
   for (const c of chips) {
-    c.addEventListener('click', () => {
-      cat = c.dataset.catFilter ?? '';
-      for (const x of chips) x.setAttribute('aria-pressed', String(x === c));
-      apply();
-    });
+    c.addEventListener(
+      'click',
+      () => {
+        cat = c.dataset.catFilter ?? '';
+        for (const x of chips) x.setAttribute('aria-pressed', String(x === c));
+        apply();
+      },
+      { signal },
+    );
   }
   if (q) apply();
 
   openTarget();
-  addEventListener('hashchange', openTarget);
+  addEventListener('hashchange', openTarget, { signal });
   if (bar) {
-    followBar(bar);
-    stuckShadow(bar);
+    followBar(bar, sc);
+    stuckShadow(bar, sc);
   }
-  letterSpy(root, groups);
+  letterSpy(root, groups, sc);
 }

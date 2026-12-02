@@ -58,7 +58,7 @@ function CrossIcon({ size = 14 }: { size?: number }) {
  * already shows one («Nicht ganz.»), so it is dropped and the rest starts with a capital.
  */
 const VERDICT =
-  /^\s*(?:richtig|correct|genau|exactly|falsch|wrong|incorrect|nicht ganz|not quite|nein|no|fast|almost)\s*[.!:,–—-]\s*/i;
+  /^\s*(?:richtig|correct|genau|exactly|falsch|wrong|incorrect|nicht ganz|not quite|nein|no|fast|almost)\s*[.!:,\u2013\u2014-]\s*/i;
 export function stripVerdict(text: string): string {
   const rest = text.replace(VERDICT, '');
   return rest === text ? text : rest.charAt(0).toUpperCase() + rest.slice(1);

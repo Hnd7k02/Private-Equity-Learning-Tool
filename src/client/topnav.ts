@@ -14,6 +14,7 @@
  */
 import { firstOpen, loadProgress, onProgress, type Progress } from '@/lib/progress';
 import { modulePath } from '@/i18n/routes';
+import { scope } from '@/lib/lifecycle';
 
 /** Dark surfaces the glass header can sit over. Others can opt in with `data-dark-surface`. */
 const DARK = '.lab-band, .lab-stage, .desk, [data-dark-surface]';
@@ -29,12 +30,21 @@ function setContinue(p: Progress): void {
   });
 }
 
+/**
+ * Idempotent (D-48): a second call (the offline file calls it after every route change) first
+ * removes the listeners, observers and subscriptions of the previous call.
+ */
 export function initTopNav(): void {
+  const s = scope('topnav');
+  const { signal } = s;
   setContinue(loadProgress());
-  onProgress(setContinue);
+  s.cleanup(onProgress(setContinue));
 
   const header = document.querySelector<HTMLElement>('header.topnav');
   if (!header) return;
+  // the offline file keeps the header across pages: start each page with it shown and light
+  header.removeAttribute('data-hidden');
+  header.removeAttribute('data-over-dark');
   const root = document.documentElement;
   const phone = matchMedia('(max-width: 767px)');
   let height = 0;
@@ -86,16 +96,22 @@ export function initTopNav(): void {
     () => {
       if (!ticking) {
         ticking = true;
-        requestAnimationFrame(onFrame);
+        requestAnimationFrame(() => {
+          if (s.active) onFrame();
+        });
       }
     },
-    { passive: true },
+    { passive: true, signal },
   );
-  header.addEventListener('focusin', () => setHidden(false));
-  phone.addEventListener?.('change', () => {
-    setHidden(false);
-    measure();
-  });
+  header.addEventListener('focusin', () => setHidden(false), { signal });
+  phone.addEventListener?.(
+    'change',
+    () => {
+      setHidden(false);
+      measure();
+    },
+    { signal },
+  );
 
   /* ---- light bar over dark surfaces: observe only the strip under the header ---- */
   let io: IntersectionObserver | null = null;
@@ -103,7 +119,11 @@ export function initTopNav(): void {
   function watchDark(): void {
     if (typeof IntersectionObserver !== 'function') return;
     const targets = document.querySelectorAll(DARK);
-    if (!targets.length) return;
+    if (!targets.length) {
+      io?.disconnect();
+      header!.removeAttribute('data-over-dark');
+      return;
+    }
     io?.disconnect();
     over.clear();
     const bottom = Math.max(0, innerHeight - Math.max(height, 1));
@@ -119,15 +139,24 @@ export function initTopNav(): void {
     );
     targets.forEach((t) => io!.observe(t));
   }
+  s.cleanup(() => io?.disconnect());
 
   measure();
   onFrame();
-  if (typeof ResizeObserver === 'function') new ResizeObserver(measure).observe(header);
-  else addEventListener('resize', measure);
+  if (typeof ResizeObserver === 'function') {
+    const ro = new ResizeObserver(measure);
+    ro.observe(header);
+    s.cleanup(() => ro.disconnect());
+  } else addEventListener('resize', measure, { signal });
   // also catches a phone turned to landscape, where the header stops being sticky
   let resizeTimer = 0;
-  addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = window.setTimeout(measure, 150);
-  });
+  addEventListener(
+    'resize',
+    () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(measure, 150);
+    },
+    { signal },
+  );
+  s.cleanup(() => clearTimeout(resizeTimer));
 }

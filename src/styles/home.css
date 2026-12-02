@@ -3,7 +3,7 @@
 .hero-chip {
   justify-self: start;
   font-family: var(--ff-font-mono);
-  font-size: 11px;
+  /* size from .chip-dot (13 px, design A-Start); an 11 px rule here only won by load order */
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;

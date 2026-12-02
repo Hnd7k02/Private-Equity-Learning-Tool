@@ -14,6 +14,8 @@ import type { GlossaryEntry } from '@/data/glossary-types';
 import { compileTerms, linkSegments, type CompiledTerm } from '@/lib/glosslink';
 import { fold, searchText, searchTokens, matchesTokens } from '@/lib/glossary';
 import { iconSvg } from '@/components/ui/icons';
+import { scope } from '@/lib/lifecycle';
+import { popoverTop } from '@/lib/popover';
 
 type Entry = Pick<
   GlossaryEntry,
@@ -49,6 +51,9 @@ const SKIP =
 let compiled: CompiledTerm[] | null = null;
 
 function linkScope(scope: HTMLElement): void {
+  // once per section: a second pass would link the next mention of every term (D-48)
+  if (scope.dataset.glossLinked === 'true') return;
+  scope.dataset.glossLinked = 'true';
   compiled ??= compileTerms(entries as GlossaryEntry[]);
   const used = new Set<string>();
   const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, {
@@ -199,7 +204,10 @@ function openPopover(a: HTMLElement, id: string): void {
       Math.min(window.scrollX + r.left, window.scrollX + window.innerWidth - w - 16),
     );
     pop.style.left = `${left}px`;
-    pop.style.top = `${window.scrollY + r.bottom + 8}px`;
+    // below the term when it fits, else above it, else on screen (review I3)
+    const y = popoverTop(r, pop.getBoundingClientRect().height, window.innerHeight);
+    pop.style.top = `${window.scrollY + y}px`;
+    pop.dataset.side = y < r.top ? 'above' : 'below';
   }
   close.focus();
 }
@@ -271,6 +279,11 @@ function openOverlay(): void {
     status.dataset.glossStatus = '';
     const list = document.createElement('ul');
     list.className = 'gloss-overlay-list';
+    // picking a result closes the overlay; in the offline file the page changes without a
+    // reload, so the modal would otherwise stay open over the new page (review R2)
+    list.addEventListener('click', (ev) => {
+      if ((ev.target as Element | null)?.closest('a')) overlay?.close();
+    });
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'btn btn-light gloss-overlay-close';
@@ -312,37 +325,64 @@ export function shortcutsEnabled(): boolean {
   }
 }
 
+/**
+ * Idempotent (D-48): the offline file calls it after every route change. Each call closes an
+ * open popover, removes the document listeners of the previous call and links the new sections.
+ */
 export function initGlossary(): void {
+  const sc = scope('glossary');
+  const { signal } = sc;
+  sc.cleanup(() => {
+    closePopover(false);
+    // a new page starts with a fresh «G» overlay (empty search), as on the website (review PC R3)
+    if (overlay?.open) overlay.close();
+    overlay?.remove();
+    overlay = null;
+  });
   if (!load()) return;
-  document.querySelectorAll<HTMLElement>('[data-gloss-scope]').forEach(linkScope);
-  document.addEventListener('click', (ev) => {
-    const a = (ev.target as Element | null)?.closest<HTMLElement>('a.gloss[data-gloss]');
-    if (a) {
-      ev.preventDefault();
-      if (pop && opener === a) closePopover();
-      else openPopover(a, a.dataset.gloss ?? '');
-      return;
-    }
-    if (pop && !(ev.target as Element | null)?.closest('.gloss-pop')) closePopover(false);
-  });
-  document.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape' && pop) {
-      closePopover();
-      return;
-    }
-    // the target can be the document itself (no focused element), which has no closest()
-    const target = ev.target instanceof Element ? ev.target : null;
-    const typing = !!target?.closest('input, textarea, select, [contenteditable="true"]');
-    if (
-      (ev.key === 'g' || ev.key === 'G') &&
-      !ev.metaKey &&
-      !ev.ctrlKey &&
-      !ev.altKey &&
-      !typing &&
-      shortcutsEnabled()
-    ) {
-      ev.preventDefault();
-      openOverlay();
-    }
-  });
+  // if linking fails in an old browser, the listeners below still come: popovers of the links
+  // rendered at build time and the «G» overlay keep working (review I9)
+  try {
+    document.querySelectorAll<HTMLElement>('[data-gloss-scope]').forEach(linkScope);
+  } catch (e) {
+    console.warn('Dry Powder: glossary links skipped', e);
+  }
+  document.addEventListener(
+    'click',
+    (ev) => {
+      const a = (ev.target as Element | null)?.closest<HTMLElement>('a.gloss[data-gloss]');
+      if (a) {
+        ev.preventDefault();
+        if (pop && opener === a) closePopover();
+        else openPopover(a, a.dataset.gloss ?? '');
+        return;
+      }
+      if (pop && !(ev.target as Element | null)?.closest('.gloss-pop')) closePopover(false);
+    },
+    { signal },
+  );
+  document.addEventListener(
+    'keydown',
+    (ev) => {
+      if (ev.key === 'Escape' && pop) {
+        closePopover();
+        return;
+      }
+      // the target can be the document itself (no focused element), which has no closest()
+      const target = ev.target instanceof Element ? ev.target : null;
+      const typing = !!target?.closest('input, textarea, select, [contenteditable="true"]');
+      if (
+        (ev.key === 'g' || ev.key === 'G') &&
+        !ev.metaKey &&
+        !ev.ctrlKey &&
+        !ev.altKey &&
+        !typing &&
+        shortcutsEnabled()
+      ) {
+        ev.preventDefault();
+        openOverlay();
+      }
+    },
+    { signal },
+  );
 }
