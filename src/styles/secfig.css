@@ -534,10 +534,39 @@
   font-size: 12px;
   font-weight: 600;
 }
+/* «abgerufen» bracket over invested + fees: paid-in is both together */
+.sfc-pic {
+  margin-top: 10px;
+}
+.sfc-brace {
+  position: relative;
+  display: flex;
+  width: calc(var(--k) * 100%);
+  min-width: 12px;
+  padding-bottom: 12px;
+}
+.sfc-brace::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 8px;
+  border: 2px solid var(--dp-call);
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+}
+.sfc-brace-label {
+  font-family: var(--ff-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ff-exotics-text);
+}
 .sfc-tank {
   position: relative;
   height: 60px;
-  margin-top: 8px;
+  margin-top: -6px;
   border: 2px dashed var(--ff-ref);
   border-radius: 14px;
   background: var(--ff-surface);
@@ -2529,6 +2558,7 @@
 .sfz-row {
   display: grid;
   gap: 8px;
+  justify-items: start;
 }
 .sfz-k {
   font-size: 13px;
@@ -2537,10 +2567,12 @@
 .sfz-flow {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 0;
+  min-height: 52px;
+  width: 100%;
+  max-width: 460px;
 }
 .sfz-node {
+  flex: none;
   padding: 8px 12px;
   font-size: 13px;
   font-weight: 800;
@@ -2557,42 +2589,46 @@
   border: 2px solid var(--ff-ink);
 }
 .sfz-link {
-  flex: 0 1 44px;
-  min-width: 20px;
+  flex: 1 1 48px;
+  min-width: 14px;
   border-top: 2px solid var(--ff-ref);
 }
 .sfz-link--strong {
-  flex-basis: 96px;
+  flex-grow: 1;
   border-top: 3px solid var(--ff-ink);
 }
-.sfz-link--fan {
-  border-top-style: dashed;
+.sfz-fan {
+  flex: none;
+  width: 36px;
+  height: 49px;
+  overflow: visible;
 }
-.sfz-many {
-  display: grid;
-  gap: 4px;
+.sfz-fan path {
+  fill: none;
+  stroke: var(--ff-ref);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
 }
 .sfz-dots {
   display: grid;
-  grid-template-columns: repeat(4, 12px);
-  gap: 4px;
+  grid-template-columns: repeat(2, 10px);
+  grid-auto-rows: 10px;
+  gap: 3px;
 }
 .sfz-dot {
-  width: 12px;
-  height: 12px;
   border-radius: 50%;
   background: color-mix(in srgb, var(--dp-dist) 45%, #fff);
 }
-.sfz-note--held {
-  margin-left: 12px;
-  padding: 4px 10px;
+.sfz-note {
+  padding: 3px 10px;
   border-radius: var(--ff-r-pill);
   background: var(--ff-chip);
   color: var(--ff-ink-2);
+  font-size: 12px;
   font-weight: 700;
 }
 .sfz-row--direct {
-  padding-top: 14px;
+  padding-top: 16px;
   border-top: 1px solid var(--ff-row);
 }
 

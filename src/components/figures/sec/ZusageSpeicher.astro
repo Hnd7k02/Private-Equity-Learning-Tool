@@ -59,6 +59,15 @@ const label = t('commit.label', {
         ))}
       </span>
     </div>
+    <div class="sfc-pic">
+      <span class="sfc-brace sf-v" style={kVars(m.years.map((y) => y.invested + y.fees))}>
+        {m.years.map((y, i) => (
+          <span class="sfc-brace-label" data-st={String(i)}>
+            {t('commit.pic')} {y.labels.pic}
+          </span>
+        ))}
+      </span>
+    </div>
     <div class="sfc-tank">
       <span
         class="sfc-fees sf-v sf-sx"
