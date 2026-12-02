@@ -456,6 +456,26 @@
   }
 }
 
+/* ---------- Praxis card and derivations (critique P3) ---------- */
+.mod-main .prose .desk .desk-tag {
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+}
+.mod-main .prose details.derivation[open] {
+  box-shadow: inset 3px 0 0 var(--fam, var(--ff-ink));
+}
+.mod-main .prose details.derivation[open] > summary {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.mod-main .prose details.derivation > summary:hover .derivation-icon {
+  background: var(--fam-soft, var(--ff-chip));
+}
+
 /* ---------- Quiz page head ---------- */
 .mod-main[data-module-page='quiz'] .sec-title {
   font-size: 34px;
