@@ -407,7 +407,7 @@
   border-radius: 0;
 }
 .mod-main .prose td > .num:only-child {
-  font-weight: 600;
+  color: var(--ff-ink);
 }
 /* Columns 2–6: when a row holds a bare number there, the whole column aligns right. */
 .mod-main .prose table:has(tbody > tr > :nth-child(2) > .num:only-child) tr > :nth-child(2),
