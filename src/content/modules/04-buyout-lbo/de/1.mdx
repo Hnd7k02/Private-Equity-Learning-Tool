@@ -1,3 +1,5 @@
+import KaufpreisStapel from '@/components/figures/sec/KaufpreisStapel.astro';
+
 Ein Buyout-Fonds kauft keine Aktien an der Börse, sondern eine ganze Firma. Bevor es um Rendite geht, braucht es zwei Antworten: Was kostet die Firma? Und wie viel davon zahlt der Fonds mit eigenem Geld? Die Antworten bestimmen alles, was danach kommt.
 
 ### Wie ein Hauskauf
@@ -26,6 +28,10 @@ Die Beispielfirma erzielt <Num of="ex.ebitda" /> EBITDA, und der Fonds zahlt ein
 | = Equity des Fonds | <Num of="ex.eq0" /> |
 
 Der Fonds zahlt also nur <Num of="ex.equityShare" /> des Kaufpreises selbst. Den Rest leihen Banken oder Private-Credit-Fonds. Wichtig: Sie leihen das Geld der gekauften Firma, nicht dem Fonds. Die Schulden stehen in der Bilanz der Firma, und sie zahlt sie aus ihrem eigenen Cashflow zurück.
+
+Als Stapel gezeichnet ist der Kaufpreis eine Säule aus Jahresgewinnen.
+
+<KaufpreisStapel />
 
 ### Was den Multiple bestimmt
 

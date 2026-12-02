@@ -1,0 +1,85 @@
+---
+/**
+ * 09/2 «GP-led Ablauf»: old fund → continuation fund ← secondary buyers, the LP choice
+ * (cash or roll-over) and the GP on both sides. The numbered badges follow the five steps of
+ * the text. Qualitative, no numbers, static.
+ */
+import SecFig from './SecFig.astro';
+import { secfig } from '@/i18n/dict/secfig';
+import { translator } from '@/i18n/types';
+import { pageLang } from '@/components/content/lang';
+
+const t = translator(secfig, pageLang(Astro.currentLocale));
+const steps = [1, 2, 3, 4, 5] as const;
+---
+
+<SecFig id="gpled" sec="09/2" title={t('gpled.title')} label={t('gpled.label')} more={t('sf.text')}>
+  <div class="sfl">
+    <div class="sfl-buyers sfl-node">
+      <span class="sfl-badge" aria-hidden="true">
+        2
+      </span>
+      <span class="sfl-name">{t('gpled.buyers')}</span>
+      <span class="sfl-note">{t('gpled.buyersNote')}</span>
+    </div>
+    <div class="sfl-money">
+      <svg viewBox="0 0 24 48" aria-hidden="true">
+        <path d="M12 2 V 42 M5 35 L12 43 L19 35" />
+      </svg>
+      <span>{t('gpled.money')}</span>
+    </div>
+    <div class="sfl-old sfl-node sfl-fund">
+      <span class="sfl-badge" aria-hidden="true">
+        1
+      </span>
+      <span class="sfl-name">{t('gpled.old')}</span>
+      <span class="sfl-note">{t('gpled.oldNote')}</span>
+      <span class="sfl-firm sfl-firm--ghost">{t('gpled.firm')}</span>
+    </div>
+    <div class="sfl-sale">
+      <span class="sfl-badge" aria-hidden="true">
+        3
+      </span>
+      <svg viewBox="0 0 120 24" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M2 12 H 112 M104 5 L113 12 L104 19" />
+      </svg>
+      <span>{t('gpled.sale')}</span>
+    </div>
+    <div class="sfl-new sfl-node sfl-fund">
+      <span class="sfl-badge" aria-hidden="true">
+        5
+      </span>
+      <span class="sfl-name">{t('gpled.new')}</span>
+      <span class="sfl-note">{t('gpled.newNote')}</span>
+      <span class="sfl-firm">{t('gpled.firm')}</span>
+    </div>
+    <div class="sfl-lps">
+      <span class="sfl-badge" aria-hidden="true">
+        4
+      </span>
+      <span class="sfl-name">{t('gpled.lps')}</span>
+      <span class="sfl-choice">
+        <span class="sfl-opt sfl-opt--cash">{t('gpled.cash')}</span>
+        <span class="sfl-opt sfl-opt--roll">{t('gpled.roll')}</span>
+      </span>
+    </div>
+    <div class="sfl-gp">
+      <span class="sfl-gp-tag">{t('gpled.gp')}</span>
+      <span class="sfl-gp-line"></span>
+      <span class="sfl-conflict">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M8 1.5 L15 14.5 H1 Z" />
+          <path class="sfl-ex" d="M8 6 V 10 M8 12 V 12.4" />
+        </svg>
+        {t('gpled.conflict')} · {t('gpled.gpNote')}
+      </span>
+      <span class="sfl-gp-line"></span>
+    </div>
+  </div>
+  <Fragment slot="see">{t('gpled.see')}</Fragment>
+  <ol slot="more" class="sf-steps">
+    {steps.map((n) => (
+      <li>{t(`gpled.s${n}`)}</li>
+    ))}
+  </ol>
+</SecFig>

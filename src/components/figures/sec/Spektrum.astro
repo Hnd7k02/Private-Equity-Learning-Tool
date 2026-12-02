@@ -1,0 +1,52 @@
+---
+/**
+ * 07/2 «Spektrum»: venture, growth and buyout on one axis with four qualitative tracks (stake,
+ * leverage, losses, source of return). Levels as filled dots plus words, no numbers. Static.
+ */
+import SecFig from './SecFig.astro';
+import { secfig3 } from '@/i18n/dict/secfig';
+import { translator } from '@/i18n/types';
+import { pageLang } from '@/components/content/lang';
+
+const t = translator(secfig3, pageLang(Astro.currentLocale));
+const styles = ['vc', 'growth', 'buyout'] as const;
+/** Track and the level (1–3) of each style: more dots = more of it. */
+const tracks = [
+  { id: 'stake', lv: [1, 2, 3] },
+  { id: 'lev', lv: [0, 1, 3] },
+  { id: 'loss', lv: [3, 2, 1] },
+  { id: 'src', lv: null },
+] as const;
+type Key = Parameters<typeof t>[0];
+---
+
+<SecFig id="spektrum" sec="07/2" title={t('spec.title')} label={t('spec.label')}>
+  <div class="sfx">
+    <div class="sfx-axis">
+      {styles.map((s) => (
+        <span class={`sfx-style sfx-style--${s}`}>{t(`spec.${s}` as Key)}</span>
+      ))}
+      <span class="sfx-arrow">{t('spec.axis')}</span>
+    </div>
+    {tracks.map((tr) => (
+      <div class="sfx-track">
+        <span class="sfx-k">{t(`spec.${tr.id}` as Key)}</span>
+        <div class="sfx-cells">
+          {styles.map((s, i) => (
+            <span class="sfx-cell">
+              {tr.lv && (
+                <span class="sfx-dots" aria-hidden="true">
+                  {[1, 2, 3].map((d) => (
+                    <span class:list={['sfx-dot', d <= tr.lv[i]! && 'is-on']} />
+                  ))}
+                </span>
+              )}
+              <span class="sfx-word">{t(`spec.${tr.id}.${s}` as Key)}</span>
+            </span>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+  <Fragment slot="see">{t('spec.see')}</Fragment>
+</SecFig>

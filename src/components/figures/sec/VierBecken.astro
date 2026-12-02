@@ -1,0 +1,143 @@
+---
+/**
+ * 05/2 «Vier Becken»: the European waterfall of one deal as four basins on a staircase. Each
+ * basin fills before the rest spills into the next one; the switch picks the gross multiple
+ * (Hurdle verfehlt · Basisfall · Home-Run of the Waterfall-Rechner). The basins fill as you
+ * scroll the figure into view (CSS scroll timeline, off under reduced motion). No JavaScript.
+ */
+import SecFig from './SecFig.astro';
+import SecSeg from './SecSeg.astro';
+import { basins, num } from './model';
+import { kVars, oVars } from './vars';
+import { secfig } from '@/i18n/dict/secfig';
+import { translator } from '@/i18n/types';
+import { pageLang } from '@/components/content/lang';
+
+const lang = pageLang(Astro.currentLocale);
+const t = translator(secfig, lang);
+const m = basins(lang);
+const d = m.defaultState;
+const rule = {
+  roc: t('becken.rule.roc'),
+  pref: t('becken.rule.pref', { hurdle: m.hurdle }),
+  cu: t('becken.rule.cu', { cu: m.catchUp }),
+  split: t('becken.rule.split', { lp: m.lpShare, carry: m.carry }),
+};
+const label = t('becken.label', {
+  moic: m.states[d]!,
+  proceeds: m.proceeds[d]!,
+  roc: num('m05.roc', lang),
+  pref: num('m05.pref', lang),
+  cu: num('m05.catchUp', lang),
+  lpSplit: num('m05.lpSplit', lang),
+  gpSplit: num('m05.gpSplit', lang),
+});
+const stateIdx = m.states.map((_, s) => s);
+---
+
+<SecFig id="becken" sec="05/2" title={t('becken.title')} label={label}>
+  <SecSeg
+    slot="controls"
+    name="sf-becken"
+    legend={t('becken.legend')}
+    short={t('becken.legendShort')}
+    checked={d}
+    options={m.states.map((s, i) => ({ label: s, hint: t(`becken.st${i}` as 'becken.st0') }))}
+  />
+  <div class="sfb">
+    {m.tiers.map((tier, i) => (
+      <div class="sfb-tier" style={`--i:${i}`} data-tier={tier.id}>
+        <div class="sfb-basin">
+          {tier.fillLp ? (
+            <>
+              <span class="sfb-w sfb-w--gp sf-v sf-sy" style={kVars(tier.fill)} />
+              <span class="sfb-w sfb-w--lp sf-v sf-sy" style={kVars(tier.fillLp)} />
+            </>
+          ) : (
+            <span class={`sfb-w sfb-w--${tier.id} sf-v sf-sy`} style={kVars(tier.fill)} />
+          )}
+        </div>
+        {i < 3 && (
+          <>
+            <svg
+              class="sfb-spill sfb-spill--w sf-v sf-o"
+              style={oVars(m.spills[i]!)}
+              viewBox="0 0 40 70"
+              aria-hidden="true"
+            >
+              <path d="M1 4 C 14 1, 27 6, 30 22 L 31 66" />
+            </svg>
+            <svg
+              class="sfb-spill sfb-spill--n sf-v sf-o"
+              style={oVars(m.spills[i]!)}
+              viewBox="0 0 24 112"
+              aria-hidden="true"
+            >
+              <path d="M1 4 C 8 2, 12 7, 12 18 L 12 108" />
+            </svg>
+          </>
+        )}
+        <div class="sfb-text">
+          <span class="sfb-name">
+            {i + 1} · {t(`becken.${tier.id}`)}
+          </span>
+          <span class="sfb-rule">{rule[tier.id]}</span>
+          {stateIdx.map((s) => (
+            <span class="sfb-amts" data-st={String(s)}>
+              {tier.lp[s] !== null && (
+                <span class="sfb-amt">
+                  <span class="sf-who sf-who--lp">{t('sf.lp')}</span>
+                  {tier.lp[s]}
+                </span>
+              )}
+              {tier.gp[s] !== null && (
+                <span class="sfb-amt">
+                  <span class="sf-who sf-who--gp">{t('sf.gp')}</span>
+                  {tier.gp[s]}
+                </span>
+              )}
+            </span>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+  <Fragment slot="see">
+    {stateIdx.map((s) => (
+      <span data-st={String(s)}>{t(`becken.see${s}` as 'becken.see0')}</span>
+    ))}
+  </Fragment>
+  <div slot="more" class="table-scroll" tabindex="0" role="region" aria-label={t('sf.table')}>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">{t('becken.th.tier')}</th>
+          {m.states.map((s, i) => (
+            <th scope="col">
+              {s} · {t(`becken.st${i}` as 'becken.st0')}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {m.tiers.map((tier, i) => (
+          <tr>
+            <th scope="row">
+              {i + 1} · {t(`becken.${tier.id}`)}
+            </th>
+            {stateIdx.map((s) => (
+              <td>
+                {[
+                  tier.lp[s] !== null ? `${t('sf.lp')} ${tier.lp[s]}` : '',
+                  tier.gp[s] !== null ? `${t('sf.gp')} ${tier.gp[s]}` : '',
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</SecFig>
