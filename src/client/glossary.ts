@@ -330,10 +330,9 @@ export function initGlossary(): void {
       closePopover();
       return;
     }
-    const target = ev.target as HTMLElement | null;
-    const typing =
-      target?.closest('input, textarea, select, [contenteditable="true"]') !== null &&
-      target?.closest('input, textarea, select, [contenteditable="true"]') !== undefined;
+    // the target can be the document itself (no focused element), which has no closest()
+    const target = ev.target instanceof Element ? ev.target : null;
+    const typing = !!target?.closest('input, textarea, select, [contenteditable="true"]');
     if (
       (ev.key === 'g' || ev.key === 'G') &&
       !ev.metaKey &&
