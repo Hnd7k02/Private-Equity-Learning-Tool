@@ -4,6 +4,9 @@
  * areas, the denominator effect of a market correction and the text for «Was du siehst».
  * No DOM; the island src/components/islands/PacingLab.tsx renders it.
  */
+import { pacing as pcDict } from '@/i18n/dict/pacing';
+import { translator } from '@/i18n/types';
+import { derive, type TipData } from './chart-tip';
 import {
   DEFAULT_PACING_PLAN,
   denominatorEffect,
@@ -294,4 +297,28 @@ export function nearestYear(px: number, x0: number, x1: number, horizon: number,
 export function tipLeft(x: number, w: number, lo: number, hi: number, gap = 12): number {
   if (x + gap + w <= hi) return x + gap;
   return Math.max(lo, x - gap - w);
+}
+
+/* ---------- Tooltip per year with the derivation ---------- */
+
+const tq = translator(pcDict, 'de');
+
+/**
+ * Tooltip of plan year `year` (1 … horizon): NAV of the programme, the total portfolio, the
+ * target as an amount and the open commitments, with «Quote = NAV ÷ Portfolio». In USD Mio.,
+ * values from pacingPlan.
+ */
+export function pacingTip(s: PacingLabState, plan: readonly PacingYear[], year: number): TipData {
+  const y = plan[year - 1]!;
+  return {
+    title: tq('pc.tip.title', { year: fmtYear(year) }),
+    rows: [
+      { label: tq('pc.tip.nav'), value: mioValue(y.nav), tone: 'teal' },
+      { label: tq('pc.tip.total'), value: mioValue(y.total) },
+      { label: tq('pc.tip.target'), value: mioValue(y.total * s.target), tone: 'muted' },
+      { label: tq('pc.tip.unfunded'), value: mioValue(y.unfunded), tone: 'warn' },
+      { label: tq('pc.tip.share'), value: fmtPct(y.share, 1), tone: 'teal' },
+    ],
+    derivation: derive(mioValue(y.nav), '/', mioValue(y.total), '=', fmtPct(y.share, 1)),
+  };
 }

@@ -3,6 +3,16 @@ import { defineDict } from '../types';
 /** J-Kurven-Labor (§8.2). */
 export const jcurve = defineDict({
   de: {
+    'jc.tip.titleNet': '{year} · LP-Sicht (netto)',
+    'jc.tip.titleGross': '{year} · Portfolio (brutto)',
+    'jc.tip.call': 'Abruf',
+    'jc.tip.invest': 'Investiert',
+    'jc.tip.dist': 'Ausschüttung an LP',
+    'jc.tip.distGross': 'Ausschüttung brutto',
+    'jc.tip.cum': 'Kumuliert',
+    'jc.tip.netNav': 'NAV netto',
+    'jc.tip.nav': 'NAV brutto',
+    'jc.chartGroup': 'J-Kurve pro Jahr.',
     'jc.title': 'J-Kurven-Labor',
     'jc.eyebrow': 'Beispielfonds · Zusage {commitment}',
     'jc.scenarios': 'Szenarien',
@@ -96,6 +106,16 @@ export const jcurve = defineDict({
     'jc.th.tvpi': 'TVPI',
   },
   en: {
+    'jc.tip.titleNet': '{year} · LP view (net)',
+    'jc.tip.titleGross': '{year} · portfolio (gross)',
+    'jc.tip.call': 'Capital call',
+    'jc.tip.invest': 'Invested',
+    'jc.tip.dist': 'Distribution to LP',
+    'jc.tip.distGross': 'Gross distribution',
+    'jc.tip.cum': 'Cumulative',
+    'jc.tip.netNav': 'Net NAV',
+    'jc.tip.nav': 'Gross NAV',
+    'jc.chartGroup': 'J-curve per year.',
     'jc.title': 'J-curve lab',
     'jc.eyebrow': 'Example fund · Commitment {commitment}',
     'jc.scenarios': 'Scenarios',

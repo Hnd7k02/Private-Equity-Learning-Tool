@@ -10,7 +10,7 @@ import {
   tipSpeech,
   TIP_DOCK_WIDTH,
 } from '@/lib/labs/chart-tip';
-import { fmtNumber } from '@/lib/format';
+import { fmtNumber, fmtPct } from '@/lib/format';
 import { EXAMPLE_COMPANY, lbo } from '@/lib/pm';
 import {
   LBO_SCENARIOS,
@@ -44,6 +44,10 @@ import {
   isGateBase,
   runGate,
 } from '@/lib/labs/evergreen';
+import { WF_SCENARIOS, isWfBase, tierTip, waterfallModel } from '@/lib/labs/waterfall';
+import { JC_BASE, jcYearTip, simulateJc, viewSeries } from '@/lib/labs/jcurve';
+import { fmtSignedMoney } from '@/lib/labs/fundchart';
+import { PACING_INITIAL, mioValue, pacingTip, planOf } from '@/lib/labs/pacing';
 
 describe('chart kit: tooltip placement', () => {
   const frame = { w: 800, h: 320 };
@@ -315,5 +319,57 @@ describe('Evergreen gate: tips and ghost from simulateGate', () => {
     const plain = gateGeom(run.rows, o);
     const withGhost = gateGeom(run.rows, { ...o, domain: base });
     expect(withGhost.yMax).toBeGreaterThan(plain.yMax);
+  });
+});
+
+describe('Waterfall: tier tips from singleDealWaterfall', () => {
+  const nb = (s?: string) => s?.replace(/\u00a0/g, ' ');
+
+  it('explains each tier with the actual amounts', () => {
+    const m = waterfallModel(WF_SCENARIOS.base);
+    const tips = m.tiers.map((_, i) => tierTip(m, i));
+    expect(nb(tips[0]!.derivation)).toBe('min(USD 2’000’000, USD 1’000’000) = USD 1’000’000');
+    expect(nb(tips[1]!.derivation)).toBe('USD 1’000’000 × (1.08^5 − 1) = USD 469’328');
+    expect(nb(tips[2]!.derivation)).toBe('20 % × USD 469’328 ÷ (100 % − 20 %) = USD 117’332');
+    expect(nb(tips[3]!.derivation)).toMatch(
+      /^USD 413’340 × 80 % = USD 330’672 LP · × 20 % = USD 82’668 GP$/,
+    );
+    expect(tips[0]!.rows[0]!.tone).toBe('lp');
+    expect(isWfBase(WF_SCENARIOS.base)).toBe(true);
+    expect(isWfBase(WF_SCENARIOS.miss)).toBe(false);
+  });
+
+  it('names a tier that is not agreed', () => {
+    const noCu = waterfallModel(WF_SCENARIOS.noCatchUp);
+    expect(tierTip(noCu, 2).derivation).toBe('kein Catch-up');
+    const noHurdle = waterfallModel({ ...WF_SCENARIOS.base, hurdle: 0 });
+    expect(tierTip(noHurdle, 1).derivation).toBe('keine Hurdle vereinbart');
+  });
+});
+
+describe('J-Kurve and Pacing: year tips from the core', () => {
+  const nb = (s?: string) => s?.replace(/\u00a0/g, ' ');
+
+  it('derives the cumulative flow of a year from the year before', () => {
+    const r = simulateJc(JC_BASE);
+    const v = viewSeries(r, 'net');
+    for (const i of [0, 3, r.rows.length - 1]) {
+      const tip = jcYearTip(r, 'net', i);
+      expect(tip.title).toContain(`Jahr ${i + 1}`);
+      expect(tip.rows[2]!.value).toBe(fmtSignedMoney(v.cum[i]!));
+      expect(nb(tip.derivation)).toContain(' = ');
+      expect(nb(tip.derivation)!.endsWith(nb(fmtSignedMoney(v.cum[i]!))!)).toBe(true);
+    }
+    expect(jcYearTip(r, 'gross', 2).title).toContain('brutto');
+  });
+
+  it('explains the share as NAV ÷ portfolio', () => {
+    const s = { ...PACING_INITIAL };
+    const plan = planOf(s);
+    const tip = pacingTip(s, plan, 8);
+    expect(tip.title).toContain('Jahr 8');
+    expect(nb(tip.derivation)).toBe(
+      `${mioValue(plan[7]!.nav)} ÷ ${mioValue(plan[7]!.total)} = ${nb(fmtPct(plan[7]!.share, 1))}`,
+    );
   });
 });

@@ -1,18 +1,29 @@
 ---
-/** Overview of all labs (§5): one dark band with a tile per lab (the one dark surface). */
+/**
+ * Overview of all labs (§5): one dark band (the one dark surface), the labs grouped by family as
+ * on the learning path. Each card shows a preview drawn at build time from the base case of the
+ * lab's own model (src/lib/labs/previews.ts), so the card shows what the lab shows; labs without
+ * a calculated base figure keep their schematic mini. The whole card is one link (stretched
+ * title link), «Im Modul» stays a separate link above it. No JavaScript.
+ */
 import '@/styles/home.css';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import LabMini from '@/components/home/LabMini.astro';
 import ArrowIcon from '@/components/layout/ArrowIcon.astro';
 import { LABS } from '@/data/labs';
-import { FAMILIES, getModule } from '@/data/modules';
+import { FAMILIES, FAMILY_ORDER, getModule } from '@/data/modules';
 import { lab as labDict } from '@/i18n/dict/lab';
 import { common } from '@/i18n/dict/common';
 import { tr, translator } from '@/i18n/types';
 import { labPath, modulePath } from '@/i18n/routes';
+import { PREVIEW_H, PREVIEW_W, labPreview } from '@/lib/labs/previews';
 
 const t = translator(labDict, 'de');
 const tc = translator(common, 'de');
+const groups = FAMILY_ORDER.map((fam) => ({
+  fam,
+  labs: LABS.filter((l) => l.family === fam),
+})).filter((g) => g.labs.length > 0);
 ---
 
 <BaseLayout title={tc('nav.labs')} description={t('lab.overviewLead')} nav="labs">
@@ -24,37 +35,76 @@ const tc = translator(common, 'de');
   </div>
   <section class="lab-band labs-overview" aria-label={t('lab.overview')}>
     <div class="container">
-      <ul class="lab-tiles lab-tiles-lg">
-        {LABS.map((l) => {
-          const m = getModule(l.module);
-          return (
-            <li>
-              <article class="lab-tile lab-tile-lg" data-family={l.family}>
-                <span class="lab-tile-mini">
-                  <LabMini kind={l.mini} />
-                </span>
-                <h2 class="lab-tile-title">
-                  <a href={labPath(l.id)} class="lab-tile-link">
-                    {tr(l.title, 'de')}
-                  </a>
-                </h2>
-                <p class="lab-tile-tag">
-                  {t('lab.module', { n: m.n, family: tr(FAMILIES[m.family].label, 'de') })}
-                </p>
-                <p class="lab-tile-lead">{tr(l.lead, 'de')}</p>
-                <p class="lab-tile-actions">
-                  <a class="lab-tile-cta" href={labPath(l.id)}>
-                    {tc('module.openLab')} <ArrowIcon />
-                  </a>
-                  <a class="lab-tile-module" href={modulePath(m.slug, l.section)}>
-                    {t('lab.inModule')} {m.n}
-                  </a>
-                </p>
-              </article>
-            </li>
-          );
-        })}
-      </ul>
+      {groups.map((g) => (
+        <section class="lab-group" data-family={g.fam} aria-labelledby={`lab-group-${g.fam}`}>
+          <h2 class="lab-group-title" id={`lab-group-${g.fam}`}>
+            <span class="lab-group-dot" aria-hidden="true" />
+            {tr(FAMILIES[g.fam].label, 'de')}
+          </h2>
+          <ul class="lab-tiles lab-tiles-lg">
+            {g.labs.map((l) => {
+              const m = getModule(l.module);
+              const shapes = labPreview(l.id);
+              return (
+                <li>
+                  <article class="lab-tile lab-tile-lg" data-family={l.family}>
+                    <span class="lab-tile-preview">
+                      {shapes ? (
+                        <svg
+                          viewBox={`0 0 ${PREVIEW_W} ${PREVIEW_H}`}
+                          preserveAspectRatio="none"
+                          aria-hidden="true"
+                        >
+                          {shapes.map((s) =>
+                            s.type === 'path' ? (
+                              <path class={`pv-${s.tone}`} d={s.d} />
+                            ) : (
+                              <rect
+                                class={`pv-${s.tone}`}
+                                x={s.x}
+                                y={s.y}
+                                width={s.w}
+                                height={s.h}
+                                rx="3"
+                              />
+                            ),
+                          )}
+                        </svg>
+                      ) : (
+                        <span class="lab-tile-mini">
+                          <LabMini kind={l.mini} />
+                        </span>
+                      )}
+                    </span>
+                    <div class="lab-tile-body">
+                      <h3 class="lab-tile-title">
+                        <a href={labPath(l.id)} class="lab-tile-link">
+                          {tr(l.title, 'de')}
+                        </a>
+                      </h3>
+                      <p class="lab-tile-tag">
+                        {t('lab.module', {
+                          n: m.n,
+                          family: tr(FAMILIES[m.family].label, 'de'),
+                        })}
+                      </p>
+                      <p class="lab-tile-lead">{tr(l.lead, 'de')}</p>
+                      <p class="lab-tile-actions">
+                        <span class="lab-tile-cta" aria-hidden="true">
+                          {tc('module.openLab')} <ArrowIcon />
+                        </span>
+                        <a class="lab-tile-module" href={modulePath(m.slug, l.section)}>
+                          {t('lab.inModule')} {m.n}
+                        </a>
+                      </p>
+                    </div>
+                  </article>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
     </div>
   </section>
 </BaseLayout>
@@ -63,28 +113,143 @@ const tc = translator(common, 'de');
   .labs-overview {
     margin-top: 8px;
   }
+  .lab-group + .lab-group {
+    margin-top: 40px;
+  }
+  .lab-group-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 14px;
+    font-family: var(--ff-font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--dp-night-muted);
+  }
+  .lab-group-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--fam-night);
+  }
   .lab-tiles-lg {
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 14px;
   }
   .lab-tile-lg {
-    gap: 10px;
-    padding: 20px;
+    position: relative;
+    gap: 14px;
+    padding: 18px;
     align-content: start;
-    /* mini, title, tag, lead, actions: the actions sit on the card's bottom edge in every row */
-    grid-template-rows: auto auto auto 1fr auto;
+    grid-template-rows: auto 1fr;
+    transition:
+      border-color 160ms ease,
+      background-color 160ms ease,
+      transform 160ms ease;
   }
-  .lab-tile-lg:hover {
-    transform: none;
+  .lab-tile-body {
+    display: grid;
+    gap: 8px;
+    grid-template-rows: auto auto 1fr auto;
+    height: 100%;
   }
-  .lab-tile-lg .lab-tile-title {
-    font-size: 18px;
-  }
+  /* the whole card is the link: the title link stretches over it */
   .lab-tile-link {
     color: #fff;
   }
-  .lab-tile-link:hover {
-    color: var(--dp-night-blue);
+  .lab-tile-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .lab-tile-link:focus-visible {
+    outline: none;
+  }
+  .lab-tile-link:focus-visible::after {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
+  .lab-tile-lg:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--fam-night) 55%, transparent);
+  }
+  .lab-tile-lg:hover .lab-tile-cta {
+    color: var(--fam-night);
+  }
+  .lab-tile-preview {
+    display: block;
+    height: 112px;
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.03);
+    border: 1px solid rgb(255 255 255 / 0.06);
+    overflow: hidden;
+    color: var(--fam-night);
+  }
+  .lab-tile-preview svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .lab-tile-preview .lab-tile-mini {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    padding: 20px 28px;
+  }
+  .lab-tile-preview .lab-tile-mini :global(svg) {
+    width: 100%;
+    height: 100%;
+    max-width: 200px;
+  }
+  .pv-main {
+    fill: none;
+    stroke: var(--fam-night);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1200;
+    stroke-dashoffset: 0;
+  }
+  .pv-zero {
+    fill: none;
+    stroke: rgb(255 255 255 / 0.3);
+    stroke-width: 1;
+    stroke-dasharray: 4 4;
+    vector-effect: non-scaling-stroke;
+  }
+  .pv-total {
+    fill: rgb(255 255 255 / 0.92);
+  }
+  .pv-blue {
+    fill: var(--dp-night-blue);
+  }
+  .pv-violet {
+    fill: var(--dp-night-violet);
+  }
+  .pv-teal {
+    fill: var(--dp-night-teal);
+  }
+  .pv-orange {
+    fill: var(--dp-night-orange);
+  }
+  .pv-queue {
+    fill: rgb(251 146 60 / 0.35);
+  }
+  /* hover: the main line draws itself once more */
+  .lab-tile-lg:hover .pv-main {
+    animation: pv-draw 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes pv-draw {
+    from {
+      stroke-dashoffset: 1200;
+    }
+  }
+  .lab-tile-lg .lab-tile-title {
+    font-size: 18px;
   }
   .lab-tile-lead {
     font-size: 14px;
@@ -94,6 +259,8 @@ const tc = translator(common, 'de');
   .lab-tile-actions {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
     gap: 6px 18px;
     margin-top: 4px;
   }
@@ -106,13 +273,63 @@ const tc = translator(common, 'de');
     font-size: 14px;
     font-weight: 700;
     color: #fff;
+    transition: color 160ms ease;
   }
+  /* above the stretched link, so it stays its own target */
   .lab-tile-module {
+    position: relative;
+    z-index: 1;
     color: var(--dp-night-muted);
     font-weight: 600;
   }
-  .lab-tile-cta:hover,
   .lab-tile-module:hover {
-    color: var(--dp-night-blue);
+    color: #fff;
+  }
+
+  /* phones: compact row cards, preview left */
+  @media (max-width: 560px) {
+    .lab-tiles-lg {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+    .lab-tile-lg {
+      grid-template-columns: 96px minmax(0, 1fr);
+      grid-template-rows: auto;
+      gap: 14px;
+      padding: 14px;
+    }
+    .lab-tile-preview {
+      height: 72px;
+      align-self: start;
+    }
+    .lab-tile-preview .lab-tile-mini {
+      padding: 10px;
+    }
+    .lab-tile-body {
+      gap: 4px;
+    }
+    .lab-tile-lg .lab-tile-title {
+      font-size: 16px;
+    }
+    .lab-tile-lead {
+      display: none;
+    }
+    .lab-tile-actions {
+      margin-top: 0;
+    }
+    .lab-tile-cta {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lab-tile-lg {
+      transition: border-color 160ms ease;
+    }
+    .lab-tile-lg:hover {
+      transform: none;
+    }
+    .lab-tile-lg:hover .pv-main {
+      animation: none;
+    }
   }
 </style>

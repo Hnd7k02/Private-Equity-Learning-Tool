@@ -3,6 +3,14 @@ import { defineDict } from '../types';
 /** Strings of the lab «pacing»: Pacing-Planer (§8.8). */
 export const pacing = defineDict({
   de: {
+    'pc.tip.title': '{year} · USD Mio.',
+    'pc.tip.nav': 'NAV Programm',
+    'pc.tip.total': 'Portfolio total',
+    'pc.tip.target': 'Ziel als Betrag',
+    'pc.tip.unfunded': 'Offene Zusagen',
+    'pc.tip.share': 'Quote',
+    'pc.chartGroup': 'Pacing-Plan pro Jahr.',
+    'pc.lg.base': 'NAV im Basisfall (gestrichelt)',
     'pc.title': 'Pacing-Planer',
     'pc.eyebrow': 'Programm mit {n} Jahrgängen · Beispielportfolio',
     'pc.scenarios': 'Szenarien',
@@ -85,6 +93,14 @@ export const pacing = defineDict({
       'Schalte die Börsenkorrektur ({drop}) ein: Die Quote springt, ohne dass du etwas kaufst.',
   },
   en: {
+    'pc.tip.title': '{year} · USD m',
+    'pc.tip.nav': 'Programme NAV',
+    'pc.tip.total': 'Total portfolio',
+    'pc.tip.target': 'Target as amount',
+    'pc.tip.unfunded': 'Open commitments',
+    'pc.tip.share': 'Share',
+    'pc.chartGroup': 'Pacing plan per year.',
+    'pc.lg.base': 'NAV in the base case (dashed)',
     'pc.title': 'Pacing planner',
     'pc.eyebrow': 'Programme with {n} vintages · example portfolio',
     'pc.scenarios': 'Scenarios',

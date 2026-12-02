@@ -3,6 +3,8 @@ import { defineDict } from '../types';
 /** Strings of the Kennzahlen-Labor (src/components/islands/KennzahlenLab.tsx, §8.5). */
 export const kennzahlen = defineDict({
   de: {
+    'kz.timing.derive': '{m}^(1/{n}) − 1',
+    'kz.sel.tvpi': 'TVPI {tvpi} = {dpi} + {rvpi}',
     'kz.title': 'Kennzahlen-Labor',
     'kz.tabs': 'Kennzahl wählen',
     'kz.tab.timing': 'Timing',
@@ -157,6 +159,8 @@ export const kennzahlen = defineDict({
     'kz.col.paidIn': 'Eingezahlt pro {base}',
   },
   en: {
+    'kz.timing.derive': '{m}^(1/{n}) − 1',
+    'kz.sel.tvpi': 'TVPI {tvpi} = {dpi} + {rvpi}',
     'kz.title': 'Metrics lab',
     'kz.tabs': 'Choose a metric',
     'kz.tab.timing': 'Timing',
