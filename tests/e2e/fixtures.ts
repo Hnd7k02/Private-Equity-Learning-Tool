@@ -45,18 +45,27 @@ export { expect };
 
 export async function expectNoA11yViolations(page: Page, include?: string): Promise<void> {
   // The sticky header can cover controls after scrolling; axe would report a false target size.
-  await page.evaluate(() => window.scrollTo(0, 0));
+  // Two frames after the jump let an intersection observer react to the new position.
+  const toTop = async () => {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.evaluate(
+      () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))),
+    );
+  };
+  await toTop();
   // The Fund-Zeitraffer draws itself once it comes into view (JS-driven, 1.2–3 s) and switches its
-  // phase buttons on the way; each switch starts a colour fade. Give the observer two frames to
-  // start the intro, then wait until it is done (at most 4 s), so axe never sees a half fade.
-  await page.evaluate(
-    () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))),
-  );
-  await page
-    .waitForFunction(() => !document.querySelector('[data-intro="running"]'), null, {
-      timeout: 4000,
-    })
-    .catch(() => undefined);
+  // phase buttons on the way; each switch starts a colour fade. A running intro is waited for (at
+  // most 4 s), so axe never sees a half fade; then back to the top, as the page may have moved
+  // meanwhile (e.g. a learning-path row scrolling itself into view).
+  const running = () => !!document.querySelector('[data-intro="running"]');
+  if (await page.evaluate(running)) {
+    await page
+      .waitForFunction(() => !document.querySelector('[data-intro="running"]'), null, {
+        timeout: 4000,
+      })
+      .catch(() => undefined);
+    await toTop();
+  }
   // Let finite transitions settle first: a colour caught mid-fade is not the real contrast
   // (slow WebKit runs hit this). Endless animations are skipped; capped at 1.5 s.
   await page.evaluate(() =>
