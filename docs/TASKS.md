@@ -123,8 +123,8 @@ Pro Modul gilt: 4 Abschnitte, mindestens ein Denkfehler, Merksatz pro Abschnitt,
 Meilensteine M1–M4 aus `docs/OFFLINE.md` §7; nach jedem Task committen und pushen.
 
 - [x] T-1001 Forward First nach `/tmp/ff` klonen, D-13, D-40, D-41, D-42 und den Offline-Code lesen; Plan als D-48 in `DECISIONS.md`
-- [ ] T-1002 Seitenskripte in `src/client/` als idempotente `init()`-Funktionen; Web-E2E bleibt grün
-- [ ] T-1003 URL-Helfer für Hash-Routen und normale URLs; Inseln und Skripte, die Query, Anker oder Basis-Pfad lesen, darauf umstellen
+- [x] T-1002 Seitenskripte in `src/client/` als idempotente `init()`-Funktionen; Web-E2E bleibt grün
+- [x] T-1003 URL-Helfer für Hash-Routen und normale URLs; Inseln und Skripte, die Query, Anker oder Basis-Pfad lesen, darauf umstellen
 - [ ] T-1004 `scripts/build-offline.ts`: Seiten packen, Aliasse, Links umschreiben, Schriften und Favicon als Data-URIs, CSP, Grössenlimit
 - [ ] T-1005 `src/offline/main.tsx`: Router, Insel-Mount aller 24 Inseln, Seitenskripte nach jedem Wechsel, View Transitions mit Fallback (M1: erste lauffähige `release/dry-powder.html` pushen)
 - [ ] T-1006 Transport-Regel, Bedeutungsbeweis, Mailsimulation, Startdiagnose, Version und byteidentische Kopie (M2)

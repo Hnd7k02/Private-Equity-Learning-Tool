@@ -17,6 +17,7 @@ import {
   type Progress,
 } from '@/lib/progress';
 import { SECTION_KEYS, type SectionKey } from '@/i18n/routes';
+import { scope, type Scope } from '@/lib/lifecycle';
 
 const isDone = (p: Progress, slug: string, key: string): boolean =>
   key === 'quiz' ? isQuizPassed(p, slug) : isSectionDone(p, slug, key as ContentSection);
@@ -69,7 +70,7 @@ function applyStepper(p: Progress): void {
   });
 }
 
-function wireSectionEnd(): void {
+function wireSectionEnd(sc: Scope): void {
   const el = document.querySelector<HTMLElement>('[data-section-end]');
   const page = document.querySelector<HTMLElement>('[data-module-page]');
   if (page) {
@@ -103,10 +104,11 @@ function wireSectionEnd(): void {
     { threshold: 0 },
   );
   observer.observe(el);
+  sc.cleanup(() => observer.disconnect());
 }
 
 /** Phones: fade the stepper edges only where more chips hide. */
-function wireStepperFades(): void {
+function wireStepperFades({ signal }: Scope): void {
   document.querySelectorAll<HTMLElement>('.stepper').forEach((s) => {
     const update = () => {
       const max = s.scrollWidth - s.clientWidth;
@@ -114,13 +116,13 @@ function wireStepperFades(): void {
       s.classList.toggle('has-more-end', max > 1 && s.scrollLeft < max - 1);
     };
     update();
-    s.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update, { passive: true });
+    s.addEventListener('scroll', update, { passive: true, signal });
+    window.addEventListener('resize', update, { passive: true, signal });
   });
 }
 
 /** Key-number tiles in the rail mark the same number in the text; a click scrolls to it. */
-function wireKeyNums(): void {
+function wireKeyNums({ signal }: Scope): void {
   const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll<HTMLButtonElement>('[data-hl-num]').forEach((btn) => {
     const key = btn.dataset.hlNum ?? '';
@@ -133,16 +135,20 @@ function wireKeyNums(): void {
         if (on) n.dataset.hl = 'true';
         else delete n.dataset.hl;
       });
-    btn.addEventListener('mouseenter', () => set(true));
-    btn.addEventListener('mouseleave', () => set(false));
-    btn.addEventListener('focus', () => set(true));
-    btn.addEventListener('blur', () => set(false));
-    btn.addEventListener('click', () => {
-      const first = targets()[0];
-      if (!first) return;
-      set(true);
-      first.scrollIntoView({ block: 'center', behavior: reduce() ? 'auto' : 'smooth' });
-    });
+    btn.addEventListener('mouseenter', () => set(true), { signal });
+    btn.addEventListener('mouseleave', () => set(false), { signal });
+    btn.addEventListener('focus', () => set(true), { signal });
+    btn.addEventListener('blur', () => set(false), { signal });
+    btn.addEventListener(
+      'click',
+      () => {
+        const first = targets()[0];
+        if (!first) return;
+        set(true);
+        first.scrollIntoView({ block: 'center', behavior: reduce() ? 'auto' : 'smooth' });
+      },
+      { signal },
+    );
   });
 }
 
@@ -152,24 +158,35 @@ function wireKeyNums(): void {
  * first paint). The old page drops the names of a header that is scrolled out of view, so it
  * does not fly down into place but fades with the page.
  */
-function wireViewTransitions(): void {
-  window.addEventListener('pageswap', (ev) => {
-    if (!(ev as Event & { viewTransition?: unknown }).viewTransition) return;
-    const head = document.querySelector('.mod-head');
-    const far = !head || head.getBoundingClientRect().bottom < 0;
-    document.documentElement.toggleAttribute('data-vt-far', far);
-  });
+function wireViewTransitions({ signal }: Scope): void {
+  window.addEventListener(
+    'pageswap',
+    (ev) => {
+      if (!(ev as Event & { viewTransition?: unknown }).viewTransition) return;
+      const head = document.querySelector('.mod-head');
+      const far = !head || head.getBoundingClientRect().bottom < 0;
+      document.documentElement.toggleAttribute('data-vt-far', far);
+    },
+    { signal },
+  );
   // Back/forward cache: the page comes back without the marker.
-  window.addEventListener('pageshow', () =>
-    document.documentElement.removeAttribute('data-vt-far'),
+  window.addEventListener(
+    'pageshow',
+    () => document.documentElement.removeAttribute('data-vt-far'),
+    { signal },
   );
 }
 
+/**
+ * Idempotent (D-48): the offline file calls it after every route change; each call first ends
+ * the observers, listeners and the progress subscription of the previous one.
+ */
 export function initModulePage(): void {
+  const sc = scope('module');
   applyStepper(loadProgress());
-  onProgress(applyStepper);
-  wireSectionEnd();
-  wireStepperFades();
-  wireKeyNums();
-  wireViewTransitions();
+  sc.cleanup(onProgress(applyStepper));
+  wireSectionEnd(sc);
+  wireStepperFades(sc);
+  wireKeyNums(sc);
+  wireViewTransitions(sc);
 }

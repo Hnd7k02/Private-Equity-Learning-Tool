@@ -5,6 +5,7 @@
  * rendered on the server into `data-hero-continue` (slug → label), so no number is typed here.
  */
 import { firstOpen, loadProgress, onProgress, type Progress } from '@/lib/progress';
+import { scope } from '@/lib/lifecycle';
 
 /** Label for the hero button, or null to keep the server label (nothing started yet). */
 export function heroContinueLabel(p: Progress, labels: Record<string, string>): string | null {
@@ -13,7 +14,9 @@ export function heroContinueLabel(p: Progress, labels: Record<string, string>): 
   return labels[firstOpen(p).slug] ?? null;
 }
 
+/** Idempotent (D-48): a second call drops the progress subscription of the first. */
 export function initResume(): void {
+  const s = scope('resume');
   const a = document.querySelector<HTMLAnchorElement>('a[data-hero-continue]');
   const span = a?.querySelector<HTMLElement>('[data-hero-continue-label]');
   if (!a || !span) return;
@@ -29,5 +32,5 @@ export function initResume(): void {
     if (span.textContent !== next) span.textContent = next;
   };
   apply(loadProgress());
-  onProgress(apply);
+  s.cleanup(onProgress(apply));
 }

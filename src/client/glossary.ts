@@ -14,6 +14,7 @@ import type { GlossaryEntry } from '@/data/glossary-types';
 import { compileTerms, linkSegments, type CompiledTerm } from '@/lib/glosslink';
 import { fold, searchText, searchTokens, matchesTokens } from '@/lib/glossary';
 import { iconSvg } from '@/components/ui/icons';
+import { scope } from '@/lib/lifecycle';
 
 type Entry = Pick<
   GlossaryEntry,
@@ -49,6 +50,9 @@ const SKIP =
 let compiled: CompiledTerm[] | null = null;
 
 function linkScope(scope: HTMLElement): void {
+  // once per section: a second pass would link the next mention of every term (D-48)
+  if (scope.dataset.glossLinked === 'true') return;
+  scope.dataset.glossLinked = 'true';
   compiled ??= compileTerms(entries as GlossaryEntry[]);
   const used = new Set<string>();
   const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, {
@@ -312,37 +316,52 @@ export function shortcutsEnabled(): boolean {
   }
 }
 
+/**
+ * Idempotent (D-48): the offline file calls it after every route change. Each call closes an
+ * open popover, removes the document listeners of the previous call and links the new sections.
+ */
 export function initGlossary(): void {
+  const sc = scope('glossary');
+  const { signal } = sc;
+  sc.cleanup(() => closePopover(false));
   if (!load()) return;
   document.querySelectorAll<HTMLElement>('[data-gloss-scope]').forEach(linkScope);
-  document.addEventListener('click', (ev) => {
-    const a = (ev.target as Element | null)?.closest<HTMLElement>('a.gloss[data-gloss]');
-    if (a) {
-      ev.preventDefault();
-      if (pop && opener === a) closePopover();
-      else openPopover(a, a.dataset.gloss ?? '');
-      return;
-    }
-    if (pop && !(ev.target as Element | null)?.closest('.gloss-pop')) closePopover(false);
-  });
-  document.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape' && pop) {
-      closePopover();
-      return;
-    }
-    // the target can be the document itself (no focused element), which has no closest()
-    const target = ev.target instanceof Element ? ev.target : null;
-    const typing = !!target?.closest('input, textarea, select, [contenteditable="true"]');
-    if (
-      (ev.key === 'g' || ev.key === 'G') &&
-      !ev.metaKey &&
-      !ev.ctrlKey &&
-      !ev.altKey &&
-      !typing &&
-      shortcutsEnabled()
-    ) {
-      ev.preventDefault();
-      openOverlay();
-    }
-  });
+  document.addEventListener(
+    'click',
+    (ev) => {
+      const a = (ev.target as Element | null)?.closest<HTMLElement>('a.gloss[data-gloss]');
+      if (a) {
+        ev.preventDefault();
+        if (pop && opener === a) closePopover();
+        else openPopover(a, a.dataset.gloss ?? '');
+        return;
+      }
+      if (pop && !(ev.target as Element | null)?.closest('.gloss-pop')) closePopover(false);
+    },
+    { signal },
+  );
+  document.addEventListener(
+    'keydown',
+    (ev) => {
+      if (ev.key === 'Escape' && pop) {
+        closePopover();
+        return;
+      }
+      // the target can be the document itself (no focused element), which has no closest()
+      const target = ev.target instanceof Element ? ev.target : null;
+      const typing = !!target?.closest('input, textarea, select, [contenteditable="true"]');
+      if (
+        (ev.key === 'g' || ev.key === 'G') &&
+        !ev.metaKey &&
+        !ev.ctrlKey &&
+        !ev.altKey &&
+        !typing &&
+        shortcutsEnabled()
+      ) {
+        ev.preventDefault();
+        openOverlay();
+      }
+    },
+    { signal },
+  );
 }
