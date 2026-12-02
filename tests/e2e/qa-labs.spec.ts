@@ -13,6 +13,7 @@ import {
   hydrated,
   setRange,
 } from './fixtures';
+import { isPhone } from './device';
 
 const LABS = [
   'j-kurve',
@@ -266,7 +267,7 @@ test.describe('lab kit 2', () => {
     await hydrated(page, '[data-lab="lbo"]');
     const lab = page.locator('[data-lab="lbo"]');
     // on phones the controls sit in the dock: open it first
-    if (info.project.name.includes('390')) await lab.locator('.lab-dock-toggle').click();
+    if (isPhone(info.project.name)) await lab.locator('.lab-dock-toggle').click();
     const slider = lab.locator('.lab-slider').filter({ has: page.locator('#lbo-lev') });
     const reset = slider.locator('.lab-slider-reset');
     const moic = lab.locator('[data-kpi="moic"] .kpi-value');
@@ -302,7 +303,7 @@ test.describe('lab kit 2', () => {
   test('slider: the value bubble shows while dragging and stays inside the stage', async ({
     page,
   }, info) => {
-    test.skip(info.project.name.includes('390'), 'mouse drag on desktop; phones use the dock');
+    test.skip(isPhone(info.project.name), 'mouse drag on desktop; phones use the dock');
     await page.goto('labore/lbo/');
     await hydrated(page, '[data-lab="lbo"]');
     for (const id of ['#lbo-min', '#lbo-years']) {
@@ -364,7 +365,7 @@ test.describe('lab kit 2', () => {
   });
 
   test('phone: controls dock as a bottom sheet with a KPI strip', async ({ page }, info) => {
-    test.skip(!info.project.name.includes('390'), 'phones only');
+    test.skip(!isPhone(info.project.name), 'phones only');
     await page.goto('labore/lbo/');
     await hydrated(page, '[data-lab="lbo"]');
     const shell = page.locator('[data-lab="lbo"]');

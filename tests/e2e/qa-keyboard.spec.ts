@@ -5,6 +5,7 @@
  */
 import type { Page } from '@playwright/test';
 import { test, expect, expectNoA11yViolations, hydrated } from './fixtures';
+import { isPhone } from './device';
 
 interface Stop {
   desc: string;
@@ -229,7 +230,7 @@ test.describe('keyboard only', () => {
   });
 
   test('learning path list rows toggle with Enter and Space on phones', async ({ page }, info) => {
-    test.skip(!info.project.name.includes('390'), 'list only below 900 px');
+    test.skip(!isPhone(info.project.name), 'list only below 900 px');
     await page.goto('');
     await hydrated(page, '[data-path]');
     const row = page.locator('.lp-row-btn').nth(4);

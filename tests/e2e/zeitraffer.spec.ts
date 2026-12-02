@@ -7,6 +7,7 @@ import {
   setRange,
 } from './fixtures';
 import type { Page } from '@playwright/test';
+import { isPhone } from './device';
 
 const FIG = '[data-figure="zeitraffer"]';
 /** KPI value as read by screen readers (the odometer strips are aria-hidden). */
@@ -170,7 +171,7 @@ test.describe('Fund-Zeitraffer: Phase D craft', () => {
   });
 
   test('hovering a year shows a tooltip with the values of the table', async ({ page }, info) => {
-    test.skip(info.project.name.includes('390'), 'tooltip needs a mouse');
+    test.skip(isPhone(info.project.name), 'tooltip needs a mouse');
     await open(page);
     const svg = page.locator(`${FIG} svg[role="img"]`);
     const b = (await svg.boundingBox())!;
@@ -196,7 +197,7 @@ test.describe('Fund-Zeitraffer: Phase D craft', () => {
   });
 
   test('the year pill is a drag handle', async ({ page }, info) => {
-    test.skip(info.project.name.includes('390'), 'mouse drag');
+    test.skip(isPhone(info.project.name), 'mouse drag');
     await open(page);
     await expect(page.locator(`${FIG} .zr-handle-hit`)).toHaveCSS('cursor', 'ew-resize');
     const hit = (await page.locator(`${FIG} .zr-handle-hit`).boundingBox())!;

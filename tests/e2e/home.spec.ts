@@ -10,6 +10,7 @@ import {
   expectNoHorizontalScroll,
   hydrated,
 } from './fixtures';
+import { isPhone } from './device';
 
 const HM = '[data-hero-monitor]';
 const year = (page: Page) => page.locator(HM).getAttribute('data-year').then(Number);
@@ -22,7 +23,7 @@ test.describe('hero Fonds-Monitor', () => {
     const hm = page.locator(HM);
     await expect(hm).toHaveAttribute('data-playing', 'true', { timeout: 5_000 });
     await expect.poll(() => year(page), { timeout: 6_000 }).toBeGreaterThan(1);
-    if (!info.project.name.includes('390')) {
+    if (!isPhone(info.project.name)) {
       await hm.hover();
       await expect(hm).toHaveAttribute('data-playing', 'false');
       const held = await year(page);
@@ -177,7 +178,7 @@ test.describe('visible learning progress', () => {
     await expect(page.locator('[data-path]')).toHaveAttribute('data-journey', 'started');
     await expect(page.locator('[data-resume-title]')).toContainText('Buyout');
     await expect(page.locator('[data-resume-cta]')).toContainText('Weiter mit 3 Bridge');
-    if (info.project.name.includes('390')) {
+    if (isPhone(info.project.name)) {
       await expect(page.locator('.lp-row-btn').nth(3)).toHaveAttribute('aria-expanded', 'true');
     } else {
       await expect(page.locator('.lp-here')).toBeVisible();
@@ -193,7 +194,7 @@ test.describe('visible learning progress', () => {
   test('the preview keeps its height while stepping through the stations', async ({
     page,
   }, info) => {
-    test.skip(info.project.name.includes('390'), 'curve only from 760 px');
+    test.skip(isPhone(info.project.name), 'curve only from 760 px');
     await page.goto('');
     await hydrated(page, '[data-path]');
     const wrap = page.locator('.lp-preview-wrap');

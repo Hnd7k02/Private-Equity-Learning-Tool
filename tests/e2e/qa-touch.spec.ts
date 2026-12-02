@@ -4,6 +4,7 @@
  * hit area counts padding, so a 13 px breadcrumb with 12 px padding passes.
  */
 import { test, expect } from './fixtures';
+import { isPhone } from './device';
 
 const PAGES = [
   '',
@@ -29,7 +30,7 @@ const KNOWN = [
 ];
 
 test('touch targets are at least 44 px high on phones', async ({ page }, info) => {
-  test.skip(!info.project.name.includes('390'), 'phones only');
+  test.skip(!isPhone(info.project.name), 'phones only');
   test.setTimeout(90_000);
   const small: string[] = [];
   for (const p of PAGES) {

@@ -6,6 +6,7 @@
  */
 import { test, expect, expectNoA11yViolations, expectNoHorizontalScroll } from './fixtures';
 import { GLOSSARY } from '../../src/data/glossary';
+import { isPhone } from './device';
 
 const BASE = '/Private-Equity-Learning-Tool/';
 const SLUGS = [
@@ -33,7 +34,7 @@ test.describe('routes and deep links', () => {
     request,
     baseURL,
   }, info) => {
-    test.skip(info.project.name.includes('390'), 'same HTML for every viewport');
+    test.skip(isPhone(info.project.name), 'same HTML for every viewport');
     test.setTimeout(180_000);
     const origin = new URL(baseURL!).origin;
     const queue = [

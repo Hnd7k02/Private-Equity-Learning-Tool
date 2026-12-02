@@ -8,6 +8,7 @@ import {
   expectNoHorizontalScroll,
   hydrated,
 } from './fixtures';
+import { isPhone } from './device';
 
 /** Houses in data order (the pager follows it); 11 from the input, more with D-10. */
 const GPS = (
@@ -39,7 +40,7 @@ test.describe('GP-Atlas gallery', () => {
     expect(inEurope).toBeGreaterThanOrEqual(4);
     // cards come first: on phones the first card is on the first screen
     const firstTop = (await cards.first().boundingBox())!.y;
-    expect(firstTop).toBeLessThan(info.project.name.includes('390') ? 760 : 700);
+    expect(firstTop).toBeLessThan(isPhone(info.project.name) ? 760 : 700);
     // richer cards: size ruler with rank, anchor deals with their years
     await expect(cards.first().locator('.at-card-rank')).toContainText('Rang 1 von');
     await expect(cards.first().locator('.at-card-deals')).toContainText(/Ankerdeals? · \d{4}/);
@@ -301,7 +302,7 @@ test.describe('GP-Atlas matrix', () => {
   });
 
   test('hover card with cue and AuM, bubbles glide on an axis switch', async ({ page }, info) => {
-    test.skip(info.project.name.includes('390'), 'hover needs a fine pointer');
+    test.skip(isPhone(info.project.name), 'hover needs a fine pointer');
     await page.goto('gp-atlas/matrix/');
     await hydrated(page, '.at-matrix');
     await page.evaluate(() =>

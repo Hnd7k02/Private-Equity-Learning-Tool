@@ -5,6 +5,7 @@ import {
   expectNoHorizontalScroll,
   hydrated,
 } from './fixtures';
+import { isPhone } from './device';
 
 test.describe('home page', () => {
   test('hero, learning path, lab band and atlas teaser', async ({ page }) => {
@@ -19,7 +20,7 @@ test.describe('home page', () => {
   });
 
   test('learning path stations select a module (desktop)', async ({ page, isMobile }, info) => {
-    test.skip(info.project.name.includes('390') || isMobile, 'curve only from 900 px');
+    test.skip(isPhone(info.project.name) || isMobile, 'curve only from 900 px');
     await page.goto('');
     await hydrated(page, '[data-path]');
     const station = page.locator('[data-station="4"]');
@@ -33,7 +34,7 @@ test.describe('home page', () => {
   });
 
   test('learning path list expands on phones', async ({ page }, info) => {
-    test.skip(!info.project.name.includes('390'), 'list only below 900 px');
+    test.skip(!isPhone(info.project.name), 'list only below 900 px');
     await page.goto('');
     await hydrated(page, '[data-path]');
     const row = page.locator('.lp-row-btn').nth(2);

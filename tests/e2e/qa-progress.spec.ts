@@ -5,6 +5,7 @@
  */
 import type { Page } from '@playwright/test';
 import { test, expect, expectNoA11yViolations, hydrated } from './fixtures';
+import { isPhone } from './device';
 
 const KEY = 'dp-progress-v1';
 const SLUG = '02-fondsstruktur';
@@ -70,7 +71,7 @@ test.describe('progress', () => {
     await hydrated(page, '[data-path]');
     await hydrated(page, '[data-progress-meter]');
     await expect(page.locator('[data-progress-meter]')).toHaveAttribute('data-percent', '4');
-    if (!info.project.name.includes('390')) {
+    if (!isPhone(info.project.name)) {
       await expect(page.locator('[data-station="1"]')).toHaveClass(/st-done/);
       await expect(page.locator('[data-station="0"]')).toHaveClass(/st-open/);
     } else {

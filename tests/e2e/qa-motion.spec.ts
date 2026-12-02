@@ -61,7 +61,7 @@ test.describe('reduced motion', () => {
     await page.goto('');
     await hydrated(page, '[data-path]');
     // the curve with stations only from 900 px, below a list with row buttons
-    if ((page.viewportSize()?.width ?? 0) < 900) await page.locator('.lp-row-btn').nth(3).click();
+    if ((page.viewportSize()?.width ?? 0) < 760) await page.locator('.lp-row-btn').nth(3).click();
     else await page.locator('[data-station="3"]').click();
     expect(await runningAnimations(page), 'home').toEqual([]);
 
