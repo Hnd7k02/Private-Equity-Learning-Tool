@@ -45,7 +45,6 @@ test.describe('axe on every page type', () => {
 
 const SCREEN: [string, string[]][] = [
   ['/gp-atlas/ardian/', ['ä', 'ö', 'ü', '«', '»', '’', '–']],
-  ['/module/04-buyout-lbo/2/', ['Δ']],
   ['/module/01-landkarte/3/', ['×']],
   ['/glossar/', ['·', 'ä', 'ö', 'ü', '−']],
 ];
@@ -79,4 +78,16 @@ test('the protected characters arrive on screen', async ({ page, open }) => {
       ).toBeVisible();
     }
   }
+});
+
+test('Δ in a derivation arrives on screen once the reader opens it', async ({ page, open }) => {
+  await open('/module/04-buyout-lbo/2/');
+  const derivation = page.locator('#main details.derivation').filter({ hasText: 'Δ' }).first();
+  await derivation.locator('summary').scrollIntoViewIfNeeded();
+  await derivation.locator('summary').click();
+  await expect(derivation).toHaveAttribute('open', '');
+  const formula = derivation.locator('.formula').filter({ hasText: 'Δ' }).first();
+  await formula.scrollIntoViewIfNeeded();
+  await expect(formula).toBeVisible();
+  expect(await formula.innerText()).toContain('Δ');
 });

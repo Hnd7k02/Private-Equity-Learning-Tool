@@ -33,7 +33,9 @@ async function clickLink(page: Page, href: string): Promise<void> {
   const link = page.locator(`a[href="${href.replace(/"/g, '\\"')}"]`).first();
   if (await link.isVisible()) {
     try {
-      await link.click({ timeout: 5000 });
+      // short: a link that cannot take a pointer click (hidden, covered) falls back below at once;
+      // WebKit ran into the test timeout with 5 s per such link
+      await link.click({ timeout: 1500 });
       return;
     } catch {
       // an island re-rendered the link while Playwright waited for it to be stable: click the
