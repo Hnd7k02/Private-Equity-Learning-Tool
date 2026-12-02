@@ -208,3 +208,16 @@ Format: `D-xx · Datum · Herkunft`, dann Frage, Entscheid, Grund. Herkunft: «A
 - **Tests:** `playwright.offline.config.ts` und `tests/offline/` öffnen die Datei über `file://` mit gesperrtem Netz; Chromium 1440 × 900 und 390 × 844 lokal, WebKit iPad 820 × 1180 und 1180 × 820 nur in der CI.
 
 **Grund:** Forward First hat denselben Stack und den Weg auf beiden Geräten erprobt; die ganze Astro-Pipeline (MDX, `<Num>`, Inseln) bleibt die einzige Quelle, neu ist nur der Router und das Einhängen der Inseln.
+
+## D-49 · 02.12.2026 · Claude (Phase O, M4 Härtung)
+
+**Frage:** Was ändern die unabhängigen Reviews (PC-Browser über `file://`, iPad WebKit, Router-Zustand) an der Offline-Datei? **Entscheid:** Drei Reviewer ohne eigene Bauerfahrung, jeder Befund von einem separaten Skeptiker nachgestellt (Router 10 und iPad 8 Befunde: keiner widerlegt, einige mit anderem Umfang; die übrigen PC-Befunde als Nachtrag unten). Umgesetzt:
+
+- **Kopf und Footer:** `#dp-top` und `#dp-bottom` sind `display: contents`, damit der Kopf wie auf der Website an der Seite klebt (vorher scrollte er weg). Jede Seite startet mit sichtbarem, hellem Kopf.
+- **Router:** Scrollposition pro Verlaufseintrag in `history.state` (beim Verlassen, bei `pagehide` und 400 ms nach dem Scrollen, nie bei jedem Scroll-Ereignis wegen der WebKit-Drosselung); Zurück, Vor und Neu laden stellen sie her, eine getippte Adresse beginnt oben. Seiteninterne Anker werden volle Hash-Routen mit eigenem Verlaufseintrag; ein blosses `#id` bleibt auf der offenen Seite; Anker mit Umlauten werden dekodiert; eine geänderte Query (getippt oder per `writeQuery`) baut die Seite neu auf.
+- **Glossar:** Das «G»-Overlay schliesst bei der Wahl eines Treffers; das Popover öffnet über dem Begriff, wenn darunter kein Platz ist (`src/lib/popover.ts`); auf Touch-Geräten 44 px für Buchstaben und Chips, auf Tablets bricht die A–Z-Leiste um; ein Muster, das eine alte Engine nicht kompiliert, bleibt unverlinkt, die Listener kommen trotzdem; der Hinweis auf «G» sagt «mit Tastatur»; Ankerziele sind auch mit `[data-target]` hervorgehoben.
+- **Regler:** Der native Daumen ist 44 px breit (Touch-Ziel und Wert-Abbildung, `--hit`), der gezeichnete bleibt 22 px; ein Tipp auf die Schiene ausserhalb des Daumens setzt den Wert (iOS WebKit zieht nur am Daumen).
+- **CSS-Ziel:** `vite.build.cssTarget` Safari 15, iOS 15, Chrome 100, Edge 100: `-webkit-backdrop-filter` bleibt (Glas in Safari 17), Media Queries bleiben `max-width` statt Bereichssyntax. Die tatsächliche Untergrenze ist wegen `color-mix`, Container Queries und Lookbehind im Glossar Safari bzw. iPadOS 16.4 und Chrome 111.
+- **Datei:** Externe Quellen öffnen in einem neuen Tab (die Datei bleibt offen); der Ladetext sagt «am Computer» und nennt für das iPad die Website als normalen Link, weil iPadOS lokale HTML-Dateien nicht im Browser öffnet.
+
+**Grund:** Auftrag `docs/OFFLINE.md` §7 (M4); Gleichverhalten mit der Website und die Geräte des Auftraggebers (Arbeits-PC, iPad). Jede Korrektur hat einen Regressionstest in `tests/offline/review.spec.ts` oder einen Unit-Test.
