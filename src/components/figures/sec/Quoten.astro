@@ -1,0 +1,50 @@
+---
+/**
+ * 10/1 «Quoten nach Anlegertyp»: five investor types with horizon and the typical private
+ * markets allocation as a three-step scale (low, medium, high), words next to the bars. No
+ * percentages: the table of the text has none either. Static.
+ */
+import SecFig from './SecFig.astro';
+import { secfig3 } from '@/i18n/dict/secfig';
+import { translator } from '@/i18n/types';
+import { pageLang } from '@/components/content/lang';
+
+const t = translator(secfig3, pageLang(Astro.currentLocale));
+type Key = Parameters<typeof t>[0];
+/** Horizon (1–3) and allocation level (1–3) as in the table of 10/1. */
+const rows = [
+  { id: 'endow', hz: 3, q: 3 },
+  { id: 'family', hz: 2.5, q: 3 },
+  { id: 'pension', hz: 2.5, q: 2 },
+  { id: 'insur', hz: 2.5, q: 1 },
+  { id: 'private', hz: 1, q: 1 },
+] as const;
+const lvl = ['low', 'mid', 'high'] as const;
+---
+
+<SecFig id="quoten" sec="10/1" title={t('quota.title')} label={t('quota.label')}>
+  <div class="sfu">
+    <div class="sfu-head">
+      <span></span>
+      <span class="sf-k">{t('quota.horizon')}</span>
+      <span class="sf-k">{t('quota.share')}</span>
+    </div>
+    {rows.map((r) => (
+      <div class="sfu-row">
+        <span class="sfu-name">{t(`quota.${r.id}` as Key)}</span>
+        <span class="sfu-hz" style={`--l:${r.hz}`}>
+          <span class="sfu-hzbar" />
+        </span>
+        <span class="sfu-q" style={`--l:${r.q}`}>
+          <span class="sfu-steps" aria-hidden="true">
+            {[1, 2, 3].map((s) => (
+              <span class:list={['sfu-step', s <= r.q && 'is-on']} />
+            ))}
+          </span>
+          <span class="sfu-word">{t(`quota.${lvl[r.q - 1]}` as Key)}</span>
+        </span>
+      </div>
+    ))}
+  </div>
+  <Fragment slot="see">{t('quota.see')}</Fragment>
+</SecFig>

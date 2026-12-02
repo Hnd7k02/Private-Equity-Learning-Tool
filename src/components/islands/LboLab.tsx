@@ -27,7 +27,13 @@ import {
   arrayToFrame,
   bridge,
   bridgeGeometry,
+  bridgeObstacles,
   effectiveLeverage,
+  isLboBase,
+  lboCallouts,
+  lboTip,
+  multipleFlat,
+  LBO_BASE,
   geometryToArray,
   leverageCapped,
   lboStory,
@@ -38,6 +44,15 @@ import {
   type LboScenarioId,
 } from '@/lib/labs/lbo';
 import { useSpringArray } from './useSpringArray';
+import {
+  ChartCallout,
+  ChartFrame,
+  HitRect,
+  markProps,
+  useChartCursor,
+} from '@/components/lab/ChartTip';
+import { SvgGhostKey } from '@/components/lab/GhostLegend';
+import type { Box } from '@/lib/labs/chart-tip';
 import '@/styles/labs/lbo.css';
 
 const t = translator(dict, 'de');
@@ -77,124 +92,251 @@ const BAR_CLASS: Record<BridgeKey, string> = {
   equityOut: 'lbo-total',
 };
 
-function BridgeChart(p: { b: Bridge; animKey: string; rm: boolean; label: string }): JSX.Element {
+interface BridgeChartProps {
+  b: Bridge;
+  animKey: string;
+  rm: boolean;
+  label: string;
+  p: LboParams;
+  r: LboResult;
+  /** Base-case result and bridge (null at base: no ghost). */
+  base: LboResult | null;
+}
+
+function BridgeChart(props: BridgeChartProps): JSX.Element {
+  const { b, r } = props;
   const ref = useRef<HTMLDivElement>(null);
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const width = useElementWidth(ref, 680);
-  const share = p.b.mode === 'share';
+  const cur = useChartCursor(b.bars.length);
+  const share = b.mode === 'share';
   const tickLabel = (v: number) => (share ? fmtPct(v, 0) : fmtNumber(v, 'de', { digits: 0 }));
-  const g = bridgeGeometry(p.b, width, tickLabel);
-  const f = arrayToFrame(useSpringArray(geometryToArray(g), p.animKey, p.rm));
+  const ghostBridge = props.base ? bridge(props.base, b.mode) : null;
+  const ghost = ghostBridge && ghostBridge.mode === b.mode ? ghostBridge : null;
+  const g = bridgeGeometry(b, width, tickLabel, ghost);
+  const f = arrayToFrame(useSpringArray(geometryToArray(g), props.animKey, props.rm));
   const right = g.width - 6;
   const catFont = 11;
+  const valueFont = g.narrow ? 12 : 14;
+  const flat = b.mode === 'abs' && multipleFlat(r) && !r.equityWipedOut;
+  const labels = b.bars.map((_, i) => valueLabel(b, i));
+  const callouts = lboCallouts(
+    r,
+    b.mode,
+    g,
+    f,
+    bridgeObstacles(g, f, labels, valueFont),
+    props.base,
+  );
+  const idx = cur.index;
+  const tip = idx !== null ? lboTip(props.p, r, b.mode, idx, props.base) : null;
+  let anchor: Box | null = null;
+  if (idx !== null) {
+    const geo = g.bars[idx]!;
+    const fr = f.bars[idx]!;
+    // the value label belongs to the mark: the tip keeps clear of it too
+    const top = geo.labelSide === 'above' ? fr.top - 24 : fr.top;
+    const bottom = geo.labelSide === 'below' ? fr.bottom + 22 : fr.bottom;
+    anchor = { x: geo.x, y: top, w: geo.w, h: bottom - top };
+  }
+  // no room for the warning callout (narrow chart): the chip above the chart says it
+  const levChip = r.leverageWarning && !callouts.some((c) => c.id === 'leverage');
   return (
     <div ref={ref} class="lbo-bridge">
-      <svg
-        viewBox={`0 0 ${g.width} ${g.height}`}
-        width={g.width}
-        height={g.height}
-        role="img"
-        aria-label={p.label}
+      {levChip && (
+        <p class="lab-warn lbo-warn-row" data-warn="leverage">
+          <WarnIcon />
+          {t('lbo.warn')}
+        </p>
+      )}
+      <ChartFrame
+        cursor={cur}
+        label={t('lbo.chartGroup')}
+        vbW={g.width}
+        vbH={g.height}
+        tip={tip}
+        anchor={anchor}
       >
-        <defs>
-          <pattern
-            id={`lbo-hatch-${uid}`}
-            width="6"
-            height="6"
-            patternUnits="userSpaceOnUse"
-            patternTransform="rotate(45)"
-          >
-            <line x1="0" y1="0" x2="0" y2="6" class="lbo-hatch-line" />
-          </pattern>
-        </defs>
-        <text class="axis-label" x={0} y={12}>
-          {share ? t('lbo.unitShare') : t('lbo.unitAbs')}
-        </text>
-        {g.ticks.map((v) => (
-          <g key={v}>
-            {Math.abs(v) > 1e-9 && (
-              <line class="grid-line" x1={g.padL} x2={right} y1={g.y(v)} y2={g.y(v)} />
-            )}
-            <text class="tick" x={g.padL - 8} y={g.y(v) + 4} text-anchor="end">
-              {tickLabel(v)}
-            </text>
-          </g>
-        ))}
-        <line class="zero-line" x1={g.padL} x2={right} y1={f.zeroY} y2={f.zeroY} />
-        {/* connectors between the bars at the running total */}
-        {p.b.bars.slice(0, -1).map((bar, i) => {
-          const a = g.bars[i]!;
-          const c = g.bars[i + 1]!;
-          const fr = f.bars[i]!;
-          const yc = bar.to >= bar.from ? fr.top : fr.bottom;
-          return (
-            <line key={bar.key} class="lbo-connector" x1={a.x + a.w} x2={c.x} y1={yc} y2={yc} />
-          );
-        })}
-        {p.b.gap && (
-          <g>
-            <rect
-              class="lbo-gap"
-              x={g.bars[4]!.x}
-              y={f.gap.top}
-              width={g.bars[4]!.w}
-              height={Math.max(0, f.gap.bottom - f.gap.top)}
-              fill={`url(#lbo-hatch-${uid})`}
-              rx={4}
-            />
-            <text
-              class="lbo-value lbo-value-neg"
-              x={g.bars[4]!.x + g.bars[4]!.w / 2}
-              y={f.gap.bottom + 16}
-              text-anchor="middle"
+        <svg
+          data-ct-svg
+          viewBox={`0 0 ${g.width} ${g.height}`}
+          width={g.width}
+          height={g.height}
+          role="img"
+          aria-label={props.label}
+        >
+          <defs>
+            <pattern
+              id={`lbo-hatch-${uid}`}
+              width="6"
+              height="6"
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(45)"
             >
-              {t('lbo.gap', { v: num1(p.b.gap.from) })}
-            </text>
-          </g>
-        )}
-        {p.b.bars.map((bar, i) => {
-          const geo = g.bars[i]!;
-          const fr = f.bars[i]!;
-          const neg = bar.kind === 'delta' && bar.to < bar.from;
-          const cls = neg ? 'lbo-neg' : BAR_CLASS[bar.key];
-          const h = Math.max(0, fr.bottom - fr.top);
-          const label = valueLabel(p.b, i);
-          const cx = geo.x + geo.w / 2;
-          const ly = geo.labelSide === 'above' ? fr.top - 8 : fr.bottom + 16;
-          const lines = splitLabel(
-            categoryLabel(bar.key, p.b.mode, true),
-            g.slot - 2,
-            catFont,
-            !g.narrow,
-          );
-          return (
-            <g key={bar.key} data-bar={bar.key}>
-              <rect class={`lbo-bar ${cls}`} x={geo.x} y={fr.top} width={geo.w} height={h} rx={4} />
-              {label && (
-                <text
-                  class={`lbo-value ${neg ? 'lbo-value-neg' : ''}`}
-                  x={cx}
-                  y={ly}
-                  text-anchor="middle"
-                >
-                  {label}
-                </text>
+              <line x1="0" y1="0" x2="0" y2="6" class="lbo-hatch-line" />
+            </pattern>
+          </defs>
+          <rect
+            class="lbo-plot-frame"
+            x={g.padL - 6}
+            y={g.plotTop - 14}
+            width={right - g.padL + 12}
+            height={g.plotBottom - g.plotTop + 14}
+            rx={12}
+          />
+          <text class="axis-label" x={0} y={12}>
+            {share ? t('lbo.unitShare') : t('lbo.unitAbs')}
+          </text>
+          {g.ghost && !(share && g.narrow) && <SvgGhostKey x={right} y={12} />}
+          {g.ticks.map((v) => (
+            <g key={v}>
+              {Math.abs(v) > 1e-9 && (
+                <line class="grid-line" x1={g.padL} x2={right} y1={g.y(v)} y2={g.y(v)} />
               )}
-              {lines.map((ln, k) => (
-                <text
-                  key={k}
-                  class={`lbo-cat ${g.narrow ? 'is-narrow' : ''}`}
-                  x={cx}
-                  y={g.catY + k * 13}
-                  text-anchor="middle"
-                >
-                  {ln}
-                </text>
-              ))}
+              <text class="tick" x={g.padL - 8} y={g.y(v) + 4} text-anchor="end">
+                {tickLabel(v)}
+              </text>
             </g>
-          );
-        })}
-      </svg>
+          ))}
+          <line class="zero-line" x1={g.padL} x2={right} y1={f.zeroY} y2={f.zeroY} />
+          {/* base case as a dashed outline behind the live bars */}
+          {g.ghost && (
+            <g class="ghost-in lbo-ghost" data-ghost="">
+              {g.ghost.map((gb, i) => {
+                const geo = g.bars[i]!;
+                const h = gb.bottom - gb.top;
+                if (h < 1) return null;
+                return (
+                  <rect
+                    key={i}
+                    class="ghost-bar"
+                    x={geo.x - 3}
+                    y={gb.top}
+                    width={geo.w + 6}
+                    height={h}
+                    rx={5}
+                  />
+                );
+              })}
+            </g>
+          )}
+          {/* connectors between the bars at the running total */}
+          {b.bars.slice(0, -1).map((bar, i) => {
+            const a = g.bars[i]!;
+            const c = g.bars[i + 1]!;
+            const fr = f.bars[i]!;
+            const yc = bar.to >= bar.from ? fr.top : fr.bottom;
+            return (
+              <line key={bar.key} class="lbo-connector" x1={a.x + a.w} x2={c.x} y1={yc} y2={yc} />
+            );
+          })}
+          {b.gap && (
+            <g>
+              <rect
+                class="lbo-gap"
+                x={g.bars[4]!.x}
+                y={f.gap.top}
+                width={g.bars[4]!.w}
+                height={Math.max(0, f.gap.bottom - f.gap.top)}
+                fill={`url(#lbo-hatch-${uid})`}
+                rx={4}
+              />
+              <text
+                class="lbo-value lbo-value-neg"
+                x={g.bars[4]!.x + g.bars[4]!.w / 2}
+                y={f.gap.bottom + 16}
+                text-anchor="middle"
+              >
+                {t('lbo.gap', { v: num1(b.gap.from) })}
+              </text>
+            </g>
+          )}
+          {b.bars.map((bar, i) => {
+            const geo = g.bars[i]!;
+            const fr = f.bars[i]!;
+            const neg = bar.kind === 'delta' && bar.to < bar.from;
+            const cls = neg ? 'lbo-neg' : BAR_CLASS[bar.key];
+            const h = Math.max(0, fr.bottom - fr.top);
+            const label = labels[i];
+            const cx = geo.x + geo.w / 2;
+            const ly = geo.labelSide === 'above' ? fr.top - 8 : fr.bottom + 16;
+            const lines = splitLabel(
+              categoryLabel(bar.key, b.mode, true),
+              g.slot - 2,
+              catFont,
+              !g.narrow,
+            );
+            const isFlat = flat && bar.key === 'multiple';
+            const mid = (fr.top + fr.bottom) / 2;
+            return (
+              <g key={bar.key} data-bar={bar.key} {...markProps(cur, i)}>
+                {isFlat ? (
+                  <rect
+                    class="lbo-bar lbo-flat ct-target"
+                    x={geo.x}
+                    y={mid - 5}
+                    width={geo.w}
+                    height={10}
+                    rx={5}
+                  />
+                ) : (
+                  <rect
+                    class={`lbo-bar ${cls} ct-target ${bar.key === 'equityOut' ? 'lbo-result' : ''}`}
+                    x={geo.x}
+                    y={fr.top}
+                    width={geo.w}
+                    height={h}
+                    rx={Math.min(6, h / 2)}
+                  />
+                )}
+                {label && (
+                  <text
+                    class={`lbo-value ${neg ? 'lbo-value-neg' : ''}`}
+                    x={cx}
+                    y={isFlat ? mid - 11 : ly}
+                    text-anchor="middle"
+                  >
+                    {label}
+                  </text>
+                )}
+                {lines.map((ln, k) => (
+                  <text
+                    key={k}
+                    class={`lbo-cat ${g.narrow ? 'is-narrow' : ''}`}
+                    x={cx}
+                    y={g.catY + k * 13}
+                    text-anchor="middle"
+                  >
+                    {ln}
+                  </text>
+                ))}
+              </g>
+            );
+          })}
+          {callouts.map((c) => (
+            <ChartCallout key={c.id} id={c.id} c={c.c} tone={c.tone} />
+          ))}
+          {idx !== null && (
+            <line
+              class="ct-cross"
+              x1={g.bars[idx]!.x + g.bars[idx]!.w / 2}
+              x2={g.bars[idx]!.x + g.bars[idx]!.w / 2}
+              y1={g.plotTop - 10}
+              y2={g.plotBottom}
+            />
+          )}
+          {b.bars.map((_, i) => (
+            <HitRect
+              key={i}
+              i={i}
+              x={g.padL + g.slot * i}
+              y={g.plotTop - 14}
+              w={g.slot}
+              h={g.plotBottom - g.plotTop + 30}
+            />
+          ))}
+        </svg>
+      </ChartFrame>
     </div>
   );
 }
@@ -240,6 +382,8 @@ export default function LboLab(props: LboLabProps): JSX.Element {
   const r = useMemo(() => lbo(p), [p.ebitda0, p.mIn, p.lev, p.g, p.mOut, p.years, p.paydown]);
   const b = bridge(r, mode);
   const scenario = matchLboScenario(p);
+  const atBase = isLboBase(p);
+  const baseResult = useMemo(() => lbo(LBO_BASE), []);
   const set = (patch: Partial<LboParams>) => setP((prev) => ({ ...prev, ...patch }));
   const pick = (id: LboScenarioId) => {
     setP({ ...LBO_SCENARIOS[id] });
@@ -394,12 +538,6 @@ export default function LboLab(props: LboLabProps): JSX.Element {
               ]}
             />
             <div class="lbo-flags">
-              {r.leverageWarning && (
-                <p class="lab-warn" data-warn="leverage">
-                  <WarnIcon />
-                  {t('lbo.warn')}
-                </p>
-              )}
               {r.equityWipedOut && (
                 <p class="lab-warn" data-warn="wiped">
                   <WarnIcon />
@@ -414,7 +552,15 @@ export default function LboLab(props: LboLabProps): JSX.Element {
               )}
             </div>
           </div>
-          <BridgeChart b={b} animKey={`${anim}`} rm={rm} label={chartLabel(b, r)} />
+          <BridgeChart
+            b={b}
+            animKey={`${anim}`}
+            rm={rm}
+            label={chartLabel(b, r)}
+            p={p}
+            r={r}
+            base={atBase ? null : baseResult}
+          />
         </div>
       }
       kpis={<KpiRow items={kpis} label={t('lbo.kpis')} />}

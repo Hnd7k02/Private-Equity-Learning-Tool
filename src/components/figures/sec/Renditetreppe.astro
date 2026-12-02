@@ -1,0 +1,57 @@
+---
+/**
+ * 08/3 «Renditetreppe»: bridge from base rate to net yield per year: base rate + spread =
+ * coupon, + upfront fee per year − expected loss = net yield. Columns from 520 px, rows below.
+ * Static.
+ */
+import SecFig from './SecFig.astro';
+import { yieldStairs } from './model';
+import { secfig } from '@/i18n/dict/secfig';
+import { translator } from '@/i18n/types';
+import { pageLang } from '@/components/content/lang';
+
+const lang = pageLang(Astro.currentLocale);
+const t = translator(secfig, lang);
+const m = yieldStairs(lang);
+const r4 = (x: number) => Math.round(x * 1e4) / 1e4;
+const by = Object.fromEntries(m.steps.map((s) => [s.id, s]));
+const label = t('stairs.label', {
+  base: by.base!.label,
+  spread: by.spread!.label,
+  coupon: by.coupon!.label,
+  fee: by.fee!.label,
+  el: by.el!.label,
+  net: by.net!.label,
+});
+const notes: Record<string, string> = {
+  fee: t('stairs.feeNote', { years: m.feeYears }),
+  el: t('stairs.elNote', { pd: m.pd, lgd: m.lgd }),
+};
+const sign = (k: string) => (k === 'up' ? '+' : k === 'down' ? '−' : '');
+---
+
+<SecFig id="treppe" sec="08/3" title={t('stairs.title')} label={label}>
+  <div class="sfr">
+    {m.steps.map((s, i) => (
+      <div
+        class="sfr-step"
+        style={`--a:${r4(s.from)};--b:${r4(s.to)};--l:${r4(s.kind === 'down' ? s.from : s.to)}`}
+      >
+        <div class="sfr-track">
+          <span class={`sfr-bar sfr-bar--${s.kind} sfr-bar--${s.id}`}>
+            <span class="sfr-val">
+              {sign(s.kind)}
+              {s.label}
+            </span>
+          </span>
+          {i < m.steps.length - 1 && <span class="sfr-link" />}
+        </div>
+        <div class:list={['sfr-name', s.kind === 'total' && 'is-total']}>
+          <span>{t(`stairs.${s.id}`)}</span>
+          {notes[s.id] && <span class="sfr-note">{notes[s.id]}</span>}
+        </div>
+      </div>
+    ))}
+  </div>
+  <Fragment slot="see">{t('stairs.see')}</Fragment>
+</SecFig>

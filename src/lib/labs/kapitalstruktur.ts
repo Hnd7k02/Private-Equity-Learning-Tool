@@ -14,6 +14,10 @@ import {
   type Tranche,
 } from '@/lib/pm';
 import { clamp } from '@/lib/chart';
+import { fmtNumber, fmtPct, fmtYears } from '@/lib/format';
+import { kapitalstruktur as ksDict } from '@/i18n/dict/kapitalstruktur';
+import { translator } from '@/i18n/types';
+import { derive, type TipData } from './chart-tip';
 
 /**
  * Extra coupon of the mezzanine over senior (2nd lien / mezzanine pays more because it loses
@@ -352,4 +356,164 @@ export function rulerTicks(stack: Stack, unitranche = false): number[] {
     ? [0, stack.equity, 1]
     : [0, stack.equity, round6(stack.equity + stack.mezz), 1];
   return raw.filter((v, i) => raw.findIndex((w) => Math.abs(w - v) < 1e-9) === i);
+}
+
+/* ---------- Tooltips with the derivation, ghost, callout ---------- */
+
+const tk = translator(ksDict, 'de');
+const p0 = (v: number) => fmtPct(v, 0);
+const p2 = (v: number) => fmtPct(v, 2);
+
+export type TrancheKey = 'equity' | 'mezz' | 'senior' | 'unitranche';
+
+/** Size of a tranche and the cushion above it (what is lost before it loses anything). */
+export function trancheSpan(stack: Stack, key: TrancheKey): { size: number; cushion: number } {
+  switch (key) {
+    case 'equity':
+      return { size: stack.equity, cushion: 0 };
+    case 'mezz':
+      return { size: stack.mezz, cushion: stack.equity };
+    case 'senior':
+      return { size: stack.senior, cushion: round6(stack.equity + stack.mezz) };
+    default:
+      return { size: round6(stack.senior + stack.mezz), cushion: stack.equity };
+  }
+}
+
+/**
+ * Tooltip of a tranche: size, cushion above it, the drop and the loss of the core, with the
+ * derivation «(Rückgang − Puffer) ÷ Grösse», clipped to 0 … 100 % (shown as «→»).
+ */
+export function trancheTip(stack: Stack, drop: number, key: TrancheKey): TipData {
+  const loss = stackLosses(stack, drop)[key];
+  const { size, cushion } = trancheSpan(stack, key);
+  const raw = size > 0 ? (drop - cushion) / size : 0;
+  const clipped = raw < -1e-9 || raw > 1 + 1e-9;
+  return {
+    title: tk(`cs.t.${key}`),
+    rows: [
+      { label: tk('cs.tip.size'), value: p0(size) },
+      { label: tk('cs.tip.cushion'), value: p0(cushion) },
+      { label: tk('cs.tip.drop'), value: p0(drop) },
+      { label: tk('cs.tip.loss'), value: p0(loss), tone: loss > 1e-9 ? 'warn' : undefined },
+    ],
+    derivation: `${derive(`(${p0(drop)}`, '-', `${p0(cushion)})`, '/', p0(size))} ${clipped ? '→' : '='} ${p0(loss)}`,
+  };
+}
+
+/**
+ * Callout at the deepest tranche boundary the decline has passed: «Equity-Puffer aufgebraucht»
+ * or, below the mezzanine, «Mezzanine weg: Senior verliert». Null while no cushion is used up.
+ * `boundary` is the drop (share of value from the top) where that boundary sits.
+ */
+export function stackCallout(
+  stack: Stack,
+  drop: number,
+  unitranche: boolean,
+): { key: 'equity' | 'mezz'; boundary: number; text: string } | null {
+  const below = round6(stack.equity + stack.mezz);
+  if (!unitranche && stack.mezz > 0 && drop > below + 1e-9 && below < 1) {
+    return { key: 'mezz', boundary: below, text: tk('cs.co.mezz') };
+  }
+  if (stack.equity > 0 && drop > stack.equity + 1e-9) {
+    return { key: 'equity', boundary: stack.equity, text: tk('cs.co.equity') };
+  }
+  return null;
+}
+
+/** Inputs of the yield bridge at the base case (for the ghost). */
+export function baseYieldInput(): YieldInput {
+  return {
+    base: CS_DEFAULTS.base,
+    spread: CS_DEFAULTS.spread,
+    fee: CS_DEFAULTS.fee,
+    pd: CS_DEFAULTS.pd,
+    lgd: CS_DEFAULTS.lgd,
+    unitranche: CS_DEFAULTS.unitranche,
+    stack: makeStack(CS_DEFAULTS.senior, CS_DEFAULTS.mezz),
+  };
+}
+
+/** True if the yield inputs equal the base case (then no ghost). */
+export function isBaseYield(p: YieldInput): boolean {
+  const b = baseYieldInput();
+  const same = (x: number, y: number) => Math.abs(x - y) < 1e-9;
+  return (
+    same(p.base, b.base) &&
+    same(p.spread, b.spread) &&
+    same(p.fee, b.fee) &&
+    same(p.pd, b.pd) &&
+    same(p.lgd, b.lgd) &&
+    p.unitranche === b.unitranche &&
+    same(p.stack.senior, b.stack.senior) &&
+    same(p.stack.mezz, b.stack.mezz)
+  );
+}
+
+/** Tooltip of a step of the yield bridge, with the formula and the actual values. */
+export function yieldTip(p: YieldInput, m: YieldModel, i: number): TipData {
+  const s = m.steps[i]!;
+  const title = tk(s.key === 'coupon' && p.unitranche ? 'cs.b.couponU' : `cs.b.${s.key}`);
+  const c = m.coupons;
+  const shown = s.kind === 'total' || s.kind === 'base' ? s.to : s.to - s.from;
+  const value = { label: tk('cs.tip.value'), value: p2(shown) };
+  switch (s.key) {
+    case 'base':
+      return { title, rows: [value] };
+    case 'spread':
+      return {
+        title,
+        rows: [value],
+        derivation: derive(p2(p.base), '+', p2(p.spread), '=', p2(c.senior)),
+      };
+    case 'blend': {
+      const sz = round6(p.stack.senior + p.stack.mezz);
+      return {
+        title,
+        rows: [
+          { label: tk('cs.tip.couponSenior'), value: p2(c.senior) },
+          { label: tk('cs.tip.couponMezz'), value: p2(c.mezz) },
+        ],
+        derivation: derive(
+          `(${p0(p.stack.senior)} × ${p2(c.senior)}`,
+          '+',
+          `${p0(p.stack.mezz)} × ${p2(c.mezz)})`,
+          '/',
+          p0(sz),
+          '=',
+          p2(c.unitranche),
+        ),
+      };
+    }
+    case 'coupon':
+      return {
+        title,
+        rows: [value],
+        derivation: derive(p2(p.base), '+', p2(m.coupon - p.base), '=', p2(m.coupon)),
+      };
+    case 'fee':
+      return {
+        title,
+        rows: [
+          { label: tk('cs.tip.fee'), value: p2(p.fee) },
+          { label: tk('cs.tip.years'), value: fmtYears(NET_YIELD_YEARS) },
+        ],
+        derivation: derive(p2(p.fee), '/', fmtNumber(NET_YIELD_YEARS), '=', p2(m.feePa)),
+      };
+    case 'el':
+      return {
+        title,
+        rows: [
+          { label: tk('cs.tip.pd'), value: fmtPct(p.pd, 1) },
+          { label: tk('cs.tip.lgd'), value: p0(p.lgd) },
+        ],
+        derivation: derive(fmtPct(p.pd, 1), 'x', p0(p.lgd), '=', p2(m.el)),
+      };
+    default:
+      return {
+        title,
+        rows: [value],
+        derivation: derive(p2(m.coupon), '+', p2(m.feePa), '-', p2(m.el), '=', p2(m.net)),
+      };
+  }
 }

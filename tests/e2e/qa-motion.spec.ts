@@ -57,12 +57,11 @@ test.describe('reduced motion', () => {
     expect(await runningAnimations(page)).toEqual([]);
   });
 
-  test('home and module pages: no running animations after interactions', async ({
-    page,
-  }, info) => {
+  test('home and module pages: no running animations after interactions', async ({ page }) => {
     await page.goto('');
     await hydrated(page, '[data-path]');
-    if (info.project.name.includes('390')) await page.locator('.lp-row-btn').nth(3).click();
+    // the curve with stations only from 900 px, below a list with row buttons
+    if ((page.viewportSize()?.width ?? 0) < 900) await page.locator('.lp-row-btn').nth(3).click();
     else await page.locator('[data-station="3"]').click();
     expect(await runningAnimations(page), 'home').toEqual([]);
 

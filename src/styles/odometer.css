@@ -1,0 +1,18 @@
+/* Odometer (src/components/ui/Odometer.tsx): refines the base .odo rules of lab.css.
+   520 ms with a soft landing, staggered right to left by the component; no width change. */
+.odo .odo-d {
+  width: 1ch;
+  font-variant-numeric: tabular-nums;
+}
+.odo .odo-strip {
+  transition: transform 520ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: transform;
+}
+.odo.is-instant .odo-strip {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .odo .odo-strip {
+    transition: none;
+  }
+}

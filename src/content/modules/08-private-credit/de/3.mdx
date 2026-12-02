@@ -1,3 +1,5 @@
+import Renditetreppe from '@/components/figures/sec/Renditetreppe.astro';
+
 Was verdient ein Kreditfonds an einem Kredit? Der Zins ist nur der Anfang. Dazu kommt eine Gebühr beim Start. Abziehen musst du die Verluste, die im Schnitt zu erwarten sind. Erst danach weisst du, was übrig bleibt.
 
 ### Kupon: Basiszins plus Spread
@@ -28,6 +30,8 @@ Nicht jeder Kredit wird zurückbezahlt. Der erwartete Verlust (Expected Loss, EL
 | + Upfront Fee (<Num of="m08.fee" /> verteilt auf <Num of="m08.feeYears" />) | <Num of="m08.feePa" /> |
 | − Erwarteter Verlust (PD <Num of="m08.pd" /> × LGD <Num of="m08.lgd" />) | <Num of="m08.el" /> |
 | **= Netto-Rendite** | **<Num of="m08.net" />** |
+
+<Renditetreppe />
 
 Der Kredit bringt also rund <Num of="m08.net" /> pro Jahr, nicht die <Num of="m08.coupon" /> des Kupons. Beachte: Der erwartete Verlust ist ein Durchschnitt über viele Jahre. In einem guten Jahr fällt kaum ein Kredit aus, in einer Rezession viele auf einmal.
 

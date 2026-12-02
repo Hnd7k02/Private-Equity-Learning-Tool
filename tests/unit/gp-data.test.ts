@@ -1,5 +1,8 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ATLAS, GPS, GP_QUIZ, getGp, AXIS_IDS } from '@/data/gp';
+import { ATLAS, GPS, GP_QUIZ, RESEARCH, getGp, AXIS_IDS } from '@/data/gp';
+import { collectSources } from '@/lib/sources';
 
 describe('GP-Atlas data schema', () => {
   it('has 6 axes, 6 sectors and at least 11 houses with unique ids', () => {
@@ -23,7 +26,8 @@ describe('GP-Atlas data schema', () => {
     expect(g.aum.source.length).toBeGreaterThan(3);
     expect(g.aum.asOf.length).toBeGreaterThan(3);
     expect(g.deals.length).toBeGreaterThanOrEqual(3);
-    for (const d of g.deals) expect(['EXITED', 'CLOSED', 'IPO', 'ANNOUNCED']).toContain(d.s);
+    for (const d of g.deals)
+      expect(['EXITED', 'CLOSED', 'IPO', 'ANNOUNCED', 'ACQUIRED']).toContain(d.s);
     expect(g.watch.length).toBeGreaterThanOrEqual(1);
     expect(g.cue.length).toBeGreaterThan(10);
     const keys = g.fullProfile
@@ -44,6 +48,33 @@ describe('GP-Atlas data schema', () => {
       expect(['easy', 'medium', 'hard']).toContain(q.difficulty);
     }
     expect(new Set(GP_QUIZ.map((q) => q.id)).size).toBe(GP_QUIZ.length);
+  });
+
+  it('research cites existing sources, also for the five added short profiles (D-10)', () => {
+    const root = join(process.cwd(), 'src/content');
+    const docs = [
+      { file: 'sources.md', markdown: readFileSync(join(root, 'sources.md'), 'utf8') },
+      ...readdirSync(join(root, 'sources'))
+        .filter((f) => f.endsWith('.md'))
+        .map((f) => ({ file: f, markdown: readFileSync(join(root, 'sources', f), 'utf8') })),
+    ];
+    const known = new Set(collectSources(docs).map((s) => s.id));
+    for (const [id, r] of Object.entries(RESEARCH)) {
+      const cited = [
+        r.aum?.sourceId,
+        r.flagship?.sourceId,
+        ...(r.products ?? []).map((p) => p.sourceId),
+        ...(r.sources ?? []),
+      ].filter((x): x is string => !!x);
+      for (const s of cited) expect(known.has(s), `${id} → ${s}`).toBe(true);
+    }
+    for (const id of ['apollo', 'ares', 'thomabravo', 'ardian', 'hg']) {
+      const g = getGp(id);
+      expect(g.fullProfile).toBe(false);
+      expect(RESEARCH[id]?.aum?.sourceId, id).toBeTruthy();
+      expect(g.flagship?.sourceId, id).toBeTruthy();
+      expect(g.research?.['todo']?.length ?? 0).toBeGreaterThan(10);
+    }
   });
 
   it('getGp throws for unknown ids', () => {

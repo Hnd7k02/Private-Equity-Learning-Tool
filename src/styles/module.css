@@ -1,0 +1,557 @@
+/* Module section and quiz pages (src/pages/module/[slug]/[section].astro): layout with the
+   section rail, reading rhythm, Merksatz card, step cards, tables, formulas and the view
+   transition between sections. Overrides the article defaults of base.css on these pages only
+   (selectors start at .mod-main so they win without !important). */
+
+/* ---------- Layout ---------- */
+.mod-main {
+  --rail-w: 280px;
+  --rail-gap: 56px;
+  padding-top: 40px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  timeline-scope: --dp-read;
+}
+.mod-article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  min-width: 0;
+  view-timeline-name: --dp-read;
+}
+.mod-check {
+  min-width: 0;
+}
+@media (min-width: 1180px) {
+  .mod-main {
+    grid-template-columns: minmax(0, 1fr) var(--rail-w);
+    column-gap: var(--rail-gap);
+    align-items: start;
+  }
+  .mod-main > * {
+    grid-column: 1;
+  }
+  .mod-main > .mod-rail {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+  /* The article is a stacking context (view-transition-name); it lies above the rail so the
+     bleeding labs cover it. The rail rises above again while it holds focus (z-index 3). */
+  .mod-main > .mod-article {
+    position: relative;
+    z-index: 2;
+  }
+  /* Labs and wide figures keep the full module width: they slide over the rail while they pass
+     (opaque, above it) and give it back afterwards. Small figures stay in the reading column. */
+  .mod-article .prose > :is(.fig-bleed, .figure, .lk-figure, .zr-figure),
+  .mod-article .prose > astro-island > :is(.lab-shell, .sf-root, .fig-bleed) {
+    margin-right: calc(-1 * (var(--rail-w) + var(--rail-gap)));
+    position: relative;
+    z-index: 2;
+  }
+}
+@media (max-width: 640px) {
+  .mod-main {
+    padding-top: 18px;
+    gap: 28px;
+  }
+}
+
+/* ---------- Section head: eyebrow and title ---------- */
+.sec-head {
+  display: grid;
+  gap: 10px;
+  max-width: var(--ff-measure);
+}
+.sec-eyebrow {
+  font-family: var(--ff-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fam-text, var(--ff-muted));
+}
+.mod-main .sec-title {
+  font-size: 40px;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.sec-lead {
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--ff-ink-2);
+}
+@media (max-width: 640px) {
+  .sec-head {
+    gap: 6px;
+  }
+  .sec-eyebrow {
+    font-size: 11px;
+  }
+  .mod-main .sec-title {
+    font-size: 30px;
+    line-height: 1.1;
+  }
+  .sec-lead {
+    font-size: 15px;
+  }
+}
+
+/* ---------- Reading rhythm (critique P1-D) ----------
+   20 px between paragraphs, 48 px before and 12 px after an H3, about 32 px around blocks. */
+.mod-main .prose {
+  gap: 20px;
+}
+.mod-main .prose > * {
+  margin-top: 0;
+}
+.mod-main .prose > h3 {
+  margin-top: 28px;
+  scroll-margin-top: calc(var(--dp-topnav-h, 72px) + 16px);
+}
+.mod-main .prose > h3 + * {
+  margin-top: -8px;
+}
+.mod-main
+  .prose
+  > :is(
+    .table-wrap,
+    .formula,
+    .callout,
+    .desk,
+    details,
+    .takeaway,
+    .figure,
+    .fig-bleed,
+    .lk-figure,
+    .zr-figure
+  ),
+.mod-main .prose > astro-island > :is(.lab-shell, .sf-root) {
+  margin-block: 12px;
+}
+.mod-main .prose > h3 + :is(.table-wrap, .formula, .callout, .desk, details, .figure) {
+  margin-top: 0;
+}
+/* The first paragraph opens the section like a lead. */
+.mod-main .prose > p:first-of-type:not(:empty) {
+  font-size: 19px;
+  line-height: 1.6;
+  color: var(--ff-ink-2);
+}
+.mod-main .prose > :is(p, ul, ol) li,
+.mod-main .prose > p {
+  text-wrap: pretty;
+}
+/* A key number marked from the rail. */
+.mod-main .prose .num {
+  border-radius: 4px;
+  transition:
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+}
+.mod-main .prose .num[data-hl] {
+  background: var(--fam-soft, var(--ff-chip));
+  box-shadow: 0 0 0 3px var(--fam-soft, var(--ff-chip));
+}
+@media (max-width: 640px) {
+  .mod-main .prose > p:first-of-type:not(:empty) {
+    font-size: 18px;
+  }
+  .mod-main .prose > h3 {
+    margin-top: 20px;
+    font-size: 21px;
+  }
+}
+
+/* ---------- Step cards for numbered lists (critique P2-A) ---------- */
+.mod-main .prose > ol {
+  counter-reset: step;
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.mod-main .prose > ol > li {
+  counter-increment: step;
+  position: relative;
+  min-height: 64px;
+  padding: 14px 18px 14px 64px;
+  border-radius: 16px;
+  background: var(--ff-surface);
+  border: 1px solid var(--ff-line);
+}
+.mod-main .prose > ol > li::before {
+  content: counter(step, decimal-leading-zero);
+  position: absolute;
+  left: 14px;
+  top: 13px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--fam-soft, var(--ff-chip));
+  color: var(--fam-text, var(--ff-ink));
+  font-family: var(--ff-font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+}
+/* connector between two cards, centred under the number */
+.mod-main .prose > ol > li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 31px;
+  bottom: -12px;
+  width: 2px;
+  height: 12px;
+  background: var(--ff-line-strong);
+}
+/* A list split by headings continues its numbering (MDX writes start="3"). */
+.mod-main .prose > ol[start='2'] {
+  counter-reset: step 1;
+}
+.mod-main .prose > ol[start='3'] {
+  counter-reset: step 2;
+}
+.mod-main .prose > ol[start='4'] {
+  counter-reset: step 3;
+}
+.mod-main .prose > ol[start='5'] {
+  counter-reset: step 4;
+}
+.mod-main .prose > ol[start='6'] {
+  counter-reset: step 5;
+}
+.mod-main .prose > ol[start='7'] {
+  counter-reset: step 6;
+}
+.mod-main .prose > ol[start='8'] {
+  counter-reset: step 7;
+}
+.mod-main .prose > ol[start='9'] {
+  counter-reset: step 8;
+}
+.mod-main .prose > ol[start='10'] {
+  counter-reset: step 9;
+}
+.mod-main .prose > ol[start='11'] {
+  counter-reset: step 10;
+}
+.mod-main .prose > ol[start='12'] {
+  counter-reset: step 11;
+}
+.mod-main .prose > ol > li::marker {
+  content: none;
+}
+/* Lists with bold terms: family dots instead of browser bullets, a little more air. */
+.mod-main .prose > ul:has(> li > strong:first-child) {
+  list-style: none;
+  padding-left: 0;
+  gap: 14px;
+}
+.mod-main .prose > ul:has(> li > strong:first-child) > li {
+  position: relative;
+  padding-left: 22px;
+}
+.mod-main .prose > ul:has(> li > strong:first-child) > li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.72em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fam, var(--ff-ink));
+}
+@media (max-width: 640px) {
+  .mod-main .prose > ol > li {
+    min-height: 54px;
+    padding: 12px 14px 12px 52px;
+  }
+  .mod-main .prose > ol > li::before {
+    left: 12px;
+    top: 13px;
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+  }
+  .mod-main .prose > ol > li:not(:last-child)::after {
+    left: 25px;
+  }
+}
+
+/* ---------- Merksatz card (critique P1-C) ---------- */
+.mod-main .prose .takeaway {
+  display: grid;
+  gap: 12px;
+  padding: 28px 32px;
+  border-radius: var(--ff-r-card);
+  background: var(--ff-surface);
+  border: 1px solid var(--ff-line);
+  box-shadow:
+    inset 4px 0 0 var(--fam, var(--ff-ink)),
+    var(--ff-shadow-control);
+  color: var(--ff-ink);
+}
+.mod-main .prose .takeaway .takeaway-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-height: 26px;
+}
+.mod-main .prose .takeaway .takeaway-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fam-text, var(--ff-muted));
+}
+.mod-main .prose .takeaway .takeaway-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--fam, var(--ff-ink));
+}
+.mod-main .prose .takeaway .takeaway-body,
+.mod-main .prose .takeaway .takeaway-body p {
+  font-size: 21px;
+  line-height: 1.45;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ff-ink);
+  text-wrap: pretty;
+}
+.mod-main .prose .takeaway .takeaway-body > p + p {
+  margin-top: 10px;
+}
+.takeaway-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px 4px 8px;
+  border-radius: var(--ff-r-pill);
+  background: var(--ff-good-soft);
+  color: var(--ff-good-text-strong);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+}
+.takeaway-done svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Just completed: the chip springs in, the check draws itself (transform and stroke only). */
+.takeaway-done[data-fresh] {
+  animation: td-pop 320ms var(--dp-spring) both;
+}
+.takeaway-done[data-fresh] path {
+  stroke-dasharray: 1;
+  animation: td-draw 320ms ease-out 120ms both;
+}
+@keyframes td-pop {
+  from {
+    transform: scale(0.9);
+  }
+}
+@keyframes td-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (max-width: 640px) {
+  .mod-main .prose .takeaway {
+    padding: 20px;
+    gap: 10px;
+  }
+  .mod-main .prose .takeaway .takeaway-body,
+  .mod-main .prose .takeaway .takeaway-body p {
+    font-size: 18px;
+  }
+}
+
+/* ---------- Tables: amounts right-aligned, total row, scroll hint ---------- */
+.mod-main .prose .table-wrap {
+  border: 1px solid var(--ff-line);
+  background:
+    linear-gradient(to right, var(--ff-surface) 30%, rgba(255, 255, 255, 0)) left / 28px 100%
+      no-repeat local,
+    linear-gradient(to left, var(--ff-surface) 30%, rgba(255, 255, 255, 0)) right / 28px 100%
+      no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(14, 17, 22, 0.16), rgba(14, 17, 22, 0)) left / 12px
+      100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(14, 17, 22, 0.16), rgba(14, 17, 22, 0)) right /
+      12px 100% no-repeat scroll,
+    var(--ff-surface);
+}
+.mod-main .prose .table-wrap > table {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.mod-main .prose td > .num:only-child {
+  color: var(--ff-ink);
+}
+/* Columns 2–6: when a row holds a bare number there, the whole column aligns right. */
+.mod-main .prose table:has(tbody > tr > :nth-child(2) > .num:only-child) tr > :nth-child(2),
+.mod-main .prose table:has(tbody > tr > :nth-child(3) > .num:only-child) tr > :nth-child(3),
+.mod-main .prose table:has(tbody > tr > :nth-child(4) > .num:only-child) tr > :nth-child(4),
+.mod-main .prose table:has(tbody > tr > :nth-child(5) > .num:only-child) tr > :nth-child(5),
+.mod-main .prose table:has(tbody > tr > :nth-child(6) > .num:only-child) tr > :nth-child(6) {
+  text-align: right;
+}
+/* A bold last row («Total») under a strong rule, when the other rows are not bold. */
+.mod-main
+  .prose
+  tbody:has(> tr:last-child > :first-child > strong:only-child):not(
+    :has(> tr:not(:last-child) > :first-child > strong)
+  )
+  > tr:last-child
+  > * {
+  border-top: 2px solid var(--ff-ink);
+  font-weight: 700;
+}
+
+/* ---------- Formulas: full column, centred, with a small tag ---------- */
+.mod-main .prose > .formula {
+  align-self: stretch;
+  width: auto;
+  position: relative;
+  text-align: center;
+  padding: 32px 24px 20px;
+}
+.mod-main .prose > .formula::before {
+  content: attr(data-tag);
+  position: absolute;
+  top: 10px;
+  left: 16px;
+  font-family: var(--ff-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ff-muted);
+}
+@media (max-width: 640px) {
+  .mod-main .prose > .formula {
+    text-align: left;
+    padding: 30px 16px 14px;
+  }
+}
+
+/* ---------- Praxis card and derivations (critique P3) ---------- */
+.mod-main .prose .desk .desk-tag {
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+}
+.mod-main .prose details.derivation[open] {
+  box-shadow: inset 3px 0 0 var(--fam, var(--ff-ink));
+}
+.mod-main .prose details.derivation[open] > summary {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.mod-main .prose details.derivation > summary:hover .derivation-icon {
+  background: var(--fam-soft, var(--ff-chip));
+}
+
+/* ---------- Quiz page head ---------- */
+.mod-main[data-module-page='quiz'] .sec-title {
+  font-size: 34px;
+}
+@media (max-width: 640px) {
+  .mod-main[data-module-page='quiz'] .sec-title {
+    font-size: 26px;
+  }
+}
+
+/* ---------- View transition between sections (critique P2-C) ----------
+   Header and stepper stay, the black step pill glides to the new section, the article slides
+   in from the side of the step. A header scrolled out of view loses its names on the old page
+   (data-vt-far, src/client/module.ts), so nothing flies down from above. */
+.mod-head {
+  view-transition-name: mod-head;
+}
+.mod-article {
+  view-transition-class: mod-article;
+}
+.mod-main[data-section='1'] .mod-article {
+  view-transition-name: mod-article-1;
+}
+.mod-main[data-section='2'] .mod-article {
+  view-transition-name: mod-article-2;
+}
+.mod-main[data-section='3'] .mod-article {
+  view-transition-name: mod-article-3;
+}
+.mod-main[data-section='4'] .mod-article {
+  view-transition-name: mod-article-4;
+}
+.mod-main[data-section='quiz'] .mod-article {
+  view-transition-name: mod-article-quiz;
+}
+html[data-vt-far] :is(.mod-head, .mod-title, .step[aria-current='step']) {
+  view-transition-name: none !important;
+}
+::view-transition-group(mod-head),
+::view-transition-group(step-current) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--dp-spring);
+}
+::view-transition-old(*.mod-article) {
+  animation: vt-article-out 160ms ease-in both;
+}
+::view-transition-new(*.mod-article) {
+  animation: vt-article-in 360ms var(--dp-spring) 40ms both;
+}
+html:active-view-transition-type(forward) {
+  --vt-from: 24px;
+}
+html:active-view-transition-type(back) {
+  --vt-from: -24px;
+}
+@keyframes vt-article-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(-1 * var(--vt-from, 0px)));
+  }
+}
+@keyframes vt-article-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--vt-from, 0px), var(--vt-rise, 12px));
+  }
+}
+html:active-view-transition-type(forward, back) {
+  --vt-rise: 0px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mod-main .prose .num,
+  .takeaway-done[data-fresh],
+  .takeaway-done[data-fresh] path {
+    transition: none;
+    animation: none;
+  }
+}

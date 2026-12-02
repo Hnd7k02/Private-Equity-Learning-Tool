@@ -2,6 +2,11 @@
  * J-Kurven-Labor (docs/MASTER_PROMPT.md §8.2): inputs, scenarios, chart frames and the gross-to-net
  * bridge on top of `simulateFund`. Pure functions, no DOM.
  */
+import { jcurve as jcDict } from '@/i18n/dict/jcurve';
+import { translator } from '@/i18n/types';
+import { MINUS, fmtMoney, fmtYear } from '@/lib/format';
+import { fmtSignedMoney } from './fundchart';
+import type { TipData } from './chart-tip';
 import { niceStep } from '@/lib/chart';
 import { EXAMPLE_FUND, rcSchedule, simulateFund, type FundParams, type FundResult } from '@/lib/pm';
 import { cumulativeSeries, valueAxis, yearlySeries } from './fundchart';
@@ -341,4 +346,39 @@ export function jcStory(r: FundResult, base: FundResult, view: JcView): StoryLin
   if (Math.abs(delta) >= 500)
     out.push({ key: 'vsBase', delta: Math.abs(delta), deeper: delta < 0 });
   return out;
+}
+
+/* ---------- Tooltip per year with the derivation ---------- */
+
+const tj = translator(jcDict, 'de');
+
+/**
+ * Tooltip of fund year `i` (0-based): money out, money back, the cumulative flow and the NAV of
+ * that year, with «kumuliert Vorjahr + zurück − raus = kumuliert». Net view: LP calls and LP
+ * distributions; gross view: invested capital and gross distributions. Values from simulateFund.
+ */
+export function jcYearTip(r: FundResult, view: JcView, i: number): TipData {
+  const row = r.rows[i]!;
+  const v = viewSeries(r, view);
+  const net = view === 'net';
+  const prev = i > 0 ? v.cum[i - 1]! : 0;
+  const out = v.out[i]!;
+  const back = v.back[i]!;
+  const cum = v.cum[i]!;
+  const m = (x: number) => fmtSignedMoney(x);
+  const tail = `${back >= 0 ? '+' : MINUS} ${fmtMoney(Math.abs(back))} ${MINUS} ${fmtMoney(Math.abs(out))} = ${m(cum)}`;
+  return {
+    title: tj(net ? 'jc.tip.titleNet' : 'jc.tip.titleGross', { year: fmtYear(row.t) }),
+    rows: [
+      { label: tj(net ? 'jc.tip.call' : 'jc.tip.invest'), value: m(-out), tone: 'warn' },
+      { label: tj(net ? 'jc.tip.dist' : 'jc.tip.distGross'), value: m(back), tone: 'blue' },
+      { label: tj('jc.tip.cum'), value: m(cum) },
+      {
+        label: tj(net ? 'jc.tip.netNav' : 'jc.tip.nav'),
+        value: m(net ? row.netNav : row.nav),
+        tone: 'muted',
+      },
+    ],
+    derivation: `${m(prev)} ${tail}`,
+  };
 }

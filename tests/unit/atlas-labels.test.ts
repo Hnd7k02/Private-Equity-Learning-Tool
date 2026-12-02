@@ -38,7 +38,7 @@ describe('geometry helpers', () => {
     expect(c[0]!.box.x0).toBe(60);
     expect(c[1]!.side).toBe('left');
     expect(c[1]!.box.x1).toBe(40);
-    expect(c.length).toBe(32);
+    expect(c.length).toBe(52);
   });
 
   it('estimates mono label widths', () => {

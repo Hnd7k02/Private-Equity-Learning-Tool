@@ -1,0 +1,132 @@
+---
+/**
+ * 03/2 «Kassenbuch»: twelve fund years of the example fund. Calls hang below the zero line,
+ * distributions stand on it, the J-curve (cumulative) runs across with the low point and the
+ * break-even marked. Hand-written SVG (bars and line), labels in HTML. Static.
+ */
+import SecFig from './SecFig.astro';
+import { cashbook } from './model';
+import { secfig, secfig2 } from '@/i18n/dict/secfig';
+import { translator } from '@/i18n/types';
+import { pageLang } from '@/components/content/lang';
+
+const lang = pageLang(Astro.currentLocale);
+const t = translator(secfig2, lang);
+const t0 = translator(secfig, lang);
+const m = cashbook(lang);
+const W = 600;
+const H = 240;
+const Z = 118;
+const n = m.years.length;
+const cx = (i: number) => ((i + 0.5) / n) * W;
+const bw = (W / n) * 0.46;
+const flowH = 58;
+const cumH = 108;
+const yCum = (c: number) => Z - c * cumH;
+const pts = [`0,${Z}`, ...m.years.map((y, i) => `${cx(i).toFixed(1)},${yCum(y.cum).toFixed(1)}`)];
+const tr = m.years[m.troughYear - 1]!;
+const be = m.years[m.breakEvenYear - 1]!;
+const pctX = (i: number) => `${((cx(i) / W) * 100).toFixed(2)}%`;
+const pctY = (y: number) => `${((y / H) * 100).toFixed(2)}%`;
+const label = t('cash.label', {
+  life: m.life,
+  troughYear: m.troughYearLabel,
+  trough: m.trough,
+  breakEven: m.breakEvenLabel,
+});
+---
+
+<SecFig id="kassenbuch" sec="03/2" title={t('cash.title')} label={label}>
+  <div class="sfj">
+    <div class="sfj-plot">
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+        <line class="sfj-zero" x1="0" x2={W} y1={Z} y2={Z}></line>
+        {m.years.map((y, i) => (
+          <>
+            {y.call > 0 && (
+              <rect
+                class="sfj-call"
+                x={cx(i) - bw / 2}
+                y={Z}
+                width={bw}
+                height={Math.max(1, y.call * flowH)}
+              />
+            )}
+            {y.dist > 0 && (
+              <rect
+                class="sfj-dist"
+                x={cx(i) - bw / 2}
+                y={Z - y.dist * flowH}
+                width={bw}
+                height={Math.max(1, y.dist * flowH)}
+              />
+            )}
+          </>
+        ))}
+        <polyline class="sfj-cum" points={pts.join(' ')}></polyline>
+      </svg>
+      <span
+        class="sfj-dot sfj-dot--trough"
+        style={`left:${pctX(m.troughYear - 1)};top:${pctY(yCum(tr.cum))}`}
+      ></span>
+      <span
+        class="sfj-tag sfj-tag--trough"
+        style={`left:${pctX(m.troughYear - 1)};top:${pctY(yCum(tr.cum))}`}
+      >
+        {t('cash.trough', { v: m.trough })}
+      </span>
+      <span
+        class="sfj-dot sfj-dot--be"
+        style={`left:${pctX(m.breakEvenYear - 1)};top:${pctY(yCum(be.cum))}`}
+      ></span>
+      <span
+        class="sfj-tag sfj-tag--be"
+        style={`left:${pctX(m.breakEvenYear - 1)};top:${pctY(yCum(be.cum))}`}
+      >
+        {t('cash.breakEven')} · {m.breakEvenLabel}
+      </span>
+    </div>
+    <div class="sfj-years" style={`--n:${n}`}>
+      {m.years.map((y) => (
+        <span>{y.year}</span>
+      ))}
+    </div>
+    <ul class="sf-legend">
+      <li>
+        <span class="sf-sw sfj-sw--call"></span>
+        {t('cash.call')}
+      </li>
+      <li>
+        <span class="sf-sw sfj-sw--dist"></span>
+        {t('cash.dist')}
+      </li>
+      <li>
+        <span class="sfj-sw-line"></span>
+        {t('cash.cum')}
+      </li>
+    </ul>
+  </div>
+  <Fragment slot="see">{t('cash.see')}</Fragment>
+  <div slot="more" class="table-scroll" tabindex="0" role="region" aria-label={t0('sf.table')}>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">{t('cash.th.year')}</th>
+          <th scope="col">{t('cash.call')}</th>
+          <th scope="col">{t('cash.dist')}</th>
+          <th scope="col">{t('cash.cum')}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {m.years.map((y) => (
+          <tr>
+            <th scope="row">{y.year}</th>
+            <td>{y.labels.call}</td>
+            <td>{y.labels.dist}</td>
+            <td>{y.labels.cum}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</SecFig>

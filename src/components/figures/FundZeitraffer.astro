@@ -2,20 +2,29 @@
 /**
  * Fund-Zeitraffer (§8.1): light card on the home page and in module 03, section 1.
  * The island draws twelve years of the example fund; `compact` is the variant inside module text.
+ * With `intro` (home page) the chart draws itself on first view: the island hydrates 200 px
+ * before the card enters the viewport, and the inline script marks the page as scripted so the
+ * plot waits invisible instead of flashing the finished state first (no JS: drawn at once).
  */
 import FundZeitrafferIsland from '@/components/islands/FundZeitraffer';
 import '@/styles/labs/zeitraffer.css';
+import '@/styles/zr-plus.css';
 
 export interface Props {
   /** Compact variant inside a module section. */
   compact?: boolean;
+  /** Draw the chart from year 0 when it first comes into view (home page). */
+  intro?: boolean;
 }
 
-const { compact = false } = Astro.props;
+const { compact = false, intro = false } = Astro.props;
 ---
 
 <div class:list={['zr-figure', { 'is-compact': compact }]} data-figure="zeitraffer">
-  <FundZeitrafferIsland client:visible compact={compact} />
+  {intro && <script is:inline>
+    document.documentElement.classList.add('js');
+  </script>}
+  <FundZeitrafferIsland client:visible={{ rootMargin: '200px' }} compact={compact} intro={intro} />
 </div>
 
 <style>

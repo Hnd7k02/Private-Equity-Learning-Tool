@@ -3,7 +3,7 @@ import { defineDict } from '../types';
 /** Strings of the Quiz island (check and quiz mode). */
 export const quiz = defineDict({
   de: {
-    'quiz.title': 'Quiz · Frage {n} von {total}',
+    'quiz.title': 'Frage {n} von {total}',
     'quiz.heading': 'Quiz: {title}',
     'quiz.answers': 'Antworten',
     'quiz.correct': 'Richtig.',
@@ -30,9 +30,10 @@ export const quiz = defineDict({
     'quiz.reviewWrong': 'falsch',
     'quiz.newBest': 'Neues bestes Ergebnis.',
     'quiz.passHint': 'Bestanden ab {pass} von {total}.',
+    'quiz.takeaways': 'Das Wichtigste aus dem Modul',
   },
   en: {
-    'quiz.title': 'Quiz · Question {n} of {total}',
+    'quiz.title': 'Question {n} of {total}',
     'quiz.heading': 'Quiz: {title}',
     'quiz.answers': 'Answers',
     'quiz.correct': 'Correct.',
@@ -59,5 +60,6 @@ export const quiz = defineDict({
     'quiz.reviewWrong': 'wrong',
     'quiz.newBest': 'New best result.',
     'quiz.passHint': 'Pass mark: {pass} of {total}.',
+    'quiz.takeaways': 'The key points of the module',
   },
 });

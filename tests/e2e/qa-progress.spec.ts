@@ -68,7 +68,8 @@ test.describe('progress', () => {
     // 3. home: module 02 done, percent = (1 section + 1 quiz) / 50 = 4 %
     await page.goto('');
     await hydrated(page, '[data-path]');
-    await expect(page.locator('.lp-percent')).toContainText('4');
+    await hydrated(page, '[data-progress-meter]');
+    await expect(page.locator('[data-progress-meter]')).toHaveAttribute('data-percent', '4');
     if (!info.project.name.includes('390')) {
       await expect(page.locator('[data-station="1"]')).toHaveClass(/st-done/);
       await expect(page.locator('[data-station="0"]')).toHaveClass(/st-open/);
@@ -90,7 +91,8 @@ test.describe('progress', () => {
     expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
     await page.goto('');
     await hydrated(page, '[data-path]');
-    await expect(page.locator('.lp-percent')).toContainText('0');
+    await hydrated(page, '[data-progress-meter]');
+    await expect(page.locator('[data-progress-meter]')).toHaveAttribute('data-started', 'false');
   });
 
   test('«Weiterlernen» skips done sections and lands on an open quiz', async ({ page }) => {

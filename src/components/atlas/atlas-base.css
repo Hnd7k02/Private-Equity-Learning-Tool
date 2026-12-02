@@ -1,6 +1,16 @@
 /* GP-Atlas building blocks shared with the home teaser and module links: ticker tile, sector DNA
    bar, heat and status chips. Tokens only (D-05). All selectors start with .at- */
 
+/* Atlas aliases of the shared tokens (no new raw colours). Ownership re-uses the fixed money
+   semantics: partner-owned houses belong to their GP partners (GP orange), listed houses to
+   outside shareholders (blue). Fill vs ring repeats it for colour-blind readers. */
+:root {
+  --at-listed: var(--dp-dist);
+  --at-private: var(--dp-gp);
+  --at-private-fill: var(--ff-exotics-soft);
+  --at-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
 .at-tile {
   display: inline-flex;
   align-items: center;
@@ -169,6 +179,6 @@
   color: var(--ff-linear-text);
 }
 .at-own.is-private {
-  background: var(--ff-chip);
-  color: var(--ff-ink-2);
+  background: var(--ff-exotics-soft);
+  color: var(--ff-exotics-text);
 }

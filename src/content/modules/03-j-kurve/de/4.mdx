@@ -1,3 +1,5 @@
+import FrueheIrr from '@/components/figures/sec/FrueheIrr.astro';
+
 Jeder Fonds hat einen Jahrgang, das Vintage-Jahr. Meist ist es das Jahr der ersten Investition oder des ersten Abrufs; Datenanbieter grenzen leicht unterschiedlich ab. Der Beispielfonds hat Vintage <Num of="ex.vintage" />. Warum ist der Jahrgang so wichtig? Und warum sagt die Rendite eines jungen Fonds so wenig?
 
 ### Jahrgänge sind nicht vergleichbar
@@ -18,6 +20,8 @@ Fondsberichte zeigen ab dem ersten Jahr eine Interim-IRR. Sie rechnet so, als w�
 | 4 | <Num of="ex.irrYear4" /> | <Num of="ex.dpiYear4" /> | <Num of="ex.tvpiYear4" /> |
 | 8 | <Num of="m03.irrYear8" /> | <Num of="ex.dpiYear8" /> | <Num of="ex.tvpiYear8" /> |
 | 12 | <Num of="ex.netIrr" /> | <Num of="m03.dpiYear12" /> | <Num of="ex.netTvpi" /> |
+
+<FrueheIrr />
 
 Die DPI zeigt, wie viel vom eingezahlten Kapital schon als Cash zurück ist. In Jahr 2 ist das fast nichts. Erst wenn die DPI an die TVPI heranrückt, ist die Rendite realisiert und nicht nur geschätzt.
 

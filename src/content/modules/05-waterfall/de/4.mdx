@@ -1,3 +1,5 @@
+import ZweiDeals from '@/components/figures/sec/ZweiDeals.astro';
+
 Ein Fonds hat viele Deals, gute und schlechte. Rechnet der GP Deal für Deal ab oder über den ganzen Fonds? Davon hängt ab, wann er Carry bekommt und wer das Risiko trägt, wenn später ein Deal schiefgeht.
 
 ### Zwei Deals, zwei Abrechnungen
@@ -12,6 +14,8 @@ Ein Fonds investiert in zwei Deals je <Num of="m05.dealIn" />. Deal A wird in <N
 | Carry nach Deal A, <Num of="m05.aYear" /> | <Num of="m05.amCarry" /> | –                         |
 | Clawback, <Num of="m05.bYear" />    | <Num of="m05.clawback" />   | –                         |
 | Carry am Ende                       | <Num of="m05.allowed" />    | <Num of="m05.euCarry" />  |
+
+<ZweiDeals />
 
 Im <Link to="/module/05-waterfall/3/">Waterfall-Rechner</Link> siehst du das Beispiel als Zeitstrahl. Schalte auf American: Der Carry springt in <Num of="m05.aYear" /> hoch und fällt in <Num of="m05.bYear" /> mit dem Clawback zurück.
 

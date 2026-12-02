@@ -1,7 +1,8 @@
 ---
 /**
  * Note box. variant «warn» is the «Denkfehler» callout (amber, docs/design/A-Modul.dc.html):
- * <Callout variant="warn" title="Denkfehler">…</Callout>.
+ * <Callout variant="warn" title="Denkfehler">…</Callout>. The title sits on its own row, the
+ * warn variant with a small warning sign (shape and word, never colour alone).
  */
 interface Props {
   variant?: 'note' | 'warn' | 'bad' | 'good';
@@ -18,7 +19,18 @@ const { variant = 'note', title } = Astro.props;
     variant === 'good' && 'callout--good',
   ]}
 >
-  {title && <strong class="callout-title">{title}</strong>}
+  {title && (
+    <strong class="callout-title">
+      {variant === 'warn' && (
+        <svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M8 1.8L15 14H1L8 1.8Z" />
+          <path d="M8 6.2V9.4" />
+          <circle cx="8" cy="11.7" r="0.6" />
+        </svg>
+      )}
+      {title}
+    </strong>
+  )}
   <div class="callout-body">
     <slot />
   </div>
@@ -26,21 +38,35 @@ const { variant = 'note', title } = Astro.props;
 
 <style>
   .callout {
-    display: flex;
-    gap: 6px 14px;
-    flex-wrap: wrap;
+    display: grid;
+    gap: 6px;
   }
   .callout-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     font-weight: 800;
+    font-size: 15px;
     color: inherit;
+  }
+  .callout-icon {
     flex: 0 0 auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .callout-icon circle {
+    fill: currentColor;
   }
   .callout-body {
-    flex: 1 1 260px;
     min-width: 0;
+    font-size: 16px;
+    line-height: 1.6;
   }
   .callout :global(p) {
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.6;
     color: inherit;
   }

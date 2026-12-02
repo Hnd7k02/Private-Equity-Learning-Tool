@@ -1,0 +1,63 @@
+---
+/**
+ * 10/4 «Zehn Fragen in sechs Feldern»: the due diligence fields of the text as a ring around
+ * the fund, each segment with the numbers of its questions. Hand-written SVG, static.
+ */
+import SecFig from './SecFig.astro';
+import { secfig3 } from '@/i18n/dict/secfig';
+import { translator } from '@/i18n/types';
+import { pageLang } from '@/components/content/lang';
+
+const t = translator(secfig3, pageLang(Astro.currentLocale));
+type Key = Parameters<typeof t>[0];
+const fields = [
+  { id: 'team', q: [1, 2] },
+  { id: 'track', q: [3, 4] },
+  { id: 'strategy', q: [5, 6] },
+  { id: 'terms', q: [7] },
+  { id: 'ops', q: [8, 9] },
+  { id: 'esg', q: [10] },
+] as const;
+const C = 160;
+const R = 156;
+const r = 58;
+const gap = 0.03;
+const pt = (rad: number, a: number) =>
+  `${(C + rad * Math.sin(a)).toFixed(2)} ${(C - rad * Math.cos(a)).toFixed(2)}`;
+const seg = (i: number) => {
+  const a0 = (i / fields.length) * 2 * Math.PI + gap;
+  const a1 = ((i + 1) / fields.length) * 2 * Math.PI - gap;
+  return `M ${pt(R, a0)} A ${R} ${R} 0 0 1 ${pt(R, a1)} L ${pt(r, a1)} A ${r} ${r} 0 0 0 ${pt(r, a0)} Z`;
+};
+const mid = (i: number) => ((i + 0.5) / fields.length) * 2 * Math.PI;
+const at = (i: number, rad: number) => {
+  const a = mid(i);
+  return { x: C + rad * Math.sin(a), y: C - rad * Math.cos(a) };
+};
+---
+
+<SecFig id="dd" sec="10/4" title={t('dd.title')} label={t('dd.label')}>
+  <div class="sfr2">
+    <svg viewBox="0 0 320 320" aria-hidden="true">
+      {fields.map((f, i) => {
+        const p = at(i, (R + r) / 2);
+        return (
+          <g class:list={['sfr2-seg', i % 2 ? 'is-b' : 'is-a']}>
+            <path d={seg(i)} />
+            <text x={p.x} y={p.y - 4} class="sfr2-name">
+              {t(`dd.${f.id}` as Key)}
+            </text>
+            <text x={p.x} y={p.y + 13} class="sfr2-q">
+              {t('dd.q', { list: f.q.join(', ') })}
+            </text>
+          </g>
+        );
+      })}
+      <circle cx={C} cy={C} r={r - 10} class="sfr2-core"></circle>
+      <text x={C} y={C + 5} class="sfr2-center">
+        {t('dd.center')}
+      </text>
+    </svg>
+  </div>
+  <Fragment slot="see">{t('dd.see')}</Fragment>
+</SecFig>

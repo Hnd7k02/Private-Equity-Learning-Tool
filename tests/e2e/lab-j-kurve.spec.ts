@@ -113,4 +113,22 @@ test.describe('J-Kurven-Labor', () => {
     await expect(kpi(page, 'trough')).toHaveText('−USD 796’324', { timeout: 500 });
     await expectNoHorizontalScroll(page);
   });
+
+  test('years explain themselves; the ghost appears only off base', async ({ page }) => {
+    await open(page);
+    const lab = page.locator(LAB);
+    await expect(lab.locator('[data-ghost]')).toHaveCount(0);
+    const frame = lab.locator('.ct-frame');
+    await frame.focus();
+    for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
+    const tip = frame.locator('.ct-tip');
+    await expect(tip).toContainText('Jahr 4');
+    await expect(tip).toContainText('Abruf');
+    // the cumulative flow of year 4 is the trough of the reference
+    await expect(tip.locator('.ct-tip-derive')).toContainText(/= −USD.796’324$/);
+    await page.keyboard.press('Escape');
+    await chip(page, 'Krise').first().click();
+    await expect(lab.locator('[data-ghost]')).toHaveCount(1);
+    await expectNoA11yViolations(page);
+  });
 });

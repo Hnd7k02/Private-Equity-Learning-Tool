@@ -1,0 +1,46 @@
+---
+/**
+ * 04/4 «Wege hinein / hinaus»: four entry routes and five exit routes, joined by the holding
+ * period. Qualitative, static.
+ */
+import SecFig from './SecFig.astro';
+import { secfig3 } from '@/i18n/dict/secfig';
+import { translator } from '@/i18n/types';
+import { pageLang } from '@/components/content/lang';
+
+const t = translator(secfig3, pageLang(Astro.currentLocale));
+type Key = Parameters<typeof t>[0];
+const ins = ['carve', 'take', 'build', 'succ'] as const;
+const outs = ['trade', 'sbo', 'ipo', 'recap', 'cv'] as const;
+---
+
+<SecFig id="wege" sec="04/4" title={t('ways.title')} label={t('ways.label')}>
+  <div class="sfy">
+    <div class="sfy-col">
+      <span class="sf-k">{t('ways.in')}</span>
+      <ul class="sfy-list">
+        {ins.map((k) => (
+          <li class="sfy-card sfy-card--in">
+            <span class="sfy-name">{t(`ways.${k}` as Key)}</span>
+            <span class="sfy-note">{t(`ways.${k}Note` as Key)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="sfy-hold">
+      <span class="sfy-firm">{t('ways.hold')}</span>
+    </div>
+    <div class="sfy-col">
+      <span class="sf-k">{t('ways.out')}</span>
+      <ul class="sfy-list">
+        {outs.map((k) => (
+          <li class:list={['sfy-card sfy-card--out', k === 'recap' && 'is-half']}>
+            <span class="sfy-name">{t(`ways.${k}` as Key)}</span>
+            <span class="sfy-note">{t(`ways.${k}Note` as Key)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+  <Fragment slot="see">{t('ways.see')}</Fragment>
+</SecFig>

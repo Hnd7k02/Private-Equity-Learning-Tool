@@ -1,0 +1,2960 @@
+/* Section figures (Phase D): light sketch cards inside the 680 px reading column.
+   Shell, CSS-only state switch, then one block per figure (prefix sf<letter>-).
+   Rules: light surfaces only, colours from the cash-flow semantics (tokens.css), every
+   animation off under prefers-reduced-motion, values that change with a switch spring once. */
+
+.sf {
+  margin: 0;
+  width: 100%;
+  max-width: var(--ff-measure);
+  min-width: 0;
+  display: grid;
+  gap: 18px;
+  padding: 24px;
+  background: var(--ff-surface);
+  border: 1px solid var(--ff-line);
+  border-radius: var(--ff-r-card);
+  box-shadow: var(--ff-shadow-control);
+  color: var(--ff-ink);
+  grid-template-columns: minmax(0, 1fr);
+}
+.sf > * {
+  min-width: 0;
+}
+.sf-cap {
+  display: grid;
+  gap: 4px;
+}
+.sf-eyebrow {
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fam-text, var(--ff-muted));
+}
+.sf-title {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.sf-viz {
+  min-width: 0;
+  container: sfviz / inline-size;
+}
+.sf-see {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ff-ink-2);
+  text-wrap: pretty;
+}
+.sf-see strong {
+  font-weight: 800;
+  color: var(--ff-ink);
+}
+.sf-more > summary {
+  font-size: 13px;
+}
+.sf-more-body .data-table th[scope='row'] {
+  text-align: left;
+  font-family: var(--ff-font-ui);
+  font-weight: 700;
+  color: var(--ff-ink-2);
+}
+.sf-more-body .table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border-radius: 6px;
+}
+.sf-more-body .table-scroll:focus-visible {
+  outline: 2px solid var(--ff-long);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.sf-steps {
+  margin: 0;
+  padding-left: 1.4em;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ff-body);
+}
+@media (max-width: 640px) {
+  .sf {
+    padding: 16px;
+    gap: 14px;
+  }
+}
+
+/* LP / GP tag: text and colour together (never colour alone) */
+.sf-who {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 6px;
+  font-family: var(--ff-font-ui);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  flex: none;
+}
+.sf-who--lp {
+  background: var(--ff-linear-soft);
+  color: var(--ff-linear-text);
+}
+.sf-who--gp {
+  background: var(--ff-exotics-soft);
+  color: var(--ff-exotics-text);
+}
+
+/* Legend swatches */
+.sf-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--ff-ink-2);
+}
+.sf-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sf-sw {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex: none;
+}
+
+/* ---------- State switch (SecSeg.astro): radios, 44 px targets, black pill when checked ---------- */
+.sf-seg {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.sf-seg-label {
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ff-muted);
+}
+.sf-seg-track {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  background: var(--ff-chip);
+  border-radius: 26px;
+}
+.sf-opt {
+  position: relative;
+  display: inline-flex;
+}
+.sf-radio {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+.sf-opt-face {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 4px 14px;
+  border-radius: 22px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--ff-ink-2);
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.sf-opt-hint {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ff-muted);
+}
+.sf-opt:hover .sf-radio:not(:checked) + .sf-opt-face {
+  background: var(--ff-surface);
+  color: var(--ff-ink);
+}
+.sf-radio:checked + .sf-opt-face {
+  background: var(--ff-ink);
+  color: #fff;
+  box-shadow: var(--ff-shadow-control);
+}
+.sf-radio:checked + .sf-opt-face .sf-opt-hint {
+  color: var(--ff-on-dark-muted);
+}
+.sf-radio:focus-visible + .sf-opt-face {
+  outline: 2px solid var(--ff-long);
+  outline-offset: 2px;
+}
+/* Phones: the options share one row in equal columns, the short label sits above */
+@media (max-width: 640px) {
+  .sf-seg-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+  .sf-opt-face {
+    width: 100%;
+    padding: 4px 4px;
+    text-align: center;
+  }
+  .sf-opt-hint {
+    font-size: 10px;
+  }
+}
+
+/* ---------- State machine: the checked radio picks --k / --o and the visible [data-st] ---------- */
+.sf-v {
+  --k: var(--k0, 1);
+  --o: var(--o0, 1);
+}
+.sf:has(.sf-radio[value='1']:checked) .sf-v {
+  --k: var(--k1, 1);
+  --o: var(--o1, 1);
+}
+.sf:has(.sf-radio[value='2']:checked) .sf-v {
+  --k: var(--k2, 1);
+  --o: var(--o2, 1);
+}
+.sf:has(.sf-radio[value='3']:checked) .sf-v {
+  --k: var(--k3, 1);
+  --o: var(--o3, 1);
+}
+.sf:has(.sf-radio[value='4']:checked) .sf-v {
+  --k: var(--k4, 1);
+  --o: var(--o4, 1);
+}
+.sf:has(.sf-radio[value='0']:checked) [data-st]:not([data-st~='0']),
+.sf:has(.sf-radio[value='1']:checked) [data-st]:not([data-st~='1']),
+.sf:has(.sf-radio[value='2']:checked) [data-st]:not([data-st~='2']),
+.sf:has(.sf-radio[value='3']:checked) [data-st]:not([data-st~='3']),
+.sf:has(.sf-radio[value='4']:checked) [data-st]:not([data-st~='4']) {
+  display: none;
+}
+.sf-sy {
+  transform: scaleY(var(--k));
+  transform-origin: 50% 100%;
+  transform-box: fill-box;
+  transition: transform var(--dp-spring-ms) var(--dp-spring);
+}
+.sf-sy-top {
+  transform-origin: 50% 0;
+}
+.sf-sx {
+  transform: scaleX(var(--k));
+  transform-origin: 0 50%;
+  transform-box: fill-box;
+  transition: transform var(--dp-spring-ms) var(--dp-spring);
+}
+.sf-o {
+  opacity: var(--o);
+  transition: opacity 220ms ease;
+}
+
+/* ================================================================ 05/2 Vier Becken (sfb-) */
+.sfb {
+  --step: 26px;
+  --bh: 108px;
+  --basin-line: var(--ff-ink);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.25fr);
+  column-gap: 22px;
+  padding-top: 4px;
+  view-timeline: --sfb block;
+}
+.sfb-tier {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding-top: calc(var(--i) * var(--step));
+}
+.sfb-basin {
+  position: relative;
+  height: var(--bh);
+  border: 3px solid var(--basin-line);
+  border-top: 0;
+  border-radius: 0 0 16px 16px;
+  background: var(--ff-surface-2);
+  overflow: hidden;
+}
+.sfb-tier[data-tier='split'] .sfb-basin {
+  border-style: solid;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 17px, var(--ff-grid) 17px 18px),
+    var(--ff-surface-2);
+}
+.sfb-w {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+}
+.sfb-w--roc {
+  background: color-mix(in srgb, var(--dp-lp) 40%, #fff);
+}
+.sfb-w--pref,
+.sfb-w--lp {
+  background: var(--dp-lp);
+}
+.sfb-w--cu,
+.sfb-w--gp {
+  background: var(--dp-gp);
+}
+.sfb-spill {
+  position: absolute;
+  overflow: visible;
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  z-index: 1;
+}
+.sfb-spill--w {
+  left: calc(100% - 3px);
+  top: calc(var(--i) * var(--step) - 4px);
+  width: 40px;
+  height: 70px;
+}
+.sfb-spill--n {
+  display: none;
+}
+.sfb-tier[data-tier='roc'] .sfb-spill,
+.sfb-tier[data-tier='cu'] .sfb-spill {
+  stroke: var(--dp-lp);
+}
+.sfb-tier[data-tier='pref'] .sfb-spill {
+  stroke: var(--dp-gp);
+}
+.sfb-text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.sfb-name {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.sfb-rule {
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ff-muted);
+}
+.sfb-amts {
+  display: grid;
+  gap: 4px;
+  margin-top: 2px;
+}
+.sfb-amt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--ff-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+@container sfviz (max-width: 559px) {
+  .sfb {
+    --bh: 66px;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 16px;
+  }
+  .sfb-tier {
+    padding-top: 0;
+    padding-left: calc(var(--i) * 20px);
+    grid-template-columns: 104px minmax(0, 1fr);
+    column-gap: 22px;
+    align-items: start;
+  }
+  .sfb-spill--w {
+    display: none;
+  }
+  .sfb-spill--n {
+    display: block;
+    left: calc(var(--i) * 20px + 101px);
+    top: -4px;
+    width: 24px;
+    height: 112px;
+  }
+}
+
+/* The fill follows the scroll position of the basins (view timeline). The timeline sits in its
+   own, more specific rule: the CSS minifier would otherwise fold it into the animation shorthand,
+   which browsers reject. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .sfb-w {
+      animation: sfb-fill linear both;
+    }
+    .sfb-spill path {
+      animation: sfb-show linear both;
+    }
+    .sfb .sfb-tier .sfb-w,
+    .sfb .sfb-tier .sfb-spill path {
+      animation-timeline: --sfb;
+    }
+    .sfb-tier[data-tier='roc'] .sfb-w {
+      animation-range: cover 12% cover 24%;
+    }
+    .sfb-tier[data-tier='roc'] .sfb-spill path {
+      animation-range: cover 24% cover 26%;
+    }
+    .sfb-tier[data-tier='pref'] .sfb-w {
+      animation-range: cover 26% cover 34%;
+    }
+    .sfb-tier[data-tier='pref'] .sfb-spill path {
+      animation-range: cover 34% cover 36%;
+    }
+    .sfb-tier[data-tier='cu'] .sfb-w {
+      animation-range: cover 36% cover 40%;
+    }
+    .sfb-tier[data-tier='cu'] .sfb-spill path {
+      animation-range: cover 40% cover 42%;
+    }
+    .sfb-tier[data-tier='split'] .sfb-w {
+      animation-range: cover 42% cover 50%;
+    }
+  }
+}
+@keyframes sfb-fill {
+  from {
+    scale: 1 0;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+@keyframes sfb-show {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Shared fills: hatched debt / fees, gain, loss */
+.sf {
+  --sf-hatch-grey: repeating-linear-gradient(135deg, #b9bfc8 0 3px, #eceef1 3px 8px);
+  --sf-hatch-fee: repeating-linear-gradient(135deg, var(--dp-call) 0 3px, #fde3d2 3px 8px);
+  --sf-hatch-loss: repeating-linear-gradient(135deg, var(--dp-loss) 0 3px, #fbd5d5 3px 8px);
+  --sf-hatch-gain: repeating-linear-gradient(135deg, var(--dp-gain) 0 3px, #cdeed8 3px 8px);
+}
+.sf-k {
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ff-muted);
+}
+
+/* ================================================================ 02/3 Zusage-Speicher (sfc-) */
+.sfc {
+  display: grid;
+  gap: 12px;
+}
+.sfc-calls {
+  display: grid;
+  gap: 8px;
+}
+.sfc-cols {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  height: 78px;
+}
+.sfc-col {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 4px;
+  min-height: 0;
+}
+.sfc-colbar {
+  align-self: end;
+  position: relative;
+  width: min(100%, 48px);
+  height: calc(var(--h) * 100%);
+  border: 1.5px dashed var(--ff-line-strong);
+  border-radius: 6px 6px 2px 2px;
+}
+.sfc-colfill {
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  background: var(--dp-call);
+}
+.sfc-colyear {
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ff-muted);
+}
+.sfc-callnow {
+  font-family: var(--ff-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+.sfc-tank {
+  position: relative;
+  height: 60px;
+  margin-top: 8px;
+  border: 2px dashed var(--ff-ref);
+  border-radius: 14px;
+  background: var(--ff-surface);
+  overflow: hidden;
+}
+.sfc-inv,
+.sfc-fees {
+  position: absolute;
+  inset: 0;
+}
+.sfc-inv {
+  background: var(--dp-call);
+}
+.sfc-fees {
+  background: var(--sf-hatch-fee);
+}
+.sfc-scale {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ff-muted);
+}
+.sfc-legend {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.sfc-legend li {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 2px 8px;
+  align-items: center;
+}
+.sfc-lk {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ff-ink-2);
+  line-height: 1.3;
+}
+.sfc-lv {
+  grid-column: 2;
+  font-family: var(--ff-font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sfc-sw {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+.sfc-sw--inv {
+  background: var(--dp-call);
+}
+.sfc-sw--fee {
+  background: var(--sf-hatch-fee);
+}
+.sfc-sw--open {
+  border: 2px dashed var(--ff-ref);
+}
+@container sfviz (max-width: 479px) {
+  .sfc-legend {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .sfc-legend li {
+    grid-template-columns: 14px minmax(0, 1fr) auto;
+  }
+  .sfc-lv {
+    grid-column: 3;
+  }
+}
+
+/* ================================================================ 04/1 Kaufpreis-Stapel (sfk-) */
+.sfk {
+  --bh: 24px;
+  --bg: 3px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(120px, 150px) minmax(0, 1.25fr);
+  gap: 22px;
+  align-items: end;
+  view-timeline: --sfk block;
+}
+.sfk-unit {
+  display: grid;
+  gap: 3px;
+  justify-items: start;
+  padding-bottom: 4px;
+}
+.sfk-block {
+  position: relative;
+  display: block;
+  height: var(--bh);
+  border-radius: 5px;
+}
+.sfk-block--unit {
+  width: min(100%, 150px);
+  margin-bottom: 6px;
+  background: var(--fam-soft);
+  border: 2px dashed var(--fam);
+}
+.sfk-times {
+  margin-top: 8px;
+  font-family: var(--ff-font-mono);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--fam-text);
+}
+.sfk-k {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ff-ink);
+}
+.sfk-v {
+  font-family: var(--ff-font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sfk-note,
+.sfk-house {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--ff-muted);
+}
+.sfk-house {
+  font-style: italic;
+}
+.sfk-col {
+  display: grid;
+  gap: 8px;
+}
+.sfk-ev {
+  display: grid;
+  gap: 2px;
+}
+.sfk-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bg);
+}
+.sfk-block--eq {
+  background: var(--fam);
+}
+.sfk-block--debt {
+  background: var(--sf-hatch-grey);
+}
+.sfk-bn {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  translate: 0 -50%;
+  font-family: var(--ff-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: #fff;
+}
+.sfk-block--debt .sfk-bn {
+  color: var(--ff-ink);
+  background: #fff;
+  padding: 0 3px;
+  border-radius: 3px;
+}
+.sfk-braces {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bg);
+}
+.sfk-brace {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding-left: 18px;
+}
+.sfk-brace::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  width: 8px;
+  border: 2px solid var(--fam);
+  border-right: 0;
+  border-radius: 6px 0 0 6px;
+}
+.sfk-brace--debt::before {
+  border-color: var(--ff-ref);
+}
+.sfk-brace--eq {
+  height: calc((var(--n) - var(--nd)) * (var(--bh) + var(--bg)) - var(--bg));
+}
+.sfk-brace--debt {
+  height: calc(var(--nd) * (var(--bh) + var(--bg)) - var(--bg));
+}
+@container sfviz (max-width: 479px) {
+  .sfk {
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 16px 18px;
+  }
+  .sfk-unit {
+    grid-column: 1 / -1;
+    grid-template-columns: 112px auto;
+    align-items: center;
+    column-gap: 18px;
+  }
+  .sfk-block--unit {
+    grid-row: 1 / span 3;
+    width: 100%;
+    margin: 0;
+  }
+  .sfk-times {
+    grid-column: 2;
+    margin: 4px 0 0;
+    font-size: 16px;
+  }
+}
+
+/* ================================================================ 04/2 Hebel-Puffer (sfh-) */
+.sfh {
+  display: grid;
+  gap: 10px;
+}
+.sfh-plot {
+  position: relative;
+  height: 230px;
+  margin-top: 58px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 24px;
+  border-bottom: 2px solid var(--ff-axis);
+}
+.sfh-colwrap {
+  position: relative;
+  min-width: 0;
+}
+.sfh-debt,
+.sfh-eq,
+.sfh-loss,
+.sfh-gain {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+}
+.sfh-debt {
+  bottom: 0;
+  background: var(--sf-hatch-grey);
+}
+.sfh-eq {
+  background: var(--fam);
+  border-radius: 6px 6px 0 0;
+}
+.sfh-loss {
+  background: var(--sf-hatch-loss);
+  box-shadow: inset 0 2px 0 var(--dp-loss);
+}
+.sfh-gain {
+  background: var(--sf-hatch-gain);
+  border-radius: 6px 6px 0 0;
+}
+.sfh-in {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #fff;
+}
+.sfh-debt .sfh-in {
+  bottom: auto;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--ff-ink);
+}
+.sfh-debt .sfh-in span,
+.sfh-debt .sfh-in {
+  text-shadow:
+    0 0 3px #fff,
+    0 0 3px #fff;
+}
+.sfh-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1.5px dashed var(--ff-ref);
+  z-index: 1;
+}
+.sfh-line--ev0 {
+  bottom: var(--ev0);
+}
+.sfh-line--exit {
+  border-top: 2px solid var(--ff-ink);
+}
+.sfh-evlab {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  z-index: 2;
+  padding: 0 0 4px 6px;
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--ff-surface);
+}
+.sfh-evlab--down {
+  padding: 4px 0 0 6px;
+  translate: 0 100%;
+}
+.sfh-chg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: grid;
+  justify-items: center;
+  font-family: var(--ff-font-mono);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.sfh-chg-k {
+  font-family: var(--ff-font-ui);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ff-muted);
+}
+.sfh-chg--up {
+  color: var(--ff-good-text);
+}
+.sfh-chg--down {
+  color: var(--ff-bad-text);
+}
+.sfh-axis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 24px;
+  text-align: center;
+}
+.sfh-foot {
+  display: grid;
+  gap: 2px;
+}
+.sfh-lev {
+  font-size: 13px;
+  font-weight: 800;
+}
+.sfh-buf {
+  font-family: var(--ff-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fam-text);
+}
+.sfh-sw--debt {
+  background: var(--sf-hatch-grey);
+}
+.sfh-sw-line {
+  width: 18px;
+  border-top: 2px solid var(--ff-ink);
+}
+.sfh-sw-line--ev0 {
+  border-top: 1.5px dashed var(--ff-ref);
+}
+.sfh-sw--eq {
+  background: var(--fam);
+}
+.sfh-sw--gain {
+  background: var(--sf-hatch-gain);
+}
+.sfh-sw--loss {
+  background: var(--sf-hatch-loss);
+}
+@container sfviz (max-width: 479px) {
+  .sfh-plot,
+  .sfh-axis {
+    column-gap: 12px;
+  }
+  .sfh-debt,
+  .sfh-eq,
+  .sfh-loss,
+  .sfh-gain {
+    left: 6%;
+    right: 6%;
+  }
+  .sfh-chg {
+    font-size: 16px;
+  }
+}
+
+/* ================================================================ 05/1 Wohin der Gewinn geht (sfg-) */
+.sfg {
+  display: grid;
+  gap: 6px;
+}
+.sfg-gross {
+  font-family: var(--ff-font-mono);
+  font-size: 13px;
+  font-weight: 600;
+}
+.sfg-brace {
+  position: relative;
+  font-size: 12px;
+  font-weight: 800;
+  display: flex;
+  justify-content: center;
+  white-space: nowrap;
+}
+.sfg-brace::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 8px;
+  border: 2px solid var(--dp-gp);
+}
+.sfg-brace--gp {
+  margin-left: calc(100% - var(--gp));
+  padding-bottom: 12px;
+  color: var(--ff-exotics-text);
+}
+.sfg-brace--gp::after {
+  bottom: 0;
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+}
+.sfg-brace--rate {
+  margin-left: calc(100% - var(--rate));
+  padding-top: 12px;
+  color: var(--ff-ink-2);
+}
+.sfg-brace--rate::after {
+  top: 0;
+  border-color: var(--ff-ref);
+  border-style: dashed;
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+}
+.sfg-bar {
+  display: flex;
+  gap: 2px;
+  height: 58px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.sfg-seg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+.sfg-seg--lp {
+  background: var(--dp-lp);
+}
+.sfg-seg--carry {
+  background: var(--dp-gp);
+}
+.sfg-seg--fees {
+  background: repeating-linear-gradient(135deg, #8d949f 0 3px, #dfe2e6 3px 8px);
+}
+.sfg-pct {
+  font-family: var(--ff-font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+}
+.sfg-seg--carry .sfg-pct,
+.sfg-seg--fees .sfg-pct {
+  padding: 1px 5px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--ff-ink);
+  background: #fff;
+}
+.sfg-legend {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.sfg-legend li {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto 52px;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+}
+.sfg-lk {
+  font-weight: 700;
+  color: var(--ff-ink-2);
+}
+.sfg-lv,
+.sfg-lp {
+  font-family: var(--ff-font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sfg-lp {
+  color: var(--ff-muted);
+}
+.sfg-sw--lp {
+  background: var(--dp-lp);
+}
+.sfg-sw--carry {
+  background: var(--dp-gp);
+}
+.sfg-sw--fees {
+  background: repeating-linear-gradient(135deg, #8d949f 0 2px, #dfe2e6 2px 5px);
+}
+@container sfviz (max-width: 479px) {
+  .sfg-brace {
+    justify-content: flex-end;
+  }
+  .sfg-legend li {
+    grid-template-columns: 12px minmax(0, 1fr) auto;
+  }
+  .sfg-lp {
+    display: none;
+  }
+}
+
+/* ================================================================ 07/1 Potenzgesetz (sfp-) */
+.sfp {
+  display: grid;
+  gap: 12px;
+}
+.sfp-tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 6px;
+}
+.sfp-tile {
+  aspect-ratio: 1;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+}
+.sfp-mult {
+  font-family: var(--ff-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+.sfp-tile--loss,
+.sfp-sw--loss {
+  background: var(--ff-surface);
+  border: 1.5px dashed var(--ff-line-strong);
+  color: var(--ff-muted);
+}
+.sfp-tile--back,
+.sfp-sw--back,
+.sfp-seg--back {
+  background: var(--ff-linear-soft);
+  color: var(--ff-linear-text);
+}
+.sfp-tile--back {
+  box-shadow: inset 0 0 0 1.5px #c7d6fb;
+}
+.sfp-tile--good,
+.sfp-sw--good,
+.sfp-seg--good {
+  background: #9db8f4;
+  color: var(--ff-ink);
+}
+.sfp-tile--top,
+.sfp-sw--top,
+.sfp-seg--top {
+  background: var(--dp-dist);
+  color: #fff;
+}
+.sfp-tile--top {
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+}
+.sfp-bar {
+  position: relative;
+  height: 40px;
+  margin-bottom: 26px;
+  border-radius: 8px;
+  background: var(--ff-surface-2);
+  box-shadow: inset 0 0 0 1px var(--ff-line);
+}
+.sfp-seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.sfp-seg:first-child {
+  border-radius: 8px 0 0 8px;
+}
+.sfp-seg--top {
+  border-radius: 0 8px 8px 0;
+}
+.sfp-seglab {
+  font-family: var(--ff-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sfp-seg--back .sfp-seglab,
+.sfp-seg--good .sfp-seglab {
+  display: none;
+}
+.sfp-inv {
+  position: absolute;
+  left: var(--inv);
+  top: -6px;
+  bottom: -6px;
+  border-left: 2px dashed var(--ff-ink);
+  z-index: 1;
+}
+.sfp-inv span {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  translate: -50% 0;
+  padding-top: 4px;
+  white-space: nowrap;
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+.sfp-result {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.sfp-result--bad {
+  color: var(--ff-bad-text);
+}
+@container sfviz (max-width: 479px) {
+  .sfp-tiles {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .sfp-inv span {
+    translate: -30% 0;
+  }
+}
+
+/* ================================================================ 08/3 Renditetreppe (sfr-) */
+.sfr {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  column-gap: 10px;
+  margin-top: 26px;
+}
+.sfr-step {
+  display: grid;
+  grid-template-rows: 210px auto;
+  min-width: 0;
+}
+.sfr-track {
+  position: relative;
+  border-bottom: 2px solid var(--ff-axis);
+}
+.sfr-bar {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: calc(var(--a) * 100%);
+  height: calc((var(--b) - var(--a)) * 100%);
+  border-radius: 4px;
+}
+.sfr-bar--up {
+  background: #9db8f4;
+}
+.sfr-bar--total {
+  background: var(--ff-ink-2);
+}
+.sfr-bar--net {
+  background: var(--ff-ink);
+}
+.sfr-bar--down {
+  background: var(--sf-hatch-loss);
+  box-shadow: inset 0 0 0 1.5px var(--dp-loss);
+}
+.sfr-val {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  translate: -50% 0;
+  padding-bottom: 4px;
+  font-family: var(--ff-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sfr-bar--down .sfr-val {
+  color: var(--ff-bad-text);
+}
+.sfr-link {
+  position: absolute;
+  left: 92%;
+  width: calc(16% + 10px);
+  bottom: calc(var(--l) * 100%);
+  border-top: 1.5px dashed var(--ff-ref);
+}
+.sfr-name {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding-top: 8px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ff-ink-2);
+}
+.sfr-name.is-total {
+  color: var(--ff-ink);
+  font-weight: 800;
+}
+.sfr-note {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ff-muted);
+}
+@container sfviz (max-width: 519px) {
+  .sfr {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 6px;
+    margin-top: 0;
+  }
+  .sfr-step {
+    grid-template-rows: none;
+    grid-template-columns: 108px minmax(0, 1fr);
+    column-gap: 12px;
+    align-items: center;
+  }
+  .sfr-name {
+    grid-row: 1;
+    grid-column: 1;
+    padding: 0;
+    text-align: left;
+  }
+  .sfr-track {
+    grid-row: 1;
+    grid-column: 2;
+    height: 34px;
+    margin-right: 64px;
+    border-bottom: 0;
+    border-left: 2px solid var(--ff-axis);
+  }
+  .sfr-bar {
+    left: calc(var(--a) * 100%);
+    right: auto;
+    width: calc((var(--b) - var(--a)) * 100%);
+    top: 5px;
+    bottom: 5px;
+    height: auto;
+  }
+  .sfr-val {
+    left: 100%;
+    bottom: auto;
+    top: 50%;
+    translate: 0 -50%;
+    padding: 0 0 0 6px;
+  }
+  .sfr-link {
+    display: none;
+  }
+}
+
+/* ================================================================ 10/3 Denominator-Effekt (sfd-) */
+.sfd {
+  display: grid;
+  gap: 14px;
+}
+.sfd-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  grid-template-areas: 'head head' 'bar share';
+  gap: 6px 14px;
+  align-items: center;
+}
+.sfd-head {
+  grid-area: head;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sfd-head .sfd-k {
+  font-size: 13px;
+  font-weight: 800;
+}
+.sfd-tot {
+  font-family: var(--ff-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ff-muted);
+}
+.sfd-bar {
+  grid-area: bar;
+  position: relative;
+  height: 46px;
+}
+.sfd-pm,
+.sfd-rest,
+.sfd-ghost {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.sfd-pm {
+  left: 0;
+  width: var(--s);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  background: var(--ff-apply-text);
+  border-radius: 8px 0 0 8px;
+}
+.sfd-rest {
+  display: grid;
+  place-items: center;
+  background: #cfd5de;
+  border-radius: 0 8px 8px 0;
+}
+.sfd-ghost {
+  border: 2px dashed var(--ff-line-strong);
+  border-radius: 0 8px 8px 0;
+}
+.sfd-in,
+.sfd-restlab {
+  font-family: var(--ff-font-mono);
+  font-size: 13px;
+  font-weight: 600;
+}
+.sfd-pm .sfd-in {
+  color: #fff;
+}
+.sfd-restlab {
+  position: absolute;
+  left: calc(var(--s) + 12px);
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 1;
+}
+.sfd-share {
+  grid-area: share;
+  font-family: var(--ff-font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: right;
+}
+.sfd-share--after {
+  color: var(--ff-apply-text);
+  font-size: 17px;
+}
+.sfd-sw--pm {
+  background: var(--ff-apply-text);
+}
+.sfd-sw--rest {
+  background: #cfd5de;
+}
+@container sfviz (max-width: 479px) {
+  .sfd-row {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'head' 'bar' 'share';
+  }
+  .sfd-share {
+    text-align: left;
+  }
+}
+
+/* ================================================================ 09/2 GP-led Ablauf (sfl-) */
+.sfl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 116px minmax(0, 1fr);
+  grid-template-areas:
+    '. . buyers'
+    '. . money'
+    'old sale new'
+    'lps lps .'
+    'gp gp gp';
+  gap: 10px 8px;
+  align-items: center;
+  padding-top: 8px;
+}
+.sfl-node,
+.sfl-lps {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  padding: 14px 16px;
+  border: 1px solid var(--ff-line);
+  border-radius: var(--ff-r-box);
+  background: var(--ff-surface);
+}
+.sfl-buyers {
+  grid-area: buyers;
+  background: var(--ff-linear-soft);
+  border-color: transparent;
+}
+.sfl-old {
+  grid-area: old;
+  background: var(--ff-surface-2);
+}
+.sfl-new {
+  grid-area: new;
+  border: 2px solid var(--fam);
+}
+.sfl-lps {
+  grid-area: lps;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 14px;
+  border-style: dashed;
+}
+.sfl-name {
+  font-size: 14px;
+  font-weight: 800;
+}
+.sfl-note {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--ff-muted);
+}
+.sfl-badge {
+  position: absolute;
+  top: -10px;
+  left: -8px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ff-ink);
+  color: #fff;
+  font-family: var(--ff-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+.sfl-firm {
+  justify-self: start;
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-radius: var(--ff-r-pill);
+  background: var(--fam-soft);
+  color: var(--fam-text);
+  font-size: 12px;
+  font-weight: 800;
+}
+.sfl-firm--ghost {
+  background: transparent;
+  border: 1.5px dashed var(--ff-line-strong);
+  color: var(--ff-muted);
+  text-decoration: line-through;
+}
+.sfl-money,
+.sfl-sale {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ff-ink-2);
+  text-align: center;
+}
+.sfl-money {
+  grid-area: money;
+}
+.sfl-money svg {
+  width: 20px;
+  height: 36px;
+  fill: none;
+  stroke: var(--dp-dist);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sfl-sale {
+  grid-area: sale;
+  position: relative;
+  padding-top: 18px;
+}
+.sfl-sale .sfl-badge {
+  top: -6px;
+  left: 50%;
+  translate: -50% 0;
+}
+.sfl-sale svg {
+  width: 100%;
+  height: 22px;
+  fill: none;
+  stroke: var(--ff-ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sfl-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sfl-opt {
+  padding: 6px 12px;
+  border-radius: var(--ff-r-pill);
+  font-size: 13px;
+  font-weight: 800;
+}
+.sfl-opt--cash {
+  background: var(--ff-linear-soft);
+  color: var(--ff-linear-text);
+}
+.sfl-opt--roll {
+  background: var(--fam-soft);
+  color: var(--fam-text);
+}
+.sfl-gp {
+  grid-area: gp;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+.sfl-gp-tag {
+  padding: 6px 14px;
+  border-radius: var(--ff-r-pill);
+  background: var(--ff-ink);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+}
+.sfl-gp-line {
+  flex: 1;
+  min-width: 12px;
+  border-top: 2px dashed var(--dp-gp);
+}
+.sfl-conflict {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--ff-r-pill);
+  background: var(--ff-warn-soft);
+  color: var(--ff-warn-text);
+  font-size: 12px;
+  font-weight: 800;
+}
+.sfl-conflict svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+@container sfviz (max-width: 519px) {
+  .sfl {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'old' 'sale' 'new' 'money' 'buyers' 'lps' 'gp';
+    gap: 8px;
+  }
+  .sfl-sale {
+    padding-top: 0;
+  }
+  .sfl-sale svg {
+    width: 40px;
+    height: 22px;
+    rotate: 90deg;
+    margin: 8px 0;
+  }
+  .sfl-sale .sfl-badge {
+    position: static;
+    translate: none;
+  }
+  .sfl-money svg {
+    rotate: 180deg;
+  }
+  .sfl-lps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sfl-gp {
+    flex-wrap: wrap;
+  }
+}
+
+/* Shared: a row of year labels under a column chart */
+.sfj-years,
+.sfm-years,
+.sfi-years,
+.sfq-years {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 12), minmax(0, 1fr));
+  font-family: var(--ff-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ff-muted);
+  text-align: center;
+}
+
+/* ================================================================ 03/2 Kassenbuch (sfj-) */
+.sfj {
+  display: grid;
+  gap: 8px;
+}
+.sfj-plot {
+  position: relative;
+  height: 240px;
+}
+.sfj-plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.sfj-zero {
+  stroke: var(--ff-axis);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.sfj-call {
+  fill: var(--dp-call);
+}
+.sfj-dist {
+  fill: var(--dp-dist);
+}
+.sfj-cum {
+  fill: none;
+  stroke: var(--dp-jcurve);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.sfj-dot {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: var(--ff-surface);
+  border: 3px solid var(--dp-jcurve);
+}
+.sfj-dot--be {
+  border-color: var(--dp-gain);
+}
+.sfj-tag {
+  position: absolute;
+  translate: -50% 0;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: var(--ff-surface);
+  box-shadow: 0 0 0 1px var(--ff-line);
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sfj-tag--trough {
+  margin: -12px 0 0 14px;
+  translate: 0 0;
+}
+.sfj-tag--be {
+  margin-top: -34px;
+  color: var(--ff-good-text);
+}
+.sfj-sw--call {
+  background: var(--dp-call);
+}
+.sfj-sw--dist {
+  background: var(--dp-dist);
+}
+.sfj-sw-line,
+.sfi-sw-line {
+  width: 18px;
+  border-top: 3px solid var(--dp-jcurve);
+  border-radius: 2px;
+}
+
+/* ================================================================ 01/1 Gebundenes Geld (sfm-) */
+.sfm {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 10px 14px;
+  align-items: end;
+}
+.sfm-lane {
+  display: contents;
+}
+.sfm-head {
+  display: grid;
+  gap: 2px;
+  align-self: center;
+}
+.sfm-k {
+  font-size: 14px;
+  font-weight: 800;
+}
+.sfm-note {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--ff-muted);
+}
+.sfm-cols {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 4px;
+  align-items: end;
+  height: 150px;
+  padding-top: 34px;
+  border-bottom: 2px solid var(--ff-axis);
+}
+.sfm-col {
+  position: relative;
+  height: calc(var(--h) * 100%);
+  min-height: 0;
+  border-radius: 4px 4px 0 0;
+  background: color-mix(in srgb, var(--dp-call) 70%, #fff);
+}
+.sfm-col.is-peak {
+  background: var(--dp-call);
+}
+.sfm-peak,
+.sfm-free {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--ff-surface);
+  box-shadow: 0 0 0 1px var(--ff-line);
+}
+.sfm-free {
+  bottom: 4px;
+  translate: -12% 0;
+  color: var(--ff-good-text);
+}
+.sfm-track {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  align-items: center;
+  height: 28px;
+  background: linear-gradient(var(--ff-good), var(--ff-good)) center / 100% 2px no-repeat;
+}
+.sfm-tick {
+  justify-self: center;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ff-surface);
+  border: 2px solid var(--ff-good);
+}
+.sfm-years {
+  grid-column: 2;
+}
+@container sfviz (max-width: 479px) {
+  .sfm {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sfm-years {
+    grid-column: 1;
+  }
+  .sfm-cols {
+    gap: 2px;
+  }
+  .sfm-peak {
+    translate: -20% 0;
+  }
+  .sfm-free {
+    left: 0;
+    bottom: 44px;
+    width: 104px;
+    translate: 0 0;
+    white-space: normal;
+    text-align: left;
+  }
+}
+
+/* ================================================================ 03/4 Frühe IRR (sfi-) */
+.sfi {
+  display: grid;
+  gap: 8px;
+}
+.sfi-plot {
+  position: relative;
+  height: 200px;
+  margin-top: 30px;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 6px;
+}
+.sfi-plot::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--z) * 100%);
+  border-top: 1.5px solid var(--ff-axis);
+}
+.sfi-col {
+  position: relative;
+}
+.sfi-col::before {
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  height: calc(var(--v) * 100%);
+  border-radius: 3px;
+}
+.sfi-col.is-pos::before {
+  bottom: calc((1 - var(--z)) * 100%);
+  background: var(--dp-gain);
+}
+.sfi-col.is-neg::before {
+  top: calc(var(--z) * 100%);
+  background: var(--sf-hatch-loss);
+  box-shadow: inset 0 0 0 1.5px var(--dp-loss);
+}
+.sfi-val {
+  position: absolute;
+  left: 0;
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  visibility: hidden;
+  z-index: 2;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--ff-surface);
+}
+.sfi-col.is-first .sfi-val {
+  visibility: visible;
+}
+.sfi-col.is-pos .sfi-val {
+  bottom: calc((1 - var(--z) + var(--v)) * 100% + 3px);
+}
+.sfi-col.is-neg .sfi-val {
+  bottom: calc((1 - var(--z)) * 100% + 4px);
+  color: var(--ff-bad-text);
+}
+.sfi-net {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc((1 - var(--z) + var(--net)) * 100%);
+  border-top: 1.5px dashed var(--ff-ink);
+  z-index: 1;
+}
+.sfi-net span {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--ff-surface);
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* ================================================================ 05/4 Zwei Deals (sfw-) */
+.sfw {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 10px 12px;
+  align-items: center;
+}
+.sfw-lane {
+  font-size: 13px;
+  font-weight: 800;
+}
+.sfw-row {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  align-items: center;
+  min-height: 52px;
+  padding: 6px 0;
+  border-radius: 12px;
+  background: linear-gradient(var(--ff-line), var(--ff-line)) center / 100% 2px no-repeat;
+}
+.sfw-ev {
+  grid-row: 1;
+  justify-self: center;
+  display: grid;
+  justify-items: center;
+  max-width: 132px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  background: var(--ff-surface);
+  box-shadow: 0 0 0 1.5px var(--ff-line-strong);
+}
+.sfw-ev small {
+  font-size: 10px;
+  color: var(--ff-ink-2);
+}
+.sfw-ev--good {
+  box-shadow: 0 0 0 1.5px var(--dp-gain);
+  color: var(--ff-good-text);
+}
+.sfw-ev--bad {
+  box-shadow: 0 0 0 1.5px var(--dp-loss);
+  color: var(--ff-bad-text);
+}
+.sfw-ev--carry {
+  background: var(--ff-exotics-soft);
+  box-shadow: 0 0 0 1.5px var(--dp-gp);
+  color: var(--ff-exotics-text);
+}
+.sfw-ev--claw {
+  background: var(--ff-bad-soft);
+  box-shadow: 0 0 0 1.5px var(--dp-loss);
+  color: var(--ff-bad-text);
+}
+.sfw-axis {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  font-family: var(--ff-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ff-muted);
+  text-align: center;
+  border-top: 1.5px solid var(--ff-axis);
+  padding-top: 4px;
+}
+@container sfviz (max-width: 519px) {
+  .sfw {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .sfw-lane {
+    margin-top: 6px;
+  }
+  .sfw-axis {
+    grid-column: 1;
+  }
+  .sfw-ev {
+    max-width: none;
+    font-size: 10px;
+    padding: 4px 6px;
+  }
+  .sfw-ev[style*='grid-column:1'] {
+    justify-self: start;
+  }
+  .sfw-ev[style*='grid-column:6'] {
+    justify-self: end;
+  }
+}
+
+/* ================================================================ 06/4 IRR-Kosmetik (sfs-) */
+.sfs {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 150px;
+  gap: 14px 14px;
+  align-items: center;
+}
+.sfs-lane {
+  display: contents;
+}
+.sfs-name {
+  font-size: 13px;
+  font-weight: 800;
+}
+.sfs-track {
+  position: relative;
+  height: 64px;
+}
+.sfs-span {
+  position: absolute;
+  left: calc(var(--a) * 100%);
+  right: 0;
+  top: 28px;
+  height: 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--fam) 35%, #fff);
+}
+.sfs-pay,
+.sfs-back {
+  position: absolute;
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sfs-pay {
+  left: calc(var(--a) * 100%);
+  top: 40px;
+  color: var(--ff-exotics-text);
+}
+.sfs-pay::before,
+.sfs-back::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+}
+.sfs-pay::before {
+  top: -16px;
+  background: var(--dp-call);
+}
+.sfs-back {
+  right: 0;
+  top: 2px;
+  color: var(--ff-linear-text);
+  text-align: right;
+}
+.sfs-back::before {
+  left: auto;
+  right: 0;
+  top: 18px;
+  background: var(--dp-dist);
+}
+.sfs-kpi {
+  display: grid;
+  gap: 4px;
+}
+.sfs-irr {
+  display: block;
+  width: calc(var(--w) * 100%);
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--fam-soft);
+  color: var(--fam-text);
+  font-family: var(--ff-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sfs-moic {
+  font-family: var(--ff-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ff-ink-2);
+}
+.sfs-axis {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--ff-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ff-muted);
+  border-top: 1.5px solid var(--ff-axis);
+  padding-top: 4px;
+}
+@container sfviz (max-width: 519px) {
+  .sfs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .sfs-name {
+    margin-top: 8px;
+  }
+  .sfs-kpi {
+    grid-template-columns: auto auto;
+    justify-content: start;
+    align-items: center;
+    gap: 10px;
+  }
+  .sfs-irr {
+    width: auto;
+  }
+  .sfs-axis {
+    grid-column: 1;
+    order: -1;
+  }
+}
+
+/* ================================================================ 08/4 PIK-Schneeball (sfq-) */
+.sfq {
+  display: grid;
+  gap: 8px;
+}
+.sfq-plot {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 10px;
+  height: 210px;
+  padding-top: 22px;
+  border-bottom: 2px solid var(--ff-axis);
+}
+.sfq-year {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+}
+.sfq-bar {
+  position: relative;
+  width: 42%;
+  max-width: 30px;
+  height: calc(var(--h) * 100%);
+  border-radius: 4px 4px 0 0;
+}
+.sfq-bar--cash,
+.sfq-sw--cash {
+  background: var(--sf-hatch-grey);
+}
+.sfq-bar--pik,
+.sfq-sw--pik {
+  background: var(--dp-gp);
+}
+.sfq-val {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  translate: -50% 0;
+  font-family: var(--ff-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ff-exotics-text);
+}
+.sfq-year:not(:first-child):not(:last-child) .sfq-val {
+  visibility: hidden;
+}
+.sfq-year:first-child .sfq-val {
+  translate: -20% 0;
+}
+.sfq-year:last-child .sfq-val {
+  translate: -80% 0;
+}
+
+/* Shared: nodes and flow labels of the schematics */
+.sfo-node,
+.sfz-node {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  padding: 12px 14px;
+  border: 1px solid var(--ff-line);
+  border-radius: var(--ff-r-box);
+  background: var(--ff-surface);
+}
+.sfo-name,
+.sfy-name,
+.sfe-name,
+.sfn-name,
+.sfu-name {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.sfo-note,
+.sfy-note,
+.sfe-who,
+.sfn-note,
+.sfz-note {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--ff-muted);
+}
+
+/* ================================================================ 02/1 Rollen (sfo-) */
+.sfo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92px minmax(0, 1fr) 104px minmax(0, 1.1fr);
+  grid-template-areas:
+    'lps flp fund fgp side'
+    '. . down . side'
+    '. . firms . side';
+  gap: 8px 6px;
+  align-items: center;
+}
+.sfo-lps {
+  grid-area: lps;
+  background: var(--ff-linear-soft);
+  border-color: transparent;
+}
+.sfo-fund {
+  grid-area: fund;
+  border: 2px solid var(--ff-ink);
+  text-align: center;
+  justify-items: center;
+}
+.sfo-side {
+  grid-area: side;
+  display: grid;
+  gap: 8px;
+}
+.sfo-gp,
+.sfo-manco {
+  background: var(--ff-exotics-soft);
+  border-color: transparent;
+}
+.sfo-tag {
+  justify-self: start;
+  margin-top: 4px;
+  padding: 3px 8px;
+  border-radius: var(--ff-r-pill);
+  background: var(--ff-surface);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ff-ink-2);
+}
+.sfo-flows {
+  display: grid;
+  gap: 8px;
+}
+.sfo-flows--lp {
+  grid-area: flp;
+}
+.sfo-flows--gp {
+  grid-area: fgp;
+}
+.sfo-flow {
+  position: relative;
+  display: block;
+  padding: 0 0 8px;
+  font-family: var(--ff-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.3;
+}
+.sfo-flow::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  right: 6px;
+  bottom: 2px;
+  border-top: 2px solid currentColor;
+}
+.sfo-flow::before {
+  content: '';
+  position: absolute;
+  right: 2px;
+  bottom: -2px;
+  border-left: 7px solid currentColor;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+}
+.sfo-flow--back::after {
+  left: 6px;
+  right: 2px;
+}
+.sfo-flow--back::before {
+  right: auto;
+  left: 2px;
+  border-left: 0;
+  border-right: 7px solid currentColor;
+}
+.sfo-flow--call {
+  color: var(--ff-exotics-text);
+}
+.sfo-flow--dist {
+  color: var(--ff-linear-text);
+}
+.sfo-flow--gp {
+  color: var(--ff-exotics-text);
+}
+.sfo-down {
+  grid-area: down;
+  justify-self: center;
+}
+.sfo-flow--down {
+  padding: 0 0 0 12px;
+  color: var(--ff-ink-2);
+}
+.sfo-flow--down::after {
+  left: 3px;
+  right: auto;
+  top: -4px;
+  bottom: -4px;
+  border-top: 0;
+  border-left: 2px solid currentColor;
+}
+.sfo-flow--down::before {
+  display: none;
+}
+.sfo-firms {
+  grid-area: firms;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+.sfo-firm {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--fam-soft);
+  border: 1.5px solid var(--fam);
+}
+.sfo-firms .sfo-name {
+  width: 100%;
+  text-align: center;
+  font-size: 12px;
+}
+@container sfviz (max-width: 599px) {
+  .sfo {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'lps side'
+      'flp fgp'
+      'fund fund'
+      'down down'
+      'firms firms';
+    gap: 10px;
+  }
+  .sfo-side {
+    align-self: stretch;
+  }
+}
+
+/* ================================================================ 07/2 Spektrum (sfx-) */
+.sfx {
+  display: grid;
+  gap: 10px;
+}
+.sfx-axis,
+.sfx-cells {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.sfx-axis {
+  position: relative;
+  padding-bottom: 22px;
+  margin-left: 96px;
+}
+.sfx-style {
+  padding: 8px 10px;
+  border-radius: 12px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 800;
+  background: var(--fam-soft);
+  color: var(--fam-text);
+}
+.sfx-arrow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  text-align: center;
+  font-family: var(--ff-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ff-muted);
+}
+.sfx-track {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  padding-top: 8px;
+  border-top: 1px solid var(--ff-row);
+}
+.sfx-k {
+  font-size: 13px;
+  font-weight: 800;
+}
+.sfx-cell {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+}
+.sfx-dots {
+  display: flex;
+  gap: 4px;
+}
+.sfx-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--fam);
+}
+.sfx-dot.is-on {
+  background: var(--fam);
+}
+.sfx-word {
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--ff-ink-2);
+}
+@container sfviz (max-width: 479px) {
+  .sfx-axis {
+    margin-left: 0;
+  }
+  .sfx-track {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sfx-style {
+    font-size: 12px;
+    padding: 6px 4px;
+  }
+}
+
+/* ================================================================ 04/4 Wege (sfy-) */
+.sfy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 76px minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+}
+.sfy-col {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.sfy-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.sfy-card {
+  display: grid;
+  gap: 1px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--ff-line);
+}
+.sfy-card--in {
+  border-left: 4px solid var(--dp-call);
+}
+.sfy-card--out {
+  border-left: 4px solid var(--dp-dist);
+}
+.sfy-card.is-half {
+  border-left-style: dashed;
+}
+.sfy-hold {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(var(--fam), var(--fam)) center / 2px 100% no-repeat;
+}
+.sfy-firm {
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  padding: 12px 6px;
+  border-radius: 12px;
+  background: var(--fam-soft);
+  color: var(--fam-text);
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+}
+@container sfviz (max-width: 479px) {
+  .sfy {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sfy-hold {
+    background: linear-gradient(var(--fam), var(--fam)) center / 100% 2px no-repeat;
+  }
+  .sfy-firm {
+    writing-mode: horizontal-tb;
+    rotate: none;
+    padding: 6px 12px;
+  }
+}
+
+/* ================================================================ 08/1 Zwei Wege zum Kredit (sfz-) */
+.sfz {
+  display: grid;
+  gap: 18px;
+}
+.sfz-row {
+  display: grid;
+  gap: 8px;
+}
+.sfz-k {
+  font-size: 13px;
+  font-weight: 800;
+}
+.sfz-flow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 0;
+}
+.sfz-node {
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 800;
+}
+.sfz-node--firm {
+  background: var(--fam-soft);
+  border-color: transparent;
+  color: var(--fam-text);
+}
+.sfz-node--bank {
+  background: var(--ff-surface-2);
+}
+.sfz-node--fund {
+  border: 2px solid var(--ff-ink);
+}
+.sfz-link {
+  flex: 0 1 44px;
+  min-width: 20px;
+  border-top: 2px solid var(--ff-ref);
+}
+.sfz-link--strong {
+  flex-basis: 96px;
+  border-top: 3px solid var(--ff-ink);
+}
+.sfz-link--fan {
+  border-top-style: dashed;
+}
+.sfz-many {
+  display: grid;
+  gap: 4px;
+}
+.sfz-dots {
+  display: grid;
+  grid-template-columns: repeat(4, 12px);
+  gap: 4px;
+}
+.sfz-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--dp-dist) 45%, #fff);
+}
+.sfz-note--held {
+  margin-left: 12px;
+  padding: 4px 10px;
+  border-radius: var(--ff-r-pill);
+  background: var(--ff-chip);
+  color: var(--ff-ink-2);
+  font-weight: 700;
+}
+.sfz-row--direct {
+  padding-top: 14px;
+  border-top: 1px solid var(--ff-row);
+}
+
+/* ================================================================ 02/4 Closings (sfn-) */
+.sfn {
+  display: grid;
+  gap: 12px;
+}
+.sfn-stages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  background: linear-gradient(var(--ff-line-strong), var(--ff-line-strong)) 0 91px / 100% 2px
+    no-repeat;
+}
+.sfn-stage {
+  display: grid;
+  grid-template-rows: 78px auto auto auto;
+  justify-items: start;
+  gap: 4px;
+}
+.sfn-pot {
+  align-self: end;
+  display: grid;
+  grid-template-columns: repeat(3, 14px);
+  gap: 4px;
+  padding: 6px;
+  border-radius: 10px;
+  border: 1.5px dashed var(--ff-ref);
+}
+.sfn-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ff-surface-2);
+}
+.sfn-dot.is-old {
+  background: var(--dp-lp);
+}
+.sfn-dot.is-new {
+  background: var(--dp-lp);
+  box-shadow: 0 0 0 3px var(--ff-linear-soft);
+}
+.sfn-num {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: var(--ff-ink);
+  color: #fff;
+  font-family: var(--ff-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+.sfn-stage--final .sfn-pot {
+  border-style: solid;
+  border-color: var(--ff-ink);
+}
+.sfn-sw--old {
+  border-radius: 50%;
+  background: var(--dp-lp);
+}
+.sfn-sw--cap {
+  border: 1.5px solid var(--ff-ink);
+}
+@container sfviz (max-width: 479px) {
+  .sfn-stages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 18px;
+    background: none;
+  }
+}
+
+/* ================================================================ 07/3 Ertragsmodelle (sfe-) */
+.sfe {
+  display: grid;
+  gap: 10px;
+}
+.sfe-models {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.sfe-card {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--ff-line);
+  background: color-mix(in srgb, var(--fam) calc(var(--i) * 4%), #fff);
+}
+.sfe-wave svg {
+  display: block;
+  width: 100%;
+  height: 26px;
+  overflow: visible;
+}
+.sfe-wave path {
+  fill: none;
+  stroke: var(--fam);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.sfe-ex {
+  font-family: var(--ff-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ff-ink-2);
+}
+.sfe-axis {
+  position: relative;
+  height: 18px;
+  border-top: 2px solid var(--fam);
+  text-align: center;
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fam-text);
+  padding-top: 2px;
+}
+.sfe-axis::after {
+  content: '';
+  position: absolute;
+  right: -2px;
+  top: -7px;
+  border-left: 9px solid var(--fam);
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+}
+.sfe-styles {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ff-ink-2);
+  text-align: center;
+}
+@container sfviz (max-width: 479px) {
+  .sfe-models {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ================================================================ 10/1 Quoten (sfu-) */
+.sfu {
+  display: grid;
+  gap: 6px;
+}
+.sfu-head,
+.sfu-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+.sfu-row {
+  padding: 8px 0;
+  border-top: 1px solid var(--ff-row);
+}
+.sfu-hz {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--ff-chip);
+}
+.sfu-hzbar {
+  display: block;
+  height: 100%;
+  width: calc(var(--l) / 3 * 100%);
+  border-radius: 4px;
+  background: var(--ff-ref);
+}
+.sfu-q {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sfu-steps {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+}
+.sfu-step {
+  width: 10px;
+  border-radius: 2px;
+  background: var(--ff-chip);
+}
+.sfu-step:nth-child(1) {
+  height: 8px;
+}
+.sfu-step:nth-child(2) {
+  height: 14px;
+}
+.sfu-step:nth-child(3) {
+  height: 20px;
+}
+.sfu-step.is-on {
+  background: var(--fam);
+}
+.sfu-word {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--fam-text);
+}
+@container sfviz (max-width: 419px) {
+  .sfu-head,
+  .sfu-row {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.7fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+  .sfu-name {
+    font-size: 13px;
+  }
+}
+
+/* ================================================================ 09/4 Liquiditätsversprechen (sfv-) */
+.sfv {
+  display: grid;
+  gap: 8px;
+}
+.sfv-windows,
+.sfv-exits {
+  display: grid;
+  grid-template-columns: repeat(var(--q), minmax(0, 1fr));
+  gap: 4px;
+}
+.sfv-win {
+  height: 26px;
+  border-radius: 6px;
+  border: 2px solid var(--dp-dist);
+  background: var(--ff-linear-soft);
+}
+.sfv-win.is-rush {
+  border-color: var(--dp-loss);
+  background: var(--sf-hatch-loss);
+}
+.sfv-gap {
+  display: grid;
+  place-items: center;
+  height: 34px;
+  border-left: 2px dashed var(--ff-line-strong);
+  border-right: 2px dashed var(--ff-line-strong);
+  margin: 0 calc(100% / var(--q) * 4) 0 calc(100% / var(--q) * 9);
+}
+.sfv-gap span {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--ff-bad-soft);
+  color: var(--ff-bad-text);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.sfv-exits {
+  row-gap: 6px;
+}
+.sfv-exit {
+  grid-column: calc(var(--a) + 1) / span var(--l);
+  display: flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--fam) 30%, #fff);
+  font-family: var(--ff-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+}
+@container sfviz (max-width: 479px) {
+  .sfv-gap {
+    margin: 0;
+  }
+  .sfv-windows {
+    gap: 2px;
+  }
+}
+
+/* ================================================================ 10/4 DD-Ring (sfr2-) */
+.sfr2 svg {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+  height: auto;
+}
+.sfr2-seg path {
+  stroke-width: 1.5;
+}
+.sfr2-seg.is-a path {
+  fill: var(--fam-soft);
+  stroke: var(--fam);
+}
+.sfr2-seg.is-b path {
+  fill: var(--ff-surface);
+  stroke: var(--fam);
+}
+.sfr2-name {
+  text-anchor: middle;
+  font-family: var(--ff-font-ui);
+  font-size: 12px;
+  font-weight: 800;
+  fill: var(--ff-ink);
+}
+.sfr2-q {
+  text-anchor: middle;
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--fam-text);
+}
+.sfr2-core {
+  fill: var(--ff-surface);
+  stroke: var(--ff-ink);
+  stroke-width: 2;
+}
+.sfr2-center {
+  text-anchor: middle;
+  font-family: var(--ff-font-ui);
+  font-size: 15px;
+  font-weight: 800;
+  fill: var(--ff-ink);
+}
+
+/* ---------- Scroll-in: stacking blocks (04/1), off under reduced motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .sfk-stack .sfk-block {
+      animation: sfk-drop linear both;
+      animation-range: cover calc(14% + var(--b) * 2.4%) cover calc(18% + var(--b) * 2.4%);
+    }
+    .sfk .sfk-stack .sfk-block {
+      animation-timeline: --sfk;
+    }
+  }
+}
+@keyframes sfk-drop {
+  from {
+    opacity: 0;
+    translate: 0 -14px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* ---------- Reduced motion: no transition, no animation in any section figure ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .sf *,
+  .sf *::before,
+  .sf *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

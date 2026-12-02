@@ -173,10 +173,16 @@ function TimingChart(p: {
   const dyVal = polylineAt(model.xs, model.ys, yrs);
   const dy = sy(dyVal);
   const pillText = `${t('kz.kpi.irr')} ${pct2(dyVal)}`;
-  const pillW = monoW(pillText, 12) + 18;
+  // the derivation under the value: IRR = Multiple^(1/Jahre) − 1, with the actual inputs
+  const deriveText = t('kz.timing.derive', {
+    m: fmtNumber(p.multiple, 'de', { digits: 2 }),
+    n: fmtNumber(p.years),
+  });
+  const pillW = Math.max(monoW(pillText, 12), monoW(deriveText, 10.5)) + 20;
+  const pillH = 42;
   const pillRight = dx + 12 + pillW <= W - 4;
   const pillX = pillRight ? dx + 12 : dx - 12 - pillW;
-  const pillY = clamp(dy - 40, 2, plotB - 30);
+  const pillY = clamp(dy - 54, 2, plotB - pillH - 4);
 
   // end labels of the curve and the ghost, spread so they never overlap
   const endMain = sy(model.ys[model.ys.length - 1]!);
@@ -292,9 +298,12 @@ function TimingChart(p: {
           <line class="kz-drop" x1={m.l} x2={dx} y1={dy} y2={dy} />
           <circle class="kz-dot" cx={dx} cy={dy} r={6.5} />
           <g class="kz-pill">
-            <rect x={pillX} y={pillY} width={pillW} height={26} rx={13} />
+            <rect x={pillX} y={pillY} width={pillW} height={pillH} rx={12} />
             <text x={pillX + pillW / 2} y={pillY + 17.5} text-anchor="middle">
               {pillText}
+            </text>
+            <text class="kz-pill-derive" x={pillX + pillW / 2} y={pillY + 33} text-anchor="middle">
+              {deriveText}
             </text>
           </g>
         </g>
@@ -354,7 +363,16 @@ function MultiplesChart(p: {
   const bandX = m.l + bandW * (yr - 1);
   const lx = m.l + bandW * (yr - 0.5);
   const items = [
-    { key: 'tvpi', text: `${t('kz.kpi.tvpi')} ${mult2(sel.tvpi)}`, y: sy(sel.tvpi * gs) },
+    {
+      key: 'tvpi',
+      // TVPI = DPI + RVPI, with the values of the selected year
+      text: t('kz.sel.tvpi', {
+        tvpi: mult2(sel.tvpi),
+        dpi: fmtNumber(sel.dpi, 'de', { digits: 2 }),
+        rvpi: fmtNumber(sel.rvpi, 'de', { digits: 2 }),
+      }),
+      y: sy(sel.tvpi * gs),
+    },
     {
       key: 'rvpi',
       text: `${t('kz.kpi.rvpi')} ${mult2(sel.rvpi)}`,

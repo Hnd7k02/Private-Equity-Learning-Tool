@@ -14,8 +14,18 @@ import {
   type LboResult,
 } from '@/lib/pm';
 import { niceTicks, scaleLinear, type Scale } from '@/lib/chart';
-import { fmtMio, fmtMultiple, fmtPct, fmtYears } from '@/lib/format';
+import { fmtMio, fmtMultiple, fmtNumber, fmtPct, fmtYears } from '@/lib/format';
+import { lbo as lboDict } from '@/i18n/dict/lbo';
+import { translator } from '@/i18n/types';
 import { textWidth } from './rendite-kit';
+import {
+  derive,
+  deriveSum,
+  pickCallout,
+  type Box,
+  type CalloutLayout,
+  type TipData,
+} from './chart-tip';
 import type { StoryLine } from './waterfall';
 
 /** Slider ranges (growth and paydown as fractions; the sliders show percent). */
@@ -175,6 +185,8 @@ export interface BridgeGeometry {
   gap: { top: number; bottom: number } | null;
   /** Category labels baseline. */
   catY: number;
+  /** Outline of the base case in the same scale (null at base or without a ghost). */
+  ghost: { top: number; bottom: number }[] | null;
 }
 
 /** Minimum bar height in px (a zero bar stays visible as a line). */
@@ -182,11 +194,16 @@ const MIN_BAR = 2;
 /** Space a value label needs between a bar and the plot edge. */
 const LABEL_ROOM = 20;
 
-/** y domain of the bridge: covers 0, every bar and the gap, with 12 % head room for labels. */
-export function bridgeDomain(b: Bridge): [number, number] {
+/**
+ * y domain of the bridge: covers 0, every bar and the gap, with 12 % head room for labels. With
+ * `ghost` (the base case drawn as an outline) the domain covers its bars too.
+ */
+export function bridgeDomain(b: Bridge, ghost: Bridge | null = null): [number, number] {
   const vals = [0];
-  for (const bar of b.bars) vals.push(bar.from, bar.to);
-  if (b.gap) vals.push(b.gap.from, b.gap.to);
+  for (const x of ghost ? [b, ghost] : [b]) {
+    for (const bar of x.bars) vals.push(bar.from, bar.to);
+    if (x.gap) vals.push(x.gap.from, x.gap.to);
+  }
   const lo = Math.min(...vals);
   const hi = Math.max(...vals);
   const span = hi - lo || 1;
@@ -201,11 +218,12 @@ export function bridgeGeometry(
   b: Bridge,
   width: number,
   tickLabel: (v: number) => string = (v) => String(v),
+  ghost: Bridge | null = null,
 ): BridgeGeometry {
   const w = Math.max(280, width);
   const narrow = w < BRIDGE_NARROW;
   const height = narrow ? 290 : 320;
-  const [lo, hi] = bridgeDomain(b);
+  const [lo, hi] = bridgeDomain(b, ghost);
   const ticks = niceTicks(lo, hi, narrow ? 4 : 5);
   const widest = Math.max(0, ...ticks.map((v) => textWidth(tickLabel(v), 11)));
   const padL = Math.min(64, Math.max(30, Math.ceil(widest + 10)));
@@ -250,6 +268,12 @@ export function bridgeGeometry(
     bars,
     gap,
     catY: plotBottom + 18,
+    ghost: ghost
+      ? ghost.bars.map((bar) => ({
+          top: y(Math.max(bar.from, bar.to)),
+          bottom: y(Math.min(bar.from, bar.to)),
+        }))
+      : null,
   };
 }
 
@@ -345,5 +369,232 @@ export function lboStory(p: LboParams, r: LboResult): StoryLine<LboStoryKey>[] {
   } else if (!r.equityWipedOut) {
     out.push({ key: 'lbo.story.delever', vars: { value: mio(r.delever) } });
   }
+  return out;
+}
+
+/* ---------- Tooltips with the derivation, callouts ---------- */
+
+const tt = translator(lboDict, 'de');
+const n1 = (v: number, sign = false) => fmtNumber(v, 'de', { digits: 1, sign });
+const n2 = (v: number) => fmtNumber(v, 'de', { digits: 2 });
+
+/** The base case of the lab (Basisfall chip). */
+export const LBO_BASE: Readonly<LboParams> = LBO_SCENARIOS.base;
+
+/** True if `p` is the base case: then no ghost and no «Basisfall» row. */
+export function isLboBase(p: LboParams): boolean {
+  return matchLboScenario(p) === 'base';
+}
+
+/**
+ * Tooltip of bar `i` of the bridge (0 Equity rein … 4 Equity raus): the inputs of the bar and
+ * the formula with the actual values. Values equal the tables below the stage (same result).
+ * `base`: the base-case result for a «Basisfall» row (omit at base).
+ */
+export function lboTip(
+  p: LboParams,
+  r: LboResult,
+  mode: BridgeMode,
+  i: number,
+  base: LboResult | null = null,
+): TipData {
+  const b = bridge(r, mode);
+  const bar = b.bars[i]!;
+  const title = tt(`lbo.bar.${bar.key}`);
+  const baseRow = (v: number, sign = false) =>
+    base ? [{ label: tt('lbo.tip.base'), value: n1(v, sign), tone: 'muted' as const }] : [];
+  if (b.mode === 'share' && bar.key !== 'equityIn') {
+    const vc = valueCreation(r);
+    if (bar.key === 'equityOut') {
+      return {
+        title: tt('lbo.tip.total'),
+        rows: [{ label: tt('lbo.tip.contribution'), value: n1(vc.total, true) }],
+        derivation: deriveSum([r.growth, r.multiple, r.delever], (v) => n1(v), n1(vc.total, true)),
+      };
+    }
+    return {
+      title,
+      rows: [
+        { label: tt('lbo.tip.contribution'), value: n1(r[bar.key], true) },
+        { label: tt('lbo.tip.total'), value: n1(vc.total, true) },
+      ],
+      derivation: derive(n1(r[bar.key], true), '/', n1(vc.total, true), '=', fmtPct(bar.value)),
+    };
+  }
+  const head = tt('lbo.tip.unit', { title });
+  switch (bar.key) {
+    case 'equityIn':
+      return {
+        title: head,
+        rows: [
+          { label: tt('lbo.tip.ev0'), value: n1(r.ev0) },
+          { label: tt('lbo.tip.debt0'), value: n1(r.debt0) },
+          ...baseRow(base?.eq0 ?? 0),
+        ],
+        derivation: derive(n1(r.ev0), '-', n1(r.debt0), '=', n1(r.eq0)),
+      };
+    case 'growth':
+      return {
+        title: head,
+        rows: [
+          { label: tt('lbo.tip.ebitda0'), value: n2(p.ebitda0) },
+          { label: tt('lbo.tip.ebitdaT'), value: n2(r.ebitdaT) },
+          { label: tt('lbo.tip.mIn'), value: fmtMultiple(p.mIn, 1) },
+          ...baseRow(base?.growth ?? 0, true),
+        ],
+        derivation: derive(
+          `(${n2(r.ebitdaT)}`,
+          '-',
+          `${n2(p.ebitda0)})`,
+          'x',
+          fmtMultiple(p.mIn, 1),
+          '=',
+          n1(r.growth, true),
+        ),
+      };
+    case 'multiple':
+      return {
+        title: head,
+        rows: [
+          { label: tt('lbo.tip.mOut'), value: fmtMultiple(p.mOut, 1) },
+          { label: tt('lbo.tip.mIn'), value: fmtMultiple(p.mIn, 1) },
+          { label: tt('lbo.tip.ebitdaT'), value: n2(r.ebitdaT) },
+          ...baseRow(base?.multiple ?? 0, true),
+        ],
+        derivation: derive(
+          `(${fmtMultiple(p.mOut, 1)}`,
+          '-',
+          `${fmtMultiple(p.mIn, 1)})`,
+          'x',
+          n2(r.ebitdaT),
+          '=',
+          n1(r.multiple, true),
+        ),
+      };
+    case 'delever':
+      return {
+        title: head,
+        rows: [
+          { label: tt('lbo.tip.debt0'), value: n1(r.debt0) },
+          { label: tt('lbo.tip.debtT'), value: n1(r.debtT) },
+          ...baseRow(base?.delever ?? 0, true),
+        ],
+        derivation: derive(n1(r.debt0), '-', n1(r.debtT), '=', n1(r.delever, true)),
+      };
+    default:
+      return {
+        title: head,
+        rows: [
+          { label: tt('lbo.tip.evT'), value: n1(r.evT) },
+          { label: tt('lbo.tip.debtT'), value: n1(r.debtT) },
+          { label: tt('lbo.tip.moic'), value: fmtMultiple(r.moic) },
+          ...baseRow(base?.eqT ?? 0),
+        ],
+        derivation: r.equityWipedOut
+          ? tt('lbo.tip.floor', { ev: n1(r.evT), debt: n1(r.debtT), eq: n1(r.eqT) })
+          : derive(n1(r.evT), '-', n1(r.debtT), '=', n1(r.eqT)),
+      };
+  }
+}
+
+/** True if the multiple bar is (almost) zero: drawn as a dashed «0» capsule with a callout. */
+export function multipleFlat(r: LboResult): boolean {
+  return Math.abs(r.multiple) < 0.005 * Math.max(1, r.eq0);
+}
+
+export interface LboCallout {
+  id: 'flat' | 'leverage' | 'lessEquity';
+  c: CalloutLayout;
+  tone: 'default' | 'warn';
+}
+
+/**
+ * At most two callouts that point into the bridge: the flat multiple bar («Ein- = Exit-Multiple:
+ * kein Beitrag») and, with high leverage, the equity-in bar. Each one is placed clear of the bars
+ * and value labels (`obstacles`) or left out.
+ */
+export function lboCallouts(
+  r: LboResult,
+  mode: BridgeMode,
+  g: BridgeGeometry,
+  frame: { bars: { top: number; bottom: number }[] },
+  obstacles: Box[],
+  base: LboResult | null,
+): LboCallout[] {
+  const out: LboCallout[] = [];
+  const bounds = { x0: 4, x1: g.width - 4, y0: 2, y1: g.plotBottom - 2 };
+  const taken = [...obstacles];
+  const add = (id: LboCallout['id'], tone: LboCallout['tone'], c: CalloutLayout | null) => {
+    if (!c) return;
+    out.push({ id, c, tone });
+    taken.push(c.box);
+  };
+  if (mode === 'abs' && multipleFlat(r) && !r.equityWipedOut) {
+    const geo = g.bars[2]!;
+    const fr = frame.bars[2]!;
+    // below the capsule first (the empty room under a floating step); on a narrow chart the
+    // short text, so the box fits between the neighbouring bars instead of over the labels
+    const below = [
+      ['s', 34],
+      ['s', 60],
+    ] as const;
+    const x = geo.x + geo.w / 2;
+    const y = fr.bottom + 4;
+    const long = tt('lbo.co.flat');
+    const short = tt('lbo.co.flatShort');
+    add(
+      'flat',
+      'default',
+      g.narrow
+        ? (pickCallout(x, y, short, below, bounds, taken, 124) ??
+            pickCallout(x, y, long, below, bounds, taken))
+        : (pickCallout(x, y, long, below, bounds, taken) ??
+            pickCallout(x, y, short, below, bounds, taken, 124) ??
+            pickCallout(x, y, long, [['n', 34]], bounds, taken)),
+    );
+  }
+  const lessEquity = base !== null && r.eq0 < base.eq0 - 1e-9;
+  if (mode === 'abs' && (r.leverageWarning || lessEquity)) {
+    const geo = g.bars[0]!;
+    const fr = frame.bars[0]!;
+    add(
+      r.leverageWarning ? 'leverage' : 'lessEquity',
+      r.leverageWarning ? 'warn' : 'default',
+      pickCallout(
+        geo.x + geo.w - 6,
+        fr.top + 2,
+        tt(r.leverageWarning ? 'lbo.co.leverage' : 'lbo.co.lessEquity'),
+        [
+          ['n', 40],
+          ['n', 70],
+          ['n', 100],
+          ['e', 24],
+        ],
+        bounds,
+        taken,
+      ),
+    );
+  }
+  return out;
+}
+
+/** Boxes of the bars and their value labels (callouts keep clear of them). */
+export function bridgeObstacles(
+  g: BridgeGeometry,
+  frame: { bars: { top: number; bottom: number }[] },
+  labels: (string | null)[],
+  fontSize: number,
+): Box[] {
+  const out: Box[] = [];
+  g.bars.forEach((geo, i) => {
+    const fr = frame.bars[i]!;
+    out.push({ x: geo.x, y: fr.top, w: geo.w, h: Math.max(2, fr.bottom - fr.top) });
+    const label = labels[i];
+    if (label) {
+      const w = textWidth(label, fontSize);
+      const ly = geo.labelSide === 'above' ? fr.top - 8 : fr.bottom + 16;
+      out.push({ x: geo.x + geo.w / 2 - w / 2, y: ly - fontSize, w, h: fontSize + 3 });
+    }
+  });
   return out;
 }

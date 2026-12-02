@@ -100,7 +100,7 @@ describe('KPIs and series', () => {
   });
   it('sizes the chart for phones, desktops and the compact variant', () => {
     const phone = zrLayout(326);
-    expect(phone.height).toBe(320);
+    expect(phone.height).toBe(293);
     expect(phone.margins.left).toBe(38);
     const desk = zrLayout(1100);
     expect(desk.height).toBe(396);

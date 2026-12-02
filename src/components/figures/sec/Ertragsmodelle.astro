@@ -1,0 +1,45 @@
+---
+/**
+ * 07/3 «Ertragsmodelle»: the four infrastructure revenue models on one axis from predictable to
+ * volatile, with who sets the price and examples; core → opportunistic underneath. Static.
+ */
+import SecFig from './SecFig.astro';
+import { secfig3 } from '@/i18n/dict/secfig';
+import { translator } from '@/i18n/types';
+import { pageLang } from '@/components/content/lang';
+
+const t = translator(secfig3, pageLang(Astro.currentLocale));
+type Key = Parameters<typeof t>[0];
+const models = ['reg', 'con', 'ctr', 'mkt'] as const;
+/** Sketch of the income over time: flat, stepped, gently drifting, volatile. */
+const WAVES = [
+  'M0 12 L80 12',
+  'M0 14 L20 14 L20 12 L40 12 L40 13 L60 13 L60 10 L80 10',
+  'M0 13 C 20 10, 40 15, 80 11',
+  'M0 16 C 8 2, 16 22, 26 8 S 44 22, 52 5 S 70 22, 80 9',
+];
+---
+
+<SecFig id="ertrag" sec="07/3" title={t('inc.title')} label={t('inc.label')}>
+  <div class="sfe">
+    <ol class="sfe-models">
+      {models.map((m, i) => (
+        <li class="sfe-card" style={`--i:${i}`}>
+          <span class="sfe-wave" aria-hidden="true">
+            <svg viewBox="0 0 80 24" preserveAspectRatio="none">
+              <path d={WAVES[i]} />
+            </svg>
+          </span>
+          <span class="sfe-name">{t(`inc.${m}` as Key)}</span>
+          <span class="sfe-who">{t(`inc.${m}Who` as Key)}</span>
+          <span class="sfe-ex">{t(`inc.${m}Ex` as Key)}</span>
+        </li>
+      ))}
+    </ol>
+    <div class="sfe-axis">
+      <span>{t('inc.axis')}</span>
+    </div>
+    <div class="sfe-styles">{t('inc.styles')}</div>
+  </div>
+  <Fragment slot="see">{t('inc.see')}</Fragment>
+</SecFig>

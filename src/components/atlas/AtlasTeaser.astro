@@ -9,9 +9,11 @@ import TickerTile from './TickerTile';
 import DnaBar from './DnaBar';
 import { GPS, getGp } from '@/data/gp';
 import { atlas as dict } from '@/i18n/dict/atlas';
+import { home } from '@/i18n/dict/home';
 import { translator, type Lang } from '@/i18n/types';
 import { aboutPath, atlasPath } from '@/i18n/routes';
 import { aumText, asOfText, metricText } from '@/lib/atlas/aum';
+import { displayParts } from '@/lib/home/typo';
 import './atlas-base.css';
 
 interface Props {
@@ -23,7 +25,9 @@ interface Props {
 }
 const { lang = 'de', ids = ['blackstone', 'kkr', 'partners'], level = 2 } = Astro.props;
 const t = translator(dict, lang);
+const th = translator(home, lang);
 const gps = ids.slice(0, 3).map((id) => getGp(id));
+const rest = GPS.filter((g) => !gps.includes(g));
 const H = level === 3 ? 'h3' : 'h2';
 ---
 
@@ -31,7 +35,9 @@ const H = level === 3 ? 'h3' : 'h2';
   <div class="at-teaser-head">
     <div class="at-teaser-text">
       <H id="at-teaser-title" class="at-teaser-title">
-        {t('teaser.title')}
+        {displayParts(t('teaser.title')).map((p) =>
+          p.cls ? <span class={p.cls}>{p.t}</span> : p.t,
+        )}
       </H>
       <p class="at-teaser-lead">{t('teaser.lead', { n: GPS.length })}</p>
     </div>
@@ -57,6 +63,23 @@ const H = level === 3 ? 'h3' : 'h2';
         </a>
       </li>
     ))}
+    {rest.length > 0 && (
+      <li class="at-teaser-more-li">
+        <a class="at-teaser-item at-teaser-more" href={atlasPath('', lang)}>
+          <span class="at-teaser-more-tiles" aria-hidden="true">
+            {rest.slice(0, 8).map((g) => (
+              <TickerTile g={g} size="sm" />
+            ))}
+          </span>
+          <span class="at-teaser-more-title">{th('atlas.more', { n: rest.length })}</span>
+          <span class="at-teaser-more-text">{th('atlas.moreText')}</span>
+          <span class="at-teaser-more-all">
+            {th('atlas.all', { n: GPS.length })}
+            <ArrowIcon />
+          </span>
+        </a>
+      </li>
+    )}
   </ul>
   <p class="at-teaser-note">
     {t('teaser.note')}
@@ -98,6 +121,16 @@ const H = level === 3 ? 'h3' : 'h2';
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
     gap: 14px;
+  }
+  @media (min-width: 900px) {
+    .at-teaser-list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 760px) and (max-width: 899.98px) {
+    .at-teaser-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
   .at-teaser-list > li {
     display: flex;
@@ -162,6 +195,104 @@ const H = level === 3 ? 'h3' : 'h2';
     font-weight: 700;
     text-decoration: underline;
     text-underline-offset: 2px;
+  }
+  .at-teaser-more {
+    background: transparent;
+    border: 1px dashed var(--ff-line-strong);
+    justify-content: flex-start;
+  }
+  .at-teaser-more-tiles {
+    display: grid;
+    grid-template-columns: repeat(4, max-content);
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .at-teaser-more-title {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .at-teaser-more-text {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ff-ink-2);
+    margin-bottom: auto;
+    padding-bottom: 8px;
+  }
+  .at-teaser-more-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  @media (max-width: 759.98px) {
+    .at-teaser-list {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      border-radius: var(--ff-r-card);
+      background: var(--ff-surface);
+      border: 1px solid var(--ff-line);
+      overflow: hidden;
+    }
+    .at-teaser-list > li + li {
+      border-top: 1px solid var(--ff-grid);
+    }
+    .at-teaser-item {
+      display: grid;
+      grid-template-columns: 56px minmax(0, 1fr);
+      grid-template-areas:
+        'tile name'
+        'tile dna';
+      align-items: center;
+      gap: 4px 14px;
+      min-height: 72px;
+      padding: 12px 16px;
+      border: 0;
+      border-radius: 0;
+    }
+    .at-teaser-top {
+      display: contents;
+    }
+    .at-teaser-top > :first-child {
+      grid-area: tile;
+    }
+    .at-teaser-aum {
+      grid-area: name;
+      justify-self: end;
+      font-size: 12px;
+    }
+    .at-teaser-name {
+      grid-area: name;
+      margin: 0;
+      font-size: 16px;
+    }
+    .at-teaser-item :global(.at-dnabar) {
+      grid-area: dna;
+      max-width: 180px;
+    }
+    .at-teaser-item :global(.at-dnabar-labels) {
+      display: none;
+    }
+    .at-teaser-item :global(.at-dnabar-bars) {
+      height: 12px;
+    }
+    .at-teaser-asof,
+    .at-teaser-cue {
+      display: none;
+    }
+    .at-teaser-more {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: none;
+      border: 0;
+      min-height: 56px;
+      justify-items: start;
+    }
+    .at-teaser-more-tiles,
+    .at-teaser-more-title,
+    .at-teaser-more-text {
+      display: none;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .at-teaser-item,

@@ -4,6 +4,9 @@
  * redemptionWave, secondaryDiscount), chart geometry and the text selection for «Was du siehst».
  * No DOM; the island src/components/islands/EvergreenLab.tsx renders it.
  */
+import { evergreen as egDict } from '@/i18n/dict/evergreen';
+import { translator } from '@/i18n/types';
+import type { TipData } from './chart-tip';
 import {
   DEFAULT_GATE_SIM,
   redemptionWave,
@@ -241,6 +244,8 @@ export interface GateGeomOptions {
   noGate: boolean;
   /** Bar width as a share of the slot. */
   barShare?: number;
+  /** More values the y domain must cover (the base-case ghost). */
+  domain?: readonly GateBarValues[];
 }
 
 /** y domain maximum: a nice tick above the largest bar (at least 5 units). */
@@ -261,7 +266,7 @@ export function gateGeom(values: readonly GateBarValues[], o: GateGeomOptions): 
   const n = Math.max(1, values.length);
   const slot = (o.right - o.left) / n;
   const w = Math.max(6, Math.min(56, slot * (o.barShare ?? 0.56)));
-  const yMax = gateYMax(values, o.noGate);
+  const yMax = gateYMax(o.domain ? [...values, ...o.domain] : values, o.noGate);
   const y = (v: number) => o.base - (Math.max(0, v) / yMax) * (o.base - o.top);
   const bars = values.map((v, i) => {
     const cx = o.left + slot * (i + 0.5);
@@ -543,4 +548,59 @@ export function secText(s: SecLabState): Array<TextLine<SecTextKey>> {
   }
   if (s.price < 1 - 1e-9) out.push({ key: 'eg.sec.see.caveat' });
   return out;
+}
+
+/* Tooltip with the derivation, base ghost, callout ----------------------- */
+
+const te = translator(egDict, 'de');
+
+/** The base case of the gate tab (Basis chip). */
+export const GATE_BASE: Readonly<GateLabState> = GATE_SCENARIOS.basis;
+
+/** True if the gate state is the base case: then no ghost. */
+export function isGateBase(s: GateLabState): boolean {
+  return matchGateScenario(s) === 'basis';
+}
+
+/**
+ * Tooltip of quarter `i`: new requests, the queue carried in, the gate and how the payout was
+ * funded, with the derivation «Antrag + Warteschlange = beantragt · min(beantragt, Gate) =
+ * ausbezahlt, Quote». All amounts as a share of the start NAV, from simulateGate.
+ */
+export function gateTip(run: GateRun, i: number, noGate: boolean): TipData {
+  const r = run.rows[i]!;
+  const p = (x: number) => navPct(x, run.startNav);
+  const rows: TipData['rows'] = [
+    { label: te('eg.tip.new'), value: p(r.newRequests) },
+    {
+      label: te('eg.tip.carried'),
+      value: p(r.carried),
+      tone: r.carried > 1e-9 ? 'warn' : undefined,
+    },
+  ];
+  if (!noGate) rows.push({ label: te('eg.tip.cap'), value: p(r.cap) });
+  rows.push({ label: te('eg.tip.paid'), value: p(r.paid), tone: 'blue' });
+  if (r.fromReserve > 1e-9)
+    rows.push({ label: te('eg.tip.fromReserve'), value: p(r.fromReserve), tone: 'teal' });
+  if (r.fromSales > 1e-9)
+    rows.push({ label: te('eg.tip.fromSales'), value: p(r.fromSales), tone: 'warn' });
+  rows.push({ label: te('eg.tip.queued'), value: p(r.queued) });
+  const vars = {
+    new: p(r.newRequests),
+    carried: p(r.carried),
+    req: p(r.requested),
+    cap: p(r.cap),
+    paid: p(r.paid),
+    fill: fmtPct(r.fill, 0),
+  };
+  return {
+    title: te('eg.tip.title', { q: qLabel(r.q) }),
+    rows,
+    derivation: te(noGate ? 'eg.tip.deriveNoGate' : 'eg.tip.derive', vars),
+  };
+}
+
+/** Quarter in which the reserve no longer covers the payout and sales start (index), or −1. */
+export function firstSaleIndex(run: GateRun): number {
+  return run.rows.findIndex((r) => r.fromSales > 1e-9);
 }

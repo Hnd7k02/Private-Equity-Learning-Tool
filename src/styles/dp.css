@@ -143,6 +143,41 @@ details.disclosure > .disclosure-body {
   font-family: var(--ff-font-mono);
   font-weight: 500;
 }
+/* Amounts align right; row heads and text cells read from the left. Text cells: class «txt»
+   (or the lab's own class); the structure lab names steps, flows and parties in columns 1–4. */
+.data-table th[scope='row'],
+.data-table :is(td, th).txt,
+.data-table td.wf-ev,
+[data-lab='fondsstruktur'] .data-table :is(td, th):nth-child(-n + 4) {
+  text-align: left;
+}
+.data-table td.txt,
+.data-table td.wf-ev,
+[data-lab='fondsstruktur'] .data-table td:is(:nth-child(3), :nth-child(4)) {
+  font-family: var(--ff-font-ui);
+}
+/* Long column heads («Rückfluss pro USD 100») may wrap, so the numbers set the column width
+   and the table fits without the sideways scroll where it can. On phones, tables with five or
+   more columns scroll anyway and keep one-line heads. */
+.data-table thead th {
+  white-space: normal;
+  vertical-align: bottom;
+}
+@media (max-width: 640px) {
+  .data-table th,
+  .data-table td {
+    padding: 7px 8px;
+  }
+  .data-table:has(tr > :nth-child(5)) thead th {
+    white-space: nowrap;
+  }
+  .data-table :is(th, td):first-child {
+    padding-left: 0;
+  }
+  .data-table :is(th, td):last-child {
+    padding-right: 0;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   @view-transition {
