@@ -1,0 +1,69 @@
+import ZusageSpeicher from '@/components/figures/sec/ZusageSpeicher.astro';
+
+Du sagst dem Beispielfonds <Num of="ex.commitment" /> zu. Am ersten Tag fliesst davon kein Dollar. Der Fonds holt das Geld in Raten, wenn er es braucht. Wie viel ist wann abgerufen, wie viel davon arbeitet in Firmen, und was passiert, wenn du nicht zahlst?
+
+### Drei Beträge, die du trennen musst
+
+- **Zugesagt (Commitment):** der Betrag im Vertrag, im Beispielfonds <Num of="ex.commitment" />.
+- **Abgerufen (Paid-in):** was du bisher tatsächlich eingezahlt hast.
+- **Investiert:** was davon in Firmen steckt. Der Rest deckt Gebühren und Kosten.
+
+Was zugesagt, aber noch nicht abgerufen ist, heisst offene Zusage (Unfunded Commitment). Aus Sicht des Fonds ist es sein Dry Powder: Geld, das er abrufen darf, das aber noch bei den LPs liegt. Über alle Fonds zusammengezählt ergibt das die Marktgrösse aus <Link to="/module/01-landkarte/4/">Modul 01</Link>.
+
+### So ruft der Beispielfonds ab
+
+Jedes Jahr ruft der Fonds einen festen Anteil der offenen Zusage ab: im ersten Jahr <Num of="ex.rc1" />, im zweiten <Num of="ex.rc2" />, danach <Num of="ex.rc3" />.
+
+<Formula label="Abruf im Jahr t gleich Abrufrate im Jahr t mal Zusage minus bisher abgerufenes Kapital. Dry Powder gleich Zusage minus abgerufenes Kapital.">
+  <p><i>Abruf<sub>t</sub></i> = <i>RC<sub>t</sub></i> · (<i>K</i> − <i>PIC</i><sub>t−1</sub>)</p>
+  <p><i>Dry Powder<sub>t</sub></i> = <i>K</i> − <i>PIC<sub>t</sub></i></p>
+</Formula>
+
+Dabei ist <i>K</i> die Zusage, <i>PIC</i> das bisher abgerufene Kapital (Paid-in Capital) und <i>RC</i> die Abrufrate.
+
+| Jahr | Abruf | davon Fee | investiert | abgerufen total | offene Zusage |
+| --- | --- | --- | --- | --- | --- |
+| 1 | <Num of="m02.y1.call" /> | <Num of="m02.y1.fee" /> | <Num of="m02.y1.invest" /> | <Num of="m02.y1.pic" /> | <Num of="m02.y1.open" /> |
+| 2 | <Num of="m02.y2.call" /> | <Num of="m02.y2.fee" /> | <Num of="m02.y2.invest" /> | <Num of="m02.y2.pic" /> | <Num of="m02.y2.open" /> |
+| 3 | <Num of="m02.y3.call" /> | <Num of="m02.y3.fee" /> | <Num of="m02.y3.invest" /> | <Num of="m02.y3.pic" /> | <Num of="m02.y3.open" /> |
+| 4 | <Num of="m02.y4.call" /> | <Num of="m02.y4.fee" /> | <Num of="m02.y4.invest" /> | <Num of="m02.y4.pic" /> | <Num of="m02.y4.open" /> |
+| 5 | <Num of="m02.y5.call" /> | <Num of="m02.y5.fee" /> | <Num of="m02.y5.invest" /> | <Num of="m02.y5.pic" /> | <Num of="m02.y5.open" /> |
+
+Nach drei Jahren sind <Num of="ex.calledBy3" /> abgerufen, aber nur <Num of="m02.investedBy3" /> stecken in Firmen. <Num of="m02.feesBy3" /> gingen als Fee an die Management Company. Offen sind noch <Num of="ex.uncalledAfter3" />. Am Ende der Investitionsperiode sind <Num of="ex.calledBy5" /> abgerufen, über die ganze Laufzeit <Num of="ex.paidIn" />.
+
+Im Speicher siehst du die drei Beträge für jedes Jahr der Investitionsperiode.
+
+<ZusageSpeicher />
+
+<Derivation title="Herleitung: Warum sind die ersten drei Abrufe gleich gross?">
+  <p>Die Rate steigt, aber die Basis schrumpft. Jahr 1: <Num of="ex.rc1" /> von <Num of="ex.commitment" /> ergibt <Num of="ex.call1" />. Offen bleiben <Num of="m02.y1.open" />.</p>
+  <p>Jahr 2: <Num of="ex.rc2" /> von <Num of="m02.y1.open" /> ergibt <Num of="ex.call2" />. Offen bleiben <Num of="m02.y2.open" />.</p>
+  <p>Jahr 3: <Num of="ex.rc3" /> von <Num of="m02.y2.open" /> ergibt <Num of="ex.call3" />. Ab Jahr 4 bleibt die Rate bei <Num of="ex.rc3" />, die Basis halbiert sich jedes Jahr, und die Abrufe werden kleiner: <Num of="ex.call4" /> in Jahr 4.</p>
+  <p>Die Fee von <Num of="ex.feeIp" /> berechnet sich in der Investitionsperiode auf die ganze Zusage, nicht auf den Abruf: <Num of="ex.feeIpAmount" /> pro Jahr. Darum frisst sie in Jahr 5 einen grossen Teil des kleinen Abrufs. Woher das Modell kommt, zeigt <Link to="/module/03-j-kurve/3/">Modul 03</Link>.</p>
+</Derivation>
+
+### Die Capital Call Notice
+
+Jeder Abruf kommt schriftlich, als Capital Call Notice. Sie nennt Betrag, Zweck, Frist und Konto. Für das dritte Jahr im Beispielfonds sähe sie so aus:
+
+| Capital Call Notice, Beispielfonds | Jahr 3 |
+| --- | --- |
+| Dein Anteil an diesem Abruf | <Num of="ex.call3" /> |
+| davon für Investitionen | <Num of="m02.y3.invest" /> |
+| davon für die Management Fee | <Num of="m02.y3.fee" /> |
+| abgerufen inklusive dieses Abrufs | <Num of="ex.calledBy3" /> |
+| offene Zusage danach | <Num of="ex.uncalledAfter3" /> |
+| Zahlungsfrist | häufig zehn Geschäftstage |
+
+### Wenn du nicht zahlst
+
+Hinter den meisten Abrufen steht ein Kauf. Fehlt Geld, platzt im schlimmsten Fall ein Deal. Darum sind die Folgen eines Zahlungsausfalls (Default) im Fondsvertrag hart: Verzugszinsen, Ausschluss von künftigen Investitionen, Verlust eines Teils der bisherigen Einzahlungen oder Zwangsverkauf des Anteils mit hohem Abschlag. Zudem kann der GP die offene Zusage rechtlich einfordern. Die offene Zusage ist also keine Option, sondern eine Schuld auf Abruf. Wie du die Liquidität dafür planst, zeigt <Link to="/module/10-portfolio/2/">Modul 10</Link>.
+
+<Callout variant="warn" title="Denkfehler">
+  «Die Zusage wird sofort investiert.» Nein: Nach drei Jahren sind im Beispielfonds erst <Num of="ex.calledBy3" /> abgerufen und <Num of="m02.investedBy3" /> investiert. Der Rest liegt bei dir, bis der Fonds ihn braucht. Dann musst du innert weniger Tage zahlen können.
+</Callout>
+
+<Takeaway>
+  Die Zusage ist ein Versprechen, der Abruf ist echtes Geld, und nur ein Teil davon arbeitet in
+  Firmen. Die offene Zusage musst du bei jedem Abruf kurzfristig zahlen können.
+</Takeaway>

@@ -1,0 +1,651 @@
+---
+/**
+ * About page (§5, T-412): what Dry Powder is, methodology (calculation models, assumptions,
+ * assessments in the GP atlas), all sources with anchors #src-{id}, reset progress, disclaimer.
+ * Every number comes from the calculation core or the data, formatted with src/lib/format.ts.
+ * Layout: a table of contents as a sticky rail (≥ 1100 px) or a sticky pill strip (below), with
+ * scroll-spy; «Dein Fortschritt» as a module × section grid filled from the browser's storage.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ResetProgress from '@/components/islands/ResetProgress.tsx';
+import { about } from '@/i18n/dict/about';
+import { common } from '@/i18n/dict/common';
+import { reset } from '@/i18n/dict/reset';
+import { translator } from '@/i18n/types';
+import { atlasPath, labPath } from '@/i18n/routes';
+import { MODULES } from '@/data/modules';
+import { collectSources, inlineSegments, urlHost } from '@/lib/sources';
+import {
+  EXAMPLE_COMPANY,
+  EXAMPLE_FUND,
+  EXAMPLE_INDEX_RATE,
+  EXAMPLE_VINTAGE,
+  exampleFund,
+} from '@/lib/pm';
+import { fmtMio, fmtMoney, fmtMultiple, fmtNumber, fmtPct, fmtYear } from '@/lib/format';
+import { ATLAS } from '@/data/gp';
+import { FX_NOTE, POSITIONS_NOTE } from '@/lib/atlas/notes';
+
+const t = translator(about, 'de');
+const tc = translator(common, 'de');
+const tr = translator(reset, 'de');
+
+const raw = import.meta.glob<string>(['../../content/sources.md', '../../content/sources/*.md'], {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+const sources = collectSources(
+  Object.entries(raw).map(([file, markdown]) => ({ file: file.replace(/^.*\//, ''), markdown })),
+).sort((a, b) => a.title.localeCompare(b.title, 'de-CH'));
+
+/** Groups by source file: models and studies, market and regulation, GP atlas, modules. */
+const groupOf = (file = '') =>
+  file === 'gp.md'
+    ? 'Häuser im GP-Atlas'
+    : file === 'markt.md'
+      ? 'Markt und Regulierung'
+      : /^m\d\d\.md$/.test(file)
+        ? `Modul ${file.slice(1, 3)}`
+        : 'Modelle und Studien';
+const groups = [...new Set(sources.map((e) => groupOf(e.file)))]
+  .sort((a, b) => {
+    const rank = (g: string) =>
+      g === 'Modelle und Studien'
+        ? 0
+        : g === 'Markt und Regulierung'
+          ? 1
+          : g.startsWith('Modul')
+            ? 2
+            : 3;
+    return rank(a) - rank(b) || a.localeCompare(b, 'de-CH');
+  })
+  .map((g) => ({ name: g, items: sources.filter((e) => groupOf(e.file) === g) }));
+
+const f = EXAMPLE_FUND;
+const fund = exampleFund();
+const s = fund.summary;
+const c = EXAMPLE_COMPANY;
+/** Call rates of the example fund: year 1, year 2, from year 3. */
+const callRates = `${fmtPct(f.rc[0]!, 0)}, dann ${fmtPct(f.rc[1]!, 1)}, danach ${fmtPct(f.rc[2]!, 0)}`;
+/** The example fund's result as tiles (values from the core, formatted). */
+const kpis = [
+  { label: t('about.kpiTrough'), value: fmtMoney(s.trough.value), sub: fmtYear(s.trough.year) },
+  { label: t('about.kpiBreakEven'), value: fmtYear(s.breakEvenYear ?? f.life), sub: '' },
+  { label: t('about.kpiGross'), value: fmtMultiple(s.grossMoic, 2), sub: '' },
+  { label: t('about.kpiTvpi'), value: fmtMultiple(s.netTvpi, 2), sub: '' },
+  { label: t('about.kpiIrr'), value: fmtPct(s.netIrr ?? 0, 1), sub: '' },
+];
+const toc = [
+  { id: 'was', label: t('about.what') },
+  { id: 'methodik', label: t('about.method') },
+  { id: 'quellen', label: t('about.sources') },
+  { id: 'fortschritt', label: t('about.progress') },
+  { id: 'tastenkuerzel', label: t('about.shortcuts') },
+];
+const UNITS = ['1', '2', '3', '4', 'quiz'] as const;
+---
+
+<BaseLayout title={t('about.title')} description={t('about.lead')} nav="about">
+  <div class="container-module page about">
+    <header class="page-head">
+      <h1 class="h1-module">{t('about.title')}</h1>
+      <p class="lead">{t('about.lead')}</p>
+    </header>
+
+    <div class="about-layout">
+      <nav class="about-toc" aria-label={t('about.toc')} data-about-toc>
+        <p class="about-toc-h" aria-hidden="true">
+          {t('about.toc')}
+        </p>
+        <ol>
+          {toc.map((e) => (
+            <li>
+              <a href={`#${e.id}`} data-toc={e.id}>
+                {e.label}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <div class="about-main">
+        <section class="prose" id="was" aria-labelledby="was-h">
+          <h2 id="was-h">{t('about.what')}</h2>
+          <p>
+            Dry Powder erklärt Private Markets von der Fondsstruktur über Capital Calls, J-Kurve,
+            Buyout und Waterfall bis zu Private Credit, Secondaries, Evergreen-Fonds und
+            Portfolio-Bau. Jede Grafik rechnet live mit einem getesteten Rechenkern; jede Zahl im
+            Text kommt aus demselben Kern oder aus belegten Daten. Der{' '}
+            <a href={atlasPath()}>GP-Atlas</a> zeigt, wer in der Branche was kann.
+          </p>
+          <p>
+            Dry Powder ist das dritte Tool einer Reihe, nach
+            <a href="https://github.com/Hnd7k02/FX-and-ETD-Learning-File">Forward First</a> (Devisen
+            und Derivate) und dem{' '}
+            <a href="https://hnd7k02.github.io/Aktien-Lernkarten/">Börsen-Atlas</a>
+            (kotierte Firmen).
+          </p>
+          <aside class="callout callout--warn">
+            <strong class="callout-title">{t('about.disclaimer')}</strong>
+            <p data-disclaimer-about>{tc('footer.disclaimer')}</p>
+          </aside>
+        </section>
+
+        <section class="prose" id="methodik" aria-labelledby="methodik-h">
+          <h2 id="methodik-h">{t('about.method')}</h2>
+          <h3>{t('about.models')}</h3>
+          <p>
+            <strong>Beispielfonds.</strong> Das Yale-Modell für Abrufe, Ausschüttungen und NAV
+            (siehe
+            <a href="#src-takahashi-alexander-2002">Quellen</a>) in Jahresschritten, alle Zahlungen
+            am Jahresende. Abrufe sind ein Anteil der offenen Zusage ({callRates}), Ausschüttungen
+            wachsen mit dem Fondsalter (Bow {fmtNumber(f.bow, 'de', { digits: 1 })}), der NAV wächst
+            brutto um {fmtPct(f.growth, 1)} pro Jahr. Die Management Fee beträgt{' '}
+            {fmtPct(f.feeIp, 0)} der Zusage in den ersten {fmtNumber(f.investPeriod)}&nbsp;Jahren,
+            danach {fmtPct(f.feePost, 1)} des NAV. Der European Waterfall zahlt zuerst das Kapital
+            zurück, dann eine Hurdle von {fmtPct(f.hurdle, 0)} pro Jahr, dann den Catch-up von{' '}
+            {fmtPct(f.catchUp, 0)} an den GP und teilt den Rest {fmtPct(1 - f.carry, 0)} zu{' '}
+            {fmtPct(f.carry, 0)}. Der Netto-NAV ist der Anteil der Investoren bei einer gedachten
+            Liquidation zum NAV.
+          </p>
+          <p>{t('about.result', { c: fmtMoney(f.commitment), v: String(EXAMPLE_VINTAGE) })}</p>
+          <ul class="about-kpis not-prose">
+            {kpis.map((k) => (
+              <li class="about-kpi">
+                <span class="about-kpi-label">{k.label}</span>
+                <span class="about-kpi-value mono tabular">{k.value}</span>
+                {k.sub && <span class="about-kpi-sub">{k.sub}</span>}
+              </li>
+            ))}
+          </ul>
+          <p>
+            <strong>Beispielfirma.</strong> Kauf zum {fmtNumber(c.mIn)}-fachen EBITDA von{' '}
+            {fmtMio(c.ebitda0 * 1e6, 'USD', 0)}, Schulden {fmtNumber(c.lev)}-mal EBITDA, Wachstum{' '}
+            {fmtPct(c.g, 0)} pro Jahr, Schuldenabbau {fmtPct(c.paydown, 0)} der Anfangsschuld pro
+            Jahr, Exit nach {fmtNumber(c.years)}&nbsp;Jahren zum {fmtNumber(c.mOut)}-fachen EBITDA.
+            Die Value-Creation-Bridge zerlegt den Gewinn in Wachstum (zum Einstiegsmultiple),
+            Multiple-Veränderung (auf das Exit-EBITDA) und Entschuldung.
+          </p>
+          <p>
+            <strong>Kennzahlen.</strong> IRR per Bisektion, DPI, RVPI und TVPI aus den
+            Netto-Cashflows der Investoren, KS-PME (Public Market Equivalent, siehe
+            <a href="#src-kaplan-schoar-2005">Quellen</a>) gegen einen Beispielindex mit{' '}
+            {fmtPct(EXAMPLE_INDEX_RATE, 0)} pro Jahr.
+          </p>
+          <p>
+            Spezifikation ist eine Python-Referenz im Repository; der TypeScript-Kern muss dieselben
+            Zahlen liefern. Das prüfen Referenztests und ein Backtest mit Hunderten zufälliger
+            Parametersätze.
+          </p>
+          <h3 id="annahmen">{t('about.assumptions')}</h3>
+          <ul>
+            <li>Alle Beispielwerte sind fiktiv: Beispielwerte, keine Marktdaten.</li>
+            <li>Steuern, Währungen und Transaktionskosten sind nicht modelliert.</li>
+            <li>
+              Gate-Simulator: Anträge in Prozent des NAV, Auszahlung höchstens bis zum Gate,
+              Warteschlange wird ins nächste Quartal übertragen, Liquiditätsreserve wird zuerst
+              verwendet (<a href={labPath('evergreen')}>Gate-Simulator</a>).
+            </li>
+            <li>
+              Pacing-Planer: Jahrgänge ohne Gebühren, das übrige Portfolio wächst und finanziert
+              Abrufe; die Zielquote gilt für den höchsten Stand (
+              <a href={labPath('pacing')}>Pacing-Planer</a>).
+            </li>
+            <li>
+              Risiko-Rendite-Karte: qualitative Einordnung ohne Zahlen, als eigene Einschätzung
+              gekennzeichnet (<a href={labPath('risiko-rendite')}>Risiko-Rendite-Karte</a>).
+            </li>
+          </ul>
+          <h3 id="einschaetzungen">{t('about.estimates')}</h3>
+          <p>{POSITIONS_NOTE}</p>
+          <p>
+            {ATLAS.meta.origin} {FX_NOTE}
+          </p>
+        </section>
+
+        <section class="prose" id="quellen" aria-labelledby="quellen-h">
+          <h2 id="quellen-h">{t('about.sources')}</h2>
+          <p>{t('about.sourcesLead')}</p>
+          {groups.map((g) => (
+            <details class="disclosure src-group" open={g.name === 'Modelle und Studien'}>
+              <summary>
+                {g.name} <span class="src-count mono">{g.items.length}</span>
+              </summary>
+              <div class="disclosure-body">
+                <ol class="src-list">
+                  {g.items.map((e) => (
+                    <li id={`src-${e.id}`} class="src">
+                      <p class="src-title">{e.url ? <a href={e.url}>{e.title}</a> : e.title}</p>
+                      <p class="src-meta">
+                        {[e.publisher, e.date, urlHost(e.url)].filter(Boolean).join(' · ')}
+                      </p>
+                      {e.supports && (
+                        <p class="src-supports">
+                          <strong>{t('about.supports')}:</strong>{' '}
+                          {inlineSegments(e.supports).map((seg) =>
+                            seg.code ? <code>{seg.text}</code> : seg.text,
+                          )}
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </details>
+          ))}
+        </section>
+
+        <section class="prose" id="fortschritt" aria-labelledby="fortschritt-h">
+          <h2 id="fortschritt-h">{t('about.progress')}</h2>
+          <p>{t('about.progressLead')}</p>
+          <p class="about-storage-off callout callout--warn" data-storage-off hidden>
+            {t('about.storageOff')}
+          </p>
+          <div class="pg not-prose" data-progress-grid>
+            <table class="pg-table">
+              <caption class="sr-only">{t('about.gridCaption')}</caption>
+              <thead>
+                <tr>
+                  <td></td>
+                  {UNITS.map((u) => (
+                    <th scope="col">{u === 'quiz' ? t('about.gridQuiz') : u}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {MODULES.map((m) => (
+                  <tr data-family={m.family}>
+                    <th scope="row">
+                      <span class="pg-row-h">
+                        <span class="pg-dot" aria-hidden="true" />
+                        <span class="mono pg-n">{m.n}</span> {m.title.de}
+                      </span>
+                    </th>
+                    {UNITS.map((u) => (
+                      <td data-unit={`${m.slug}/${u}`}>
+                        <span class="pg-cell" aria-hidden="true" />
+                        <span class="sr-only" data-unit-text>
+                          {t('about.gridOpen')}
+                        </span>
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p
+              class="pg-sum mono"
+              data-progress-sum
+              data-template={t('about.gridSum')}
+              data-done={t('about.gridDone')}
+              data-open={t('about.gridOpen')}
+            >
+              {t('about.gridSum', { done: 0, total: MODULES.length * UNITS.length })}
+            </p>
+          </div>
+          <h3 id="reset-h">{tr('reset.h')}</h3>
+          <ResetProgress client:visible lang="de" />
+        </section>
+
+        <section class="prose" id="tastenkuerzel" aria-labelledby="shortcuts-h">
+          <h2 id="shortcuts-h">{t('about.shortcuts')}</h2>
+          <p>{t('about.shortcutsLead')}</p>
+          <label class="shortcut-toggle">
+            <input type="checkbox" checked data-shortcut-toggle />
+            <span>{t('about.shortcutsToggle')}</span>
+          </label>
+        </section>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { initAboutPage } from '@/client/about-page';
+  initAboutPage();
+</script>
+
+<style>
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .about-layout {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 48px;
+    align-items: start;
+  }
+  .about-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 56px;
+    min-width: 0;
+  }
+  .about-main > section {
+    scroll-margin-top: 8px;
+  }
+  /* ---- table of contents: rail ---- */
+  .about-toc {
+    position: sticky;
+    top: calc(var(--dp-topnav-visible, var(--dp-topnav-fallback, 0px)) + 24px);
+    transition: top 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .about-toc-h {
+    margin-bottom: 8px;
+    font-family: var(--ff-font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ff-muted);
+  }
+  .about-toc ol {
+    position: relative;
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-left: 2px solid var(--ff-line);
+  }
+  .about-toc a {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    margin-left: -2px;
+    padding: 0 12px;
+    border-left: 2px solid transparent;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ff-ink-2);
+    transition:
+      color 150ms ease,
+      border-color 150ms ease;
+  }
+  @media (hover: hover) {
+    .about-toc a:hover {
+      color: var(--ff-ink);
+    }
+  }
+  .about-toc a[aria-current='true'] {
+    border-left-color: var(--ff-ink);
+    color: var(--ff-ink);
+    font-weight: 800;
+  }
+  /* ---- below 1100 px: a sticky pill strip under the header ---- */
+  @media (max-width: 1099px) {
+    .about-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+    .about-toc {
+      top: var(--dp-topnav-visible, var(--dp-topnav-fallback, 0px));
+      z-index: 20;
+      margin-inline: calc(-1 * var(--ff-gutter));
+      padding: 6px var(--ff-gutter);
+      background: var(--dp-glass-light);
+      -webkit-backdrop-filter: var(--dp-glass-blur);
+      backdrop-filter: var(--dp-glass-blur);
+    }
+    .about-toc-h {
+      display: none;
+    }
+    .about-toc ol {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      border-left: 0;
+    }
+    .about-toc a {
+      flex: 0 0 auto;
+      min-height: 44px;
+      margin-left: 0;
+      padding: 0 14px;
+      border-left: 0;
+      border-radius: var(--ff-r-pill);
+      white-space: nowrap;
+    }
+    .about-toc a[aria-current='true'] {
+      background: var(--ff-ink);
+      color: #fff;
+      font-weight: 700;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .about-toc {
+      transition: none;
+    }
+  }
+  /* ---- example fund result as tiles ---- */
+  .about-kpis {
+    display: grid;
+    grid-template-columns: 1.7fr repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-width: var(--ff-measure);
+  }
+  .about-kpi {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    padding: 14px 16px;
+    border-radius: var(--ff-r-box);
+    background: var(--ff-surface);
+    border: 1px solid var(--ff-line);
+  }
+  .about-kpi-label {
+    font-family: var(--ff-font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ff-muted);
+  }
+  .about-kpi-value {
+    font-size: 17px;
+    color: var(--ff-ink);
+    white-space: nowrap;
+  }
+  .about-kpi-sub {
+    font-size: 12px;
+    color: var(--ff-muted);
+  }
+  /* ---- progress grid: modules × sections + quiz ---- */
+  .pg {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+    width: fit-content;
+    max-width: 100%;
+    padding: 16px 20px;
+    border-radius: var(--ff-r-card);
+    background: var(--ff-surface);
+    border: 1px solid var(--ff-line);
+  }
+  .pg-table {
+    border-collapse: separate;
+    border-spacing: 6px 4px;
+    margin: -4px -6px;
+    font-size: 14px;
+  }
+  .pg-table thead th {
+    font-family: var(--ff-font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ff-muted);
+    text-align: center;
+    padding: 0 0 2px;
+  }
+  .pg-table tbody th {
+    padding: 0 10px 0 0;
+    text-align: left;
+    font-weight: 600;
+    color: var(--ff-ink);
+    white-space: nowrap;
+  }
+  .pg-row-h {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pg-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--fam);
+    flex: 0 0 auto;
+  }
+  .pg-n {
+    font-size: 12px;
+    color: var(--ff-muted);
+  }
+  .pg-table td {
+    padding: 0;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .pg-cell {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border-radius: 5px;
+    background: var(--ff-chip);
+    box-shadow: inset 0 0 0 1px var(--ff-line);
+    vertical-align: middle;
+    transition: background-color 200ms ease;
+  }
+  .pg-table td[data-done] .pg-cell {
+    background: var(--ff-good);
+    box-shadow: none;
+  }
+  .pg-sum {
+    font-size: 12px;
+    color: var(--ff-ink-2);
+  }
+  @media (max-width: 640px) {
+    .about-kpis {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .about-kpi:first-child {
+      grid-column: 1 / -1;
+    }
+    .pg {
+      padding: 14px 12px;
+    }
+    .pg-table {
+      font-size: 13px;
+      border-spacing: 5px 4px;
+    }
+    .pg-table tbody th {
+      white-space: normal;
+    }
+  }
+  .about-storage-off[hidden] {
+    display: none;
+  }
+  .shortcut-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: var(--ff-touch);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .shortcut-toggle input {
+    width: 24px;
+    height: 24px;
+    accent-color: var(--ff-ink);
+  }
+  .src-group {
+    max-width: var(--ff-measure);
+  }
+  .src-count {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--ff-muted);
+  }
+  .src-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 12px;
+    max-width: var(--ff-measure);
+  }
+  .src {
+    padding: 14px 18px;
+    border-radius: var(--ff-r-box);
+    background: var(--ff-surface);
+    border: 1px solid var(--ff-line);
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    /* long host names and ids (publishedresearch.cambridgeassociates.com) must wrap at 390 px */
+    overflow-wrap: anywhere;
+    scroll-margin-top: 8px;
+  }
+  .src:target {
+    border-color: var(--dp-mechanik);
+    box-shadow: 0 0 0 3px var(--dp-mechanik-soft);
+  }
+  .about .src p {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .src-title {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+    font-weight: 700;
+  }
+  /* touch target ≥ 44 px (§2) for the source links, without changing the card layout */
+  .src-title a {
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+  .src-meta {
+    color: var(--ff-muted);
+  }
+  :global(.rp) {
+    display: grid;
+    gap: 12px;
+    max-width: var(--ff-measure);
+  }
+  :global(.rp-bar) {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--ff-chip);
+    overflow: hidden;
+  }
+  :global(.rp-bar span) {
+    display: block;
+    height: 100%;
+    background: var(--ff-good);
+  }
+  :global(.rp-open),
+  :global(.rp-actions) {
+    justify-self: start;
+  }
+  :global(.rp-actions) {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  :global(.rp-confirm) {
+    display: grid;
+    gap: 8px;
+    padding: 16px;
+    border-radius: var(--ff-r-box);
+    background: var(--ff-warn-soft);
+    color: var(--ff-warn-text);
+  }
+  :global(.rp-confirm-title) {
+    font-weight: 800;
+  }
+</style>

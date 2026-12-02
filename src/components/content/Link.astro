@@ -1,0 +1,13 @@
+---
+/**
+ * Internal link in MDX with the base path: <Link to="/gp-atlas/kkr/">KKR</Link>,
+ * <Link to="/module/08-private-credit/2/">Modul 08</Link>. scripts/check-links.ts checks `to`.
+ */
+import { withBase } from '@/i18n/routes';
+interface Props {
+  to: string;
+}
+const { to } = Astro.props;
+---
+
+<a href={withBase(to)}><slot /></a>

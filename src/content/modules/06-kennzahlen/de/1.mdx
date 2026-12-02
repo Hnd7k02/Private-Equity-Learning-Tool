@@ -1,0 +1,35 @@
+import KennzahlenLab from '@/components/figures/labs/kennzahlen.astro';
+
+Zwei Deals melden beide <Num of="m06.multiple" />: Aus jedem eingesetzten Dollar wurden zwei. Sind sie gleich gut? Nicht unbedingt. Der eine brauchte dafür <Num of="m06.short" />, der andere <Num of="m06.long" />. Um das zu sehen, brauchst du zwei Kennzahlen: eine für das Geld und eine für die Zeit.
+
+### Wie viel und wie schnell
+
+Der **Multiple** (MOIC, Multiple on Invested Capital) misst, wie viel Geld zurückkommt: Rückflüsse plus Restwert, geteilt durch den Einsatz. Die Zeit spielt keine Rolle. Die **IRR** (Internal Rate of Return) misst, wie schnell das Geld wächst. Sie ist der Zinssatz pro Jahr, bei dem der Barwert aller Zahlungen genau null ergibt. Gibt es nur eine Einzahlung und eine Rückzahlung, folgt die IRR direkt aus dem Multiple.
+
+<Formula label="MOIC gleich Rückflüsse plus Restwert geteilt durch Einsatz. Null gleich Summe über t von CF t geteilt durch, eins plus IRR, hoch t. Bei einer Einzahlung und einer Rückzahlung: IRR gleich MOIC hoch eins durch n, minus eins">
+  <p><i>MOIC</i> = (Rückflüsse + Restwert) / Einsatz</p>
+  <p>0 = Σ<sub><i>t</i></sub> <i>CF<sub>t</sub></i> / (1 + <i>IRR</i>)<sup><i>t</i></sup></p>
+  <p><i>IRR</i> = <i>MOIC</i><sup>1/<i>n</i></sup> − 1</p>
+</Formula>
+
+Dabei ist <i>CF<sub>t</sub></i> der Cashflow im Jahr <i>t</i>: Einzahlungen zählen negativ, Rückflüsse positiv. <i>n</i> ist die Haltedauer in Jahren.
+
+### Gleicher Multiple, andere IRR
+
+Ein Deal macht aus <Num of="m06.base" /> genau <Num of="m06.back" />. Dauert das <Num of="m06.short" />, beträgt die IRR <Num of="m06.irrShort" />. Dauert es <Num of="m06.long" />, sind es nur <Num of="m06.irrLong" />. Der Gewinn ist in beiden Fällen derselbe.
+
+Im Kennzahlen-Labor ist die Haltedauer auf <Num of="m06.short" /> eingestellt. Stell sie auf <Num of="m06.long" />. Die IRR fällt, der Multiple bleibt stehen. Zieh die Haltedauer danach auf <Num of="m06.oneYear" />: Die IRR springt auf <Num of="m06.irrOneYear" />, obwohl du nicht mehr Geld bekommst.
+
+<KennzahlenLab tab="timing" />
+
+### Geldgewichtet
+
+Die IRR ist eine geldgewichtete Rendite (money-weighted return). Sie hängt davon ab, wann wie viel Geld fliesst. Und das steuert im Private Equity der GP: Er entscheidet, wann er Kapital abruft und wann er ausschüttet. Ein Aktienfonds misst seine Rendite dagegen zeitgewichtet (time-weighted). Sie hängt nicht davon ab, wann Anleger Geld ein- oder auszahlen. Darum kannst du die IRR eines Fonds nicht direkt mit der Jahresrendite eines Index vergleichen. Wie das fair geht, zeigt <Link to="/module/06-kennzahlen/3/">Abschnitt 3</Link>.
+
+<Callout variant="warn" title="Denkfehler">
+  «Höhere IRR heisst besserer Fonds.» Nein: Die IRR misst das Tempo, nicht das Geld. Ein Deal mit <Num of="m06.flipMultiple" /> in <Num of="m06.oneYear" /> hat eine IRR von <Num of="m06.flipIrr" />. Ein Deal mit <Num of="m06.bigMultiple" /> über <Num of="m06.long" /> kommt nur auf <Num of="m06.bigIrr" />. Pro <Num of="m06.base" /> Einsatz bringt er aber <Num of="m06.bigProfit" /> Gewinn statt <Num of="m06.flipProfit" />. Schau deshalb immer IRR und Multiple zusammen an.
+</Callout>
+
+<Takeaway>
+Der Multiple sagt, wie viel Geld zurückkommt, die IRR, wie schnell. Erst beide zusammen beschreiben einen Fonds.
+</Takeaway>

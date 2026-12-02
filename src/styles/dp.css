@@ -1,0 +1,327 @@
+/* Dry Powder – additions on top of the Forward First base (D-05): view transitions, page
+   sections, blueprint grid, dark lab stage, glass chips, KPI tiles, ticker numbers. */
+
+@view-transition {
+  navigation: auto;
+}
+
+main {
+  display: block;
+  outline: none;
+}
+
+.page {
+  padding-top: 40px;
+}
+.page-head {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 32px;
+}
+.page-head .lead {
+  max-width: 720px;
+}
+.page-head > .chip,
+.page-head > .chip-dot {
+  justify-self: start;
+}
+.eyebrow {
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ff-muted);
+}
+.h1-accent {
+  color: var(--dp-mechanik);
+  display: block;
+}
+.section-gap {
+  margin-top: 72px;
+}
+
+/* Blueprint grid behind light charts */
+.blueprint {
+  background-image:
+    linear-gradient(var(--dp-blueprint) 1px, transparent 1px),
+    linear-gradient(90deg, var(--dp-blueprint) 1px, transparent 1px);
+  background-size: var(--dp-blueprint-size) var(--dp-blueprint-size);
+}
+
+/* Chips with a coloured dot */
+.chip-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: var(--ff-r-pill);
+  background: var(--ff-surface);
+  border: 1px solid var(--ff-line);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ff-ink);
+}
+.chip-dot::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fam, var(--dp-mechanik));
+}
+
+/* Tables in a scroll frame below 760 px */
+.scroll-frame {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+/* Generic "Werte als Tabelle" and "Was du siehst" disclosures */
+details.disclosure {
+  border: 1px solid var(--ff-line);
+  border-radius: var(--ff-r-box);
+  background: var(--ff-surface);
+}
+details.disclosure > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--ff-touch);
+  padding: 10px 16px;
+  font-weight: 700;
+  font-size: 14px;
+}
+details.disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+details.disclosure > summary::before {
+  content: '';
+  width: 0;
+  height: 0;
+  border-left: 6px solid currentColor;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  transition: transform 150ms ease;
+}
+details.disclosure[open] > summary::before {
+  transform: rotate(90deg);
+}
+details.disclosure > .disclosure-body {
+  padding: 0 16px 16px;
+}
+
+/* Data tables (light) */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.data-table th,
+.data-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--ff-row);
+  text-align: right;
+  white-space: nowrap;
+}
+.data-table th:first-child,
+.data-table td:first-child {
+  text-align: left;
+}
+.data-table thead th {
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ff-muted);
+}
+.data-table td {
+  font-family: var(--ff-font-mono);
+  font-weight: 500;
+}
+/* Amounts align right; row heads and text cells read from the left. Text cells: class «txt»
+   (or the lab's own class); the structure lab names steps, flows and parties in columns 1–4. */
+.data-table th[scope='row'],
+.data-table :is(td, th).txt,
+.data-table td.wf-ev,
+[data-lab='fondsstruktur'] .data-table :is(td, th):nth-child(-n + 4) {
+  text-align: left;
+}
+.data-table td.txt,
+.data-table td.wf-ev,
+[data-lab='fondsstruktur'] .data-table td:is(:nth-child(3), :nth-child(4)) {
+  font-family: var(--ff-font-ui);
+}
+/* Long column heads («Rückfluss pro USD 100») may wrap, so the numbers set the column width
+   and the table fits without the sideways scroll where it can. On phones, tables with five or
+   more columns scroll anyway and keep one-line heads. */
+.data-table thead th {
+  white-space: normal;
+  vertical-align: bottom;
+}
+@media (max-width: 640px) {
+  .data-table th,
+  .data-table td {
+    padding: 7px 8px;
+  }
+  .data-table:has(tr > :nth-child(5)) thead th {
+    white-space: nowrap;
+  }
+  .data-table :is(th, td):first-child {
+    padding-left: 0;
+  }
+  .data-table :is(th, td):last-child {
+    padding-right: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+  details.disclosure > summary::before {
+    transition: none;
+  }
+}
+
+/* ---------- Glossary links, popover, overlay ---------- */
+a.gloss {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline dotted;
+  text-decoration-color: var(--fam, var(--dp-mechanik));
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  cursor: help;
+}
+a.gloss:hover {
+  color: var(--fam-text, var(--dp-mechanik-text));
+}
+.gloss-pop {
+  position: absolute;
+  z-index: 60;
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px;
+  border-radius: var(--ff-r-box);
+  background: var(--ff-surface);
+  border: 1px solid var(--ff-line);
+  box-shadow: var(--ff-shadow-hero);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ff-body);
+}
+.gloss-pop-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gloss-pop-head strong {
+  color: var(--ff-ink);
+  font-size: 15px;
+  margin-right: auto;
+}
+.gloss-pop-tag {
+  font-family: var(--ff-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ff-muted);
+}
+.gloss-pop-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: -12px -12px -12px 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  color: var(--ff-ink-2);
+}
+.gloss-pop-close:hover {
+  background: var(--ff-chip);
+}
+.gloss-pop-ex {
+  color: var(--ff-ink-2);
+  font-style: italic;
+}
+.gloss-pop-more {
+  font-weight: 700;
+  font-size: 13px;
+  justify-self: start;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+}
+.gloss-overlay {
+  width: min(640px, calc(100vw - 32px));
+  max-height: min(80vh, 720px);
+  padding: 0;
+  border: 1px solid var(--ff-line);
+  border-radius: var(--ff-r-card);
+  box-shadow: var(--ff-shadow-hero);
+}
+.gloss-overlay::backdrop {
+  background: rgba(14, 17, 22, 0.35);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.gloss-overlay-inner {
+  display: grid;
+  gap: 12px;
+  padding: 22px;
+}
+.gloss-overlay-label {
+  font-weight: 800;
+  font-size: 18px;
+}
+.gloss-overlay input {
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: var(--ff-r-control);
+  border: 1px solid var(--ff-line-strong);
+  font-size: 16px;
+}
+.gloss-overlay-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+.gloss-overlay-list a {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--ff-r-control);
+  color: var(--ff-ink);
+}
+.gloss-overlay-list a:hover,
+.gloss-overlay-list a:focus-visible {
+  background: var(--ff-chip);
+}
+.gloss-overlay-list span {
+  font-size: 13px;
+  color: var(--ff-ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.gloss-overlay-close {
+  justify-self: end;
+}
+
+/* The hidden attribute always wins over component display rules. */
+[hidden] {
+  display: none !important;
+}

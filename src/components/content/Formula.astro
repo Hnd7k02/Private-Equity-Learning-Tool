@@ -1,0 +1,29 @@
+---
+/**
+ * Formula box (STIX Two Text). variant: plain | accent (family colour) | dark.
+ * On module pages the box spans the reading column with a small «Formel» tag (data-tag,
+ * src/styles/module.css).
+ */
+import { moduleui } from '@/i18n/dict/moduleui';
+import { translator } from '@/i18n/types';
+import { pageLang } from './lang';
+interface Props {
+  variant?: 'plain' | 'accent' | 'dark';
+  label?: string;
+}
+const { variant = 'plain', label } = Astro.props;
+const t = translator(moduleui, pageLang(Astro.currentLocale));
+---
+
+<div
+  class:list={[
+    'formula',
+    variant === 'accent' && 'formula--accent',
+    variant === 'dark' && 'formula--dark',
+  ]}
+  role={label ? 'math' : undefined}
+  aria-label={label}
+  data-tag={t('formula.tag')}
+>
+  <slot />
+</div>

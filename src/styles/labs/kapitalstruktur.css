@@ -1,0 +1,365 @@
+/* Kapitalstruktur-Stack (§8.6). Every selector is scoped to the lab. Nothing that follows a slider
+   has a CSS transition (sliders follow instantly; motion comes from useTween only). */
+
+[data-lab='kapitalstruktur'] .cs-chart,
+[data-lab='kapitalstruktur'] .cs-bridge {
+  min-width: 0;
+}
+/* Five KPI tiles: on wide stages they span the whole width (one row instead of 4 + 1). */
+@media (min-width: 761px) {
+  [data-lab='kapitalstruktur'] .lab-stage.layout-controls {
+    grid-template-areas:
+      'head head'
+      'controls chart'
+      'kpis kpis'
+      'extra extra'
+      'note note';
+  }
+  [data-lab='kapitalstruktur'] .kpi-row {
+    grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  }
+}
+
+/* ---------- The stack ---------- */
+[data-lab='kapitalstruktur'] .cs-head {
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: var(--dp-night-muted);
+}
+[data-lab='kapitalstruktur'] .cs-ruler {
+  stroke: rgba(255, 255, 255, 0.3);
+  stroke-width: 2;
+}
+[data-lab='kapitalstruktur'] .cs-ruler-loss {
+  stroke: var(--dp-night-orange);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+[data-lab='kapitalstruktur'] .cs-ruler-tick {
+  stroke: rgba(255, 255, 255, 0.45);
+  stroke-width: 1.5;
+}
+[data-lab='kapitalstruktur'] .cs-block {
+  fill-opacity: 0.86;
+}
+[data-lab='kapitalstruktur'] .cs-block.is-equity {
+  fill: var(--dp-night-teal);
+}
+[data-lab='kapitalstruktur'] .cs-block.is-mezz {
+  fill: var(--dp-night-violet);
+}
+[data-lab='kapitalstruktur'] .cs-block.is-senior {
+  fill: var(--dp-night-blue);
+}
+[data-lab='kapitalstruktur'] .cs-block.is-uni {
+  fill: url(#cs-uni-fill);
+}
+[data-lab='kapitalstruktur'] .cs-hatch-bg {
+  fill: rgba(11, 14, 19, 0.72);
+}
+[data-lab='kapitalstruktur'] .cs-hatch-line {
+  stroke: var(--dp-night-orange);
+  stroke-width: 2.2;
+}
+[data-lab='kapitalstruktur'] .cs-loss {
+  fill: url(#cs-loss-hatch);
+}
+[data-lab='kapitalstruktur'] .cs-line line {
+  stroke: #fff;
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+[data-lab='kapitalstruktur'] .cs-newev rect {
+  fill: #fff;
+}
+/* nothing lost yet: the line rests on the top edge, a little quieter */
+[data-lab='kapitalstruktur'] .cs-line.is-rest line {
+  stroke-opacity: 0.6;
+}
+[data-lab='kapitalstruktur'] .cs-newev text {
+  font-family: var(--ff-font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  fill: var(--ff-ink);
+}
+[data-lab='kapitalstruktur'] .cs-leader {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 1;
+}
+[data-lab='kapitalstruktur'] .cs-name {
+  font-size: 14px;
+  font-weight: 800;
+  fill: var(--dp-night-text);
+}
+[data-lab='kapitalstruktur'] .cs-info {
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  fill: var(--dp-night-muted);
+}
+[data-lab='kapitalstruktur'] .cs-pill text {
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+[data-lab='kapitalstruktur'] .cs-pill.is-loss rect {
+  fill: rgba(251, 146, 60, 0.18);
+  stroke: var(--dp-night-orange);
+  stroke-width: 1;
+}
+[data-lab='kapitalstruktur'] .cs-pill.is-loss text {
+  fill: var(--dp-night-orange);
+}
+[data-lab='kapitalstruktur'] .cs-pill.is-safe rect {
+  fill: rgba(134, 239, 172, 0.1);
+  stroke: rgba(134, 239, 172, 0.5);
+  stroke-width: 1;
+}
+[data-lab='kapitalstruktur'] .cs-pill.is-safe text {
+  fill: var(--dp-night-green);
+}
+
+/* ---------- Unitranche toggle ---------- */
+[data-lab='kapitalstruktur'] .cs-toggle {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: var(--ff-touch);
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--dp-glass-dark-line);
+  background: var(--dp-glass-dark);
+  color: var(--dp-night-text);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+[data-lab='kapitalstruktur'] .cs-toggle:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+[data-lab='kapitalstruktur'] .cs-toggle:focus-visible {
+  outline: 2px solid var(--dp-night-blue);
+  outline-offset: 2px;
+}
+[data-lab='kapitalstruktur'] .cs-toggle-track {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.18);
+  transition: background-color 160ms ease;
+}
+[data-lab='kapitalstruktur'] .cs-toggle-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 160ms ease;
+}
+[data-lab='kapitalstruktur'] .cs-toggle[aria-pressed='true'] .cs-toggle-track {
+  background: var(--dp-night-orange);
+}
+[data-lab='kapitalstruktur'] .cs-toggle[aria-pressed='true'] .cs-toggle-knob {
+  transform: translateX(18px);
+}
+[data-lab='kapitalstruktur'] .cs-toggle-text {
+  display: grid;
+  gap: 2px;
+}
+[data-lab='kapitalstruktur'] .cs-toggle-label {
+  font-size: 14px;
+  font-weight: 700;
+}
+[data-lab='kapitalstruktur'] .cs-toggle-hint {
+  font-size: 12px;
+  color: var(--dp-night-muted);
+}
+
+/* ---------- Yield panel ---------- */
+[data-lab='kapitalstruktur'] .cs-yield {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  grid-template-areas:
+    'head head'
+    'controls charts';
+  gap: 18px 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--dp-night-line);
+}
+[data-lab='kapitalstruktur'] .cs-yield-head {
+  grid-area: head;
+  display: grid;
+  gap: 4px;
+}
+[data-lab='kapitalstruktur'] .cs-yield-title {
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dp-night-muted);
+}
+[data-lab='kapitalstruktur'] .cs-yield-lead {
+  font-size: 14px;
+  color: var(--dp-night-text);
+}
+[data-lab='kapitalstruktur'] .cs-yield-controls {
+  grid-area: controls;
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  min-width: 0;
+}
+[data-lab='kapitalstruktur'] .cs-yield-charts {
+  grid-area: charts;
+  display: grid;
+  gap: 22px;
+  align-content: start;
+  min-width: 0;
+}
+[data-lab='kapitalstruktur'] .cs-bridge svg,
+[data-lab='kapitalstruktur'] .cs-grid-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+[data-lab='kapitalstruktur'] .cs-step-name {
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--dp-night-text);
+}
+[data-lab='kapitalstruktur'] .cs-step-val {
+  font-family: var(--ff-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--dp-night-text);
+}
+[data-lab='kapitalstruktur'] .cs-step.is-base .cs-step-bar {
+  fill: rgba(255, 255, 255, 0.45);
+}
+[data-lab='kapitalstruktur'] .cs-step.is-add .cs-step-bar {
+  fill: var(--dp-night-blue);
+}
+[data-lab='kapitalstruktur'] .cs-step.is-blend .cs-step-bar {
+  fill: var(--dp-night-violet);
+}
+[data-lab='kapitalstruktur'] .cs-step.is-sub .cs-step-bar {
+  fill: url(#cs-el-hatch);
+  stroke: var(--dp-night-orange);
+  stroke-width: 1;
+}
+[data-lab='kapitalstruktur'] .cs-step.is-sub .cs-step-val {
+  fill: var(--dp-night-orange);
+}
+[data-lab='kapitalstruktur'] .cs-step.is-total .cs-step-bar {
+  fill: #fff;
+}
+[data-lab='kapitalstruktur'] .cs-step.is-net .cs-step-bar {
+  fill: var(--dp-night-green);
+}
+[data-lab='kapitalstruktur'] .cs-step.is-net .cs-step-name,
+[data-lab='kapitalstruktur'] .cs-step.is-net .cs-step-val {
+  font-weight: 800;
+}
+[data-lab='kapitalstruktur'] .cs-join {
+  stroke: rgba(255, 255, 255, 0.4);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+[data-lab='kapitalstruktur'] .cs-grid {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+[data-lab='kapitalstruktur'] .cs-grid-title {
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dp-night-muted);
+}
+[data-lab='kapitalstruktur'] .cs-grid-svg {
+  max-width: 420px;
+}
+[data-lab='kapitalstruktur'] .cs-loan {
+  fill: rgba(255, 255, 255, 0.4);
+}
+[data-lab='kapitalstruktur'] .cs-loan.is-def {
+  fill: var(--dp-night);
+  stroke: var(--dp-night-orange);
+  stroke-width: 1.5;
+}
+[data-lab='kapitalstruktur'] .cs-loan-lost {
+  fill: var(--dp-night-orange);
+}
+[data-lab='kapitalstruktur'] .cs-grid-text {
+  font-size: 13px;
+  color: var(--dp-night-text);
+}
+[data-lab='kapitalstruktur'] .cs-grid-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  color: var(--dp-night-muted);
+}
+[data-lab='kapitalstruktur'] .cs-grid-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+[data-lab='kapitalstruktur'] .cs-sw {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+[data-lab='kapitalstruktur'] .cs-sw.is-ok {
+  background: rgba(255, 255, 255, 0.4);
+}
+[data-lab='kapitalstruktur'] .cs-sw.is-def {
+  border: 1.5px solid var(--dp-night-orange);
+  background: linear-gradient(90deg, var(--dp-night-orange) 50%, transparent 50%);
+}
+
+/* ---------- Tables (light, below the stage) ---------- */
+[data-lab='kapitalstruktur'] .data-table caption {
+  caption-side: top;
+  text-align: left;
+  padding: 0 0 8px;
+  font-size: 13px;
+  color: var(--ff-muted);
+}
+[data-lab='kapitalstruktur'] .data-table + .data-table {
+  margin-top: 18px;
+}
+[data-lab='kapitalstruktur'] .data-table tr.is-sel th,
+[data-lab='kapitalstruktur'] .data-table tr.is-sel td {
+  background: var(--dp-strategien-soft);
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  [data-lab='kapitalstruktur'] .cs-yield {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'head' 'charts' 'controls';
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-lab='kapitalstruktur'] .cs-toggle-track,
+  [data-lab='kapitalstruktur'] .cs-toggle-knob {
+    transition: none;
+  }
+}

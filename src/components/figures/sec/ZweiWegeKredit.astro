@@ -1,0 +1,55 @@
+---
+/**
+ * 08/1 «Zwei Wege zum Kredit»: a syndicated loan (bank arranges, the loan fans out to many
+ * investors, traded) next to direct lending (one credit fund, one company, held to maturity).
+ * Qualitative, static.
+ */
+import SecFig from './SecFig.astro';
+import { secfig3 } from '@/i18n/dict/secfig';
+import { translator } from '@/i18n/types';
+import { pageLang } from '@/components/content/lang';
+
+const t = translator(secfig3, pageLang(Astro.currentLocale));
+/** Rows of the investor dots (two dots each); the fan ends at their centres. */
+const rows = [0, 1, 2, 3];
+const rowY = (i: number) => 5 + i * 13;
+---
+
+<SecFig id="kredit" sec="08/1" title={t('lend.title')} label={t('lend.label')}>
+  <div class="sfz">
+    <div class="sfz-row">
+      <span class="sfz-k">{t('lend.synd')}</span>
+      <div class="sfz-flow">
+        <span class="sfz-node sfz-node--firm">{t('lend.firm')}</span>
+        <span class="sfz-link"></span>
+        <span class="sfz-node sfz-node--bank">{t('lend.bank')}</span>
+        <svg class="sfz-fan" viewBox="0 0 36 49" aria-hidden="true">
+          {rows.map((i) => (
+            <path d={`M0 24.5 C 14 24.5, 20 ${rowY(i)}, 34 ${rowY(i)}`} />
+          ))}
+        </svg>
+        <span class="sfz-dots" aria-hidden="true">
+          {rows.map(() => (
+            <>
+              <span class="sfz-dot" />
+              <span class="sfz-dot" />
+            </>
+          ))}
+        </span>
+      </div>
+      <span class="sfz-note">
+        {t('lend.investors')} · {t('lend.traded')}
+      </span>
+    </div>
+    <div class="sfz-row sfz-row--direct">
+      <span class="sfz-k">{t('lend.direct')}</span>
+      <div class="sfz-flow">
+        <span class="sfz-node sfz-node--firm">{t('lend.firm')}</span>
+        <span class="sfz-link sfz-link--strong"></span>
+        <span class="sfz-node sfz-node--fund">{t('lend.fund')}</span>
+      </div>
+      <span class="sfz-note">{t('lend.held')}</span>
+    </div>
+  </div>
+  <Fragment slot="see">{t('lend.see')}</Fragment>
+</SecFig>

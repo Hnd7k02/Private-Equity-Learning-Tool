@@ -1,0 +1,41 @@
+import KennzahlenLab from '@/components/figures/labs/kennzahlen.astro';
+
+Ein Fonds läuft <Num of="ex.life" />. Schon unterwegs willst du wissen: Wie viel Geld ist zurück, und wie viel steckt noch in Firmen, deren Wert nur geschätzt ist? Drei Multiples beantworten das. Alle beziehen sich auf dein eingezahltes Kapital, das Paid-in.
+
+### Drei Multiples
+
+- **DPI** (Distributions to Paid-in): Ausschüttungen geteilt durch Paid-in. Das ist realisiert, Geld auf deinem Konto.
+- **RVPI** (Residual Value to Paid-in): NAV geteilt durch Paid-in. Das ist unrealisiert, der geschätzte Wert der Firmen, die der Fonds noch hält.
+- **TVPI** (Total Value to Paid-in): die Summe aus beiden.
+
+<Formula label="DPI gleich Ausschüttungen geteilt durch Paid-in. RVPI gleich NAV geteilt durch Paid-in. TVPI gleich DPI plus RVPI">
+  <p><i>DPI</i> = Ausschüttungen / Paid-in</p>
+  <p><i>RVPI</i> = <i>NAV</i> / Paid-in</p>
+  <p><i>TVPI</i> = <i>DPI</i> + <i>RVPI</i></p>
+</Formula>
+
+### Der Verlauf im Beispielfonds
+
+| Fondsjahr                  | DPI                       | RVPI                        | TVPI                       | IRR netto                  |
+| -------------------------- | ------------------------- | --------------------------- | -------------------------- | -------------------------- |
+| <Num of="m06.y4" />        | <Num of="ex.dpiYear4" />  | <Num of="m06.rvpiYear4" />  | <Num of="ex.tvpiYear4" />  | <Num of="ex.irrYear4" />   |
+| <Num of="m06.y8" />        | <Num of="ex.dpiYear8" />  | <Num of="m06.rvpiYear8" />  | <Num of="ex.tvpiYear8" />  | <Num of="m06.irrYear8" />  |
+| <Num of="m06.endYear" />   | <Num of="m06.dpiEnd" />   | <Num of="m06.rvpiEnd" />    | <Num of="ex.netTvpi" />    | <Num of="ex.netIrr" />     |
+
+In <Num of="m06.y4" /> meldet der Fonds eine TVPI von <Num of="ex.tvpiYear4" />. Das klingt nach Gewinn, doch fast alles davon ist Bewertung: Die DPI beträgt erst <Num of="ex.dpiYear4" />. In <Num of="ex.breakEvenYear" /> steigt die DPI erstmals über eins. Dein Kapital ist zurück, die J-Kurve dreht ins Plus (<Link to="/module/03-j-kurve/2/">Modul 03</Link>). Am Ende ist die RVPI null und die TVPI ganz realisiert.
+
+Tippe im Kennzahlen-Labor nacheinander auf «Früh», «Kapital zurück» und «Ende», oder zieh den Jahresregler. Der unrealisierte Teil schrumpft, der realisierte wächst, bis nur noch DPI übrig ist.
+
+<KennzahlenLab tab="multiples" />
+
+### Brutto und netto
+
+Dieselben Kennzahlen gibt es auf zwei Ebenen. Brutto misst der GP seine Deals, vor Gebühren und Carry. Netto misst, was bei dir als LP ankommt. Im Beispielfonds liegt der Brutto-Multiple bei <Num of="ex.grossMoic" />, die Netto-TVPI bei <Num of="ex.netTvpi" />. Die Differenz sind Management Fees und Carry (<Link to="/module/05-waterfall/4/">Modul 05</Link>). Für dich als LP zählt immer netto.
+
+<Callout variant="warn" title="Denkfehler">
+  «Eine TVPI über eins ist Gewinn auf meinem Konto.» Nein: Solange die RVPI gross ist, ist ein Teil davon nur die Schätzung des GP. In <Num of="m06.y8" /> beträgt die TVPI <Num of="ex.tvpiYear8" />, davon sind <Num of="m06.rvpiYear8" /> noch Bewertung. Geld ist erst, was als DPI ausgeschüttet wurde.
+</Callout>
+
+<Takeaway>
+DPI ist Geld, RVPI ist Bewertung, TVPI ist die Summe. Je älter ein Fonds, desto mehr zählt die DPI.
+</Takeaway>

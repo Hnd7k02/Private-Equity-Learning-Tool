@@ -1,0 +1,48 @@
+import KennzahlenLab from '@/components/figures/labs/kennzahlen.astro';
+
+Der Beispielfonds erzielt netto eine IRR von <Num of="ex.netIrr" />. Ist das gut? Das hängt davon ab, was du mit demselben Geld an der Börse verdient hättest. Die IRR des Fonds kannst du aber nicht direkt mit der Rendite eines Index vergleichen: Die eine ist geldgewichtet, die andere zeitgewichtet. Die PME (Public Market Equivalent) löst dieses Problem.
+
+### Dieselben Cashflows im Index
+
+Die PME spielt die Cashflows des Fonds mit einem Index nach. Jeder Capital Call fliesst gedanklich in den Index statt in den Fonds. Jede Ausschüttung des Fonds legst du ebenfalls im Index an. Am Ende der Laufzeit vergleichst du zwei Töpfe: was der Fonds geliefert hat, und was dieselben Einzahlungen im Index geworden wären.
+
+Eine verbreitete Variante ist die KS-PME aus <Fact id="m06.ksStudy" />. Sie teilt den einen Topf durch den anderen:
+
+<Formula label="KS-PME gleich, Summe D t durch I t plus NAV T durch I T, geteilt durch, Summe C t durch I t">
+  <p><i>KS-PME</i> = (Σ <i>D<sub>t</sub></i> / <i>I<sub>t</sub></i> + <i>NAV<sub>T</sub></i> / <i>I<sub>T</sub></i>) / (Σ <i>C<sub>t</sub></i> / <i>I<sub>t</sub></i>)</p>
+</Formula>
+
+Dabei ist <i>C<sub>t</sub></i> der Capital Call im Jahr <i>t</i>, <i>D<sub>t</sub></i> die Ausschüttung, <i>I<sub>t</sub></i> der Indexstand und <i>NAV<sub>T</sub></i> der Restwert am Bewertungstag <i>T</i>. Über eins heisst: Der Fonds war besser als der Index. Unter eins: Der Index wäre besser gewesen.
+
+### Im Labor
+
+Der Beispielindex wächst <Num of="ex.indexRate" /> pro Jahr. Damit liegt die KS-PME des Beispielfonds bei <Num of="ex.ksPme" />. Am Ende liegen im Topf des Fonds <Num of="m06.pmeFundValue" />: alle Ausschüttungen, jeweils bis zum Schluss im Index angelegt. Im Topf des Index liegen <Num of="m06.pmeIndexValue" />: alle Capital Calls, im Index statt im Fonds angelegt. Das Verhältnis der beiden Töpfe ist die KS-PME.
+
+Tippe auf «Starker Index» oder zieh die Rendite des Index auf <Num of="m06.strongRate" />. Die KS-PME fällt auf <Num of="m06.pmeStrong" />: Jetzt wäre der Index besser gewesen. Wähle danach «Flacher Index» mit <Num of="m06.flatRate" />. Die KS-PME steigt auf <Num of="m06.pmeFlat" />, genau die Netto-TVPI: Ohne Indexrendite misst die PME nur noch den Multiple.
+
+<KennzahlenLab tab="pme" />
+
+Gleichstand, also eine KS-PME von genau eins, liegt bei einer Indexrendite von <Num of="m06.pmeBreakEven" />. Das ist genau die Netto-IRR des Fonds, kein Zufall (siehe Herleitung).
+
+### So liest du die PME
+
+Eine KS-PME von <Num of="ex.ksPme" /> heisst: Über die ganze Laufzeit hat der Fonds <Num of="m06.pmeExcess" /> mehr Wert geschaffen als derselbe Geldfluss im Index. Das ist kein Wert pro Jahr. Die Überrendite pro Jahr misst Direct Alpha. Wichtig ist auch die Wahl des Index: Ein Fonds, der kleine Firmen kauft, gehört mit einem Index kleiner Firmen verglichen, nicht mit einem Index der grössten Konzerne.
+
+<Derivation title="Herleitung: Direct Alpha und der Gleichstand bei der IRR">
+  Direct Alpha zinst jeden Cashflow des Fonds mit dem Index bis zum Bewertungstag auf: <i>CF<sub>t</sub></i> · <i>I<sub>T</sub></i> / <i>I<sub>t</sub></i>. Von dieser neuen Reihe nimmt es die IRR <i>a</i>. Gemeldet wird ln(1 + <i>a</i>), die Überrendite pro Jahr, stetig gerechnet.
+
+  Wächst der Index jedes Jahr um denselben Satz <i>r</i>, wird es einfach. Jeder Cashflow wird mit (1 + <i>r</i>)<sup><i>T</i> − <i>t</i></sup> multipliziert. Für die neue IRR <i>a</i> gilt dann:
+
+  <Formula label="Eins plus a, mal, eins plus r, gleich eins plus IRR. Alpha gleich natürlicher Logarithmus von, eins plus a, gleich natürlicher Logarithmus von, eins plus IRR, minus natürlicher Logarithmus von, eins plus r">
+    <p>(1 + <i>a</i>) · (1 + <i>r</i>) = 1 + <i>IRR</i></p>
+    <p><i>α</i> = ln(1 + <i>a</i>) = ln(1 + <i>IRR</i>) − ln(1 + <i>r</i>)</p>
+  </Formula>
+
+  Im Beispielfonds mit <Num of="ex.netIrr" /> Netto-IRR und <Num of="ex.indexRate" /> Index ist <i>a</i> = <Num of="m06.excessSimple" /> und Direct Alpha <Num of="m06.directAlpha" /> pro Jahr.
+
+  Und der Gleichstand: Die KS-PME ist genau dann eins, wenn der Barwert aller Cashflows, abgezinst mit dem Index, null ergibt. Bei konstantem Satz <i>r</i> ist das die Definition der IRR. Darum liegt der Gleichstand bei <Num of="m06.pmeBreakEven" />.
+</Derivation>
+
+<Takeaway>
+Die PME vergleicht einen Fonds fair mit einem Index, weil sie dieselben Cashflows verwendet. Über eins hat der Fonds den Index geschlagen, unter eins nicht.
+</Takeaway>

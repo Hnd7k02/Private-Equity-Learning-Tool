@@ -1,0 +1,716 @@
+/* Struktur-Schema (lab «fondsstruktur», §8.10). Stage parts are scoped under [data-lab]; the light
+   clause cards below the stage under .sf-root. Colours only from tokens. */
+
+[data-lab='fondsstruktur'] {
+  --sf-call: var(--dp-night-orange);
+  --sf-dist: var(--dp-night-blue);
+  --sf-fee: var(--dp-fee);
+}
+[data-lab='fondsstruktur'] .k-call,
+[data-lab='fondsstruktur'] .k-commit,
+[data-lab='fondsstruktur'] .k-carry {
+  --sf-c: var(--sf-call);
+}
+[data-lab='fondsstruktur'] .k-dist {
+  --sf-c: var(--sf-dist);
+}
+[data-lab='fondsstruktur'] .k-fee {
+  --sf-c: var(--sf-fee);
+}
+
+.sf-root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  min-width: 0;
+}
+
+/* Small inline SVGs inside the chart slot keep their own size (lab.css sizes chart SVGs to the full width). */
+[data-lab='fondsstruktur'] .lab-chart svg.sf-swatch,
+[data-lab='fondsstruktur'] svg.sf-swatch {
+  display: inline-block;
+  width: 26px;
+  height: 10px;
+  flex: none;
+  overflow: visible;
+}
+[data-lab='fondsstruktur'] .lab-chart svg.sf-glyph,
+[data-lab='fondsstruktur'] svg.sf-glyph {
+  display: block;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Stepper ---------- */
+[data-lab='fondsstruktur'] .sf-stepbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 18px;
+}
+[data-lab='fondsstruktur'] .sf-stepper {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+[data-lab='fondsstruktur'] .sf-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--ff-touch);
+  padding: 0 14px 0 6px;
+  border-radius: var(--ff-r-pill);
+  border: 1px solid var(--dp-glass-dark-line);
+  background: var(--dp-glass-dark);
+  color: var(--dp-night-muted);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease;
+}
+[data-lab='fondsstruktur'] .sf-step:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--dp-night-text);
+}
+[data-lab='fondsstruktur'] .sf-step-n {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  font-family: var(--ff-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--dp-night);
+}
+[data-lab='fondsstruktur'] .sf-stepitem.is-on .sf-step {
+  color: var(--dp-night-text);
+}
+[data-lab='fondsstruktur'] .sf-stepitem.is-on .sf-step-n {
+  border-color: var(--sf-c);
+  background: var(--sf-c);
+  color: var(--dp-night);
+}
+[data-lab='fondsstruktur'] .sf-step.k-commit .sf-step-n {
+  background: var(--dp-night);
+  color: var(--sf-c);
+  border-style: dashed;
+}
+[data-lab='fondsstruktur'] .sf-stepitem .sf-step[aria-pressed='true'] {
+  background: #fff;
+  border-color: #fff;
+  color: var(--ff-ink);
+}
+[data-lab='fondsstruktur'] .sf-step:focus-visible,
+[data-lab='fondsstruktur'] .sf-node:focus-visible,
+[data-lab='fondsstruktur'] .sf-navbtn:focus-visible,
+[data-lab='fondsstruktur'] .sf-close:focus-visible {
+  outline: 2px solid var(--dp-night-blue);
+  outline-offset: 3px;
+}
+
+/* Compact stepper (chart narrower than 800 px): numbers only, on a timeline. */
+[data-lab='fondsstruktur'] :is([data-compact='true'], [data-compact='labels']) .sf-stepbar {
+  justify-content: flex-end;
+}
+[data-lab='fondsstruktur'] :is([data-compact='true'], [data-compact='labels']) .sf-stepper {
+  flex: 1 1 100%;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: 2px;
+}
+[data-lab='fondsstruktur'] :is([data-compact='true'], [data-compact='labels']) .sf-stepper::before {
+  content: '';
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  top: 22px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.16);
+}
+[data-lab='fondsstruktur'] :is([data-compact='true'], [data-compact='labels']) .sf-step {
+  position: relative;
+  min-width: var(--ff-touch);
+  padding: 0;
+  justify-content: center;
+  border-color: transparent;
+  background: transparent;
+}
+[data-lab='fondsstruktur']
+  :is([data-compact='true'], [data-compact='labels'])
+  .sf-stepitem
+  .sf-step[aria-pressed='true'] {
+  background: transparent;
+  border-color: transparent;
+  color: var(--dp-night-text);
+}
+[data-lab='fondsstruktur']
+  :is([data-compact='true'], [data-compact='labels'])
+  .sf-step[aria-pressed='true']
+  .sf-step-n {
+  width: 36px;
+  height: 36px;
+  box-shadow:
+    0 0 0 3px var(--dp-night),
+    0 0 0 5px #fff;
+}
+/* Medium widths: the labels sit under the numbers like a timeline. */
+[data-lab='fondsstruktur'] [data-compact='labels'] .sf-step {
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 2px 4px;
+  border-radius: 12px;
+}
+[data-lab='fondsstruktur'] [data-compact='labels'] .sf-step-label {
+  font-family: var(--ff-font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+[data-lab='fondsstruktur'] [data-compact='labels'] .sf-step[aria-pressed='true'] .sf-step-label {
+  font-weight: 600;
+}
+[data-lab='fondsstruktur'] [data-compact='true'] .sf-step-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Diagram ---------- */
+[data-lab='fondsstruktur'] .sf-diagram {
+  position: relative;
+}
+[data-lab='fondsstruktur'] .lab-chart svg.sf-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+[data-lab='fondsstruktur'] .sf-static line {
+  stroke: rgba(255, 255, 255, 0.3);
+  stroke-width: 1.5;
+  stroke-dasharray: 1 6;
+  stroke-linecap: round;
+}
+[data-lab='fondsstruktur'] .sf-static-label {
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: var(--dp-night-faint);
+}
+[data-lab='fondsstruktur'] .sf-flow .sf-line,
+[data-lab='fondsstruktur'] .sf-flow .sf-line-inner,
+[data-lab='fondsstruktur'] .sf-flow .sf-dots {
+  fill: none;
+  stroke-linecap: round;
+}
+[data-lab='fondsstruktur'] .sf-flow .sf-line {
+  stroke: var(--sf-c);
+}
+[data-lab='fondsstruktur'] .sf-flow .sf-line-inner {
+  stroke: var(--dp-night);
+}
+[data-lab='fondsstruktur'] .sf-flow .sf-head {
+  fill: var(--sf-c);
+}
+[data-lab='fondsstruktur'] .sf-flow.k-commit .sf-line {
+  stroke-dasharray: 7 6;
+  stroke-linecap: butt;
+}
+[data-lab='fondsstruktur'] .sf-flow.s-hidden .sf-line {
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-dasharray: 2 6;
+}
+[data-lab='fondsstruktur'] .sf-flow.s-past {
+  opacity: 0.38;
+}
+[data-lab='fondsstruktur'] .sf-flow.s-active .sf-line[pathLength],
+[data-lab='fondsstruktur'] .sf-flow.s-active .sf-line-inner[pathLength] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: sf-draw 620ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+[data-lab='fondsstruktur'] .sf-flow.s-active.k-commit .sf-line {
+  animation: sf-fade 420ms ease-out both;
+}
+[data-lab='fondsstruktur'] .sf-flow.s-active .sf-head {
+  animation: sf-fade 200ms 480ms both;
+}
+[data-lab='fondsstruktur'] .sf-dots {
+  stroke: #fff;
+  stroke-dasharray: 0 18;
+  opacity: 0.92;
+  animation:
+    sf-fade 200ms 560ms both,
+    sf-run 1.15s linear 560ms infinite;
+}
+[data-lab='fondsstruktur'] .sf-pill rect {
+  fill: var(--dp-night-2);
+  stroke: var(--sf-c);
+  stroke-width: 1.2;
+}
+[data-lab='fondsstruktur'] .sf-pill text {
+  font-family: var(--ff-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  fill: var(--dp-night-text);
+}
+[data-lab='fondsstruktur'] .sf-pill {
+  animation: sf-fade 240ms 380ms both;
+}
+
+@keyframes sf-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sf-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sf-run {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+
+/* Nodes: real buttons over the SVG */
+[data-lab='fondsstruktur'] .sf-node {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--dp-glass-dark-line);
+  background: var(--dp-night-2);
+  color: var(--dp-night-text);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    background-color 200ms ease;
+}
+[data-lab='fondsstruktur'] .sf-node:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+[data-lab='fondsstruktur'] .sf-node.n-fonds {
+  border-color: rgba(96, 165, 250, 0.5);
+  background:
+    linear-gradient(rgba(96, 165, 250, 0.14), rgba(96, 165, 250, 0.04)), var(--dp-night-2);
+}
+[data-lab='fondsstruktur'] .sf-node.is-touched {
+  border-color: rgba(255, 255, 255, 0.62);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.07);
+}
+[data-lab='fondsstruktur'] .sf-node[aria-pressed='true'] {
+  background: #fff;
+  border-color: #fff;
+  color: var(--ff-ink);
+}
+[data-lab='fondsstruktur'] .sf-node-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+[data-lab='fondsstruktur'] .sf-node-title {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+[data-lab='fondsstruktur'] .sf-node-sub {
+  font-family: var(--ff-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.3;
+  color: var(--dp-night-muted);
+}
+[data-lab='fondsstruktur'] .sf-node[aria-pressed='true'] .sf-node-sub {
+  color: var(--ff-muted);
+}
+[data-lab='fondsstruktur'] [data-mode='narrow'] .sf-node {
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 14px;
+}
+[data-lab='fondsstruktur'] [data-mode='narrow'] .sf-node-title {
+  font-size: 13px;
+}
+[data-lab='fondsstruktur'] [data-mode='narrow'] .sf-node-sub {
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+[data-lab='fondsstruktur'] [data-mode='narrow'] .sf-node.n-manco .sf-glyph {
+  display: none;
+}
+
+/* Legend */
+[data-lab='fondsstruktur'] .sf-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--dp-night-muted);
+}
+[data-lab='fondsstruktur'] .sf-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+[data-lab='fondsstruktur'] .sf-legend-note {
+  font-family: var(--ff-font-mono);
+  letter-spacing: 0.04em;
+  color: var(--dp-night-faint);
+}
+[data-lab='fondsstruktur'] .sf-swatch line {
+  stroke: var(--sf-c);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+[data-lab='fondsstruktur'] .sf-swatch.k-commit line {
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+  stroke-linecap: butt;
+}
+[data-lab='fondsstruktur'] .sf-swatch .sf-swatch-inner {
+  stroke: var(--dp-night);
+  stroke-width: 1.5;
+}
+
+/* ---------- Cards under the diagram ---------- */
+[data-lab='fondsstruktur'] .sf-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 12px;
+}
+[data-lab='fondsstruktur'] .sf-card {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--dp-glass-dark);
+  border: 1px solid var(--dp-glass-dark-line);
+  min-width: 0;
+}
+[data-lab='fondsstruktur'] .sf-card-eyebrow {
+  font-family: var(--ff-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dp-night-muted);
+}
+[data-lab='fondsstruktur'] .sf-card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+[data-lab='fondsstruktur'] .sf-route {
+  font-family: var(--ff-font-mono);
+  font-size: 12px;
+  color: var(--dp-night-muted);
+}
+[data-lab='fondsstruktur'] .sf-card-text,
+[data-lab='fondsstruktur'] .sf-role-hint {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ff-on-dark-body);
+}
+[data-lab='fondsstruktur'] .sf-amount {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--dp-glass-dark);
+  border: 1px solid var(--dp-glass-dark-line);
+  border-left: 3px solid var(--sf-c, var(--dp-night-muted));
+  color: var(--dp-night-text);
+}
+[data-lab='fondsstruktur'] .sf-amount-label {
+  font-family: var(--ff-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dp-night-muted);
+}
+[data-lab='fondsstruktur'] .sf-amount-value {
+  font-family: var(--ff-font-mono);
+  font-weight: 600;
+  font-size: clamp(20px, 2.4vw, 26px);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+[data-lab='fondsstruktur'] .sf-amount-value {
+  color: var(--dp-night-text);
+}
+[data-lab='fondsstruktur'] .sf-amount-sub {
+  font-size: 12px;
+  color: var(--dp-night-muted);
+}
+[data-lab='fondsstruktur'] .sf-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+[data-lab='fondsstruktur'] .sf-navbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--ff-touch);
+  padding: 0 18px;
+  border-radius: var(--ff-r-pill);
+  border: 1px solid var(--dp-glass-dark-line);
+  background: var(--dp-glass-dark);
+  color: var(--dp-night-text);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+[data-lab='fondsstruktur'] .sf-navbtn.is-next {
+  background: #fff;
+  border-color: #fff;
+  color: var(--ff-ink);
+}
+[data-lab='fondsstruktur'] .sf-navbtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+[data-lab='fondsstruktur'] .sf-sum {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+[data-lab='fondsstruktur'] .sf-sum div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+}
+[data-lab='fondsstruktur'] .sf-sum dt {
+  font-size: 13px;
+  color: var(--ff-on-dark-body);
+}
+[data-lab='fondsstruktur'] .sf-sum dd {
+  margin: 0;
+  font-family: var(--ff-font-mono);
+  font-weight: 600;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+[data-lab='fondsstruktur'] .sf-sum .k-call dd {
+  color: var(--dp-night-orange);
+}
+[data-lab='fondsstruktur'] .sf-sum .k-dist dd {
+  color: var(--dp-night-blue);
+}
+[data-lab='fondsstruktur'] .sf-sum .k-net {
+  background: #fff;
+}
+[data-lab='fondsstruktur'] .sf-sum .k-net dt {
+  color: var(--ff-ink);
+  font-weight: 700;
+}
+[data-lab='fondsstruktur'] .sf-sum .k-net dd {
+  color: var(--ff-good-text);
+}
+[data-lab='fondsstruktur'] .sf-role-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 24px;
+}
+[data-lab='fondsstruktur'] .sf-close {
+  display: grid;
+  place-items: center;
+  width: var(--ff-touch);
+  height: var(--ff-touch);
+  margin: -12px -12px -12px 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--dp-night-text);
+  cursor: pointer;
+}
+[data-lab='fondsstruktur'] .sf-close:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+[data-lab='fondsstruktur'] .sf-close path {
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+[data-lab='fondsstruktur'] .sf-role {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+[data-lab='fondsstruktur'] .sf-role div {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 10px;
+}
+[data-lab='fondsstruktur'] .sf-role dt {
+  padding-top: 3px;
+  font-family: var(--ff-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dp-night-muted);
+}
+[data-lab='fondsstruktur'] .sf-role dd {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ff-on-dark-body);
+}
+[data-lab='fondsstruktur'] .sf-role .is-earns dd {
+  color: var(--dp-night-text);
+  font-weight: 600;
+}
+[data-lab='fondsstruktur'] .sf-role-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+@media (max-width: 760px) {
+  [data-lab='fondsstruktur'] .sf-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-lab='fondsstruktur'] .sf-card {
+    padding: 16px;
+  }
+  [data-lab='fondsstruktur'] .sf-role div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}
+
+/* ---------- Fund agreement (light, below the stage) ---------- */
+.sf-root .sf-lpa {
+  display: grid;
+  gap: 16px;
+}
+.sf-root .sf-lpa-head {
+  display: grid;
+  gap: 6px;
+}
+.sf-root .sf-lpa-title {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.sf-root .sf-lpa-lead {
+  max-width: var(--ff-measure);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ff-ink-2);
+}
+.sf-root .sf-lpa-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+.sf-root .sf-clause > summary {
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 12px 16px;
+}
+.sf-root .sf-clause-n {
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--dp-mechanik-text);
+}
+.sf-root .sf-clause-title {
+  flex: 1 1 auto;
+  font-size: 15px;
+  font-weight: 800;
+}
+.sf-root .sf-clause-value {
+  margin-left: auto;
+  padding: 3px 9px;
+  border-radius: var(--ff-r-pill);
+  background: var(--ff-chip);
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ff-ink-2);
+  white-space: nowrap;
+}
+.sf-root .sf-clause[open] {
+  border-color: var(--ff-line-strong);
+}
+.sf-root .sf-clause .disclosure-body p {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ff-body);
+}
+
+@media (max-width: 760px) {
+  .sf-root .sf-lpa-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-lab='fondsstruktur'] .sf-flow *,
+  [data-lab='fondsstruktur'] .sf-pill,
+  [data-lab='fondsstruktur'] .sf-dots {
+    animation: none !important;
+  }
+  [data-lab='fondsstruktur'] .sf-node,
+  [data-lab='fondsstruktur'] .sf-step {
+    transition: none;
+  }
+}

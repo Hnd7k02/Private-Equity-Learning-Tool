@@ -1,0 +1,155 @@
+---
+/**
+ * Module section pages /module/{slug}/{1..4}/ and the quiz /module/{slug}/quiz/ (§5).
+ * Section text: src/content/modules/{slug}/de/{n}.mdx; check question and quiz:
+ * src/content/quiz/{slug}.ts.
+ *
+ * Layout from 1180 px: reading column (680 px) plus the sticky section rail (280 px); labs and
+ * wide figures bleed under the rail to the full module width (src/styles/dp.css «Module page»).
+ * Below 1180 px the rail follows the article as «Auf einen Blick».
+ */
+import { getCollection, render } from 'astro:content';
+// Island CSS is not propagated from MDX: every figure wrapper (.astro) imports the CSS of its
+// island itself (tests/unit/lab-css.test.ts). The atlas blocks used in MDX share this file.
+import '@/components/atlas/atlas-base.css';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import '@/styles/module.css';
+import ModuleHeader from '@/components/module/ModuleHeader.astro';
+import SectionEnd from '@/components/module/SectionEnd.astro';
+import SectionRail, { type RailNum, type RailTerm } from '@/components/module/SectionRail.astro';
+import Pager from '@/components/module/Pager.astro';
+import Quiz from '@/components/islands/Quiz.tsx';
+import { mdxComponents } from '@/components/content/mdx-components';
+import { MODULES, type ModuleDef } from '@/data/modules';
+import { GLOSSARY } from '@/data/glossary';
+import { sectionKeyNums, takeawayText } from '@/data/section-keys';
+import { SECTION_KEYS, type SectionKey } from '@/i18n/routes';
+import { getQuiz, viewQuestion } from '@/content/quiz';
+import { moduleui } from '@/i18n/dict/moduleui';
+import { common } from '@/i18n/dict/common';
+import { tr, translator } from '@/i18n/types';
+import { baseTerm, compileTerms, sectionTerms } from '@/lib/glosslink';
+import { formatNum, getNum } from '@/lib/nums';
+
+export function getStaticPaths() {
+  return MODULES.flatMap((m) =>
+    SECTION_KEYS.map((section) => ({ params: { slug: m.slug, section }, props: { m, section } })),
+  );
+}
+interface Props {
+  m: ModuleDef;
+  section: SectionKey;
+}
+const { m, section } = Astro.props;
+const t = translator(moduleui, 'de');
+const tc = translator(common, 'de');
+const quiz = getQuiz(m.slug);
+const entries = await getCollection('sections');
+const entry =
+  section === 'quiz' ? undefined : entries.find((e) => e.id === `${m.slug}/de/${section}`);
+const Content = entry ? (await render(entry)).Content : null;
+const sectionDef = section === 'quiz' ? null : m.sections[Number(section) - 1]!;
+const secTitle = entry?.data.title ?? (sectionDef ? tr(sectionDef.title, 'de') : '');
+const title =
+  section === 'quiz' ? `${tr(m.title, 'de')}: Quiz` : `${tr(m.title, 'de')}: ${secTitle}`;
+const check = section !== 'quiz' && quiz ? quiz.checks[section] : undefined;
+const body = entry?.body ?? '';
+const hasTakeaway = body.includes('<Takeaway');
+
+// Rail: key numbers (registry only) and the glossary terms of this section.
+const nums: RailNum[] =
+  section === 'quiz'
+    ? []
+    : sectionKeyNums(m.slug, section).map((k) => ({
+        of: k.of,
+        label: tr(k.label, 'de'),
+        value: formatNum(getNum(k.of), 'de'),
+        inText: body.includes(`of="${k.of}"`),
+      }));
+const byId = new Map(GLOSSARY.map((g) => [g.id, g]));
+const terms: RailTerm[] =
+  section === 'quiz'
+    ? []
+    : sectionTerms(body, compileTerms(GLOSSARY)).map((id) => ({
+        id,
+        term: baseTerm(byId.get(id)!.term),
+      }));
+
+// Quiz result: the four takeaways of the module, in section order.
+const takeaways =
+  section === 'quiz'
+    ? (['1', '2', '3', '4'] as const)
+        .map((k, i) => {
+          const e = entries.find((x) => x.id === `${m.slug}/de/${k}`);
+          const text = e?.body ? takeawayText(e.body, (key) => formatNum(getNum(key), 'de')) : null;
+          return text ? { n: String(i + 1), short: tr(m.sections[i]!.short, 'de'), text } : null;
+        })
+        .filter((x): x is { n: string; short: string; text: string } => x !== null)
+    : [];
+const minutes = Math.round(m.minutes / 4);
+---
+
+<BaseLayout title={title} description={tr(m.lead, 'de')} nav="path" family={m.family}>
+  <ModuleHeader module={m} current={section} />
+  <div
+    class="container-module mod-main"
+    data-module-page={section === 'quiz' ? 'quiz' : 'section'}
+    data-slug={m.slug}
+    data-section={section}
+  >
+    {section === 'quiz' ? (
+      <article class="mod-article">
+        <header class="sec-head">
+          <p class="sec-eyebrow">{t('quiz.eyebrow', { total: quiz?.quiz.length ?? 4 })}</p>
+          <h2 class="h2 sec-title">{t('quiz.title')}</h2>
+          <p class="sec-lead">{t('quiz.rule')}</p>
+        </header>
+        {quiz && (
+          <Quiz
+            client:load
+            lang="de"
+            mode="quiz"
+            slug={m.slug}
+            questions={quiz.quiz.map((q) => viewQuestion(q, 'de'))}
+            takeaways={takeaways}
+          />
+        )}
+      </article>
+    ) : (
+      <article class="mod-article">
+        <header class="sec-head">
+          <p class="sec-eyebrow">
+            {tc('module.section', { n: Number(section), total: 4 })}
+            <span aria-hidden="true"> · </span>
+            {tr(sectionDef!.short, 'de')}
+            <span aria-hidden="true"> · </span>
+            {tc('module.minutes', { min: minutes })}
+          </p>
+          <h2 class="h2 sec-title">{secTitle}</h2>
+        </header>
+        <div class="prose" data-gloss-scope>
+          {Content && <Content components={mdxComponents} />}
+        </div>
+        <SectionEnd slug={m.slug} section={section} chip={!hasTakeaway} />
+      </article>
+    )}
+    <SectionRail module={m} current={section} nums={nums} terms={terms} />
+    {check && (
+      <div class="mod-check">
+        <Quiz
+          client:visible
+          lang="de"
+          mode="check"
+          slug={m.slug}
+          questions={[viewQuestion(check, 'de')]}
+        />
+      </div>
+    )}
+    <Pager module={m} current={section} />
+  </div>
+</BaseLayout>
+
+<script>
+  import { initModulePage } from '@/client/module';
+  initModulePage();
+</script>

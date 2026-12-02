@@ -1,0 +1,46 @@
+import IrrKosmetik from '@/components/figures/sec/IrrKosmetik.astro';
+
+Jeder GP zeigt im Fundraising seine Kennzahlen, und fast jeder sieht sich im oberen Quartil. Wie liest du das richtig? Vier Fragen helfen: Mit wem wird verglichen? Wie gross sind die Unterschiede zwischen Managern? Hält gute Leistung an? Und wurde an der IRR geschraubt?
+
+### Quartile pro Vintage
+
+Fonds werden mit Fonds desselben Jahrgangs (Vintage) verglichen. Alle haben denselben Markt erlebt: dieselben Kaufpreise, dieselbe Konjunktur, dieselben Exit-Fenster. Ein Benchmark-Anbieter sortiert die Fonds eines Jahrgangs nach einer Kennzahl und teilt sie in vier Quartile. «Top-Quartil» heisst: im besten Viertel dieses Jahrgangs.
+
+Das Ergebnis hängt aber an drei Entscheiden: welcher Anbieter, welche Kennzahl (IRR, TVPI oder PME) und welcher Stichtag. Wer genug Varianten durchrechnet, findet fast immer eine, in der er oben steht. Frag darum nach allen drei.
+
+### Streuung und Persistenz
+
+Die Wahl des Managers zählt in Private Equity viel. Die Studie, aus der die KS-PME stammt, fand <Fact id="m06.dispersion" />. Ein Fonds ist kein Index: Du kaufst nicht den Durchschnitt, sondern ein bestimmtes Team.
+
+Lässt sich das gute Team im Voraus erkennen? Dieselbe Studie zeigte: <Fact id="m06.persistence" />. Gute Manager waren also oft wieder gut. Eine spätere Studie mit Daten einzelner Deals zeichnet ein vorsichtigeres Bild: Bei Buyout-Fonds hat die Persistenz <Fact id="m06.persistenceDecline" />. Ein guter Track Record ist dort also kein Versprechen für den nächsten Fonds. Dazu kommt ein praktisches Problem: Wenn der GP den Nachfolgefonds sammelt, ist der Vorgängerfonds oft erst wenige Jahre alt. Seine Zahlen bestehen dann vor allem aus RVPI, also aus Bewertung (<Link to="/module/06-kennzahlen/2/">Abschnitt 2</Link>).
+
+### IRR-Kosmetik mit Subscription Lines
+
+Viele Fonds kaufen zuerst mit einem kurzfristigen Kredit, der Subscription Line, und rufen dein Kapital erst später ab. Deine Einzahlung kommt später, die Zeit bis zum Rückfluss wird kürzer, die IRR steigt. Der Kredit kostet aber Zinsen, und die gehen vom Gewinn ab.
+
+Ein Deal dauert <Num of="m06.slYears" /> und macht aus <Num of="m06.base" /> genau <Num of="m06.back" />. Läuft die Linie <Num of="m06.slDelay" /> zu <Num of="m06.slCost" /> Zins, zahlst du später ein, dafür aber <Num of="m06.slPaidIn" />: den Einsatz plus den Zins der Linie.
+
+|              | ohne Linie                     | mit Linie                    |
+| ------------ | ------------------------------ | ---------------------------- |
+| Einzahlung   | <Num of="m06.base" /> sofort   | <Num of="m06.slPaidIn" /> nach <Num of="m06.slDelay" /> |
+| Rückfluss    | <Num of="m06.back" />          | <Num of="m06.back" />        |
+| Multiple     | <Num of="m06.slMoicWithout" /> | <Num of="m06.slMoicWith" />  |
+| IRR          | <Num of="m06.slIrrWithout" />  | <Num of="m06.slIrrWith" />   |
+
+<IrrKosmetik />
+
+Die IRR steigt um <Num of="m06.slIrrGainPp" /> Prozentpunkte, der Multiple sinkt. Du bekommst weniger Geld, aber die Kennzahl sieht besser aus. Im <Link to="/labore/kennzahlen/">Kennzahlen-Labor</Link> verstellst du im Tab «Subscription Line» Dauer und Kosten der Linie. Zieh die Kosten nach oben: Der Multiple sinkt weiter, der Vorsprung der IRR schrumpft. Wie die Linie die J-Kurve verschiebt, zeigt <Link to="/module/03-j-kurve/4/">Modul 03</Link>.
+
+<Praxis title="Einen Track Record lesen">
+  - **Netto oder brutto?** Für dich zählt netto, nach Gebühren und Carry.
+  - **Wie viel ist DPI?** Eine hohe TVPI mit tiefer DPI ist vor allem Bewertung.
+  - **Welcher Vergleich?** Quartil gegen welchen Jahrgang, welchen Anbieter, welche Kennzahl?
+  - **Wie sieht die PME aus?** Sie zeigt, ob der Fonds den passenden Index geschlagen hat.
+  - **Mit oder ohne Linie?** Gute Berichte zeigen die IRR mit und ohne Subscription Line.
+
+  Diese Fragen gehören in jede Due Diligence (<Link to="/module/10-portfolio/4/">Modul 10</Link>).
+</Praxis>
+
+<Takeaway>
+Eine Kennzahl allein sagt wenig. Vergleiche netto, im selben Jahrgang, mit DPI, PME und der IRR ohne Subscription Line.
+</Takeaway>

@@ -1,0 +1,35 @@
+---
+/**
+ * Glossary client script (src/client/glossary.ts: popover, automatic links in module sections,
+ * «G» search overlay) plus its link target and UI labels as a small JSON block. The entries
+ * themselves ship as a cached JS module, not inline in every page (Phase D, mobile P2-6).
+ */
+import { glossary as glossDict } from '@/i18n/dict/glossary';
+import { glossaryPath } from '@/i18n/routes';
+import { translator, type Lang } from '@/i18n/types';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = translator(glossDict, lang);
+const data = {
+  href: glossaryPath(lang),
+  labels: {
+    tag: t('gl.tag'),
+    close: t('gl.close'),
+    closeEsc: t('gl.closeEsc'),
+    more: t('gl.more'),
+    search: t('gl.search'),
+    placeholder: t('gl.placeholder'),
+    hits: t('gl.hits'),
+    none: t('gl.none'),
+    all: t('gl.searchAll'),
+  },
+};
+---
+
+<script type="application/json" id="glossary-data" set:html={JSON.stringify(data)} />
+<script>
+  import { initGlossary } from '@/client/glossary';
+  initGlossary();
+</script>

@@ -1,0 +1,193 @@
+---
+/** Home page (§4 «Startseite»): hero, Fund-Zeitraffer, learning path, lab band, cards. */
+import '@/styles/home.css';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ArrowIcon from '@/components/layout/ArrowIcon.astro';
+import FundZeitraffer from '@/components/figures/FundZeitraffer.astro';
+import LabMini from '@/components/home/LabMini.astro';
+import LearningPath, { type PathModule } from '@/components/islands/LearningPath.tsx';
+import HeroMonitor from '@/components/islands/HeroMonitor.tsx';
+import ProgressMeter, { type MeterModule } from '@/components/home/ProgressMeter.tsx';
+import { FAMILIES, MODULES, TOTAL_MINUTES } from '@/data/modules';
+import { LABS } from '@/data/labs';
+import { GPS } from '@/data/gp';
+import { home } from '@/i18n/dict/home';
+import { common } from '@/i18n/dict/common';
+import { tr, translator } from '@/i18n/types';
+import { atlasPath, labPath, labsPath, modulePath, SECTION_KEYS } from '@/i18n/routes';
+import { formatNum, getNum } from '@/lib/nums';
+import { displayParts } from '@/lib/home/typo';
+
+const t = translator(home, 'de');
+const tc = translator(common, 'de');
+const first = MODULES[0]!;
+const pathModules: PathModule[] = MODULES.map((m) => {
+  const title = tr(m.title, 'de');
+  return {
+    slug: m.slug,
+    n: m.n,
+    family: m.family,
+    familyLabel: tr(FAMILIES[m.family].label, 'de'),
+    title,
+    short: title.length > 16 ? title.split(' & ')[0]! : title,
+    headline: tr(m.headline, 'de'),
+    lead: tr(m.lead, 'de'),
+    interactive: tr(m.interactive, 'de'),
+    minutes: m.minutes,
+    sections: m.sections.map((s, i) => ({
+      label: tr(s.short, 'de'),
+      href: modulePath(m.slug, String(i + 1) as '1'),
+    })),
+    quizHref: modulePath(m.slug, 'quiz'),
+    href: modulePath(m.slug, '1'),
+  };
+});
+const meterModules: MeterModule[] = MODULES.map((m) => ({
+  slug: m.slug,
+  n: m.n,
+  title: tr(m.title, 'de'),
+  steps: SECTION_KEYS.map((k, i) => ({
+    key: k,
+    label: k === 'quiz' ? tc('module.quiz') : `${i + 1} ${tr(m.sections[i]!.short, 'de')}`,
+    href: modulePath(m.slug, k),
+  })),
+}));
+const featured = LABS.find((l) => l.id === 'j-kurve') ?? LABS[0]!;
+const labs = [featured, ...LABS.filter((l) => l !== featured)];
+const teasers = import.meta.glob<{ default: unknown }>('../components/atlas/AtlasTeaser.astro', {
+  eager: true,
+});
+const AtlasTeaser = Object.values(teasers)[0]?.default as
+  ((props: Record<string, unknown>) => unknown) | undefined;
+const continueLabels = Object.fromEntries(
+  MODULES.map((m) => [m.slug, t('home.ctaContinue', { n: m.n, title: tr(m.title, 'de') })]),
+);
+const chip = t('home.chip', {
+  modules: formatNum(getNum('site.modules')),
+  labs: formatNum(getNum('site.labs')),
+  houses: formatNum(getNum('site.houses')),
+});
+---
+
+<BaseLayout title={t('home.title')} nav="path">
+  <section class="container hero hero-grid">
+    <div class="hero-text">
+      <span class="chip-dot hero-chip">{chip}</span>
+      <h1 class="h1-hero">
+        {t('home.h1a')}
+        <span class="h1-accent">
+          {displayParts(t('home.h1b')).map((p) => (p.cls ? <span class={p.cls}>{p.t}</span> : p.t))}
+        </span>
+      </h1>
+      <p class="lead">{t('home.lead')}</p>
+      <div class="hero-actions">
+        <a
+          class="btn btn-dark btn-lg hero-cta"
+          href={modulePath(first.slug, '1')}
+          data-continue-link
+          data-hero-continue={JSON.stringify(continueLabels)}
+        >
+          <span data-hero-continue-label>
+            {t('home.ctaStart', { n: first.n, title: tr(first.title, 'de') })}
+          </span>
+          <ArrowIcon />
+        </a>
+        <a class="btn btn-light btn-lg hero-cta-2" href={atlasPath()}>
+          {t('home.ctaAtlas')}
+          <ArrowIcon />
+        </a>
+      </div>
+    </div>
+    <div data-hm-slot>
+      <HeroMonitor client:idle />
+    </div>
+  </section>
+
+  <div class="container home-zr" id="zeitraffer">
+    <FundZeitraffer intro />
+  </div>
+
+  <section class="container home-section" id="lernpfad" aria-labelledby="path-title">
+    <div class="home-section-head lp-head">
+      <div>
+        <h2 class="h2" id="path-title">
+          {displayParts(t('path.title')).map((p) =>
+            p.cls ? <span class={p.cls}>{p.t}</span> : p.t,
+          )}
+        </h2>
+        <p>{t('path.lead')}</p>
+      </div>
+      <div class="lp-meter-slot">
+        <ProgressMeter client:visible modules={meterModules} minutes={TOTAL_MINUTES} />
+      </div>
+    </div>
+    <LearningPath client:visible modules={pathModules} />
+  </section>
+
+  <section class="lab-band" aria-labelledby="labs-title">
+    <div class="container">
+      <div class="home-section-head">
+        <div>
+          <h2 class="h2" id="labs-title">
+            {t('labs.title')}
+          </h2>
+          <p>{t('labs.lead')}</p>
+        </div>
+        <a class="btn btn-light" href={labsPath()}>
+          {t('labs.all')} <ArrowIcon />
+        </a>
+      </div>
+      <ul class="lab-tiles">
+        {labs.map((l) => {
+          const m = MODULES.find((x) => x.slug === l.module)!;
+          const isFeatured = l === featured;
+          const tag = `${m.n} · ${tr(l.tag, 'de')}`;
+          return (
+            <li class:list={{ 'is-featured': isFeatured }}>
+              <a
+                class:list={['lab-tile', { 'is-featured': isFeatured }]}
+                href={labPath(l.id)}
+                data-family={l.family}
+              >
+                <span class="lab-tile-mini">
+                  <LabMini kind={l.mini} />
+                </span>
+                <span class="lab-tile-text">
+                  <span class="lab-tile-title">{tr(l.title, 'de')}</span>
+                  <span class="lab-tile-tag" title={tag}>
+                    {tag}
+                  </span>
+                  {isFeatured && <span class="lab-tile-lead">{tr(l.lead, 'de')}</span>}
+                  {isFeatured && (
+                    <span class="lab-tile-cta">
+                      {t('labs.open')} <ArrowIcon />
+                    </span>
+                  )}
+                </span>
+                <span class="lab-tile-go" aria-hidden="true">
+                  <ArrowIcon />
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+
+  <section class="container home-section home-atlas">
+    {AtlasTeaser ? (
+      <AtlasTeaser />
+    ) : (
+      <div class="card" data-atlas-placeholder>
+        <h2 class="h3">{tc('nav.atlas')}</h2>
+        <p class="muted">{GPS.length}</p>
+      </div>
+    )}
+  </section>
+</BaseLayout>
+
+<script>
+  import { initResume } from '@/client/resume';
+  initResume();
+</script>

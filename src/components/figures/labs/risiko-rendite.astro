@@ -1,0 +1,29 @@
+---
+/**
+ * Lab «risiko-rendite» (§8.9): the Risiko-Rendite-Karte on the dark stage. Convention for every
+ * lab: src/components/figures/labs/{id}.astro renders the island with client:visible and accepts
+ * fullPage (on /labore/{id}/) and an optional initial tab (a family id such as "infra" or a
+ * strategy id such as "secondaries"). GP names come from the atlas data at build time, so the
+ * island does not ship the whole atlas.
+ */
+import RiskReturnMap from '@/components/islands/RiskReturnMap';
+import '@/styles/labs/chart-kit.css';
+import '@/styles/labs/risiko-rendite.css';
+import { GPS } from '@/data/gp';
+import { STRATEGIES } from '@/lib/labs/riskreturn';
+
+export interface Props {
+  fullPage?: boolean;
+  tab?: string;
+}
+
+const used = new Set(STRATEGIES.flatMap((s) => s.gps));
+const gpNames = Object.fromEntries(GPS.filter((g) => used.has(g.id)).map((g) => [g.id, g.name]));
+---
+
+<RiskReturnMap
+  client:visible
+  fullPage={Astro.props.fullPage}
+  tab={Astro.props.tab}
+  gpNames={gpNames}
+/>

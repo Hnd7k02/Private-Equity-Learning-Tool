@@ -1,0 +1,318 @@
+---
+/**
+ * Lab «pacing» (docs/MASTER_PROMPT.md §8.8): Pacing-Planer. Module 10 and /labore/pacing/
+ * (fullPage). Lab-specific styles below, scoped under [data-lab='pacing'].
+ */
+import PacingLab from '@/components/islands/PacingLab';
+import '@/styles/labs/chart-kit.css';
+
+export interface Props {
+  fullPage?: boolean;
+  tab?: string;
+}
+---
+
+<PacingLab client:visible fullPage={Astro.props.fullPage} tab={Astro.props.tab} />
+
+<style is:global>
+  [data-lab='pacing'] .pc-chart-wrap {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+  }
+  [data-lab='pacing'] .pc-cap,
+  [data-lab='pacing'] .pc-strip-title {
+    font-family: var(--ff-font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--dp-night-muted);
+    fill: var(--dp-night-muted);
+    margin: 0;
+  }
+  [data-lab='pacing'] .pc-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  [data-lab='pacing'] .pc-vgrid {
+    stroke: var(--dp-night-line);
+    stroke-width: 1;
+    stroke-dasharray: 1 4;
+  }
+  [data-lab='pacing'] .pc-vintage {
+    fill: var(--dp-night-teal);
+    stroke: var(--dp-night);
+    stroke-width: 0.8;
+    stroke-opacity: 0.7;
+  }
+  [data-lab='pacing'] .pc-nav-line {
+    fill: none;
+    stroke: var(--dp-night-teal);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+  [data-lab='pacing'] .pc-target-amt {
+    fill: none;
+    stroke: var(--dp-night-text);
+    stroke-width: 1.8;
+    stroke-dasharray: 8 4;
+    stroke-linejoin: round;
+  }
+  [data-lab='pacing'] .pc-unfunded {
+    fill: none;
+    stroke: var(--dp-night-orange);
+    stroke-width: 2;
+    stroke-dasharray: 3 3;
+    stroke-linejoin: round;
+  }
+  [data-lab='pacing'] .pc-end,
+  [data-lab='pacing'] .pc-target-label,
+  [data-lab='pacing'] .pc-peak-label,
+  [data-lab='pacing'] .pc-jump-label,
+  [data-lab='pacing'] .pc-shock-label {
+    font-family: var(--ff-font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  [data-lab='pacing'] .pc-end.is-nav {
+    fill: var(--dp-night-teal);
+  }
+  [data-lab='pacing'] .pc-end.is-target,
+  [data-lab='pacing'] .pc-target-label,
+  [data-lab='pacing'] .pc-peak-label {
+    fill: var(--dp-night-text);
+  }
+  [data-lab='pacing'] .pc-end.is-unf {
+    fill: var(--dp-night-orange);
+  }
+  [data-lab='pacing'] .pc-halo {
+    paint-order: stroke;
+    stroke: var(--dp-night);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+  [data-lab='pacing'] .pc-shock rect {
+    fill: color-mix(in srgb, var(--dp-night-orange) 10%, transparent);
+    stroke: color-mix(in srgb, var(--dp-night-orange) 45%, transparent);
+    stroke-dasharray: 2 3;
+  }
+  [data-lab='pacing'] .pc-shock-label {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    fill: var(--dp-night-orange);
+  }
+  [data-lab='pacing'] .pc-over {
+    fill: var(--dp-night-orange);
+    fill-opacity: 0.22;
+  }
+  [data-lab='pacing'] .pc-target-line {
+    stroke: var(--dp-night-text);
+    stroke-width: 1.6;
+    stroke-dasharray: 8 4;
+  }
+  [data-lab='pacing'] .pc-ghost {
+    fill: none;
+    stroke: var(--dp-night-faint);
+    stroke-width: 1.4;
+    stroke-dasharray: 2 3;
+  }
+  [data-lab='pacing'] .pc-share {
+    fill: none;
+    stroke: var(--dp-night-teal);
+    stroke-width: 2.6;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  [data-lab='pacing'] .pc-dot {
+    fill: var(--dp-night);
+    stroke: var(--dp-night-teal);
+    stroke-width: 1.6;
+  }
+  [data-lab='pacing'] .pc-peak {
+    fill: var(--dp-night);
+    stroke: var(--dp-night-text);
+    stroke-width: 2.2;
+  }
+  [data-lab='pacing'] .pc-peak.is-over {
+    stroke: var(--dp-night-orange);
+  }
+  [data-lab='pacing'] .pc-peak.is-on {
+    stroke: var(--dp-night-green);
+  }
+  [data-lab='pacing'] .pc-jump line,
+  [data-lab='pacing'] .pc-jump path {
+    fill: none;
+    stroke: var(--dp-night-orange);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  [data-lab='pacing'] .pc-jump-label {
+    fill: var(--dp-night-orange);
+  }
+
+  /* year read-out */
+  [data-lab='pacing'] .pc-svg {
+    cursor: crosshair;
+    touch-action: pan-y;
+  }
+  [data-lab='pacing'] .pc-sw-base {
+    height: 0;
+    border-top: 1.5px dashed rgba(255, 255, 255, 0.6);
+    border-radius: 0;
+  }
+  [data-lab='pacing'] .pc-tip {
+    pointer-events: none;
+  }
+  [data-lab='pacing'] .pc-tip-line {
+    stroke: var(--dp-night-text);
+    stroke-opacity: 0.45;
+    stroke-width: 1;
+  }
+  [data-lab='pacing'] .pc-tip-dot {
+    fill: var(--dp-night);
+    stroke: var(--dp-night-text);
+    stroke-width: 2;
+  }
+  [data-lab='pacing'] .pc-tip-box {
+    fill: var(--dp-night-2);
+    stroke: var(--dp-glass-dark-line);
+  }
+  [data-lab='pacing'] .pc-tip-head,
+  [data-lab='pacing'] .pc-tip-row {
+    font-family: var(--ff-font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    fill: var(--dp-night-text);
+  }
+  [data-lab='pacing'] .pc-tip-head {
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    fill: var(--dp-night-muted);
+  }
+  [data-lab='pacing'] .pc-tip-row.is-nav,
+  [data-lab='pacing'] .pc-tip-row.is-share {
+    fill: var(--dp-night-teal);
+  }
+  [data-lab='pacing'] .pc-tip-row.is-unf {
+    fill: var(--dp-night-orange);
+  }
+
+  /* controls */
+  [data-lab='pacing'] .pc-solve-wrap {
+    display: grid;
+    gap: 6px;
+    margin-top: -4px;
+  }
+  [data-lab='pacing'] .pc-solve {
+    justify-self: start;
+    min-height: var(--ff-touch);
+    padding: 0 18px;
+    border-radius: var(--ff-r-pill);
+    border: 1px solid #fff;
+    background: #fff;
+    color: var(--ff-ink);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  [data-lab='pacing'] .pc-solve:hover {
+    background: var(--dp-night-muted);
+  }
+  [data-lab='pacing'] .pc-solve:focus-visible {
+    outline: 2px solid var(--dp-night-teal);
+    outline-offset: 3px;
+  }
+  [data-lab='pacing'] .pc-solve-msg {
+    min-height: 1em;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--dp-night-green);
+  }
+  [data-lab='pacing'] .pc-solve-msg.is-bad {
+    color: var(--dp-night-orange);
+  }
+  [data-lab='pacing'] .pc-toggle {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  [data-lab='pacing'] .pc-toggle-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+  }
+  [data-lab='pacing'] .pc-toggle[aria-pressed='true'] .pc-toggle-dot {
+    background: var(--dp-night-orange);
+    border-color: var(--dp-night-orange);
+  }
+
+  /* legend */
+  [data-lab='pacing'] .pc-legend {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    font-size: 12px;
+    color: var(--dp-night-muted);
+  }
+  [data-lab='pacing'] .pc-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  [data-lab='pacing'] .pc-sw {
+    flex: none;
+    display: inline-block;
+    width: 16px;
+    height: 0;
+  }
+  [data-lab='pacing'] .pc-sw-vint {
+    height: 14px;
+    border-radius: 3px;
+    background: linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--dp-night-teal) 82%, transparent) 0 33%,
+      color-mix(in srgb, var(--dp-night-teal) 55%, transparent) 33% 66%,
+      color-mix(in srgb, var(--dp-night-teal) 30%, transparent) 66% 100%
+    );
+  }
+  [data-lab='pacing'] .pc-sw-target {
+    border-top: 2px dashed var(--dp-night-text);
+  }
+  [data-lab='pacing'] .pc-sw-unf {
+    border-top: 2px dashed var(--dp-night-orange);
+  }
+  [data-lab='pacing'] .pc-sw-share {
+    border-top: 3px solid var(--dp-night-teal);
+  }
+  [data-lab='pacing'] .pc-sw-over {
+    height: 12px;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--dp-night-orange) 30%, transparent);
+  }
+  [data-lab='pacing'] .pc-sw-ghost {
+    border-top: 2px dotted var(--dp-night-faint);
+  }
+
+  /* table (light, below the stage) */
+  [data-lab='pacing'] .data-table tr.is-shock th,
+  [data-lab='pacing'] .data-table tr.is-shock td {
+    background: var(--dp-strategien-soft);
+  }
+  [data-lab='pacing'] .pc-shock-tag {
+    font-family: var(--ff-font-mono);
+    font-size: 11px;
+    color: var(--dp-strategien-text);
+  }
+</style>

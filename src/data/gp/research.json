@@ -1,0 +1,530 @@
+{
+  "blackstone": {
+    "aum": {
+      "display": "USD 1’368 Mrd.",
+      "metric": "Total AuM",
+      "usdBn": 1368,
+      "note": null,
+      "source": "Blackstone Q3 2026 Results (Form 8-K)",
+      "asOf": "30.09.2026",
+      "sourceId": "blackstone-q3-2026",
+      "metricDetail": "Total AuM USD 1’368.3 Mrd.; PE-Segment USD 465 Mrd.",
+      "original": null,
+      "fx": null
+    },
+    "flagship": {
+      "series": "Blackstone Capital Partners (BCP)",
+      "lastFund": "Blackstone Capital Partners IX",
+      "sizeUsdBn": 21.8,
+      "sizeNote": "Committed Capital laut Investment Records per 30.09.2026; Investitionsperiode ab April 2024",
+      "vintage": 2024,
+      "sourceId": "blackstone-q3-2026",
+      "asOf": "30.09.2026"
+    },
+    "products": [
+      {
+        "name": "BREIT (Blackstone Real Estate Income Trust)",
+        "assetClass": "Real Estate",
+        "structure": "Evergreen-Fonds (US-Non-Traded-REIT)",
+        "launched": 2017,
+        "sourceId": "breit-10k-2025"
+      },
+      {
+        "name": "BCRED (Blackstone Private Credit Fund)",
+        "assetClass": "Private Credit",
+        "structure": "Evergreen-Fonds (US-Non-Traded-BDC)",
+        "launched": 2021,
+        "sourceId": "bcred-10k-2025"
+      },
+      {
+        "name": "BXPE (Blackstone Private Equity Strategies Fund Program)",
+        "assetClass": "Private Equity",
+        "structure": "Evergreen-Fondsprogramm (semi-liquide)",
+        "launched": 2024,
+        "sourceId": "blackstone-q3-2026"
+      },
+      {
+        "name": "BXINFRA (Blackstone Infrastructure Strategies Fund Program)",
+        "assetClass": "Infrastruktur",
+        "structure": "Evergreen-Fondsprogramm (semi-liquide; in Europa als ELTIF)",
+        "launched": 2025,
+        "sourceId": "blackstone-q3-2026"
+      }
+    ],
+    "sources": ["blackstone-q3-2026", "breit-10k-2025", "bcred-10k-2025", "blackstone-bxinfra-eltif"]
+  },
+  "kkr": {
+    "aum": {
+      "display": "USD 804 Mrd.",
+      "metric": "Total AuM",
+      "usdBn": 804,
+      "note": null,
+      "source": "KKR Form 10-Q Q3 2026",
+      "asOf": "30.09.2026",
+      "sourceId": "kkr-10q-q3-2026",
+      "metricDetail": "Total AuM; Private Equity USD 256 Mrd.",
+      "original": null,
+      "fx": null
+    },
+    "flagship": {
+      "series": "KKR North America Fund (regionale Buyout-Serie, daneben European Fund und Asian Fund)",
+      "lastFund": "KKR North America Fund XIV",
+      "sizeUsdBn": 21.9,
+      "sizeNote": "Commitment laut Form 10-Q per 30.09.2026; Investitionsperiode ab August 2025",
+      "vintage": 2025,
+      "sourceId": "kkr-10q-q3-2026",
+      "asOf": "30.09.2026"
+    },
+    "products": [
+      {
+        "name": "K-PEC (KKR Private Equity Conglomerate)",
+        "assetClass": "Private Equity",
+        "structure": "Evergreen-Vehikel der K-Series (US, nicht kotiert, begrenzte Rückkäufe)",
+        "launched": null,
+        "sourceId": "kkr-kpec-form10"
+      },
+      {
+        "name": "K-INFRA (KKR Infrastructure Conglomerate)",
+        "assetClass": "Infrastruktur",
+        "structure": "Evergreen-Vehikel der K-Series (US, nicht kotiert, begrenzte Rückkäufe)",
+        "launched": null,
+        "sourceId": "kkr-kinfra-form10"
+      }
+    ],
+    "sources": ["kkr-10q-q3-2026", "kkr-kpec-form10", "kkr-kinfra-form10"]
+  },
+  "cvc": {
+    "flagship": {
+      "series": "CVC Capital Partners (Buyout Europa/Amerika)",
+      "lastFund": "CVC Capital Partners IX",
+      "sizeUsdBn": 29.6,
+      "sizeNote": "EUR 26 Mrd., Final Close Juli 2023; in USD umgerechnet zum Atlas-Kurs vom 30.06.2026 (1 EUR = 1.1394 USD)",
+      "vintage": 2023,
+      "sourceId": "cvc-fund-ix-2023",
+      "asOf": "20.07.2023"
+    },
+    "products": [
+      {
+        "name": "CVC-CRED",
+        "assetClass": "Private Credit",
+        "structure": "Evergreen-Fonds (europäische Private Credit)",
+        "launched": 2024,
+        "sourceId": "cvc-fy2024-call"
+      },
+      {
+        "name": "CVC-PE",
+        "assetClass": "Private Equity",
+        "structure": "Evergreen-Fonds (offen, investiert neben den CVC-Buyout-Fonds)",
+        "launched": 2025,
+        "sourceId": "cvc-fy2024-call"
+      }
+    ],
+    "sources": ["cvc-fund-ix-2023", "cvc-fy2024-call", "cvc-q3-2026"]
+  },
+  "partners": {
+    "flagship": {
+      "series": "Partners Group Direct Equity (Direktbeteiligungs-Programm)",
+      "lastFund": "Partners Group Direct Equity V (fünftes Programm)",
+      "sizeUsdBn": 15,
+      "sizeNote": "Über USD 15 Mrd. für das ganze Programm, verteilt auf Fonds, Mandate und Evergreen-Vehikel; Final Close Juni 2024. Der Fonds allein ist kleiner.",
+      "vintage": 2024,
+      "sourceId": "partners-de-v-2024",
+      "asOf": "11.06.2024"
+    },
+    "products": [
+      {
+        "name": "Partners Group Global Value SICAV",
+        "assetClass": "Private Equity",
+        "structure": "Evergreen-Fonds (SICAV)",
+        "launched": null,
+        "sourceId": "partners-gv-unitholder-2026"
+      },
+      {
+        "name": "Partners Group Private Equity (Master Fund), LLC",
+        "assetClass": "Private Equity",
+        "structure": "Tender-Offer-Fonds (US, registrierter Closed-End-Fonds)",
+        "launched": 2009,
+        "sourceId": "partners-master-fund-n2"
+      }
+    ],
+    "sources": ["partners-de-v-2024", "partners-gv-unitholder-2026", "partners-master-fund-n2"]
+  },
+  "brookfield": {
+    "aum": {
+      "display": "über USD 1’000 Mrd.",
+      "metric": "Total AuM",
+      "usdBn": 1000,
+      "note": null,
+      "source": "Brookfield Asset Management Form 10-Q Q3 2026",
+      "asOf": "30.09.2026",
+      "sourceId": "brookfield-10q-q3-2026",
+      "metricDetail": "Total AuM über USD 1’000 Mrd.; Fee-Bearing Capital USD 682 Mrd.",
+      "original": null,
+      "fx": null
+    },
+    "flagship": {
+      "series": "Brookfield Infrastructure Fund (BIF)",
+      "lastFund": "Brookfield Infrastructure Fund V",
+      "sizeUsdBn": 28,
+      "sizeNote": "USD 28 Mrd. für den Fonds, dazu rund USD 2 Mrd. in Co-Investment-Vehikeln (Strategie total USD 30 Mrd.); Final Close Dezember 2023",
+      "vintage": 2023,
+      "sourceId": "brookfield-bif-v-2023",
+      "asOf": "01.12.2023"
+    },
+    "products": [
+      {
+        "name": "Brookfield Infrastructure Income Fund (BII)",
+        "assetClass": "Infrastruktur",
+        "structure": "semi-liquider Fonds für Privatanleger",
+        "launched": null,
+        "sourceId": "brookfield-10q-q3-2026"
+      },
+      {
+        "name": "Brookfield Real Estate Income Trust",
+        "assetClass": "Real Estate",
+        "structure": "Evergreen-Fonds (US-Non-Traded-REIT, semi-liquide)",
+        "launched": null,
+        "sourceId": "brookfield-10q-q3-2026"
+      }
+    ],
+    "sources": ["brookfield-10q-q3-2026", "brookfield-bif-v-2023"]
+  },
+  "eqt": {
+    "aum": {
+      "display": "~USD 403 Mrd.",
+      "metric": "Total AuM",
+      "usdBn": 403,
+      "note": "Total AuM EUR 354 Mrd., inkl. Coller Capital; FAUM EUR 195 Mrd.",
+      "source": "EQT Q3 Announcement 2026",
+      "asOf": "30.09.2026",
+      "sourceId": "eqt-q3-2026",
+      "metricDetail": "Total AuM; zusätzlich FAUM EUR 195 Mrd. / ~USD 222 Mrd.",
+      "original": "EUR 354 Mrd.",
+      "fx": "Atlas-Kurs 30.06.2026, 1 EUR = 1.1394 USD"
+    },
+    "flagship": {
+      "series": "EQT (Buyout-Flaggschiff, römisch nummeriert)",
+      "lastFund": "EQT X",
+      "sizeUsdBn": 25.1,
+      "sizeNote": "EUR 22 Mrd. (Hard Cap), Final Close Februar 2024; EQT nannte damals rund USD 24 Mrd. Hier zum Atlas-Kurs vom 30.06.2026 umgerechnet (1 EUR = 1.1394 USD)",
+      "vintage": 2024,
+      "sourceId": "eqt-x-2024",
+      "asOf": "27.02.2024"
+    },
+    "products": [
+      {
+        "name": "EQT Nexus ELTIF Private Equity",
+        "assetClass": "Private Equity",
+        "structure": "ELTIF (Evergreen)",
+        "launched": 2025,
+        "sourceId": "eqt-nexus-pe-2025"
+      },
+      {
+        "name": "EQT Nexus ELTIF Infrastructure",
+        "assetClass": "Infrastruktur",
+        "structure": "ELTIF (Evergreen)",
+        "launched": 2026,
+        "sourceId": "eqt-nexus-infra-2026"
+      }
+    ],
+    "sources": ["eqt-q3-2026", "eqt-x-2024", "eqt-nexus-pe-2025", "eqt-nexus-infra-2026"]
+  },
+  "carlyle": {
+    "aum": {
+      "display": "USD 479 Mrd.",
+      "metric": "Total AuM",
+      "usdBn": 479,
+      "note": null,
+      "source": "Carlyle Form 10-Q Q3 2026",
+      "asOf": "30.09.2026",
+      "sourceId": "carlyle-10q-q3-2026",
+      "metricDetail": "Total AuM; Global Credit USD 207 Mrd., Global Private Equity USD 161 Mrd.",
+      "original": null,
+      "fx": null
+    },
+    "flagship": {
+      "series": "Carlyle Partners (CP, US-Buyout)",
+      "lastFund": "Carlyle Partners VIII",
+      "sizeUsdBn": 14.8,
+      "sizeNote": "Committed Capital laut Form 10-Q per 30.09.2026; Investitionsperiode ab Oktober 2021",
+      "vintage": 2021,
+      "sourceId": "carlyle-10q-q3-2026",
+      "asOf": "30.09.2026"
+    },
+    "products": [
+      {
+        "name": "CTAC (Carlyle Tactical Private Credit Fund)",
+        "assetClass": "Private Credit",
+        "structure": "Interval-Fonds (US, registrierter Closed-End-Fonds)",
+        "launched": 2018,
+        "sourceId": "carlyle-ctac-ncsr-2024"
+      },
+      {
+        "name": "CPEP (Carlyle Private Equity Partners Fund)",
+        "assetClass": "Private Equity",
+        "structure": "Evergreen-Fonds für Privatanleger",
+        "launched": 2025,
+        "sourceId": "carlyle-10q-q3-2026"
+      },
+      {
+        "name": "CAPM (Carlyle AlpInvest Private Markets)",
+        "assetClass": "Private Markets (Secondaries und Co-Investments)",
+        "structure": "Tender-Offer-Fonds (US, Closed-End)",
+        "launched": null,
+        "sourceId": "carlyle-10q-q3-2026"
+      }
+    ],
+    "sources": ["carlyle-10q-q3-2026", "carlyle-ctac-ncsr-2024"]
+  },
+  "advent": {
+    "aum": {
+      "display": "über USD 109 Mrd.",
+      "metric": "Total AuM",
+      "usdBn": 109,
+      "note": "Firmenangabe; AuM inkl. Advisory-Kunden sowie Co-Investment-Vehikel von Mitarbeitenden und Dritten",
+      "source": "Advent Pressemitteilung vom 27.10.2026",
+      "asOf": "30.06.2026",
+      "sourceId": "advent-gpe-xi-2026",
+      "metricDetail": "Total AuM, Firmenangabe",
+      "original": null,
+      "fx": null
+    },
+    "flagship": {
+      "series": "Advent Global Private Equity (GPE)",
+      "lastFund": "GPE XI",
+      "sizeUsdBn": 27,
+      "sizeNote": "Knapp USD 27 Mrd., Ziel von USD 26 Mrd. übertroffen; Fundraising im Oktober 2026 abgeschlossen. Dazu über USD 3 Mrd. für die neue Strategie Advent Mid-Market Private Equity",
+      "vintage": 2026,
+      "sourceId": "advent-gpe-xi-2026",
+      "asOf": "27.10.2026"
+    },
+    "sources": ["advent-gpe-xi-2026"]
+  },
+  "bain": {
+    "aum": {
+      "display": "rund USD 225 Mrd.",
+      "metric": "Total AuM",
+      "usdBn": 225,
+      "note": "Firmenangabe in einer Pressemitteilung vom Mai 2026",
+      "source": "Bain Capital Pressemitteilung (Asia Fund VI)",
+      "asOf": "Mai 2026",
+      "sourceId": "bain-asia-vi-2026",
+      "metricDetail": "Total AuM, Firmenangabe",
+      "original": null,
+      "fx": null
+    },
+    "flagship": {
+      "series": "Bain Capital Fund (nummerierte Serie, Nordamerika)",
+      "lastFund": "Bain Capital Fund XIV",
+      "sizeUsdBn": 14,
+      "sizeNote": "Rund USD 14 Mrd. Zusagen, davon rund USD 11.8 Mrd. von externen Investoren; Final Close Oktober 2025",
+      "vintage": 2025,
+      "sourceId": "bain-fund-xiv-2025",
+      "asOf": "06.10.2025"
+    },
+    "products": [
+      {
+        "name": "BCPC (Bain Capital Private Credit)",
+        "assetClass": "Private Credit",
+        "structure": "Evergreen-Fonds (US-Non-Traded-BDC)",
+        "launched": 2023,
+        "sourceId": "bcpc-10k-2025"
+      }
+    ],
+    "sources": ["bain-asia-vi-2026", "bain-fund-xiv-2025", "bcpc-10k-2025"]
+  },
+  "permira": {
+    "flagship": {
+      "series": "Permira (Buyout-Flaggschiff, römisch nummeriert)",
+      "lastFund": "Permira VIII",
+      "sizeUsdBn": 19,
+      "sizeNote": "EUR 16.7 Mrd., Final Close März 2023; in USD umgerechnet zum Atlas-Kurs vom 30.06.2026 (1 EUR = 1.1394 USD)",
+      "vintage": 2023,
+      "sourceId": "permira-p8-2023",
+      "asOf": "08.03.2023"
+    },
+    "sources": ["permira-p8-2023"]
+  },
+  "francisco": {
+    "flagship": {
+      "series": "Francisco Partners (nummerierte Flaggschiff-Serie), daneben Agility (Mid-Market)",
+      "lastFund": "Francisco Partners VIII",
+      "sizeUsdBn": null,
+      "sizeNote": "Zusammen mit Agility IV rund USD 21 Mrd. Zusagen, Final Close Juli 2026; Grösse der Einzelfonds nicht publiziert",
+      "vintage": 2026,
+      "sourceId": "fp-viii-2026",
+      "asOf": "23.07.2026"
+    },
+    "sources": ["fp-viii-2026"]
+  },
+  "apollo": {
+    "aum": {
+      "display": "USD 1’074 Mrd.",
+      "metric": "Total AuM",
+      "usdBn": 1074,
+      "note": null,
+      "source": "Apollo Q3 2026 Results (Form 8-K)",
+      "asOf": "30.09.2026",
+      "sourceId": "apollo-q3-2026",
+      "metricDetail": "Total AuM; Credit USD 870 Mrd., Equity USD 204 Mrd.; Fee-Generating AuM USD 880 Mrd.",
+      "original": null,
+      "fx": null
+    },
+    "flagship": {
+      "series": "Apollo Investment Fund (nummerierte Buyout-Serie), daneben Hybrid Value",
+      "lastFund": "Apollo Investment Fund X",
+      "sizeUsdBn": 19.9,
+      "sizeNote": "Committed Capital laut Form 10-K per 31.12.2025; Final Close 2023, unter dem ursprünglichen Ziel von USD 25 Mrd.",
+      "vintage": 2023,
+      "sourceId": "apollo-10k-2025",
+      "asOf": "31.12.2025"
+    },
+    "products": [
+      {
+        "name": "ADS (Apollo Debt Solutions BDC)",
+        "assetClass": "Private Credit",
+        "structure": "Evergreen-Fonds (US-Non-Traded-BDC)",
+        "launched": 2022,
+        "sourceId": "apollo-ads-10k-2022"
+      }
+    ],
+    "sources": ["apollo-q3-2026", "apollo-10k-2025", "apollo-fund-x-2023", "apollo-ads-10k-2022", "adt-424b4-2018", "apollo-yahoo-2021", "univar-apollo-2023", "intel-fab34-2024", "intel-fab34-2026", "adt-8k-2026-05", "intel-10q-q3-2026"]
+  },
+  "ares": {
+    "aum": {
+      "display": "USD 691 Mrd.",
+      "metric": "Total AuM",
+      "usdBn": 691,
+      "note": null,
+      "source": "Ares Q3 2026 Results (Form 8-K)",
+      "asOf": "30.09.2026",
+      "sourceId": "ares-q3-2026",
+      "metricDetail": "Total AuM; Credit USD 446 Mrd., Real Assets USD 162 Mrd., Secondaries USD 46 Mrd., Private Equity USD 25 Mrd.",
+      "original": null,
+      "fx": null
+    },
+    "flagship": {
+      "series": "Ares Senior Direct Lending (SDL, US-Direct-Lending), daneben Ares Corporate Opportunities (ACOF, Private Equity)",
+      "lastFund": "Ares Senior Direct Lending Fund III (letzter Fonds mit Final Close)",
+      "sizeUsdBn": 15.3,
+      "sizeNote": "Rund USD 15.3 Mrd. Eigenkapitalzusagen (Ziel USD 10 Mrd.), Final Close Juli 2024; mit verbundenen Vehikeln und erwarteter Fremdfinanzierung rund USD 33.6 Mrd.",
+      "vintage": 2023,
+      "sourceId": "ares-sdl-iii-2024",
+      "asOf": "30.07.2024"
+    },
+    "products": [
+      {
+        "name": "ASIF (Ares Strategic Income Fund)",
+        "assetClass": "Private Credit",
+        "structure": "Evergreen-Fonds (US-Non-Traded-BDC)",
+        "launched": 2022,
+        "sourceId": "ares-asif-10k-2024"
+      }
+    ],
+    "sources": ["ares-q3-2026", "ares-10k-2024", "ares-sdl-iii-2024", "ares-asif-10k-2024", "fnd-424b4-2017", "arcc-acas-2017", "arcc-10k-2017", "ares-landmark-2021", "ares-gcp-2025", "ares-424b4-2014", "fnd-def14a-2021", "ares-10q-q3-2026"]
+  },
+  "thomabravo": {
+    "aum": {
+      "display": "rund USD 170 Mrd.",
+      "metric": "Total AuM",
+      "usdBn": 170,
+      "note": "Firmenangabe in einer Pressemitteilung vom 29.10.2026",
+      "source": "Thoma Bravo Pressemitteilung vom 29.10.2026",
+      "asOf": "30.06.2026",
+      "sourceId": "thomabravo-inc-2026",
+      "metricDetail": "Total AuM, Firmenangabe",
+      "original": null,
+      "fx": null
+    },
+    "flagship": {
+      "series": "Thoma Bravo Fund (nummerierte Flaggschiff-Serie), daneben Discover (Mid-Market) und ein Europa-Fonds",
+      "lastFund": "Thoma Bravo Fund XVI",
+      "sizeUsdBn": 24.3,
+      "sizeNote": "Erster Close am 31.05.2024 (SEC Form D/A), Final Close Juni 2025 am Hard Cap, gleich gross wie der Vorgänger; zusammen mit Discover Fund V (USD 8.1 Mrd.) und dem ersten Europa-Fonds (rund EUR 1.8 Mrd.) über USD 34.4 Mrd.",
+      "vintage": 2024,
+      "sourceId": "thomabravo-xvi-2025",
+      "asOf": "03.06.2025"
+    },
+    "sources": ["thomabravo-inc-2026", "thomabravo-xvi-2025", "thomabravo-history", "solarwinds-10k-2018", "proofpoint-tb-2021", "nasdaq-adenza-2023", "nasdaq-adenza-close-2023", "dayforce-tb-2026", "thomabravo-xvi-formd-2025", "solarwinds-turnriver-2025"]
+  },
+  "ardian": {
+    "aum": {
+      "display": "rund USD 200 Mrd.",
+      "metric": "Verwaltetes oder beratenes Vermögen",
+      "usdBn": 200,
+      "note": "Firmenangabe «manages or advises», inkl. beratener Mandate; über 1’920 Kunden",
+      "source": "Ardian Pressemitteilung vom 07.04.2026",
+      "asOf": "07.04.2026",
+      "sourceId": "ardian-acousti-2026",
+      "metricDetail": "Verwaltetes oder beratenes Vermögen, Firmenangabe",
+      "original": null,
+      "fx": null
+    },
+    "flagship": {
+      "series": "Ardian Secondary Fund (ASF, Secondaries), daneben Infrastructure Fund und Buyout Fund",
+      "lastFund": "Ardian Secondary Fund IX (ASF IX)",
+      "sizeUsdBn": 30,
+      "sizeNote": "Fundraising ab 2022 (erster Close Juli 2022 laut SEC Form D), rund USD 30 Mrd. für die Secondaries-Plattform der neunten Generation, Final Close Januar 2025; nach Firmenangabe die grösste Secondaries-Plattform bis dahin",
+      "vintage": 2022,
+      "sourceId": "ardian-asf-ix-2025",
+      "asOf": "16.01.2025"
+    },
+    "products": [
+      {
+        "name": "Ardian Access Solution FCPR",
+        "assetClass": "Private Equity (Secondaries und Co-Investments)",
+        "structure": "Evergreen-Fonds (französischer FCPR, nur in Frankreich vertrieben)",
+        "launched": 2023,
+        "sourceId": "ardian-access-2025"
+      },
+      {
+        "name": "Ardian Access SICAV-RAIF",
+        "assetClass": "Private Equity (Secondaries und Co-Investments)",
+        "structure": "Evergreen-Fonds (Luxemburg, für professionelle Anleger)",
+        "launched": 2025,
+        "sourceId": "ardian-access-2025"
+      }
+    ],
+    "sources": ["ardian-acousti-2026", "ardian-asf-ix-2025", "ardian-access-2025", "ardian-spinout-2013", "ardian-shareholders-2026", "ardian-dedalus-2016", "dedalus-agfa-2020", "ardian-heathrow-2024", "pif-heathrow-2024", "ardian-energia-2026", "energia-approval-2026", "ardian-aif-vi-2025", "ardian-asf-ix-formd-2022", "ardian-heathrow-2025"]
+  },
+  "hg": {
+    "aum": {
+      "display": "rund USD 110 Mrd.",
+      "metric": "Total AuM",
+      "usdBn": 110,
+      "note": "Firmenangabe auf der Website, ohne Stichtag",
+      "source": "Hg Firmenangabe",
+      "asOf": "2026",
+      "sourceId": "hg-investors-2026",
+      "metricDetail": "Total AuM, Firmenangabe",
+      "original": null,
+      "fx": null
+    },
+    "flagship": {
+      "series": "Hg Saturn (Large Cap), daneben Genesis (Mid-Market) und Mercury (kleinere Firmen)",
+      "lastFund": "Hg Saturn 4",
+      "sizeUsdBn": null,
+      "sizeNote": "HgCapital Trust hat USD 1 Mrd. an Saturn 4 zugesagt (Jahresbericht März 2025); Fondsgrösse und Final Close in keiner Primärquelle gefunden",
+      "vintage": null,
+      "sourceId": "hgt-ar-2024",
+      "asOf": "10.03.2025"
+    },
+    "products": [
+      {
+        "name": "Hg Fusion Private Capital Fund",
+        "assetClass": "Private Equity (Hg-Fonds)",
+        "structure": "Evergreen-Fonds für berechtigte Anleger ausserhalb der USA",
+        "launched": 2023,
+        "sourceId": "hg-fusion-2025"
+      },
+      {
+        "name": "HgCapital Trust plc",
+        "assetClass": "Private Equity (Hg-Fonds)",
+        "structure": "kotierte Investmentgesellschaft (London Stock Exchange)",
+        "launched": null,
+        "sourceId": "hgt-ar-2024"
+      }
+    ],
+    "sources": ["hg-investors-2026", "hg-history-2025", "hgt-ar-2024", "hg-fusion-2025", "hg-visma-2020", "hg-visma-2023", "visma-ipo-delay-2026", "hg-ideagen-2022", "hg-auditboard-2024", "hg-howden-2020", "howden-shareholders-2026"]
+  }
+}

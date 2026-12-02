@@ -1,0 +1,69 @@
+---
+/**
+ * 04/1 «Kaufpreis-Stapel»: EV = EBITDA × multiple as a column of EBITDA blocks. The lower blocks
+ * are debt (like a mortgage), the upper ones the fund's equity. Static; the blocks stack up as
+ * the figure scrolls into view (CSS scroll timeline, off under reduced motion).
+ */
+import SecFig from './SecFig.astro';
+import { priceStack } from './model';
+import { secfig } from '@/i18n/dict/secfig';
+import { translator } from '@/i18n/types';
+import { pageLang } from '@/components/content/lang';
+
+const lang = pageLang(Astro.currentLocale);
+const t = translator(secfig, lang);
+const m = priceStack(lang);
+const blocks = Array.from({ length: m.blocks }, (_, i) => m.blocks - 1 - i);
+const label = t('stack.label', {
+  n: m.blocks,
+  ebitda: m.ebitda,
+  ev: m.ev,
+  d: m.debtBlocks,
+  debt: m.debt,
+  equity: m.equity,
+  share: m.equityShare,
+});
+---
+
+<SecFig id="kaufpreis" sec="04/1" title={t('stack.title')} label={label}>
+  <div class="sfk" style={`--n:${m.blocks};--nd:${m.debtBlocks}`}>
+    <div class="sfk-unit">
+      <span class="sfk-block sfk-block--unit"></span>
+      <span class="sfk-k">{t('stack.ebitda')}</span>
+      <span class="sfk-v">{m.ebitda}</span>
+      <span class="sfk-note">{t('stack.block')}</span>
+      <span class="sfk-times">{t('stack.times', { m: m.multiple })}</span>
+    </div>
+    <div class="sfk-col">
+      <span class="sfk-ev">
+        <span class="sfk-k">{t('stack.ev')}</span>
+        <span class="sfk-v">{m.ev}</span>
+      </span>
+      <div class="sfk-stack">
+        {blocks.map((i) => (
+          <span
+            class:list={['sfk-block', i < m.debtBlocks ? 'sfk-block--debt' : 'sfk-block--eq']}
+            style={`--b:${i}`}
+          >
+            <span class="sfk-bn">{i + 1}</span>
+          </span>
+        ))}
+      </div>
+    </div>
+    <div class="sfk-braces">
+      <div class="sfk-brace sfk-brace--eq">
+        <span class="sfk-k">{t('stack.equity')}</span>
+        <span class="sfk-v">{m.equity}</span>
+        <span class="sfk-note">{t('stack.equityNote', { share: m.equityShare })}</span>
+        <span class="sfk-house">{t('stack.house.equity')}</span>
+      </div>
+      <div class="sfk-brace sfk-brace--debt">
+        <span class="sfk-k">{t('stack.debt')}</span>
+        <span class="sfk-v">{m.debt}</span>
+        <span class="sfk-note">{t('stack.debtNote', { lev: m.leverage, share: m.debtShare })}</span>
+        <span class="sfk-house">{t('stack.house.debt')}</span>
+      </div>
+    </div>
+  </div>
+  <Fragment slot="see">{t('stack.see')}</Fragment>
+</SecFig>

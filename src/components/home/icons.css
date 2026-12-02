@@ -1,0 +1,13 @@
+/* Stroke icons of the home islands (icons.tsx): 20 × 20 grid, 1.75 stroke. */
+.hicon {
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hicon .hicon-fill {
+  fill: currentColor;
+  stroke: none;
+}

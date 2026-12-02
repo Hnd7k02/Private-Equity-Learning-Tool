@@ -1,0 +1,34 @@
+---
+/** A sourced fact: <Fact id="m01.dryPowder" />. Source listed in src/content/sources.md. */
+import { getFact } from '@/content/facts';
+import { tr, type Lang } from '@/i18n/types';
+import { aboutPath } from '@/i18n/routes';
+import { pageLang } from './lang';
+
+interface Props {
+  id: string;
+  lang?: Lang;
+}
+const { id, lang } = Astro.props;
+const l = pageLang(Astro.currentLocale, lang);
+const fact = getFact(id);
+const href = aboutPath(l, `src-${fact.source}`);
+---
+
+<span class="fact" data-fact={id} data-source={fact.source}>{tr(fact, l)}<a class="fact-src" href={href} aria-label={`Quelle: ${fact.source}`}><sup aria-hidden="true">Q</sup></a></span>
+
+<style>
+  .fact-src {
+    color: var(--ff-muted);
+    text-decoration: none;
+    margin-left: 1px;
+  }
+  .fact-src sup {
+    font-family: var(--ff-font-mono);
+    font-size: 9px;
+    font-weight: 600;
+  }
+  .fact-src:hover {
+    color: var(--ff-linear-text);
+  }
+</style>

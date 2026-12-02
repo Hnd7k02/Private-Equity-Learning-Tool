@@ -1,0 +1,137 @@
+---
+/**
+ * 02/3 «Zusage-Speicher»: the commitment as a tank, split into invested, fees and open
+ * commitment (dry powder) after fund years 1–5; above it the call of each year. The year switch
+ * is CSS-only (SecSeg); the default is year 3, as in the text.
+ */
+import SecFig from './SecFig.astro';
+import SecSeg from './SecSeg.astro';
+import { commitment } from './model';
+import { kVars } from './vars';
+import { secfig } from '@/i18n/dict/secfig';
+import { translator } from '@/i18n/types';
+import { pageLang } from '@/components/content/lang';
+
+const lang = pageLang(Astro.currentLocale);
+const t = translator(secfig, lang);
+const m = commitment(lang);
+const d = m.defaultState;
+const dy = m.years[d]!;
+const ys = m.years.map((_, i) => i);
+const label = t('commit.label', {
+  commitment: m.commitment,
+  invested: dy.labels.invested,
+  fees: dy.labels.fees,
+  open: dy.labels.open,
+});
+---
+
+<SecFig id="zusage" sec="02/3" title={t('commit.title')} label={label}>
+  <SecSeg
+    slot="controls"
+    name="sf-zusage"
+    legend={t('commit.legend')}
+    short={t('commit.legendShort')}
+    checked={d}
+    options={m.years.map((y) => ({ label: y.year }))}
+  />
+  <div class="sfc">
+    <div class="sfc-calls">
+      <span class="sf-k">{t('commit.calls')}</span>
+      <div class="sfc-cols">
+        {m.years.map((y, i) => (
+          <div class="sfc-col">
+            <span class="sfc-colbar" style={`--h:${y.call}`}>
+              <span
+                class="sfc-colfill sf-v sf-o"
+                style={ys.map((s) => `--o${s}:${i <= s ? 1 : 0}`).join(';')}
+              />
+            </span>
+            <span class="sfc-colyear">{y.year}</span>
+          </div>
+        ))}
+      </div>
+      <span class="sfc-callnow">
+        {m.years.map((y, i) => (
+          <span data-st={String(i)}>
+            {y.year}: {y.labels.call}
+          </span>
+        ))}
+      </span>
+    </div>
+    <div class="sfc-pic">
+      <span class="sfc-brace sf-v" style={kVars(m.years.map((y) => y.invested + y.fees))}>
+        {m.years.map((y, i) => (
+          <span class="sfc-brace-label" data-st={String(i)}>
+            {t('commit.pic')} {y.labels.pic}
+          </span>
+        ))}
+      </span>
+    </div>
+    <div class="sfc-tank">
+      <span
+        class="sfc-fees sf-v sf-sx"
+        style={kVars(m.years.map((y) => y.invested + y.fees))}
+      ></span>
+      <span class="sfc-inv sf-v sf-sx" style={kVars(m.years.map((y) => y.invested))}></span>
+    </div>
+    <div class="sfc-scale">
+      <span>0</span>
+      <span>{t('commit.total', { amount: m.commitment })}</span>
+    </div>
+    <ul class="sfc-legend">
+      <li>
+        <span class="sfc-sw sfc-sw--inv"></span>
+        <span class="sfc-lk">{t('commit.invested')}</span>
+        {m.years.map((y, i) => (
+          <span class="sfc-lv" data-st={String(i)}>
+            {y.labels.invested}
+          </span>
+        ))}
+      </li>
+      <li>
+        <span class="sfc-sw sfc-sw--fee"></span>
+        <span class="sfc-lk">{t('commit.fees')}</span>
+        {m.years.map((y, i) => (
+          <span class="sfc-lv" data-st={String(i)}>
+            {y.labels.fees}
+          </span>
+        ))}
+      </li>
+      <li>
+        <span class="sfc-sw sfc-sw--open"></span>
+        <span class="sfc-lk">{t('commit.open')}</span>
+        {m.years.map((y, i) => (
+          <span class="sfc-lv" data-st={String(i)}>
+            {y.labels.open}
+          </span>
+        ))}
+      </li>
+    </ul>
+  </div>
+  <Fragment slot="see">{t('commit.see')}</Fragment>
+  <div slot="more" class="table-scroll" tabindex="0" role="region" aria-label={t('sf.table')}>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">{t('commit.th.year')}</th>
+          <th scope="col">{t('commit.invested')}</th>
+          <th scope="col">{t('commit.fees')}</th>
+          <th scope="col">{t('commit.pic')}</th>
+          <th scope="col">{t('commit.openShort')}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {m.years.map((y) => (
+          <tr>
+            <th scope="row">{y.year}</th>
+            <td>{y.labels.invested}</td>
+            <td>{y.labels.fees}</td>
+            <td>{y.labels.pic}</td>
+            <td>{y.labels.open}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</SecFig>

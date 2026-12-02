@@ -1,0 +1,19 @@
+---
+/**
+ * Lab «waterfall» (§8.4): Waterfall-Rechner on the dark stage. Convention for every lab:
+ * src/components/figures/labs/{id}.astro renders the island with client:visible and accepts
+ * fullPage (on /labore/{id}/) and an optional initial tab ('european' or 'american' for the
+ * two-deal example).
+ */
+import WaterfallLab from '@/components/islands/WaterfallLab';
+// CSS of the island again here: island imports are dropped when the lab sits in module MDX.
+import '@/styles/labs/chart-kit.css';
+import '@/styles/labs/waterfall.css';
+
+export interface Props {
+  fullPage?: boolean;
+  tab?: string;
+}
+---
+
+<WaterfallLab client:visible fullPage={Astro.props.fullPage} tab={Astro.props.tab} />

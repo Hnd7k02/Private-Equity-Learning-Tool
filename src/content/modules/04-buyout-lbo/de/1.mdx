@@ -1,0 +1,48 @@
+import KaufpreisStapel from '@/components/figures/sec/KaufpreisStapel.astro';
+
+Ein Buyout-Fonds kauft keine Aktien an der Börse, sondern eine ganze Firma. Bevor es um Rendite geht, braucht es zwei Antworten: Was kostet die Firma? Und wie viel davon zahlt der Fonds mit eigenem Geld? Die Antworten bestimmen alles, was danach kommt.
+
+### Wie ein Hauskauf
+
+Stell dir einen Hauskauf vor. Der Preis gilt für das ganze Haus, egal wie du ihn bezahlst. Einen Teil leihst du als Hypothek, den Rest bringst du selbst mit. Bei einer Firma heisst der Preis für das Ganze **Enterprise Value** (EV). Die Hypothek sind die **Schulden**, dein eigenes Geld ist die **Equity**.
+
+### EBITDA mal Multiple
+
+Firmen werden meist nach dem bewertet, was sie verdienen. Die gängige Messgrösse ist das **EBITDA**: der Gewinn vor Zinsen, Steuern und Abschreibungen. Es zeigt, was das operative Geschäft abwirft, unabhängig davon, wie die Firma finanziert ist. Der Kaufpreis ist ein Vielfaches davon, der **Multiple**.
+
+<Formula label="Enterprise Value gleich EBITDA mal Multiple. Equity gleich Enterprise Value minus Nettoschulden.">
+  <p><i>EV</i> = <i>EBITDA</i> · <i>Multiple</i></p>
+  <p><i>Equity</i> = <i>EV</i> − <i>Nettoschulden</i></p>
+</Formula>
+
+Nettoschulden sind die Schulden minus das Bargeld der Firma. Im Beispiel hat die Firma der Einfachheit halber kein Bargeld. Nettoschulden und Schulden sind also gleich.
+
+Die Beispielfirma erzielt <Num of="ex.ebitda" /> EBITDA, und der Fonds zahlt einen Multiple von <Num of="ex.entryMultiple" />. So sieht der Kauf aus:
+
+| Kaufpreis der Beispielfirma | |
+| :-- | --: |
+| EBITDA | <Num of="ex.ebitda" /> |
+| × Multiple | <Num of="ex.entryMultiple" /> |
+| = Enterprise Value | <Num of="ex.ev0" /> |
+| − Schulden (<Num of="ex.leverage" /> EBITDA) | <Num of="ex.debt0" /> |
+| = Equity des Fonds | <Num of="ex.eq0" /> |
+
+Der Fonds zahlt also nur <Num of="ex.equityShare" /> des Kaufpreises selbst. Den Rest leihen Banken oder Private-Credit-Fonds. Wichtig: Sie leihen das Geld der gekauften Firma, nicht dem Fonds. Die Schulden stehen in der Bilanz der Firma, und sie zahlt sie aus ihrem eigenen Cashflow zurück.
+
+Als Stapel gezeichnet ist der Kaufpreis eine Säule aus Jahresgewinnen.
+
+<KaufpreisStapel />
+
+### Was den Multiple bestimmt
+
+Ein höherer Multiple heisst: Der Käufer zahlt mehr pro Dollar Gewinn. Das tut er für Firmen, die stabil verdienen und wachsen, und wenn Zinsen tief und Käufer zahlreich sind. Bei Private-Equity-Käufen weltweit lag der Median im Jahr 2025 bei <Fact id="m04.peMultiple2025" /> EBITDA, ein Jahr davor bei <Fact id="m04.peMultiple2024" />. Die Beispielfirma liegt mit <Num of="ex.entryMultiple" /> also in einer realistischen Grössenordnung. Wer teuer kauft, braucht beim Verkauf wieder einen hohen Multiple. Mehr dazu in <Link to="/module/04-buyout-lbo/3/">Abschnitt 3</Link>.
+
+<Derivation title="Vertiefung: Nettoschulden und «cash-free, debt-free»">
+
+Firmen werden meist «cash-free, debt-free» verkauft. Der Preis gilt für das operative Geschäft, als hätte die Firma weder Bargeld noch Schulden. Bestehende Schulden zahlt der Verkäufer aus dem Erlös zurück, vorhandenes Bargeld bekommt er zusätzlich. Deshalb rechnet man mit **Nettoschulden**: Finanzschulden minus Bargeld.
+
+Dazu kommen Transaktionskosten für Berater, Banken und Finanzierung. Die Beispielfirma lässt sie weg, damit die Rechnung übersichtlich bleibt. In echten Deals erhöhen sie den Betrag, den der Fonds aufbringen muss.
+
+</Derivation>
+
+<Takeaway>Der Kaufpreis einer Firma ist EBITDA mal Multiple: der Enterprise Value. Was nicht mit Schulden bezahlt wird, ist die Equity des Fonds, bei der Beispielfirma <Num of="ex.equityShare" />.</Takeaway>

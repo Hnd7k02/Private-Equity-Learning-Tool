@@ -1,0 +1,13 @@
+---
+/**
+ * Marktgrösse als Treemap (§8.12, module 01): light card, squarified tiles of MARKET_SEGMENTS
+ * (src/data/market.ts) with «Stand» and linked sources. Without sourced data it shows
+ * «Quelle folgt».
+ */
+import MarketTreemapIsland from '@/components/islands/MarketTreemap';
+import '@/styles/labs/landkarte.css';
+---
+
+<div class="lk-figure" data-figure-wrap="market-treemap">
+  <MarketTreemapIsland client:visible />
+</div>

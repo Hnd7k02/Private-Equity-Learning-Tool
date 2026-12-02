@@ -1,0 +1,38 @@
+---
+/**
+ * Sub-navigation of the GP-Atlas (design B-Atlas «Ansichten»): Galerie · Matrix · Heatmap ·
+ * Vergleich · Wer war’s? as a segmented pill group. The current view has aria-current="page";
+ * profiles pass `current={null}`.
+ */
+import { atlas as dict } from '@/i18n/dict/atlas';
+import { translator, type Lang } from '@/i18n/types';
+import { atlasPath } from '@/i18n/routes';
+
+export type AtlasView = 'gallery' | 'matrix' | 'heatmap' | 'compare' | 'quiz';
+
+interface Props {
+  lang?: Lang;
+  current: AtlasView | null;
+}
+const { lang = 'de', current } = Astro.props;
+const t = translator(dict, lang);
+const items: Array<{ key: AtlasView; href: string; label: string }> = [
+  { key: 'gallery', href: atlasPath('', lang), label: t('nav.gallery') },
+  { key: 'matrix', href: atlasPath('matrix', lang), label: t('nav.matrix') },
+  { key: 'heatmap', href: atlasPath('heatmap', lang), label: t('nav.heatmap') },
+  { key: 'compare', href: atlasPath('vergleich', lang), label: t('nav.compare') },
+  { key: 'quiz', href: atlasPath('quiz', lang), label: t('nav.quiz') },
+];
+---
+
+<nav class="at-nav" aria-label={t('nav.label')}>
+  {items.map((it) => (
+    <a
+      href={it.href}
+      class:list={['at-nav-pill', { 'is-active': current === it.key }]}
+      aria-current={current === it.key ? 'page' : undefined}
+    >
+      {it.label}
+    </a>
+  ))}
+</nav>

@@ -1,0 +1,49 @@
+import JKurveLab from '@/components/figures/labs/j-kurve.astro';
+
+Wie tief und wie lang wird die J-Kurve? Das hängt an wenigen Stellschrauben: wie schnell der Fonds abruft, wann er verkauft, wie stark die Firmen wachsen und was die Gebühren kosten. Das Yale-Modell fasst das in drei Formeln. Es stammt aus dem Investment Office der Universität Yale und erschien <Fact id="m03.yaleModel" />. Der Beispielfonds und das Labor rechnen damit.
+
+### Drei Formeln
+
+**Abruf.** Jedes Jahr ruft der Fonds einen Anteil *RC* der noch offenen Zusage ab. *K* ist die Zusage, *PIC* das bisher eingezahlte Kapital.
+
+<Formula label="Abruf im Jahr t gleich Abrufrate mal Zusage minus bisher eingezahltes Kapital">
+  <p><i>C</i><sub><i>t</i></sub> = <i>RC</i><sub><i>t</i></sub> · (<i>K</i> − <i>PIC</i><sub><i>t</i>−1</sub>)</p>
+</Formula>
+
+Im Beispielfonds ist *RC* zuerst <Num of="ex.rc1" />, dann <Num of="ex.rc2" />, danach <Num of="ex.rc3" />.
+
+**Ausschüttung.** Der Fonds schüttet einen Teil des gewachsenen NAV aus. Dieser Teil steigt mit dem Alter des Fonds.
+
+<Formula label="Ausschüttung im Jahr t gleich t durch L hoch B mal NAV des Vorjahres mal eins plus G">
+  <p><i>D</i><sub><i>t</i></sub> = (<i>t</i> / <i>L</i>)<sup><i>B</i></sup> · <i>NAV</i><sub><i>t</i>−1</sub> · (1 + <i>G</i>)</p>
+</Formula>
+
+*L* ist die Laufzeit (<Num of="ex.life" />), *G* der Wertzuwachs pro Jahr (<Num of="ex.growth" />) und *B* der Bow (<Num of="ex.bow" />). Der Bow steuert, wie lange der Fonds mit den Exits wartet. Im letzten Jahr ist der Anteil immer <Num of="m03.rdLast" />: Der Fonds verkauft den Rest und löst sich auf.
+
+**NAV.** Der Wert wächst, neues Geld kommt hinzu, Ausschüttungen gehen ab. *I* ist der Abruf ohne die Management Fee, also das Geld, das wirklich in Firmen fliesst.
+
+<Formula label="NAV im Jahr t gleich NAV des Vorjahres mal eins plus G plus Investition minus Ausschüttung">
+  <p><i>NAV</i><sub><i>t</i></sub> = <i>NAV</i><sub><i>t</i>−1</sub> · (1 + <i>G</i>) + <i>I</i><sub><i>t</i></sub> − <i>D</i><sub><i>t</i></sub></p>
+</Formula>
+
+### Im Labor
+
+Wähle das Szenario «Späte Exits» (Bow <Num of="m03.lateBow" />). Der Tiefpunkt rutscht auf <Num of="m03.lateTrough" /> in <Num of="m03.lateTroughYear" />, der Break-even auf <Num of="m03.lateBreakEven" />. Die Netto-TVPI steigt trotzdem auf <Num of="m03.lateTvpi" />, weil das Kapital länger im Fonds wächst.
+
+Wähle dann «Krise» (Wertzuwachs <Num of="m03.crisisGrowth" />). Der Tiefpunkt ändert sich kaum (<Num of="m03.crisisTrough" />), aber der Break-even kommt erst in <Num of="m03.crisisBreakEven" />. Die Tiefe des Tals bestimmen vor allem Abruftempo und Exit-Timing. Ob und wann es wieder hinaufgeht, bestimmt der Wertzuwachs.
+
+<JKurveLab />
+
+<Derivation title="Herleitung: Jahr 1 und 2 des Beispielfonds Schritt für Schritt">
+
+**Jahr 1.** Die offene Zusage ist <Num of="ex.commitment" />. Mit *RC* = <Num of="ex.rc1" /> ruft der Fonds <Num of="ex.call1" /> ab. Davon gehen <Num of="ex.feeIpAmount" /> Management Fee ab, investiert werden <Num of="ex.invested1" />. Es gibt noch keinen NAV, also auch keine Ausschüttung. Am Jahresende ist der NAV <Num of="ex.invested1" />, zu Kosten bewertet.
+
+**Jahr 2.** Offen sind noch <Num of="m03.open2" />. Mit *RC* = <Num of="ex.rc2" /> ruft der Fonds wieder <Num of="ex.call2" /> ab und investiert nach der Gebühr erneut <Num of="ex.invested1" />. Der NAV aus Jahr 1 wächst um <Num of="ex.growth" /> auf <Num of="m03.grown2" />. Die Ausschüttungsrate für Jahr 2 ist (<i>t</i> / <i>L</i>)<sup><i>B</i></sup> = <Num of="m03.rd2" />. Ausgeschüttet werden <Num of="m03.dist2" />. Der NAV am Ende von Jahr 2 ist <Num of="m03.grown2" /> plus <Num of="ex.invested1" /> minus <Num of="m03.dist2" />, also <Num of="m03.nav2" />.
+
+**Warum der Bow zählt.** Die Rate (<i>t</i> / <i>L</i>)<sup><i>B</i></sup> beginnt fast bei null und erreicht im letzten Jahr eins. Je grösser *B*, desto länger bleibt sie klein. Mit Bow <Num of="ex.bow" /> schüttet der Beispielfonds in Jahr 6 <Num of="m03.rd6" /> des NAV aus, in Jahr 9 <Num of="m03.rd9" />. Mit Bow <Num of="m03.lateBow" /> wären es nur <Num of="m03.rd6Late" /> und <Num of="m03.rd9Late" />.
+
+**Was das Modell weglässt.** Echte Fonds rufen nicht nach Formel ab und verkaufen nicht gleichmässig. Das Modell glättet einzelne Deals zu einem Durchschnitt. Für die Planung von Liquidität reicht das oft, für die Bewertung eines einzelnen Fonds nicht. Gebühren und Carry kommen im Beispielfonds als eigene Schritte dazu (<Link to="/module/05-waterfall/2/">Modul 05</Link>).
+
+</Derivation>
+
+<Takeaway>Drei Formeln reichen für eine J-Kurve: Abrufe aus der offenen Zusage, Ausschüttungen mit wachsender Rate aus dem NAV, dazwischen der Wertzuwachs. Späte Exits machen das Tal tiefer, wenig Wachstum macht es länger.</Takeaway>

@@ -1,0 +1,32 @@
+---
+/** Positioning matrix (§9 Matrix, T-504): six switchable axes, side sheet, label collision avoidance. */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AtlasHead from '@/components/atlas/AtlasHead.astro';
+import EstimateNote from '@/components/atlas/EstimateNote.astro';
+import AtlasMatrix from '@/components/islands/AtlasMatrix';
+import { GPS } from '@/data/gp';
+import { atlas as dict } from '@/i18n/dict/atlas';
+import { translator } from '@/i18n/types';
+import '@/components/atlas/atlas-base.css';
+import '@/components/atlas/atlas.css';
+
+const lang = 'de';
+const t = translator(dict, lang);
+---
+
+<BaseLayout
+  title={`${t('gallery.title')}: ${t('matrix.title')}`}
+  description={t('matrix.desc')}
+  nav="atlas"
+>
+  <div class="container page at-page">
+    <AtlasHead
+      lang={lang}
+      current="matrix"
+      title={t('matrix.h1')}
+      lead={t('matrix.lead', { n: GPS.length })}
+    />
+    <EstimateNote lang={lang} class="at-note--top" />
+    <AtlasMatrix client:load lang={lang} />
+  </div>
+</BaseLayout>

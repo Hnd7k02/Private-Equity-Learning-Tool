@@ -1,10 +1,27 @@
-node_modules/
+# build output
 dist/
 .astro/
+release/
+
+# dependencies
+node_modules
+
+# test output
 coverage/
 test-results/
 playwright-report/
-release/
+blob-report/
+
+# python
 __pycache__/
+
+# logs, env, editors
 *.log
+.env
+.env.*
 .DS_Store
+.vscode/*
+.idea/
+
+# local agent worktrees
+.claude/

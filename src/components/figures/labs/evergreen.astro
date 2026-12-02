@@ -1,0 +1,381 @@
+---
+/**
+ * Lab «evergreen» (docs/MASTER_PROMPT.md §8.7): Gate-Simulator and Secondary-Rechner.
+ * Module 09 uses tab="secondary" in section 1 and tab="gate" in section 3; /labore/evergreen/
+ * renders it with fullPage. Lab-specific styles below, scoped under [data-lab='evergreen'].
+ */
+import EvergreenLab from '@/components/islands/EvergreenLab';
+import '@/styles/labs/chart-kit.css';
+
+export interface Props {
+  fullPage?: boolean;
+  tab?: string;
+}
+---
+
+<EvergreenLab client:visible fullPage={Astro.props.fullPage} tab={Astro.props.tab} />
+
+<style is:global>
+  [data-lab='evergreen'] .eg-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+  }
+  [data-lab='evergreen'] .eg-chart-wrap {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+  }
+  [data-lab='evergreen'] .eg-cap {
+    font-family: var(--ff-font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--dp-night-muted);
+    margin: 0;
+  }
+  [data-lab='evergreen'] .eg-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  [data-lab='evergreen'] .eg-field {
+    display: grid;
+    gap: 8px;
+  }
+  [data-lab='evergreen'] .eg-field-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--dp-night-text);
+  }
+  [data-lab='evergreen'] .eg-toggle {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: -6px;
+  }
+  [data-lab='evergreen'] .eg-toggle-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+  }
+  [data-lab='evergreen'] .eg-toggle[aria-pressed='true'] .eg-toggle-dot {
+    background: var(--dp-night-orange);
+    border-color: var(--dp-night-orange);
+  }
+
+  /* gate chart */
+  [data-lab='evergreen'] .eg-hatch-bg {
+    fill: color-mix(in srgb, var(--dp-night-orange) 12%, transparent);
+  }
+  [data-lab='evergreen'] .eg-hatch-line {
+    stroke: var(--dp-night-orange);
+    stroke-width: 1.6;
+    stroke-opacity: 0.75;
+  }
+  [data-lab='evergreen'] .eg-queue {
+    stroke: var(--dp-night-orange);
+    stroke-width: 1;
+  }
+  [data-lab='evergreen'] .eg-paid {
+    fill: var(--dp-night-blue);
+  }
+  [data-lab='evergreen'] .eg-paid-res {
+    fill: var(--dp-night-teal);
+  }
+  [data-lab='evergreen'] .eg-carried {
+    stroke: var(--dp-night);
+    stroke-width: 1.5;
+    stroke-dasharray: 3 2;
+    stroke-opacity: 0.8;
+  }
+  /* the queue carried to the next quarter: a thin dashed connector, no tinted area */
+  [data-lab='evergreen'] .eg-carry {
+    stroke: rgb(251 146 60 / 0.75);
+    stroke-width: 1.2;
+    stroke-dasharray: 3 3;
+  }
+  [data-lab='evergreen'] .eg-lid {
+    fill: none;
+    stroke: var(--dp-night-text);
+    stroke-width: 2;
+    stroke-dasharray: 5 3;
+    stroke-linecap: round;
+  }
+  [data-lab='evergreen'] .eg-lid-label,
+  [data-lab='evergreen'] .eg-sale-label,
+  [data-lab='evergreen'] .eg-row-label,
+  [data-lab='evergreen'] .eg-fill-text,
+  [data-lab='evergreen'] .eg-wave-label,
+  [data-lab='evergreen'] .eg-end-label,
+  [data-lab='evergreen'] .eg-stake-label,
+  [data-lab='evergreen'] .eg-sell-label {
+    font-family: var(--ff-font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  [data-lab='evergreen'] .eg-lid-label {
+    fill: var(--dp-night-text);
+  }
+  [data-lab='evergreen'] .eg-halo {
+    paint-order: stroke;
+    stroke: var(--dp-night);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+  [data-lab='evergreen'] .eg-row-label {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    fill: var(--dp-night-muted);
+  }
+  [data-lab='evergreen'] .eg-fill-text {
+    font-size: 10.5px;
+    fill: var(--dp-night-text);
+  }
+  [data-lab='evergreen'] .eg-fill-text.is-cut {
+    fill: var(--dp-night-orange);
+  }
+  [data-lab='evergreen'] .eg-meter-track {
+    fill: rgba(255, 255, 255, 0.14);
+  }
+  [data-lab='evergreen'] .eg-meter {
+    fill: var(--dp-night-blue);
+  }
+  [data-lab='evergreen'] .eg-caps-track {
+    fill: none;
+    stroke: var(--dp-night-teal);
+    stroke-opacity: 0.55;
+    stroke-width: 1;
+  }
+  [data-lab='evergreen'] .eg-caps-track.is-sold {
+    stroke: var(--dp-night-orange);
+    stroke-opacity: 1;
+    stroke-width: 1.5;
+  }
+  [data-lab='evergreen'] .eg-caps {
+    fill: var(--dp-night-teal);
+  }
+  [data-lab='evergreen'] .eg-sale-label {
+    font-size: 11px;
+    fill: var(--dp-night-orange);
+  }
+  [data-lab='evergreen'] .eg-wave rect {
+    fill: rgba(255, 255, 255, 0.05);
+    stroke: var(--dp-glass-dark-line);
+    stroke-dasharray: 2 3;
+  }
+  [data-lab='evergreen'] .eg-wave-label {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    fill: var(--dp-night-muted);
+  }
+
+  /* secondary charts */
+  [data-lab='evergreen'] .eg-sec-grid {
+    display: grid;
+    gap: 18px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-lab='evergreen'] .eg-sec-grid.is-wide {
+    grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
+    gap: 20px;
+  }
+  [data-lab='evergreen'] .eg-fig {
+    margin: 0;
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+  [data-lab='evergreen'] .eg-stake {
+    stroke: var(--dp-night-faint);
+    stroke-width: 1;
+    stroke-dasharray: 1 3;
+  }
+  [data-lab='evergreen'] .eg-stake-label {
+    font-size: 11px;
+    fill: var(--dp-night-faint);
+  }
+  [data-lab='evergreen'] .eg-sell,
+  [data-lab='evergreen'] .eg-now {
+    stroke: var(--dp-glass-dark-line);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+  }
+  [data-lab='evergreen'] .eg-sell-label {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    fill: var(--dp-night-muted);
+  }
+  [data-lab='evergreen'] .eg-disc-line {
+    fill: none;
+    stroke: var(--dp-night-blue);
+    stroke-width: 2.6;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  [data-lab='evergreen'] .eg-par-line {
+    fill: none;
+    stroke: var(--dp-night-text);
+    stroke-opacity: 0.85;
+    stroke-width: 1.6;
+    stroke-dasharray: 6 4;
+  }
+  [data-lab='evergreen'] .eg-cont {
+    opacity: 0.28;
+  }
+  [data-lab='evergreen'] .eg-irr-path {
+    fill: none;
+    stroke: var(--dp-night-blue);
+    stroke-opacity: 0.7;
+    stroke-width: 1.4;
+    stroke-dasharray: 1 4;
+    stroke-linecap: round;
+  }
+  [data-lab='evergreen'] .eg-dot-disc {
+    fill: var(--dp-night-blue);
+  }
+  [data-lab='evergreen'] .eg-dot-par {
+    fill: var(--dp-night);
+    stroke: var(--dp-night-text);
+    stroke-width: 1.2;
+  }
+  [data-lab='evergreen'] .eg-end-disc {
+    fill: var(--dp-night);
+    stroke: var(--dp-night-blue);
+    stroke-width: 2.5;
+  }
+  [data-lab='evergreen'] .eg-end-par {
+    fill: var(--dp-night);
+    stroke: var(--dp-night-text);
+    stroke-width: 1.8;
+  }
+  [data-lab='evergreen'] .eg-end-label.is-disc {
+    fill: var(--dp-night-blue);
+  }
+  [data-lab='evergreen'] .eg-end-label.is-par {
+    fill: var(--dp-night-text);
+  }
+  [data-lab='evergreen'] .eg-dayone {
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+  [data-lab='evergreen'] .eg-dayone.is-gain {
+    stroke: var(--dp-night-green);
+  }
+  [data-lab='evergreen'] .eg-dayone.is-loss {
+    stroke: var(--dp-night-orange);
+  }
+  [data-lab='evergreen'] .eg-gap.is-gain {
+    fill: var(--dp-night-green);
+    fill-opacity: 0.14;
+  }
+  [data-lab='evergreen'] .eg-gap.is-loss {
+    fill: var(--dp-night-orange);
+    fill-opacity: 0.16;
+  }
+
+  /* legends */
+  [data-lab='evergreen'] .eg-legend {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    font-size: 12px;
+    color: var(--dp-night-muted);
+  }
+  [data-lab='evergreen'] .eg-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  [data-lab='evergreen'] .eg-sw {
+    flex: none;
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+  }
+  [data-lab='evergreen'] .lab-chart svg.eg-sw-svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+  }
+  [data-lab='evergreen'] .eg-sw-paid {
+    background: var(--dp-night-blue);
+  }
+  [data-lab='evergreen'] .eg-sw-paid-res {
+    background: var(--dp-night-teal);
+  }
+  [data-lab='evergreen'] .eg-sw-carry {
+    height: 0;
+    border-top: 1.5px dashed rgb(251 146 60 / 0.85);
+    border-radius: 0;
+  }
+  [data-lab='evergreen'] .eg-sw-lid {
+    height: 0;
+    border-top: 2px dashed var(--dp-night-text);
+    border-radius: 0;
+  }
+  [data-lab='evergreen'] .eg-sw-caps {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--dp-night-teal);
+  }
+  [data-lab='evergreen'] .eg-sw-sold {
+    height: 8px;
+    border-radius: 4px;
+    border: 1.5px solid var(--dp-night-orange);
+  }
+  [data-lab='evergreen'] .eg-sw-disc {
+    height: 0;
+    border-top: 3px solid var(--dp-night-blue);
+    border-radius: 0;
+  }
+  [data-lab='evergreen'] .eg-sw-par {
+    height: 0;
+    border-top: 2px dashed var(--dp-night-text);
+    border-radius: 0;
+  }
+  [data-lab='evergreen'] .eg-sw-irr {
+    height: 0;
+    border-top: 2px dotted var(--dp-night-blue);
+    border-radius: 0;
+  }
+  [data-lab='evergreen'] .eg-sw-dayone {
+    width: 4px;
+    border-radius: 2px;
+  }
+  [data-lab='evergreen'] .eg-sw-dayone.is-gain,
+  [data-lab='evergreen'] .eg-sw-gap.is-gain {
+    background: var(--dp-night-green);
+  }
+  [data-lab='evergreen'] .eg-sw-dayone.is-loss,
+  [data-lab='evergreen'] .eg-sw-gap.is-loss {
+    background: var(--dp-night-orange);
+  }
+  [data-lab='evergreen'] .eg-sw-gap {
+    opacity: 0.45;
+  }
+
+  /* table (light, below the stage) */
+  [data-lab='evergreen'] .data-table tr.is-current th,
+  [data-lab='evergreen'] .data-table tr.is-current td {
+    background: var(--dp-strategien-soft);
+  }
+  [data-lab='evergreen'] .eg-current {
+    font-family: var(--ff-font-mono);
+    font-size: 11px;
+    color: var(--dp-strategien-text);
+  }
+</style>

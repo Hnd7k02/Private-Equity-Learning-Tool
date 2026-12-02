@@ -1,0 +1,19 @@
+---
+/**
+ * Lab «lbo» (§8.3): LBO-Labor on the dark stage (docs/design/C-Labor.dc.html). Convention for
+ * every lab: src/components/figures/labs/{id}.astro renders the island with client:visible and
+ * accepts fullPage (on /labore/{id}/) and an optional initial tab ('abs' or 'share' for the
+ * bridge display).
+ */
+import LboLab from '@/components/islands/LboLab';
+// CSS of the island again here: island imports are dropped when the lab sits in module MDX.
+import '@/styles/labs/chart-kit.css';
+import '@/styles/labs/lbo.css';
+
+export interface Props {
+  fullPage?: boolean;
+  tab?: string;
+}
+---
+
+<LboLab client:visible fullPage={Astro.props.fullPage} tab={Astro.props.tab} />

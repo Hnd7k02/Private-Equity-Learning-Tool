@@ -1,0 +1,17 @@
+---
+/**
+ * Lab «j-kurve» (§8.2): J-Kurven-Labor on the dark stage. Convention for every lab:
+ * src/components/figures/labs/{id}.astro renders the island with client:visible and accepts
+ * fullPage (on /labore/{id}/) and an optional initial tab ("brutto" opens the gross view).
+ */
+import JCurveLab from '@/components/islands/JCurveLab';
+import '@/styles/labs/chart-kit.css';
+import '@/styles/labs/j-kurve.css';
+
+export interface Props {
+  fullPage?: boolean;
+  tab?: string;
+}
+---
+
+<JCurveLab client:visible fullPage={Astro.props.fullPage} tab={Astro.props.tab} />

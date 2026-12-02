@@ -1,0 +1,37 @@
+import PublicPrivateToggle from '@/components/figures/PublicPrivateToggle.astro';
+
+Dieselbe Firma kann an der Börse sein oder einem Fonds gehören. Was ändert sich für dich als Anlegerin oder Anleger, wenn sie die Seite wechselt? Sieben Punkte machen den Unterschied. Zwei davon verdienen einen genaueren Blick: Bewertung und Gebühren.
+
+Schalte im Vergleich zwischen Public und Private um und lies die sieben Zeilen. Achte auf die Skizze: Die Quartalsbewertung verläuft viel ruhiger als der Börsenkurs, obwohl dahinter derselbe Wert steckt.
+
+<PublicPrivateToggle />
+
+### Bewertung: ruhig heisst nicht sicher
+
+An der Börse setzt der Markt jeden Tag einen Preis. Bei einem Fonds schätzt der GP den Wert der Firmen, meist einmal pro Quartal: mit Modellen, Vergleichsfirmen und den letzten Transaktionen. Solche Schätzungen hinken dem Markt hinterher und glätten seine Ausschläge. Das heisst Bewertungsglättung (Appraisal Smoothing). Auf dem Papier wirken Private Markets darum weniger riskant und weniger an die Börse gekoppelt, als sie sind. Was das für ein ganzes Portfolio heisst, zeigt der Denominator-Effekt in <Link to="/module/10-portfolio/3/">Modul 10</Link>.
+
+### Gebühren: der Abstand zwischen Brutto und Netto
+
+Ein Indexfonds kostet wenig. Ein Private-Equity-Fonds verlangt eine Management Fee und einen Anteil am Gewinn. Im Beispielfonds sind das <Num of="ex.feeIp" /> der Zusage pro Jahr (nach der Investitionsperiode <Num of="ex.feePost" /> des NAV) und <Num of="ex.carry" /> des Gewinns als Carried Interest. Den Carry gibt es nur, wenn der Fonds die Hurdle übertrifft. Über die ganze Laufzeit fliessen so von einer Zusage über <Num of="ex.commitment" /> insgesamt <Num of="ex.fees" /> an Gebühren und <Num of="ex.carryTotal" /> an Carry. Das hinterlässt Spuren. Der Multiple sagt, wievielmal das eingesetzte Geld zurückkommt. Die IRR rechnet das in eine Rendite pro Jahr um. Vergleiche in der Tabelle Brutto und Netto: was die Firmen verdienen und was davon bei dir ankommt.
+
+| Beispielfonds | Brutto (in den Firmen) | Netto (bei dir) |
+| --- | --- | --- |
+| Multiple | <Num of="ex.grossMoic" /> | <Num of="ex.netTvpi" /> |
+| IRR | <Num of="ex.grossIrr" /> | <Num of="ex.netIrr" /> |
+
+Wie die Brücke von Brutto zu Netto genau gebaut ist, rechnest du in <Link to="/module/05-waterfall/4/">Modul 05</Link> nach.
+
+### Information, Zugang, Kontrolle
+
+Der GP sieht jede Zahl der Firma. Du bekommst Quartalsberichte, mit Verzögerung. Klassische Fonds verlangen hohe Mindestzusagen und stehen vor allem Institutionellen offen. Dafür kann ein Buyout-Fonds als Mehrheitseigentümer das Management direkt führen. Das kann ein Kleinaktionär an der Börse nicht.
+
+<Callout variant="warn" title="Denkfehler">
+  «Private Equity schwankt weniger als Aktien.» Nein: Die Bewertung schwankt weniger, nicht die
+  Firmen. Ein Buyout trägt meist mehr Schulden als eine vergleichbare kotierte Firma und damit eher
+  mehr Risiko.
+</Callout>
+
+<Takeaway>
+  Private Markets tauschen Liquidität, Transparenz und tiefe Kosten gegen Zugang und Kontrolle.
+  Eine ruhige Bewertung heisst nicht tiefes Risiko.
+</Takeaway>

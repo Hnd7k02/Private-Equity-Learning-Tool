@@ -1,0 +1,73 @@
+---
+/**
+ * End of a section: when it becomes visible the section counts as done (src/client/module.ts).
+ * The «Abschnitt erledigt» chip sits in the Merksatz card (Takeaway.astro); only a section
+ * without a Merksatz shows the chip here (`chip`). Otherwise this is an invisible sentinel.
+ */
+import { moduleui } from '@/i18n/dict/moduleui';
+import { translator } from '@/i18n/types';
+interface Props {
+  slug: string;
+  section: string;
+  chip?: boolean;
+}
+const { slug, section, chip = true } = Astro.props;
+const t = translator(moduleui, 'de');
+---
+
+{chip ? (
+  <div class="section-end" data-section-end data-slug={slug} data-section={section}>
+    <span class="section-end-line" aria-hidden="true" />
+    <span class="section-end-chip" data-section-done hidden>
+      <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M3.5 8.4L6.6 11.4L12.5 4.8" />
+      </svg>
+      {t('end.done')}
+    </span>
+  </div>
+) : (
+  <div
+    class="section-end section-end--sentinel"
+    data-section-end
+    data-slug={slug}
+    data-section={section}
+    aria-hidden="true"
+  />
+)}
+
+<style>
+  .section-end {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: var(--ff-measure);
+    min-height: 28px;
+  }
+  .section-end--sentinel {
+    min-height: 1px;
+    margin-top: -27px;
+  }
+  .section-end-line {
+    flex: 1;
+    height: 1px;
+    background: var(--ff-line);
+  }
+  .section-end-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: var(--ff-r-pill);
+    background: var(--ff-good-soft);
+    color: var(--ff-good-text-strong);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .section-end-chip svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

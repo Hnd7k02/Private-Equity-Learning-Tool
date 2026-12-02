@@ -1,0 +1,204 @@
+---
+/**
+ * End of a section or the quiz (critique P2-D): «Weiter» as one clear card with the next
+ * section's teaser (whole card is one link), «Zurück» as a quiet text link.
+ */
+import { MODULES, moduleIndex, type ModuleDef } from '@/data/modules';
+import { moduleui } from '@/i18n/dict/moduleui';
+import { common } from '@/i18n/dict/common';
+import { homePath, modulePath, SECTION_KEYS, type SectionKey } from '@/i18n/routes';
+import { tr, translator } from '@/i18n/types';
+
+interface Props {
+  module: ModuleDef;
+  current: SectionKey;
+}
+const { module: m, current } = Astro.props;
+const t = translator(moduleui, 'de');
+const tc = translator(common, 'de');
+const idx = SECTION_KEYS.indexOf(current);
+const label = (k: SectionKey) =>
+  k === 'quiz' ? tc('module.quiz') : `${k} ${tr(m.sections[Number(k) - 1]!.short, 'de')}`;
+const prevKey = idx > 0 ? SECTION_KEYS[idx - 1] : null;
+const nextKey = idx < SECTION_KEYS.length - 1 ? SECTION_KEYS[idx + 1] : null;
+const nextModule = MODULES[moduleIndex(m.slug) + 1];
+
+interface Next {
+  href: string;
+  eyebrow: string;
+  title: string;
+  teaser: string;
+  rel?: string;
+}
+let next: Next;
+if (nextKey === 'quiz')
+  next = {
+    href: modulePath(m.slug, 'quiz'),
+    eyebrow: t('pager.eyebrowQuiz'),
+    title: tc('module.quiz'),
+    teaser: t('pager.quizTeaser'),
+    rel: 'next',
+  };
+else if (nextKey) {
+  const s = m.sections[Number(nextKey) - 1]!;
+  next = {
+    href: modulePath(m.slug, nextKey),
+    eyebrow: `${t('pager.eyebrowSection')} · ${nextKey}`,
+    title: tr(s.title, 'de'),
+    teaser: tr(s.teaser, 'de'),
+    rel: 'next',
+  };
+} else if (nextModule)
+  next = {
+    href: modulePath(nextModule.slug, '1'),
+    eyebrow: `${t('pager.eyebrowModule')} · ${nextModule.n}`,
+    title: tr(nextModule.headline, 'de'),
+    teaser: tr(nextModule.lead, 'de'),
+  };
+else
+  next = {
+    href: homePath(),
+    eyebrow: t('pager.eyebrowPath'),
+    title: t('pager.pathTitle'),
+    teaser: t('pager.pathTeaser'),
+  };
+const prev = prevKey
+  ? { href: modulePath(m.slug, prevKey), text: label(prevKey), rel: 'prev' }
+  : { href: homePath(), text: tc('nav.path'), rel: undefined };
+---
+
+<nav class="pager" aria-label={tc('a11y.pager')}>
+  <a class="pager-next" href={next.href} rel={next.rel} data-pager-next>
+    <span class="pager-text">
+      <span class="pager-eyebrow">{next.eyebrow}</span>
+      <span class="pager-title">{next.title}</span>
+      <span class="pager-teaser">{next.teaser}</span>
+    </span>
+    <span class="pager-go" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 14 14">
+        <path d="M2 7H12M8 3L12 7L8 11"></path>
+      </svg>
+    </span>
+  </a>
+  <a class="pager-prev" href={prev.href} rel={prev.rel}>
+    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+      <path d="M12 7H2M6 3L2 7L6 11"></path>
+    </svg>
+    {prev.text}
+  </a>
+</nav>
+
+<style>
+  .pager {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+    margin-top: 8px;
+    max-width: var(--ff-measure);
+  }
+  .pager-next {
+    justify-self: stretch;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 20px 20px 24px;
+    border-radius: var(--ff-r-card);
+    background: var(--ff-surface);
+    border: 1px solid var(--ff-line);
+    box-shadow: var(--ff-shadow-control);
+    color: var(--ff-ink);
+    text-decoration: none;
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease;
+  }
+  .pager-next:hover {
+    color: var(--ff-ink);
+    border-color: var(--ff-line-strong);
+    box-shadow: var(--ff-shadow-hero);
+  }
+  .pager-next:focus-visible {
+    outline: 2px solid var(--ff-long);
+    outline-offset: 3px;
+  }
+  .pager-text {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+  .pager-eyebrow {
+    font-family: var(--ff-font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fam-text, var(--ff-muted));
+  }
+  .pager-title {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  .pager-teaser {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ff-ink-2);
+    text-wrap: pretty;
+  }
+  .pager-go {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ff-ink);
+    color: #fff;
+  }
+  .pager-go svg,
+  .pager-prev svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .pager-go svg {
+    transition: transform 160ms ease-out;
+  }
+  .pager-next:hover .pager-go svg,
+  .pager-next:focus-visible .pager-go svg {
+    transform: translateX(4px);
+  }
+  .pager-prev {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--ff-touch);
+    padding-inline: 4px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ff-ink-2);
+  }
+  .pager-prev:hover {
+    color: var(--ff-ink);
+  }
+  @media (max-width: 640px) {
+    .pager-next {
+      padding: 18px 16px 18px 18px;
+      gap: 14px;
+    }
+    .pager-title {
+      font-size: 18px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pager-next,
+    .pager-go svg {
+      transition: none;
+    }
+  }
+</style>

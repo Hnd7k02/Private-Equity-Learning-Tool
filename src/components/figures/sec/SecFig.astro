@@ -1,0 +1,55 @@
+---
+/**
+ * Shell of a section figure: light card inside the 680 px reading column with eyebrow
+ * «Skizze · 05/2», title, optional state control (CSS-only radios, see SecSeg.astro), the visual
+ * as role="img" with a label that carries the numbers, «Du solltest sehen» and a disclosure with
+ * the values as a table (or the steps as text). No JavaScript.
+ */
+import '@/styles/secfig.css';
+import { secfig } from '@/i18n/dict/secfig';
+import { translator } from '@/i18n/types';
+import { pageLang } from '@/components/content/lang';
+
+export interface Props {
+  /** Figure id, e.g. "becken" (data-secfig, test hook). */
+  id: string;
+  /** Section, e.g. "05/2". */
+  sec: string;
+  title: string;
+  /** aria-label of the visual: what it shows, with the key numbers. */
+  label: string;
+  /** Summary of the disclosure; default «Werte als Tabelle». */
+  more?: string;
+}
+
+const { id, sec, title, label, more } = Astro.props;
+const t = translator(secfig, pageLang(Astro.currentLocale));
+const hasControls = Astro.slots.has('controls');
+const hasMore = Astro.slots.has('more');
+---
+
+<figure class="sf not-prose" data-secfig={id} data-no-gloss>
+  <figcaption class="sf-cap">
+    <span class="sf-eyebrow">{t('sf.eyebrow', { sec })}</span>
+    <span class="sf-title">{title}</span>
+  </figcaption>
+  {hasControls && (
+    <div class="sf-controls">
+      <slot name="controls" />
+    </div>
+  )}
+  <div class="sf-viz" role="img" aria-label={label}>
+    <slot />
+  </div>
+  <p class="sf-see">
+    <strong>{t('sf.see')}</strong> <slot name="see" />
+  </p>
+  {hasMore && (
+    <details class="disclosure sf-more">
+      <summary>{more ?? t('sf.table')}</summary>
+      <div class="disclosure-body sf-more-body">
+        <slot name="more" />
+      </div>
+    </details>
+  )}
+</figure>

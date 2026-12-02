@@ -1,0 +1,18 @@
+---
+/**
+ * Lab «kennzahlen» (§8.5): Timing, DPI · RVPI · TVPI, PME and Subscription Line on the dark
+ * stage. Convention for every lab: src/components/figures/labs/{id}.astro renders the island
+ * with client:visible and accepts fullPage (on /labore/{id}/) and an optional initial tab
+ * ('timing' | 'multiples' | 'pme' | 'subline').
+ */
+import KennzahlenLab from '@/components/islands/KennzahlenLab';
+import '@/styles/labs/chart-kit.css';
+import '@/styles/labs/kennzahlen.css';
+
+export interface Props {
+  fullPage?: boolean;
+  tab?: string;
+}
+---
+
+<KennzahlenLab client:visible fullPage={Astro.props.fullPage} tab={Astro.props.tab} />

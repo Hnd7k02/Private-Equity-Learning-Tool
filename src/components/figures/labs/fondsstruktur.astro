@@ -1,0 +1,18 @@
+---
+/**
+ * Lab «fondsstruktur» (§8.10): the Struktur-Schema on the dark stage, the fund-agreement clauses
+ * light below it. Convention for every lab: src/components/figures/labs/{id}.astro renders the
+ * island with client:visible and accepts fullPage (on /labore/{id}/) and an optional initial tab: a flow id such as "abruf" opens that
+ * step, "alle" shows all flows.
+ */
+import StructureLab from '@/components/islands/StructureLab';
+import '@/styles/labs/chart-kit.css';
+import '@/styles/labs/fondsstruktur.css';
+
+export interface Props {
+  fullPage?: boolean;
+  tab?: string;
+}
+---
+
+<StructureLab client:visible fullPage={Astro.props.fullPage} tab={Astro.props.tab} />

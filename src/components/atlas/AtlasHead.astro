@@ -1,0 +1,31 @@
+---
+/**
+ * Page head of the atlas views (design B-Atlas): mono eyebrow «GP-Atlas · {n} Häuser · Stand …»,
+ * H1, sub-navigation on the right, lead underneath. Counts and date come from the data.
+ */
+import AtlasNav, { type AtlasView } from './AtlasNav.astro';
+import { GPS } from '@/data/gp';
+import { atlas as dict } from '@/i18n/dict/atlas';
+import { translator, type Lang } from '@/i18n/types';
+
+interface Props {
+  lang?: Lang;
+  current: AtlasView | null;
+  title: string;
+  lead?: string;
+}
+const { lang = 'de', current, title, lead } = Astro.props;
+const t = translator(dict, lang);
+const eyebrow = t('eyebrow', { n: GPS.length });
+---
+
+<header class="at-head">
+  <div class="at-head-top">
+    <div class="at-head-title">
+      <p class="eyebrow">{eyebrow}</p>
+      <h1 class="h1-module at-h1">{title}</h1>
+    </div>
+    <AtlasNav lang={lang} current={current} />
+  </div>
+  {lead && <p class="lead at-lead">{lead}</p>}
+</header>

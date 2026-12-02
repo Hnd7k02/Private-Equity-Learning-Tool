@@ -1,0 +1,19 @@
+---
+/** Arrow for buttons and links: a thin wrapper around the shared icon set (Icon.astro). */
+import Icon from '@/components/ui/Icon.astro';
+import type { IconSize } from '@/components/ui/icons';
+
+interface Props {
+  color?: string;
+  dir?: 'right' | 'left';
+  size?: IconSize;
+}
+const { color, dir = 'right', size = 14 } = Astro.props;
+---
+
+<Icon
+  name={dir === 'left' ? 'arrow-left' : 'arrow-right'}
+  size={size}
+  class="icon-arrow"
+  style={color ? `color:${color}` : undefined}
+/>

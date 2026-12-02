@@ -1,0 +1,545 @@
+/* Kennzahlen-Labor (§8.5). Every selector is scoped to the lab. Nothing that follows a slider
+   has a CSS transition (sliders follow instantly; motion comes from useTween only). */
+
+[data-lab='kennzahlen'] .lab-head {
+  align-items: flex-start;
+}
+[data-lab='kennzahlen'] .kz-controls {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+[data-lab='kennzahlen'] .kz-chart {
+  position: relative;
+  min-width: 0;
+}
+[data-lab='kennzahlen'] .kz-drag {
+  touch-action: pan-y;
+  cursor: ew-resize;
+}
+
+/* Tabs: on phones a 2 × 2 grid instead of a row that scrolls sideways */
+@media (max-width: 560px) {
+  [data-lab='kennzahlen'] .lab-scenarios {
+    width: 100%;
+  }
+  [data-lab='kennzahlen'] .lab-scenarios .lab-seg {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    border-radius: 22px;
+  }
+  [data-lab='kennzahlen'] .lab-scenarios .lab-seg .lab-chip {
+    min-height: var(--ff-touch);
+    padding: 0 8px;
+    white-space: normal;
+    line-height: 1.2;
+  }
+}
+
+/* ---------- Timing ---------- */
+[data-lab='kennzahlen'] .kz-curve {
+  fill: none;
+  stroke: var(--dp-night-violet);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+[data-lab='kennzahlen'] .kz-area {
+  fill: url(#kz-irr-fill);
+}
+[data-lab='kennzahlen'] .kz-ghost {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.32);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+}
+[data-lab='kennzahlen'] .kz-node {
+  fill: var(--dp-night-violet);
+}
+[data-lab='kennzahlen'] .kz-end {
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--dp-night-text);
+}
+[data-lab='kennzahlen'] .kz-end.is-ghost {
+  fill: var(--dp-night-faint);
+  font-weight: 500;
+}
+[data-lab='kennzahlen'] .kz-drop {
+  stroke: rgba(255, 255, 255, 0.4);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+[data-lab='kennzahlen'] .kz-dot {
+  fill: #fff;
+  stroke: var(--dp-night-violet);
+  stroke-width: 3;
+}
+[data-lab='kennzahlen'] .kz-pill rect {
+  fill: #fff;
+}
+[data-lab='kennzahlen'] .kz-pill text {
+  font-family: var(--ff-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--ff-ink);
+}
+/* the formula under the IRR value (ink-2 on white: AA) */
+[data-lab='kennzahlen'] .kz-pill .kz-pill-derive {
+  font-size: 10.5px;
+  font-weight: 500;
+  fill: var(--ff-ink-2);
+}
+[data-lab='kennzahlen'] .kz-tick-on {
+  fill: var(--dp-night-text);
+  font-weight: 600;
+}
+[data-lab='kennzahlen'] .kz-strip-zero {
+  stroke: rgba(255, 255, 255, 0.3);
+  stroke-width: 1;
+}
+[data-lab='kennzahlen'] .kz-flow-out {
+  fill: var(--dp-night-orange);
+}
+[data-lab='kennzahlen'] .kz-flow-in {
+  fill: var(--dp-night-blue);
+}
+[data-lab='kennzahlen'] .kz-flow-label {
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--dp-night-text);
+}
+
+/* ---------- DPI · RVPI · TVPI ---------- */
+[data-lab='kennzahlen'] .kz-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  color: var(--dp-night-muted);
+}
+[data-lab='kennzahlen'] .kz-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+[data-lab='kennzahlen'] .kz-sw {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+[data-lab='kennzahlen'] .kz-sw.is-dpi {
+  background: var(--dp-night-blue);
+}
+[data-lab='kennzahlen'] .kz-sw.is-rvpi {
+  background: repeating-linear-gradient(
+    45deg,
+    rgba(96, 165, 250, 0.85) 0 2px,
+    rgba(96, 165, 250, 0.2) 2px 5px
+  );
+}
+[data-lab='kennzahlen'] .kz-sw.is-tvpi {
+  height: 2px;
+  width: 16px;
+  border-radius: 1px;
+  background: #fff;
+  box-shadow: 0 0 0 0 transparent;
+}
+[data-lab='kennzahlen'] .kz-sw.is-one {
+  height: 0;
+  width: 16px;
+  border-radius: 0;
+  border-top: 1.5px dashed rgba(255, 255, 255, 0.6);
+}
+[data-lab='kennzahlen'] .kz-band {
+  fill: rgba(255, 255, 255, 0.06);
+}
+[data-lab='kennzahlen'] .kz-hatch-bg {
+  fill: rgba(96, 165, 250, 0.2);
+}
+[data-lab='kennzahlen'] .kz-hatch-line {
+  stroke: rgba(96, 165, 250, 0.9);
+  stroke-width: 2;
+}
+[data-lab='kennzahlen'] .kz-dpi {
+  fill: var(--dp-night-blue);
+}
+[data-lab='kennzahlen'] .kz-rvpi {
+  fill: url(#kz-rvpi-hatch);
+}
+[data-lab='kennzahlen'] .kz-bar {
+  opacity: 0.42;
+}
+[data-lab='kennzahlen'] .kz-bar.is-on {
+  opacity: 1;
+}
+[data-lab='kennzahlen'] .kz-one {
+  stroke: rgba(255, 255, 255, 0.6);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+[data-lab='kennzahlen'] .kz-tvpi {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+[data-lab='kennzahlen'] .kz-tvpi-dot {
+  fill: #fff;
+  stroke: var(--dp-night);
+  stroke-width: 2;
+}
+[data-lab='kennzahlen'] .kz-tvpi-dot.is-on {
+  stroke: var(--dp-night-violet);
+  stroke-width: 3;
+}
+[data-lab='kennzahlen'] .kz-sel-label text {
+  font-family: var(--ff-font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  fill: var(--dp-night-text);
+  paint-order: stroke;
+  stroke: var(--dp-night);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+[data-lab='kennzahlen'] .kz-mini.is-dpi {
+  fill: var(--dp-night-blue);
+}
+[data-lab='kennzahlen'] .kz-mini.is-rvpi {
+  fill: url(#kz-rvpi-hatch);
+  stroke: rgba(96, 165, 250, 0.9);
+  stroke-width: 1;
+}
+[data-lab='kennzahlen'] .kz-mini.is-tvpi {
+  fill: #fff;
+}
+
+/* ---------- PME ---------- */
+[data-lab='kennzahlen'] .kz-pme {
+  display: grid;
+  gap: 18px;
+  align-items: center;
+}
+[data-lab='kennzahlen'] .kz-pme.is-wide {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 28px;
+}
+[data-lab='kennzahlen'] .kz-gauge {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+}
+[data-lab='kennzahlen'] .kz-gauge .tick {
+  font-size: 12.5px;
+}
+[data-lab='kennzahlen'] .kz-gauge-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.07);
+  stroke-width: 22;
+}
+[data-lab='kennzahlen'] .kz-gauge-under,
+[data-lab='kennzahlen'] .kz-gauge-over {
+  fill: none;
+  stroke-width: 14;
+}
+[data-lab='kennzahlen'] .kz-gauge-under {
+  stroke: var(--dp-night-orange);
+  stroke-opacity: 0.75;
+}
+[data-lab='kennzahlen'] .kz-gauge-over {
+  stroke: var(--dp-night-green);
+  stroke-opacity: 0.75;
+}
+[data-lab='kennzahlen'] .kz-gauge-tick {
+  stroke: rgba(255, 255, 255, 0.45);
+  stroke-width: 1.5;
+}
+[data-lab='kennzahlen'] .kz-gauge-tick.is-one {
+  stroke: #fff;
+  stroke-width: 2.5;
+}
+[data-lab='kennzahlen'] .kz-zone {
+  font-family: var(--ff-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+[data-lab='kennzahlen'] .kz-zone.is-under {
+  fill: var(--dp-night-orange);
+}
+[data-lab='kennzahlen'] .kz-zone.is-over {
+  fill: var(--dp-night-green);
+}
+[data-lab='kennzahlen'] .kz-needle {
+  stroke: #fff;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+[data-lab='kennzahlen'] .kz-hub {
+  fill: #fff;
+  stroke: var(--dp-night);
+  stroke-width: 3;
+}
+[data-lab='kennzahlen'] .kz-gauge-mark {
+  fill: var(--dp-night);
+  stroke-width: 3.5;
+}
+[data-lab='kennzahlen'] .kz-gauge-mark.is-over {
+  stroke: var(--dp-night-green);
+}
+[data-lab='kennzahlen'] .kz-gauge-mark.is-under {
+  stroke: var(--dp-night-orange);
+}
+[data-lab='kennzahlen'] .kz-gauge-cap {
+  font-family: var(--ff-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  fill: var(--dp-night-muted);
+}
+[data-lab='kennzahlen'] .kz-gauge-value {
+  font-family: var(--ff-font-mono);
+  font-size: 32px;
+  font-weight: 600;
+  fill: var(--dp-night-text);
+  font-variant-numeric: tabular-nums;
+}
+[data-lab='kennzahlen'] .kz-cmp {
+  display: grid;
+  gap: 14px;
+}
+[data-lab='kennzahlen'] .kz-cmp-title {
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dp-night-muted);
+}
+[data-lab='kennzahlen'] .kz-cmp-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  align-items: baseline;
+}
+[data-lab='kennzahlen'] .kz-cmp-label {
+  font-size: 13px;
+  color: var(--dp-night-muted);
+}
+[data-lab='kennzahlen'] .kz-cmp-val {
+  font-family: var(--ff-font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+[data-lab='kennzahlen'] .kz-cmp-track {
+  grid-column: 1 / -1;
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+[data-lab='kennzahlen'] .kz-cmp-bar {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+}
+[data-lab='kennzahlen'] .is-fund .kz-cmp-bar {
+  background: var(--dp-night-blue);
+}
+[data-lab='kennzahlen'] .is-index .kz-cmp-bar {
+  background: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.75) 0 2px,
+    rgba(255, 255, 255, 0.25) 2px 5px
+  );
+}
+[data-lab='kennzahlen'] .kz-details {
+  border: 1px solid var(--dp-glass-dark-line);
+  border-radius: 16px;
+  background: var(--dp-glass-dark);
+}
+[data-lab='kennzahlen'] .kz-details > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--ff-touch);
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+[data-lab='kennzahlen'] .kz-details > summary::-webkit-details-marker {
+  display: none;
+}
+[data-lab='kennzahlen'] .kz-details > summary::before {
+  content: '';
+  border-left: 6px solid currentColor;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+}
+[data-lab='kennzahlen'] .kz-details[open] > summary::before {
+  transform: rotate(90deg);
+}
+[data-lab='kennzahlen'] .kz-details > summary:focus-visible {
+  outline: 2px solid var(--dp-night-blue);
+  outline-offset: 2px;
+  border-radius: 16px;
+}
+[data-lab='kennzahlen'] .kz-details > p {
+  padding: 0 16px 14px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--dp-night-muted);
+}
+
+/* ---------- Subscription line ---------- */
+[data-lab='kennzahlen'] .kz-lane {
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 1.5;
+}
+[data-lab='kennzahlen'] .kz-lane-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--dp-night-text);
+}
+[data-lab='kennzahlen'] .kz-span {
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  fill: var(--dp-night-muted);
+}
+[data-lab='kennzahlen'] .kz-flow rect {
+  stroke: var(--dp-night);
+  stroke-width: 2;
+}
+[data-lab='kennzahlen'] .kz-flow.is-out rect {
+  fill: var(--dp-night-orange);
+}
+[data-lab='kennzahlen'] .kz-flow.is-in rect {
+  fill: var(--dp-night-blue);
+}
+[data-lab='kennzahlen'] .kz-flow text {
+  font-family: var(--ff-font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  fill: var(--ff-ink);
+}
+[data-lab='kennzahlen'] .kz-line-bg {
+  fill: rgba(196, 181, 253, 0.18);
+}
+[data-lab='kennzahlen'] .kz-line-stroke {
+  stroke: var(--dp-night-violet);
+  stroke-width: 2;
+}
+[data-lab='kennzahlen'] .kz-line-band {
+  fill: url(#kz-line-hatch);
+}
+[data-lab='kennzahlen'] .kz-line-text {
+  font-family: var(--ff-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  fill: var(--dp-night-violet);
+}
+[data-lab='kennzahlen'] .kz-panel-bg {
+  fill: rgba(255, 255, 255, 0.04);
+  stroke: var(--dp-glass-dark-line);
+}
+[data-lab='kennzahlen'] .kz-panel-title {
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  fill: var(--dp-night-muted);
+}
+[data-lab='kennzahlen'] .kz-delta {
+  font-family: var(--ff-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--dp-night-muted);
+}
+[data-lab='kennzahlen'] .kz-delta.is-good {
+  fill: var(--dp-night-green);
+}
+[data-lab='kennzahlen'] .kz-delta.is-bad {
+  fill: var(--dp-night-orange);
+}
+[data-lab='kennzahlen'] .kz-bar-name {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--dp-night-muted);
+}
+[data-lab='kennzahlen'] .kz-bar-track {
+  fill: rgba(255, 255, 255, 0.05);
+}
+[data-lab='kennzahlen'] .kz-hbar.is-a {
+  fill: rgba(255, 255, 255, 0.4);
+}
+[data-lab='kennzahlen'] .kz-hbar.is-b.is-irr {
+  fill: var(--dp-night-green);
+}
+[data-lab='kennzahlen'] .kz-hbar.is-b.is-moic {
+  fill: var(--dp-night-orange);
+}
+[data-lab='kennzahlen'] .kz-bar-val {
+  font-family: var(--ff-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--dp-night-text);
+}
+
+/* ---------- Table (light, below the stage) ---------- */
+[data-lab='kennzahlen'] .data-table caption {
+  caption-side: top;
+  text-align: left;
+  padding: 0 0 8px;
+  font-size: 13px;
+  color: var(--ff-muted);
+}
+[data-lab='kennzahlen'] .data-table tr.is-sel th,
+[data-lab='kennzahlen'] .data-table tr.is-sel td {
+  background: var(--dp-rendite-soft);
+  font-weight: 700;
+}
+
+/* «So liest du das»: reading guide per tab, fills the control column (glass, no colour) */
+[data-lab='kennzahlen'] .kz-read {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--dp-glass-dark);
+  border: 1px solid var(--dp-glass-dark-line);
+  border-left: 3px solid var(--stage-accent);
+}
+[data-lab='kennzahlen'] .kz-read-title {
+  margin: 0;
+  font-family: var(--ff-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dp-night-muted);
+}
+[data-lab='kennzahlen'] .kz-read ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 16px;
+}
+[data-lab='kennzahlen'] .kz-read li {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--dp-night-text);
+}
+[data-lab='kennzahlen'] .kz-read li::marker {
+  color: var(--stage-accent);
+}

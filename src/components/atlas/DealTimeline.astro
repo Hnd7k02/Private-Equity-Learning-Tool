@@ -1,0 +1,214 @@
+---
+/**
+ * Anchor deals as a time graphic (§9 Profil, critique P1-7): one lane per deal label, a true
+ * year scale, the holding period as a bar from entry to exit (green: sold, blue: listed), still
+ * held as a dashed bar to the current year, announced deals as a hollow amber ring, a manager the
+ * house bought itself (ACQUIRED) as a filled ink disc with a white core. Shapes repeat the
+ * status (circle entry, square sale, diamond listing, disc acquisition), so colour is never the
+ * only cue; the legend lists only the shapes that occur.
+ * Static SVG, no island; the list under it stays the text alternative. From 760 px only.
+ */
+import type { Deal } from '@/data/gp/types';
+import { atlas as dict } from '@/i18n/dict/atlas';
+import { translator, type Lang } from '@/i18n/types';
+import { dealSpan, packLanes } from '@/lib/atlas/deals';
+
+interface Props {
+  deals: Deal[];
+  /** Current year of the data (latest «Stand»), the right end of the scale. */
+  now: number;
+  founded: number;
+  lang?: Lang;
+}
+const { deals, now, founded, lang = 'de' } = Astro.props;
+const t = translator(dict, lang);
+
+const W = 720;
+const PAD_L = 16;
+const PAD_R = 24;
+const LANE = 46;
+const TOP = 8;
+const items = deals.map((d, i) => ({ d, i, span: dealSpan(d) }));
+const dated = items.filter((x) => x.span.kind !== 'none');
+const undated = items.filter((x) => x.span.kind === 'none');
+const years = dated.flatMap((x) => [x.span.from, x.span.to].filter((y): y is number => y !== null));
+const y0 = Math.min(...years, now) - 1;
+const y1 = Math.max(...years, now) + 1;
+const undatedW = undated.length ? 90 : 0;
+const plotR = W - PAD_R - undatedW;
+const X = (y: number) => PAD_L + ((y - y0) / Math.max(1, y1 - y0)) * (plotR - PAD_L);
+const labelW = (s: string) => Math.min(220, Math.ceil(s.length * 7.4) + 8);
+const startOf = (x: (typeof dated)[number]) => X(x.span.from ?? x.span.to!);
+const flipped = (x: (typeof dated)[number]) => startOf(x) + labelW(x.d.n) > W - 8;
+const lanes = packLanes(
+  dated,
+  (x) => {
+    const start = startOf(x);
+    if (flipped(x)) return { x0: start - labelW(x.d.n), x1: start + 8 };
+    const end = Math.max(
+      start + labelW(x.d.n),
+      X(x.span.to ?? (x.d.s === 'CLOSED' ? now : x.span.from!)),
+    );
+    return { x0: start - 8, x1: end };
+  },
+  10,
+);
+const nLanes = Math.max(1, ...lanes.map((l) => l.lane + 1), undated.length);
+const H = TOP + nLanes * LANE + 34;
+const axisY = H - 26;
+const step = y1 - y0 > 24 ? 10 : 5;
+const ticks: number[] = [];
+for (let y = Math.ceil(y0 / step) * step; y <= y1; y += step) ticks.push(y);
+const longBefore = founded < y0 - 8;
+const tone = (s: Deal['s']) =>
+  s === 'EXITED'
+    ? 'good'
+    : s === 'IPO'
+      ? 'blue'
+      : s === 'ANNOUNCED'
+        ? 'warn'
+        : s === 'ACQUIRED'
+          ? 'acq'
+          : 'held';
+const has = (st: Deal['s']) => deals.some((d) => d.s === st);
+const special = (st: Deal['s']) => st === 'ANNOUNCED' || st === 'ACQUIRED';
+
+const summary = t('timeline.aria', {
+  n: deals.length,
+  list: lanes
+    .map(({ item: x }) =>
+      [x.d.n, x.span.from ?? '', x.span.to ? `– ${x.span.to}` : '', t(`status.${x.d.s}`)]
+        .filter(Boolean)
+        .join(' '),
+    )
+    .join('; '),
+});
+---
+
+<figure class="at-tlg" aria-label={summary} role="img">
+  <svg viewBox={`0 0 ${W} ${H}`} width="100%" aria-hidden="true" focusable="false">
+    {ticks.map((y) => (
+      <g class="at-tlg-tick">
+        <line x1={X(y)} x2={X(y)} y1={TOP} y2={axisY} />
+        <text x={X(y)} y={axisY + 18} text-anchor="middle">
+          {y}
+        </text>
+      </g>
+    ))}
+    <line class="at-tlg-axis" x1={PAD_L} x2={plotR} y1={axisY} y2={axisY} />
+    <g class="at-tlg-now">
+      <line x1={X(now)} x2={X(now)} y1={TOP} y2={axisY} />
+    </g>
+    {lanes.map(({ item: x, lane }, k) => {
+      const yy = TOP + lane * LANE + 30;
+      const a = X(x.span.from ?? x.span.to!);
+      const tn = tone(x.d.s);
+      const end = x.span.to !== null ? X(x.span.to) : x.d.s === 'CLOSED' ? X(now) : null;
+      return (
+        <g class={`at-tlg-deal tone-${tn}`} style={`--i:${k}`}>
+          <text
+            class="at-tlg-name"
+            x={flipped(x) ? a + 6 : a - 6}
+            y={yy - 12}
+            text-anchor={flipped(x) ? 'end' : 'start'}
+          >
+            {x.d.n}
+          </text>
+          {x.span.from !== null && end !== null && end > a && (
+            <line
+              class:list={['at-tlg-bar', x.span.to === null && 'is-open']}
+              x1={a}
+              x2={end}
+              y1={yy}
+              y2={yy}
+            />
+          )}
+          {x.span.from !== null && !special(x.d.s) && (
+            <circle class="at-tlg-entry" cx={a} cy={yy} r="6" />
+          )}
+          {x.d.s === 'ANNOUNCED' && <circle class="at-tlg-ann" cx={a} cy={yy} r="7" />}
+          {x.d.s === 'ACQUIRED' && (
+            <>
+              <circle class="at-tlg-acq" cx={a} cy={yy} r="7" />
+              <circle class="at-tlg-acq-core" cx={a} cy={yy} r="2.5" />
+            </>
+          )}
+          {x.span.to !== null && x.d.s === 'EXITED' && (
+            <rect
+              class="at-tlg-exit"
+              x={X(x.span.to) - 6}
+              y={yy - 6}
+              width="12"
+              height="12"
+              rx="2"
+            />
+          )}
+          {x.span.to !== null && x.d.s === 'IPO' && (
+            <rect
+              class="at-tlg-exit"
+              x={X(x.span.to) - 6}
+              y={yy - 6}
+              width="12"
+              height="12"
+              rx="1.5"
+              transform={`rotate(45 ${X(x.span.to)} ${yy})`}
+            />
+          )}
+        </g>
+      );
+    })}
+    {undated.length > 0 && (
+      <g class="at-tlg-undated">
+        <text class="at-tlg-founded" x={plotR + 20} y={axisY + 18}>
+          {t('profile.noYear')}
+        </text>
+        {undated.map((x, k) => (
+          <g class={`at-tlg-deal tone-${tone(x.d.s)}`}>
+            <circle
+              class={x.d.s === 'ACQUIRED' ? 'at-tlg-acq' : 'at-tlg-entry'}
+              cx={plotR + 30}
+              cy={TOP + k * LANE + 30}
+              r="6"
+            />
+            <text class="at-tlg-name is-small" x={plotR + 42} y={TOP + k * LANE + 34}>
+              {x.d.n.length > 9 ? `${x.d.n.slice(0, 8)}…` : x.d.n}
+            </text>
+          </g>
+        ))}
+      </g>
+    )}
+  </svg>
+  <figcaption class="at-tlg-legend" aria-hidden="true">
+    <span>
+      <i class="at-tlg-key is-entry"></i>
+      {t('timeline.entry')}
+    </span>
+    <span>
+      <i class="at-tlg-key is-exit"></i>
+      {t('timeline.exit')}
+    </span>
+    <span>
+      <i class="at-tlg-key is-ipo"></i>
+      {t('timeline.ipo')}
+    </span>
+    <span>
+      <i class="at-tlg-key is-held"></i>
+      {t('timeline.held')}
+    </span>
+    {has('ANNOUNCED') && (
+      <span>
+        <i class="at-tlg-key is-ann" />
+        {t('status.ANNOUNCED')}
+      </span>
+    )}
+    {has('ACQUIRED') && (
+      <span>
+        <i class="at-tlg-key is-acq" />
+        {t('status.ACQUIRED')}
+      </span>
+    )}
+    {longBefore && (
+      <span class="at-tlg-founded-cap">{t('timeline.founded', { year: founded })}</span>
+    )}
+  </figcaption>
+</figure>

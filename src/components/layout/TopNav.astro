@@ -1,0 +1,308 @@
+---
+/**
+ * Glass header (docs/design/A-Start.dc.html): logo, navigation pills, DE/EN switch (EN disabled
+ * in V1, D-09) and «Weiterlernen». The continue link is updated client-side from the progress
+ * stored in the browser (src/client/topnav.ts); without JavaScript it points to module 01.
+ *
+ * One row from 768 px (DE/EN only from 1024 px). Below 768 px two rows that slide away while
+ * you scroll down and come back on the way up (src/client/topnav.ts). Once the page has
+ * scrolled the bar gets a soft shadow; over a dark surface (lab band, lab stage) it turns more
+ * opaque so it stays a light bar.
+ */
+import Logo from './Logo.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { common } from '@/i18n/dict/common';
+import { translator, type Lang } from '@/i18n/types';
+import { atlasPath, glossaryPath, homePath, labsPath, modulePath } from '@/i18n/routes';
+import { MODULES } from '@/data/modules';
+
+export type NavKey = 'path' | 'labs' | 'atlas' | 'glossary' | 'about' | null;
+
+interface Props {
+  lang: Lang;
+  current: NavKey;
+}
+const { lang, current } = Astro.props;
+const t = translator(common, lang);
+const items: Array<{ key: Exclude<NavKey, null>; href: string; label: string }> = [
+  { key: 'path', href: homePath(lang), label: t('nav.path') },
+  { key: 'labs', href: labsPath(lang), label: t('nav.labs') },
+  { key: 'atlas', href: atlasPath('', lang), label: t('nav.atlas') },
+  { key: 'glossary', href: glossaryPath(lang), label: t('nav.glossary') },
+];
+const firstModule = modulePath(MODULES[0]!.slug, '1', lang);
+---
+
+<header class="topnav" data-topnav>
+  <div class="topnav-inner">
+    <a class="brand" href={homePath(lang)} aria-label={t('a11y.home')}>
+      <Logo />
+      <span class="brand-name">{t('site.name')}</span>
+    </a>
+    <nav class="topnav-nav" aria-label={t('a11y.mainNav')}>
+      {items.map((it) => (
+        <a
+          href={it.href}
+          class:list={['nav-pill', { 'is-active': current === it.key }]}
+          aria-current={current === it.key ? 'page' : undefined}
+        >
+          {it.label}
+        </a>
+      ))}
+    </nav>
+    <div class="topnav-right">
+      <div class="lang-switch" role="group" aria-label={t('a11y.language')}>
+        <span class="lang-btn is-on" aria-current="true">
+          {t('lang.de')}
+        </span>
+        <button
+          type="button"
+          class="lang-btn"
+          aria-disabled="true"
+          aria-describedby="lang-soon"
+          aria-label={t('lang.en')}
+          data-lang-soon
+        >
+          {t('lang.en')}
+        </button>
+        <span id="lang-soon" class="lang-tip" role="tooltip">
+          {t('lang.soon')}
+        </span>
+      </div>
+      <a class="btn btn-dark btn-continue" href={firstModule} data-continue-link>
+        <span>{t('nav.continue')}</span>
+        <Icon name="arrow-right" size={14} class="icon-arrow" />
+      </a>
+    </div>
+  </div>
+</header>
+
+<script>
+  import { initTopNav } from '@/client/topnav';
+  initTopNav();
+</script>
+
+<style>
+  /* The sticky header must not cover a focused element or an anchor target (WCAG 2.4.11).
+     src/client/topnav.ts sets the exact value from the real header height; these are the
+     fallbacks without JavaScript (one row from 768 px, two rows below). A page with its own
+     sticky bar under the header adds its height as --dp-sticky-extra. The padding keeps the
+     full height also while the phone header is slid away, so it never covers a target when it
+     comes back. */
+  :global(:root) {
+    --dp-topnav-fallback: 68px;
+    scroll-padding-top: calc(
+      var(--dp-topnav-h, var(--dp-topnav-fallback)) + var(--dp-sticky-extra, 0px) + 16px
+    );
+  }
+  @media (max-width: 767px) {
+    :global(:root) {
+      --dp-topnav-fallback: 108px;
+    }
+  }
+  .topnav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    padding-top: env(safe-area-inset-top);
+    background: var(--dp-glass-light);
+    -webkit-backdrop-filter: var(--dp-glass-blur);
+    backdrop-filter: var(--dp-glass-blur);
+    border-bottom: 1px solid transparent;
+    transition:
+      transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 200ms ease,
+      background-color 200ms ease,
+      border-color 200ms ease;
+  }
+  .topnav[data-scrolled] {
+    border-bottom-color: rgba(14, 17, 22, 0.06);
+    box-shadow: 0 8px 24px rgba(14, 17, 22, 0.06);
+  }
+  /* over the lab band or a lab stage the glass would turn into a grey slab */
+  .topnav[data-over-dark] {
+    background: rgba(255, 255, 255, 0.95);
+  }
+  .topnav[data-hidden]:not(:focus-within) {
+    transform: translateY(-100%);
+    box-shadow: none;
+  }
+  .topnav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 10px max(var(--ff-gutter), env(safe-area-inset-right)) 10px
+      max(var(--ff-gutter), env(safe-area-inset-left));
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ff-ink);
+    min-height: var(--ff-touch);
+    border-radius: var(--ff-r-control);
+  }
+  .brand-name {
+    font-weight: 800;
+    font-size: 17px;
+    letter-spacing: -0.02em;
+  }
+  .topnav-nav {
+    display: flex;
+    gap: 4px;
+  }
+  .nav-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--ff-touch);
+    padding: 0 16px;
+    border-radius: var(--ff-r-pill);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ff-ink-2);
+    white-space: nowrap;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+  .nav-pill:active {
+    background: var(--ff-chip);
+  }
+  .nav-pill.is-active {
+    background: var(--ff-chip);
+    color: var(--ff-ink);
+    font-weight: 700;
+  }
+  /* a short ink line under the active label: decisive also on the light glass */
+  .nav-pill.is-active::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 7px;
+    width: 16px;
+    height: 2px;
+    margin-left: -8px;
+    border-radius: 1px;
+    background: var(--ff-ink);
+  }
+  @media (hover: hover) {
+    .brand:hover {
+      color: var(--ff-ink);
+    }
+    .nav-pill:hover {
+      background: var(--ff-chip);
+      color: var(--ff-ink);
+    }
+  }
+  .topnav-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .btn-continue .icon-arrow {
+    transition: transform 160ms ease;
+  }
+  @media (hover: hover) {
+    .btn-continue:hover .icon-arrow {
+      transform: translateX(3px);
+    }
+  }
+  .lang-switch {
+    position: relative;
+    display: flex;
+    padding: 3px;
+    border-radius: var(--ff-r-pill);
+    background: var(--ff-chip);
+  }
+  .lang-btn {
+    border: 0;
+    padding: 7px 12px;
+    border-radius: var(--ff-r-pill);
+    background: transparent;
+    color: var(--ff-muted);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .lang-btn.is-on {
+    background: #fff;
+    color: var(--ff-ink);
+    font-weight: 700;
+    box-shadow: var(--ff-shadow-control);
+  }
+  .lang-btn[aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+  /* «Englisch folgt bald» for mouse and keyboard alike (title only reaches the mouse) */
+  .lang-tip {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    padding: 6px 10px;
+    border-radius: var(--ff-r-control);
+    background: var(--ff-ink);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    transition:
+      opacity 150ms ease,
+      transform 150ms ease,
+      visibility 0s linear 150ms;
+    pointer-events: none;
+  }
+  .lang-switch:has(.lang-btn[aria-disabled='true']:is(:hover, :focus-visible)) .lang-tip {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 150ms ease,
+      transform 150ms ease;
+  }
+  @media (max-width: 1023px) {
+    .lang-switch {
+      display: none;
+    }
+  }
+  @media (max-width: 767px) {
+    .topnav-inner {
+      flex-wrap: wrap;
+      row-gap: 2px;
+      padding-top: 6px;
+      padding-bottom: 4px;
+    }
+    /* the nav row reaches 13 px into the gutter on both sides, so the first label lines up
+       with the logo (optical alignment) and the active pill keeps its full shape */
+    .topnav-nav {
+      order: 3;
+      flex: 0 0 auto;
+      width: calc(100% + 26px);
+      margin-inline: -13px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-pill {
+      padding: 0 13px;
+    }
+    .btn-continue {
+      padding: 0 16px;
+    }
+  }
+  /* phones in landscape: every pixel of height counts, the header scrolls with the page */
+  @media (max-height: 500px) and (orientation: landscape) {
+    .topnav {
+      position: relative;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .topnav {
+      transition: none;
+    }
+  }
+</style>

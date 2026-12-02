@@ -1,0 +1,31 @@
+---
+/**
+ * Merksatz: one or two sentences to remember, always last in a section. A white card with the
+ * family accent; the «Abschnitt erledigt» chip sits in its head row (space reserved, no layout
+ * shift) and appears when the end of the section has been seen (src/client/module.ts).
+ * Styles: «Merksatz» in src/styles/module.css.
+ */
+import { common } from '@/i18n/dict/common';
+import { translator } from '@/i18n/types';
+import { pageLang } from './lang';
+
+const t = translator(common, pageLang(Astro.currentLocale));
+---
+
+<div class="takeaway">
+  <div class="takeaway-head">
+    <span class="takeaway-label">
+      <span class="takeaway-dot" aria-hidden="true"></span>
+      {t('module.takeaway')}
+    </span>
+    <span class="takeaway-done" data-section-done hidden>
+      <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M3.5 8.4L6.6 11.4L12.5 4.8" pathLength="1"></path>
+      </svg>
+      {t('module.doneSection')}
+    </span>
+  </div>
+  <div class="takeaway-body">
+    <slot />
+  </div>
+</div>

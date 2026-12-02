@@ -1,0 +1,424 @@
+---
+/**
+ * 404 «Tiefpunkt erreicht.»: a J-curve illustration (no numbers, illustrative only) with a
+ * «Du bist hier» marker at the trough and the way up to the home page, plus the usual exits.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { common } from '@/i18n/dict/common';
+import { glossary as glossDict } from '@/i18n/dict/glossary';
+import { translator } from '@/i18n/types';
+import { atlasPath, glossaryPath, homePath, labPath } from '@/i18n/routes';
+import { LABS } from '@/data/labs';
+import { splitDisplayPunct } from '@/components/ui/typo';
+
+const t = translator(common, 'de');
+const tg = translator(glossDict, 'de');
+const lab = (id: string) => LABS.find((l) => l.id === id)!;
+const [h1, h1Punct] = splitDisplayPunct(t('notfound.h1'));
+const chips = [
+  { href: labPath('j-kurve'), label: lab('j-kurve').title.de, icon: 'flask' as const },
+  { href: labPath('waterfall'), label: lab('waterfall').title.de, icon: 'flask' as const },
+  { href: atlasPath(), label: t('nav.atlas'), icon: 'compass' as const },
+];
+---
+
+<BaseLayout title={t('notfound.title')}>
+  <section class="container page notfound">
+    <div class="nf-text">
+      <p class="nf-eyebrow mono" aria-hidden="true">
+        {t('notfound.eyebrow')}
+      </p>
+      <h1 class="h1-module">
+        {/* one expression: a line break between {h1} and the span would render a space */}
+        {[h1, h1Punct && <span class="pk">{h1Punct}</span>]}
+        <span class="sr-only">{t('notfound.title')} (404)</span>
+      </h1>
+      <p class="lead">{t('notfound.lead')}</p>
+      <div class="nf-actions">
+        <a class="btn btn-dark btn-lg" href={homePath()}>
+          {t('notfound.home')}
+          <Icon name="arrow-right" size={14} class="icon-arrow" />
+        </a>
+        <a class="btn btn-light btn-lg" href={glossaryPath()}>
+          <Icon name="book" size={16} />
+          {t('notfound.glossary')}
+        </a>
+      </div>
+      <p class="nf-labs-h">{t('notfound.labs')}</p>
+      <ul class="nf-chips">
+        {chips.map((c) => (
+          <li>
+            <a class="nf-chip" href={c.href}>
+              <Icon name={c.icon} size={16} />
+              {c.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <form class="nf-search" action={glossaryPath()} method="get" role="search">
+        <label for="nf-q" class="nf-search-label">
+          {tg('gl.search')}
+        </label>
+        <div class="nf-search-row">
+          <Icon name="search" size={16} class="nf-search-icon" />
+          <input
+            id="nf-q"
+            name="q"
+            type="search"
+            autocomplete="off"
+            placeholder={tg('gl.placeholder')}
+          />
+        </div>
+      </form>
+    </div>
+
+    <figure class="nf-figure">
+      <div class="nf-card">
+        <svg viewBox="0 0 520 280" role="img" aria-label={t('notfound.figure')}>
+          <path
+            class="nf-valley"
+            d="M40 110 C 100 112, 140 228, 200 228 C 255 228, 300 170, 340 110 Z"
+          ></path>
+          <path class="nf-gain" d="M340 110 C 380 50, 430 38, 488 34 L488 110 Z"></path>
+          <line class="nf-axis" x1="28" y1="250" x2="28" y2="28"></line>
+          <path class="nf-axis" d="M23.5 35 L28 26 L32.5 35"></path>
+          <line class="nf-zero" x1="28" y1="110" x2="500" y2="110"></line>
+          <path class="nf-zero" d="M493 105.5 L502 110 L493 114.5"></path>
+          <path class="nf-curve" pathLength="1" d="M40 110 C 100 112, 140 228, 200 228"></path>
+          <path
+            class="nf-rise"
+            d="M200 228 C 255 228, 300 170, 340 110 C 380 50, 430 38, 488 34"
+          ></path>
+          <circle class="nf-be" cx="340" cy="110" r="4.5"></circle>
+          <line class="nf-leader" x1="206" y1="234" x2="236" y2="256"></line>
+          <circle class="nf-halo" cx="200" cy="228" r="6"></circle>
+          <circle class="nf-dot" cx="200" cy="228" r="6"></circle>
+          <circle class="nf-home" cx="488" cy="34" r="7"></circle>
+        </svg>
+        <span class="nf-label nf-label--y" aria-hidden="true">
+          {t('notfound.axisY')}
+        </span>
+        <span class="nf-label nf-label--x" aria-hidden="true">
+          {t('notfound.axisX')}
+        </span>
+        <span class="nf-label nf-label--be" aria-hidden="true">
+          {t('notfound.breakEven')}
+        </span>
+        <span class="nf-pill nf-pill--here" aria-hidden="true">
+          {t('notfound.here')}
+        </span>
+        <a class="nf-pill nf-pill--home" href={homePath()} tabindex="-1" aria-hidden="true">
+          {t('notfound.homeDot')}
+          <Icon name="arrow-up-right" size={14} />
+        </a>
+      </div>
+    </figure>
+  </section>
+</BaseLayout>
+
+<style>
+  .notfound {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 48px;
+    padding-top: 96px;
+    padding-bottom: 24px;
+  }
+  .nf-text {
+    display: grid;
+    gap: 18px;
+    justify-items: start;
+  }
+  .nf-eyebrow {
+    font-size: 12px;
+    color: var(--ff-ink-2);
+    letter-spacing: 0.04em;
+  }
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .nf-labs-h {
+    margin-top: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ff-ink-2);
+  }
+  .nf-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: -8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .nf-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--ff-touch);
+    padding: 0 16px;
+    border-radius: var(--ff-r-pill);
+    border: 1px solid var(--ff-line);
+    background: var(--ff-surface);
+    color: var(--ff-ink);
+    font-size: 14px;
+    font-weight: 700;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
+  }
+  .nf-chip .icon {
+    color: var(--ff-muted);
+  }
+  @media (hover: hover) {
+    .nf-chip:hover {
+      color: var(--ff-ink);
+      border-color: var(--ff-line-strong);
+      background: var(--ff-chip);
+    }
+  }
+  .nf-search {
+    display: grid;
+    gap: 6px;
+    width: min(100%, 380px);
+    margin-top: 6px;
+  }
+  .nf-search-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ff-ink-2);
+  }
+  .nf-search-row {
+    position: relative;
+  }
+  .nf-search-row :global(.nf-search-icon) {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    margin-top: -8px;
+    color: var(--ff-muted);
+    pointer-events: none;
+  }
+  .nf-search input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px 0 40px;
+    border-radius: var(--ff-r-control);
+    border: 1px solid var(--ff-line-strong);
+    background: var(--ff-surface);
+    font-size: 16px;
+  }
+
+  /* ---------- illustration ---------- */
+  .nf-figure {
+    margin: 0;
+  }
+  .nf-card {
+    position: relative;
+    border-radius: var(--ff-r-hero);
+    border: 1px solid var(--ff-line);
+    box-shadow: var(--ff-shadow-hero);
+    background-color: var(--ff-surface);
+    background-image:
+      linear-gradient(var(--dp-blueprint) 1px, transparent 1px),
+      linear-gradient(90deg, var(--dp-blueprint) 1px, transparent 1px);
+    background-size: var(--dp-blueprint-size) var(--dp-blueprint-size);
+    background-position: -1px -1px;
+    overflow: hidden;
+  }
+  .nf-card svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* static end state first; the motion below only builds up to it (off with reduced motion) */
+  .nf-valley {
+    fill: rgba(234, 88, 12, 0.1);
+    animation: nf-fade 500ms ease 350ms both;
+  }
+  .nf-gain {
+    fill: rgba(22, 163, 74, 0.12);
+    animation: nf-fade 400ms ease 900ms both;
+  }
+  .nf-axis {
+    fill: none;
+    stroke: var(--ff-ref);
+    stroke-width: 1.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .nf-zero {
+    fill: none;
+    stroke: var(--ff-axis);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .nf-curve {
+    fill: none;
+    stroke: var(--ff-ink);
+    stroke-width: 2.75;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: nf-draw 650ms cubic-bezier(0.65, 0, 0.35, 1) 100ms forwards;
+  }
+  .nf-rise {
+    fill: none;
+    stroke: var(--ff-ink);
+    stroke-width: 2.75;
+    stroke-linecap: round;
+    stroke-dasharray: 2 9;
+    animation: nf-fade 450ms ease 650ms both;
+  }
+  .nf-be {
+    fill: #fff;
+    stroke: var(--ff-ink);
+    stroke-width: 2;
+    animation: nf-fade 300ms ease 850ms both;
+  }
+  .nf-leader {
+    stroke: var(--ff-ink);
+    stroke-width: 1.25;
+    animation: nf-fade 300ms ease 750ms both;
+  }
+  .nf-dot {
+    fill: var(--ff-ink);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: nf-pop 380ms var(--dp-spring) 700ms both;
+  }
+  .nf-halo {
+    fill: var(--ff-ink);
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: nf-pulse 1600ms ease-out 1100ms 2;
+  }
+  .nf-home {
+    fill: var(--ff-linear);
+    stroke: #fff;
+    stroke-width: 3;
+    animation: nf-fade 300ms ease 1000ms both;
+  }
+  .nf-label {
+    position: absolute;
+    font-family: var(--ff-font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--ff-muted);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .nf-label--y {
+    /* right of the arrow tip of the vertical axis (28 / 520, 28 / 280) */
+    left: calc(5.4% + 10px);
+    top: 10%;
+    transform: translateY(-50%);
+  }
+  .nf-label--x {
+    /* under the arrow of the zero line, right edge */
+    right: 4%;
+    top: calc(39.3% + 8px);
+  }
+  .nf-label--be {
+    /* above the zero line, left of the break-even marker (340 / 520, 110 / 280): the only
+       corner the curve never crosses */
+    right: calc(100% - 65.4% + 8px);
+    top: calc(39.3% - 6px);
+    transform: translateY(-100%);
+    animation: nf-fade 300ms ease 900ms both;
+  }
+  .nf-pill {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: var(--ff-r-pill);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    animation: nf-fade 300ms ease 850ms both;
+  }
+  .nf-pill--here {
+    /* at the end of the leader line (236 / 520, 256 / 280) */
+    left: 45.4%;
+    top: 91.4%;
+    transform: translateY(-50%);
+    background: var(--ff-ink);
+    color: #fff;
+  }
+  .nf-pill--home {
+    /* left of the blue dot (488 / 520, 34 / 280) */
+    right: calc(100% - 93.8% + 14px);
+    top: 12.1%;
+    transform: translateY(-50%);
+    background: var(--ff-linear-soft);
+    color: var(--ff-linear-text);
+    animation-delay: 1000ms;
+  }
+  @keyframes nf-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes nf-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes nf-pop {
+    from {
+      transform: scale(0);
+    }
+  }
+  @keyframes nf-pulse {
+    0% {
+      opacity: 0.35;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(2.7);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .notfound :is(svg *, .nf-pill, .nf-label) {
+      animation: none;
+    }
+    .nf-curve {
+      stroke-dasharray: none;
+      stroke-dashoffset: 0;
+    }
+  }
+  @media (max-width: 899px) {
+    .notfound {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 28px;
+      padding-top: 32px;
+    }
+    .nf-figure {
+      order: -1;
+      width: 100%;
+      max-width: 520px;
+    }
+  }
+  @media (max-width: 640px) {
+    .nf-actions {
+      width: 100%;
+    }
+    .nf-actions .btn {
+      flex: 1 1 auto;
+    }
+    .nf-pill {
+      font-size: 11px;
+      padding: 4px 9px;
+    }
+  }
+</style>

@@ -1,0 +1,241 @@
+/* Dry Powder – Design-Tokens. Basis: Forward First (Richtung B "Lernpfad", Oktober 2026), 1:1 übernommen aus
+   Hnd7k02/FX-and-ETD-Learning-File, src/styles/tokens.css. Ergänzungen für Dry Powder stehen im zweiten Block
+   (Richtung A "Zeitstrahl" mit dezenten Akzenten aus C "Nachtflug", D-05). Kein Dark Mode in V1. */
+
+:root {
+  /* Flächen */
+  --ff-plane: #f4f5f7; /* Seitenhintergrund */
+  --ff-surface: #ffffff; /* Karten */
+  --ff-surface-2: #f7f8fa; /* Boxen in Karten, Slider-Panel */
+  --ff-chip: #f1f2f4; /* neutrale Chips, aktive Nav, Segmented Controls */
+
+  /* Linien */
+  --ff-line: #e7e9ed; /* Kartenrand */
+  --ff-line-strong: #d5d9df; /* Button-Outline, offene Lernpfad-Station */
+  --ff-line-input: #e1e4e8;
+  --ff-row: #f0f1f3; /* Tabellenzeilen-Trenner */
+  --ff-grid: #eef0f3; /* Chart-Gridlines (1px, durchgezogen) */
+  --ff-axis: #c9cdd4; /* Nulllinie / Achse */
+  --ff-ref: #9aa1ac; /* Strike-Linie (gestrichelt 4 5) */
+
+  /* Text */
+  --ff-ink: #0e1116; /* Primärtext, Primär-Button, Forward-Linie, Tangenten */
+  --ff-ink-2: #3f4652; /* Sekundärtext */
+  --ff-body: #2b313a; /* Fliesstext in Artikeln */
+  --ff-muted: #5f6673; /* Labels, Achsenbeschriftung (>= 4.5:1 auf Weiss und Plane) */
+  --ff-on-dark-muted: #c9cdd4;
+  --ff-on-dark-body: #d6d9de;
+
+  /* Familien (Module) – Mark / Soft / Text */
+  --ff-linear: #2563eb;
+  --ff-linear-soft: #eaf0fe;
+  --ff-linear-text: #1d4ed8;
+  --ff-options: #7c3aed;
+  --ff-options-soft: #f2ecfe;
+  --ff-options-text: #6d28d9;
+  --ff-exotics: #ea580c;
+  --ff-exotics-soft: #fff0e6;
+  --ff-exotics-text: #c2410c;
+  --ff-apply: #0d9488;
+  --ff-apply-soft: #e6f6f4;
+  --ff-apply-text: #0f766e;
+
+  /* Chart-Semantik */
+  --ff-long: #2563eb; /* Long / Call / Optionswert */
+  --ff-short: #ea580c; /* Short / Put verkauft */
+  --ff-forward: #0e1116; /* Forward, Summe, Tangenten */
+  --ff-timevalue: rgba(37, 99, 235, 0.1); /* Zeitwert-Fläche */
+  --ff-payoff: #5f6673; /* Auszahlung bei Verfall, gestrichelt 6 6 */
+  --ff-delta-curve: #7c3aed; /* Delta-Kurve im Greeks-Labor */
+
+  /* Status */
+  --ff-good: #16a34a;
+  --ff-good-soft: #e8f6ec;
+  --ff-good-text: #15803d;
+  --ff-good-text-strong: #14532d;
+  --ff-bad: #dc2626;
+  --ff-bad-soft: #fdecec;
+  --ff-bad-text: #b91c1c;
+  --ff-bad-text-strong: #7f1d1d;
+  --ff-warn: #d97706;
+  --ff-warn-soft: #fef3c7;
+  --ff-warn-text: #92400e;
+
+  /* Riskometer-Stufen (immer mit Label, nie Farbe allein) */
+  --ff-level-1: #16a34a; /* Ruhig  */
+  --ff-level-2: #84cc16; /* Normal */
+  --ff-level-3: #eab308; /* Erhöht */
+  --ff-level-4: #f97316; /* Hoch   */
+  --ff-level-5: #dc2626; /* Extrem */
+
+  /* Typografie */
+  /* STIX Two Text second: Plus Jakarta Sans has no Greek glyphs (Δ, Γ, ν, σ …); the browser
+     falls back per glyph, so Greek letters in UI text match the formula font (D-37). */
+  --ff-font-ui:
+    'Plus Jakarta Sans', 'STIX Two Text', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    sans-serif;
+  --ff-font-mono:
+    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; /* Kurse, Tabellenwerte */
+  --ff-font-math: 'STIX Two Text', 'Times New Roman', serif; /* Formeln, Variablen kursiv */
+  /* Selbst gehostet: Plus Jakarta Sans 400–800, JetBrains Mono 500–600, STIX Two Text 400–500 (+ italic) */
+
+  --ff-h1: clamp(40px, 6vw, 68px); /* 800, letter-spacing -0.04em, line-height 1.02 */
+  --ff-h1-module: clamp(34px, 4.6vw, 52px);
+  --ff-h2: 34px; /* 800, -0.03em */
+  --ff-h3: 24px; /* 800, -0.02em */
+  --ff-lead: 19px; /* line-height 1.55 */
+  --ff-article: 17px; /* line-height 1.7, Farbe --ff-body, Spaltenbreite max. 680px */
+  --ff-ui: 14px;
+  --ff-small: 13px;
+  --ff-label: 12px;
+  --ff-formula: 22px;
+
+  /* Radien */
+  --ff-r-hero: 28px;
+  --ff-r-card: 24px;
+  --ff-r-box: 16px;
+  --ff-r-formula: 14px;
+  --ff-r-control: 12px;
+  --ff-r-pill: 999px;
+
+  /* Schatten (nur Hero- und Figure-Karten) */
+  --ff-shadow-hero: 0 1px 2px rgba(14, 17, 22, 0.04), 0 16px 40px rgba(14, 17, 22, 0.06);
+  --ff-shadow-control: 0 1px 2px rgba(14, 17, 22, 0.08);
+
+  /* Layout */
+  --ff-container: 1240px; /* Startseite */
+  --ff-container-module: 1080px; /* Modulseiten: Figures in voller Breite */
+  --ff-measure: 680px; /* Lesespalte */
+  --ff-gutter: 32px; /* Phone: 16px */
+  --ff-touch: 44px; /* Mindestgrösse Touch-Ziele */
+
+  /* Bewegung */
+  --ff-morph: 900ms; /* Wow-Moment: Kurven-Morph, easeInOutCubic */
+  --ff-needle: 1400ms; /* Riskometer-Nadel, easeOutCubic */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ff-morph: 0ms;
+    --ff-needle: 0ms;
+  }
+}
+
+/* ---------- Dry Powder: Ergänzungen (D-05) ----------
+   Regeln: Familienfarben nur zum Hervorheben. Die dunkle Labor-Bühne ist der einzige grosse dunkle
+   Bereich pro Seite (ausser dem Footer-Band der Startseite). Glow nur als grosser, weicher
+   Radialverlauf hinter einer Bühne, nie als Kontur oder Textschatten. Kein Neon. */
+:root {
+  /* Familien: Mechanik (01–03) blau, Rendite (04–06) violett, Strategien (07–09) orange, Praxis (10) teal */
+  --dp-mechanik: var(--ff-linear);
+  --dp-mechanik-soft: var(--ff-linear-soft);
+  --dp-mechanik-text: var(--ff-linear-text);
+  --dp-rendite: var(--ff-options);
+  --dp-rendite-soft: var(--ff-options-soft);
+  --dp-rendite-text: var(--ff-options-text);
+  --dp-strategien: var(--ff-exotics);
+  --dp-strategien-soft: var(--ff-exotics-soft);
+  --dp-strategien-text: var(--ff-exotics-text);
+  --dp-praxis: var(--ff-apply);
+  --dp-praxis-soft: var(--ff-apply-soft);
+  --dp-praxis-text: var(--ff-apply-text);
+
+  /* Cashflow- und Waterfall-Semantik (überall gleich) */
+  --dp-call: #ea580c; /* Abrufe: Geld fliesst von der LP in den Fonds */
+  --dp-dist: #2563eb; /* Ausschüttungen: Geld fliesst zurück */
+  --dp-jcurve: #0e1116; /* kumulierter Netto-Cashflow der LP */
+  --dp-nav: rgba(37, 99, 235, 0.09); /* NAV als Fläche */
+  --dp-lp: #2563eb; /* Investoren (LP) */
+  --dp-gp: #ea580c; /* Fondsmanager (GP), Carry */
+  --dp-fee: #9aa1ac; /* Gebühren */
+  --dp-gain: #16a34a;
+  --dp-loss: #dc2626;
+
+  /* Labor-Bühne (aus Richtung C, dezent eingesetzt) */
+  --dp-night: #0b0e13;
+  --dp-night-2: #141922;
+  --dp-night-line: rgba(255, 255, 255, 0.08);
+  --dp-night-grid: rgba(255, 255, 255, 0.045);
+  --dp-night-text: #ffffff;
+  --dp-night-muted: #c9cdd4;
+  --dp-night-faint: #9aa1ac;
+  --dp-night-blue: #60a5fa;
+  --dp-night-violet: #c4b5fd;
+  --dp-night-orange: #fb923c;
+  --dp-night-teal: #5eead4;
+  --dp-night-green: #86efac;
+  --dp-glow-mechanik: rgba(37, 99, 235, 0.22);
+  --dp-glow-rendite: rgba(124, 58, 237, 0.2);
+  --dp-glow-strategien: rgba(234, 88, 12, 0.18);
+  --dp-glow-praxis: rgba(13, 148, 136, 0.2);
+
+  /* Glas */
+  --dp-glass-light: rgba(255, 255, 255, 0.72);
+  --dp-glass-dark: rgba(255, 255, 255, 0.06);
+  --dp-glass-dark-line: rgba(255, 255, 255, 0.12);
+  --dp-glass-blur: saturate(180%) blur(18px);
+
+  /* Blueprint-Raster hinter hellen Charts */
+  --dp-blueprint: #eef0f3;
+  --dp-blueprint-size: 28px;
+
+  /* Heatmap-Dichte (GP-Atlas): Selective, Active, Strong, Core Edge */
+  --dp-heat-0: rgba(37, 99, 235, 0.08);
+  --dp-heat-1: rgba(37, 99, 235, 0.28);
+  --dp-heat-2: rgba(37, 99, 235, 0.6);
+  --dp-heat-3: #2563eb;
+
+  /* Bewegung: gedämpfte Feder aus dem Börsen-Atlas */
+  --dp-spring: linear(
+    0,
+    0.033,
+    0.108,
+    0.208,
+    0.321,
+    0.435,
+    0.546,
+    0.647,
+    0.736,
+    0.813,
+    0.876,
+    0.93,
+    0.968,
+    0.997,
+    1.017,
+    1.03,
+    1.038,
+    1.041,
+    1.041,
+    1.039,
+    1.035,
+    1.031,
+    1.026,
+    1.021,
+    1.017,
+    1.013,
+    1.009,
+    1.006,
+    1.004,
+    1.002,
+    1.001,
+    1,
+    0.999,
+    0.999,
+    0.998,
+    0.998,
+    0.998,
+    0.998,
+    0.999,
+    0.999,
+    1
+  );
+  --dp-spring-ms: 680ms;
+  --dp-zeitraffer: 10s; /* Fund-Zeitraffer: 12 Fondsjahre */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dp-spring-ms: 0ms;
+    --dp-zeitraffer: 0s;
+  }
+}
