@@ -2,11 +2,28 @@
 
 ## Morgenbericht
 
-_Wird bis 03:55 ausgefüllt: höchstens 10 Zeilen. Was fertig ist, was offen ist, was gebraucht wird, wie man es ansieht._
+- **Fertig:** Phase D (Design-Uplift) auf allen Seitentypen: Startseite mit Hero «Fonds-Monitor», selbstzeichnendem Zeitraffer und sichtbarem Fortschritt; Lab-Kit 2 für alle 9 Labore (eigene Regler, KPI-Delta zur Basis, Tooltips mit Herleitung, Basis als Geisterlinie, Bottom Sheet auf dem Handy); GP-Atlas mit 16 Häusern (AuM-Blasen, Feder, Seitenblatt, Deal-Zeitstrahl, Heatmap-Belege); Modulseiten mit Seitenleiste ab 1180 px, Merksatz-Karte und Grafik in jedem Abschnitt; globaler Kopf, Icon-Set, 404 mit J-Kurve, Glossar als Lexikon.
+- **Prüfung vor dem letzten Push:** `npm run check`, Build, Backtest (0 Abweichungen) und alle E2E-Tests auf Chromium 390 und 1440 mit axe grün; JavaScript pro Seite höchstens rund 92 KB gzip (Atlas-Matrix), Budget 120 KB.
+- **Fünf neue GP-Profile** (Apollo, Ares, Thoma Bravo, Ardian, Hg) mit Quellen; ein unabhängiger Faktencheck fand 23 Punkte, alle korrigiert (D-39).
+- **Zeit:** Um etwa 02:00 erreichten alle Agents das Nutzungslimit, der Worker startete neu und lief erst um 06:25 weiter. Danach keine neuen Features, nur bereits grün committete Arbeit zusammengeführt und geprüft (D-45).
+- **Offen:** einzelne Feinschliff-Punkte aus den Kritiken (siehe «Phase D: offen»), WebKit läuft nur in der CI (letzter Lauf vor Batch 2: nur ein iPad-Überlauf im Atlas, inzwischen behoben, aber noch nicht in der CI bestätigt).
+- **Bitte prüfen:** Ansicht der neuen Startseite und eines Labors auf dem eigenen Handy; offene Fragen zu den GP-Daten unten.
+- **Ansehen:** Vorher/Nachher-Screenshots in `docs/screenshots/before/` und `docs/screenshots/after/`, README-Bilder neu; lokal `npm ci && npm run build && npm run preview`.
+
+### Vorher/Nachher (wichtigste Seiten)
+
+| Seite                             | Vorher                                                                                                             | Nachher                                                                                                                                                                                                                                                                                                        |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Startseite                        | Hero mit leerer rechter Hälfte, Zeitraffer ohne Tooltips, «0 %» als Fortschritt, Lab-Raster mit Löchern            | Hero «Fonds-Monitor» (Kapitalfluss Du → Fonds → Firmen → zurück, Zählwerk-KPIs, J-Kurve), Zeitraffer zeichnet sich selbst mit Tooltip pro Jahr, Tiefpunkt und Break-even mit Führungslinien, Jahr im Chart ziehbar; Lernpfad als Fortschrittskurve mit «Du bist hier»; Labor-Band mit Hauptkachel; Atlas-Reihe |
+| Labore (alle 9)                   | Regler 28 px ohne Basis, KPIs ohne Vergleich, nur Pacing mit Tooltip, auf dem Handy Regler weit unter dem Diagramm | Regler mit Familienfarbe, Ticks, Wertblase, Basis-Kerbe und Reset; KPI-Delta zur Basis; Tooltips mit Formel und Werten; Basis als Geisterlinie; Anmerkungen; feste KPI-Leiste und Bottom Sheet auf dem Handy                                                                                                   |
+| GP-Atlas Matrix                   | 11 gleich grosse Punkte, Feder kaputt, Profil verdeckt den Punkt                                                   | 16 Häuser als AuM-Blasen (kotiert/partnergehalten), Quadranten mit Anzahl, Gleiten mit Feder, Hover-Karte, Seitenblatt                                                                                                                                                                                         |
+| GP-Atlas Profil, Galerie, Heatmap | Textlastig, Deals als Liste, Belege nur per Klick                                                                  | Profilkopf mit Fakten-Leiste und AuM-Lineal, Deal-Zeitstrahl als Grafik, reichere Karten, Heatmap-Belege bei Hover und animierte Sortierung                                                                                                                                                                    |
+| Modulseiten                       | Lesespalte mit leerem Drittel ab 1180 px, 24 von 40 Abschnitten ohne Grafik                                        | Seitenleiste mit Abschnitten, Kernzahlen und Begriffen; Grafik in jedem Abschnitt (z. B. 05/2 «Vier Becken»); Merksatz-Karte; Schritt-Karten; Quiz mit Mikroanimation und Score-Ring                                                                                                                           |
+| 404, Glossar, Über                | Kurze 404, Glossar 52’700 px hoch auf dem Handy                                                                    | 404 «Tiefpunkt erreicht.» mit J-Kurve; Glossar als Lexikon mit fester Suche (18’700 px); Über mit Inhaltsleiste und Fortschrittsraster                                                                                                                                                                         |
 
 ## Stand
 
-- Phase: P0–P6 fertig, QA-Runden 1 und 2 abgeschlossen, **Phase D (Design-Uplift) läuft**
+- Phase: P0–P6 fertig, QA-Runden 1 und 2 abgeschlossen, Phase D (Design-Uplift) abgeschlossen
 - Start der Nacht-Session: Dienstag, 1. Dezember 2026, 21:39 (Europe/Zurich)
 - Branch: `claude/brave-thompson-i3se5j`
 - Vor jedem Push: `npm run check` und `npm run build` grün im sauberen Worktree; E2E der betroffenen Bereiche auf Chromium 390 und 1440 (CI zusätzlich WebKit iPhone und iPad)
@@ -15,18 +32,18 @@ Vorbereitet (1. Dezember 2026): Konzept und Designrichtung vom Auftraggeber abge
 
 ## Phasen
 
-| Phase                      | Status    | Notiz                                                                                      |
-| -------------------------- | --------- | ------------------------------------------------------------------------------------------ |
-| P0 Gerüst                  | fertig    | Astro 7, TS strict, Preact, MDX, Vitest, Playwright + axe, CI, Pages-Workflow              |
-| P1 Rechenkern              | fertig    | `src/lib/pm`, Backtest gegen Python-Referenz: 250 Fälle je Modell, 0 Abweichungen          |
-| P2 Design-System und Hülle | fertig    | Tokens, Kopf, Footer, Glossar-Overlay, Fortschritt                                         |
-| P3 Labore                  | fertig    | 9 Labore auf dem Rechenkern                                                                |
-| P4 Inhalte                 | fertig    | 10 Module × 4 Abschnitte + Quiz, Glossar mit 155 Begriffen, Quellen                        |
-| P5 GP-Atlas                | fertig    | Galerie, Profile, Matrix, Heatmap, Vergleich, Quiz                                         |
-| P6 Qualität                | fertig    | Lints, Coverage ≥ 90 %, E2E mit axe auf allen Seitentypen                                  |
-| QA-Loop                    | fertig    | Runde 1 (Reviews, Touch, Tastatur, Bewegung) und Runde 2 (Didaktik, Layout, WebKit)        |
-| Phase D Design-Uplift      | in Arbeit | Kritiken je Bereich, Umsetzung parallel: Start, Labore, GP-Atlas, Module, Grafiken, Global |
-| P8 Stretch                 | in Arbeit | Fünf weitere GP-Profile (eigener Branch, Merge nur nach Prüfung)                           |
+| Phase                      | Status | Notiz                                                                                           |
+| -------------------------- | ------ | ----------------------------------------------------------------------------------------------- |
+| P0 Gerüst                  | fertig | Astro 7, TS strict, Preact, MDX, Vitest, Playwright + axe, CI, Pages-Workflow                   |
+| P1 Rechenkern              | fertig | `src/lib/pm`, Backtest gegen Python-Referenz: 250 Fälle je Modell, 0 Abweichungen               |
+| P2 Design-System und Hülle | fertig | Tokens, Kopf, Footer, Glossar-Overlay, Fortschritt                                              |
+| P3 Labore                  | fertig | 9 Labore auf dem Rechenkern                                                                     |
+| P4 Inhalte                 | fertig | 10 Module × 4 Abschnitte + Quiz, Glossar mit 155 Begriffen, Quellen                             |
+| P5 GP-Atlas                | fertig | Galerie, Profile, Matrix, Heatmap, Vergleich, Quiz                                              |
+| P6 Qualität                | fertig | Lints, Coverage ≥ 90 %, E2E mit axe auf allen Seitentypen                                       |
+| QA-Loop                    | fertig | Runde 1 (Reviews, Touch, Tastatur, Bewegung) und Runde 2 (Didaktik, Layout, WebKit)             |
+| Phase D Design-Uplift      | fertig | Kritiken je Bereich, Umsetzung in sieben Bereichen, zwei geprüfte Batches (D-37, D-40 bis D-45) |
+| P8 Stretch                 | fertig | Fünf weitere GP-Profile mit Faktencheck (D-39)                                                  |
 
 ## Phase D: Design-Uplift
 
@@ -39,6 +56,22 @@ Ablauf: Vorher-Screenshots aller Seiten (Auswahl in `docs/screenshots/before/`),
 | 00:18 | Vorher-Screenshots gesichert                                                                         | gepusht  |
 | 00:23 | Modulseiten: Merksatz einheitlich, leere Absätze, schmale Tabellen auf dem Handy                     | gepusht  |
 | 00:28 | E2E: WebKit-Fehler der CI behoben (404-Konsole, axe nach Übergängen, Lernpfad nach Viewport)         | gepusht  |
+| 00:29 | Entscheide D-36 bis D-38, Phasentabelle aktualisiert                                                 | gepusht  |
+| 01:08 | Labore: Chart-Kit mit Tooltips und Herleitung, Basis als Geisterlinie (LBO, Kapitalstruktur)         | gepusht  |
+| 01:48 | Global: Icon-Set, einzeiliger Kopf, 404 mit J-Kurve, Glossar als Lexikon, Über-Seite                 | gepusht  |
+| 02:06 | Batch 1: Startseite, Labor-Diagramme, fünf GP-Häuser, Atlas-Matrix, Modul-Seitenleiste, Grafiken     | gepusht  |
+| 06:25 | Worker nach Nutzungslimit neu gestartet; Frist 04:00 vorbei, nur noch Zusammenführung grüner Arbeit  | –        |
+| 06:45 | Batch 2 und Lab-System: Regler 2.0, KPI-Delta, Bottom Sheet, Atlas-Feinschliff, Modul-Feinschliff    | gepusht  |
+
+### Phase D: offen
+
+Nicht mehr umgesetzt, weil die Agents um etwa 02:00 das Nutzungslimit erreichten (Reihenfolge nach Wirkung):
+
+- Silbentrennung an Bindestrichen auf dem Handy («J-|Kurve», «Catch-|up»): ein Rehype-Schritt, der kurze Komposita in `.nobr` setzt (Klasse liegt in `base.css` bereit).
+- Modul-Feinschliff aus der Layout-QA: verschachtelte `<p>` in Praxis-Boxen (01/4, 02/4, 10/4), Formeln in 04/3 und 06/3 auf dem Handy umbrechen, fette Absätze in 10/4 als Überschriften, die vierspaltige Tabelle in 07/3 auf dem Handy.
+- Icon-Set noch nicht überall übernommen (Quiz, Risiko-Rendite-Karte, Landkarte, Lernpfad); einige Labels unter 11 px (`.lab-tile-tag`, `.rr-fam`, einzelne Atlas-Labels).
+- Quell-IDs mit Personennamen in Ankern (`takahashi-alexander-2002`, `kaplan-schoar-2005`); im sichtbaren Text stehen keine Namen mehr.
+- Die unabhängige Abschluss-QA (sechs Blickwinkel) brach am Limit ab; WebKit (iPhone, iPad) prüft erst die CI nach dem letzten Push.
 
 ## Log
 
