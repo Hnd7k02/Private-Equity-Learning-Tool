@@ -12,7 +12,8 @@ export interface Axis {
   why: string;
 }
 
-export type DealStatus = 'EXITED' | 'CLOSED' | 'IPO' | 'ANNOUNCED';
+/** ACQUIRED: the firm itself bought another manager (corporate M&A, not a fund holding; D-39). */
+export type DealStatus = 'EXITED' | 'CLOSED' | 'IPO' | 'ANNOUNCED' | 'ACQUIRED';
 
 export interface Deal {
   /** Company name. */

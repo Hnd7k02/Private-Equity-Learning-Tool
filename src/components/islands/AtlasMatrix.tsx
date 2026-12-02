@@ -17,6 +17,7 @@ import {
   matrixPoints,
   pickAxis,
   toPixel,
+  visualOrder,
   type PlotFrame,
 } from '@/lib/atlas/matrix';
 import { leaderLine, monoWidth, placeLabels, type Box } from '@/lib/atlas/labels';
@@ -67,6 +68,9 @@ export default function AtlasMatrix({ lang = 'de' }: AtlasMatrixProps) {
     ).map((d) => [d.id, d]),
   );
   const at = (id: string) => pos.get(id)!;
+  // Dots in the order they are drawn, so Tab runs left to right also after dodging.
+  const byId = new Map(points.map((p) => [p.id, p]));
+  const tabOrder = visualOrder([...pos.values()]).map((d) => byId.get(d.id)!);
   // Axis captions are obstacles for the labels (top left and the strip under the x axis).
   const capW = (s: string) => monoWidth(`↑ ${s}`, 11, 4);
   const obstacles: Box[] = [
@@ -229,7 +233,7 @@ export default function AtlasMatrix({ lang = 'de' }: AtlasMatrixProps) {
               return ln ? <line key={p.id} x1={ln.x1} y1={ln.y1} x2={ln.x2} y2={ln.y2} /> : null;
             })}
           </svg>
-          {points.map((p) => {
+          {tabOrder.map((p) => {
             const g = getGp(p.id);
             const { px, py } = at(p.id);
             const isActive = p.id === active;

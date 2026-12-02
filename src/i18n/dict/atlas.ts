@@ -16,7 +16,7 @@ export const atlas = defineDict({
 
     'gallery.title': 'GP-Atlas',
     'gallery.desc':
-      'Elf grosse Private-Markets-Häuser: DNA, Sektor-Edge, Ankerdeals und wofür man sie kennt.',
+      '{n} grosse Private-Markets-Häuser: DNA, Sektor-Edge, Ankerdeals und wofür man sie kennt.',
     'gallery.lead':
       '{n} Häuser, ihre DNA und wofür man sie kennt. Filtere nach Region, Grösse und Profil, oder öffne ein Haus.',
     'gallery.cards': 'Häuser',
@@ -87,6 +87,7 @@ export const atlas = defineDict({
     'status.CLOSED': 'im Portfolio',
     'status.IPO': 'Börsengang',
     'status.ANNOUNCED': 'angekündigt',
+    'status.ACQUIRED': 'Zukauf durch den GP',
     'profile.flagship': 'Flaggschiff und Produkte',
     'profile.flagshipNote': 'Beispiele zur Veranschaulichung, keine Empfehlung.',
     'flagship.series': 'Flaggschiff-Serie',
@@ -238,7 +239,7 @@ export const atlas = defineDict({
 
     'gallery.title': 'GP atlas',
     'gallery.desc':
-      'Eleven large private markets houses: DNA, sector edge, anchor deals and what they are known for.',
+      '{n} large private markets houses: DNA, sector edge, anchor deals and what they are known for.',
     'gallery.lead':
       '{n} houses, their DNA and what they are known for. Filter by region, size and profile, or open a house.',
     'gallery.cards': 'Houses',
@@ -309,6 +310,7 @@ export const atlas = defineDict({
     'status.CLOSED': 'in portfolio',
     'status.IPO': 'IPO',
     'status.ANNOUNCED': 'announced',
+    'status.ACQUIRED': 'acquired by the firm',
     'profile.flagship': 'Flagship and products',
     'profile.flagshipNote': 'Examples for illustration, not a recommendation.',
     'flagship.series': 'Flagship series',

@@ -29,6 +29,7 @@ import {
   quadrantCounts,
   toPercent,
   toPixel,
+  visualOrder,
 } from '@/lib/atlas/matrix';
 import {
   DEFAULT_HEAT_SORT,
@@ -270,7 +271,13 @@ describe('deals and cross links', () => {
   });
 
   it('maps every status to a tone', () => {
-    expect(Object.keys(STATUS_TONE).sort()).toEqual(['ANNOUNCED', 'CLOSED', 'EXITED', 'IPO']);
+    expect(Object.keys(STATUS_TONE).sort()).toEqual([
+      'ACQUIRED',
+      'ANNOUNCED',
+      'CLOSED',
+      'EXITED',
+      'IPO',
+    ]);
   });
 
   it('links deal types to the module sections', () => {
@@ -360,6 +367,17 @@ describe('dodge', () => {
         expect(d).toBeGreaterThanOrEqual(27.9);
       }
     }
+  });
+
+  it('orders drawn dots left to right, then top to bottom', () => {
+    const dots = [
+      { id: 'c', px: 40, py: 10 },
+      { id: 'a', px: 10, py: 50 },
+      { id: 'b', px: 40, py: 5 },
+      { id: 'd', px: 40, py: 5 },
+    ];
+    expect(visualOrder(dots).map((d) => d.id)).toEqual(['a', 'b', 'd', 'c']);
+    expect(dots.map((d) => d.id)).toEqual(['c', 'a', 'b', 'd']);
   });
 
   it('keeps dots inside the bounds', () => {
