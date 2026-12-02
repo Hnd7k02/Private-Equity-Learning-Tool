@@ -759,12 +759,16 @@ details.derivation > .derivation-body {
 
 /* ---------- Motion ---------- */
 @media (prefers-reduced-motion: reduce) {
+  /* No transitions at all. A tiny duration is not enough: every element has the initial
+     `transition-property: all`, and WebKit counts the registered custom property --p (lab sliders)
+     under `all`, so each slider part ran its own --p transition and the fill lagged behind the
+     thumb. Nothing in the app waits for transitionend. */
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-property: none !important;
     scroll-behavior: auto !important;
   }
 }

@@ -212,7 +212,10 @@
 .sf-radio:checked + .sf-opt-face .sf-opt-hint {
   color: var(--ff-on-dark-muted);
 }
-.sf-radio:focus-visible + .sf-opt-face {
+/* :focus, not :focus-visible: WebKit does not match :focus-visible after arrow keys move the
+   check in a radio group, so keyboard users on Safari saw no ring. Safari does not focus radios
+   on click or tap, so the ring still appears almost only for keyboard use. */
+.sf-radio:focus + .sf-opt-face {
   outline: 2px solid var(--ff-long);
   outline-offset: 2px;
 }
