@@ -7,7 +7,7 @@
 - **Fünf neue GP-Profile** (Apollo, Ares, Thoma Bravo, Ardian, Hg) mit Quellen; ein unabhängiger Faktencheck fand 23 Punkte, alle korrigiert (D-39).
 - **Zeit:** Um etwa 02:00 erreichten alle Agents das Nutzungslimit, der Worker startete neu und lief erst um 06:25 weiter. Danach keine neuen Features, nur bereits grün committete Arbeit zusammengeführt und geprüft (D-45).
 - **Offen:** einzelne Feinschliff-Punkte aus den Kritiken (siehe «Phase D: offen»), WebKit läuft nur in der CI (letzter Lauf vor Batch 2: nur ein iPad-Überlauf im Atlas, inzwischen behoben, aber noch nicht in der CI bestätigt).
-- **Nach-Runde (02.12., ab 07:30, mit Freigabe):** Die CI zum Endstand der Nacht war rot (13 Fehler: Zeitraffer-Quelle, WebKit-Telefonerkennung in den Tests, Reglerfüllung bei reduzierter Bewegung, Fokus der Becken, Lernpfad-Breakpoint). Alles behoben, dazu Wertblase auf deaktivierten Reglern und ein wackeliger axe-Lauf auf der Startseite; die CI läuft jetzt in fünf parallelen Jobs (D-46).
+- **Nach-Runde (02.12., ab 07:30, mit Freigabe):** Die CI zum Endstand der Nacht war rot (13 Fehler: Zeitraffer-Quelle, WebKit-Telefonerkennung in den Tests, Reglerfüllung bei reduzierter Bewegung, Fokus der Becken, Lernpfad-Breakpoint). Alles behoben, dazu die Wertblase auf deaktivierten Reglern, ein verschluckter Tipp auf «Regler» direkt nach dem Laden und ein wackeliger axe-Lauf auf der Startseite; die CI läuft jetzt in fünf parallelen Jobs (D-46).
 - **Bitte prüfen:** Ansicht der neuen Startseite und eines Labors auf dem eigenen Handy; offene Fragen zu den GP-Daten unten.
 - **Ansehen:** Vorher/Nachher-Screenshots in `docs/screenshots/before/` und `docs/screenshots/after/`, README-Bilder neu; lokal `npm ci && npm run build && npm run preview`.
 
