@@ -159,4 +159,23 @@ test.describe('Waterfall-Rechner', () => {
     await expect(tip).toHaveCount(0);
     await axe(page);
   });
+
+  test('a page can set a scenario with the dp:lab-preset event', async ({ page }) => {
+    await open(page);
+    const lab = page.locator(LAB);
+    await lab.evaluate((el) =>
+      el.dispatchEvent(new CustomEvent('dp:lab-preset', { detail: { scenario: 'homerun' } })),
+    );
+    await expect(lab.getByRole('button', { name: /Home-Run/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await lab.evaluate((el) =>
+      el.dispatchEvent(new CustomEvent('dp:lab-preset', { detail: { scenario: 'nope' } })),
+    );
+    await expect(lab.getByRole('button', { name: /Home-Run/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
 });

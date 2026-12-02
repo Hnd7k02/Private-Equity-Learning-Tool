@@ -464,15 +464,17 @@
   gap: 2px;
   padding: 12px 14px;
   border-radius: 14px;
-  background: #fff;
-  color: var(--ff-ink);
+  background: var(--dp-glass-dark);
+  border: 1px solid var(--dp-glass-dark-line);
+  border-left: 3px solid var(--sf-c, var(--dp-night-muted));
+  color: var(--dp-night-text);
 }
 [data-lab='fondsstruktur'] .sf-amount-label {
   font-family: var(--ff-font-mono);
   font-size: 10.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ff-muted);
+  color: var(--dp-night-muted);
 }
 [data-lab='fondsstruktur'] .sf-amount-value {
   font-family: var(--ff-font-mono);
@@ -482,17 +484,12 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-[data-lab='fondsstruktur'] .sf-amount.k-call .sf-amount-value,
-[data-lab='fondsstruktur'] .sf-amount.k-commit .sf-amount-value,
-[data-lab='fondsstruktur'] .sf-amount.k-carry .sf-amount-value {
-  color: var(--dp-strategien-text);
-}
-[data-lab='fondsstruktur'] .sf-amount.k-dist .sf-amount-value {
-  color: var(--dp-mechanik-text);
+[data-lab='fondsstruktur'] .sf-amount-value {
+  color: var(--dp-night-text);
 }
 [data-lab='fondsstruktur'] .sf-amount-sub {
   font-size: 12px;
-  color: var(--ff-muted);
+  color: var(--dp-night-muted);
 }
 [data-lab='fondsstruktur'] .sf-nav {
   display: flex;

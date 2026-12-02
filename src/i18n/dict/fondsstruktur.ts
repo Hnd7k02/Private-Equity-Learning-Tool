@@ -3,6 +3,7 @@ import { defineDict } from '../types';
 /** Struktur-Schema (lab «fondsstruktur», §8.10): nodes, flows, roles, LPA clauses. */
 export const fondsstruktur = defineDict({
   de: {
+    'sf.pillAmount': '{pill} · {amount}',
     'sf.title': 'Struktur-Schema',
     'sf.eyebrow': 'Beispielfonds · Limited Partnership · Beträge über die ganze Laufzeit',
     'sf.diagram': 'Schema der Fondsstruktur mit Knoten zum Antippen',
@@ -183,6 +184,7 @@ export const fondsstruktur = defineDict({
     'lpa.qualitative': 'qualitativ',
   },
   en: {
+    'sf.pillAmount': '{pill} · {amount}',
     'sf.title': 'Structure diagram',
     'sf.eyebrow': 'Example fund · limited partnership · amounts over the whole life',
     'sf.diagram': 'Diagram of the fund structure with nodes to tap',

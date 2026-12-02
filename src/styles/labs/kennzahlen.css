@@ -508,3 +508,38 @@
   background: var(--dp-rendite-soft);
   font-weight: 700;
 }
+
+/* «So liest du das»: reading guide per tab, fills the control column (glass, no colour) */
+[data-lab='kennzahlen'] .kz-read {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--dp-glass-dark);
+  border: 1px solid var(--dp-glass-dark-line);
+  border-left: 3px solid var(--stage-accent);
+}
+[data-lab='kennzahlen'] .kz-read-title {
+  margin: 0;
+  font-family: var(--ff-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dp-night-muted);
+}
+[data-lab='kennzahlen'] .kz-read ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 16px;
+}
+[data-lab='kennzahlen'] .kz-read li {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--dp-night-text);
+}
+[data-lab='kennzahlen'] .kz-read li::marker {
+  color: var(--stage-accent);
+}
