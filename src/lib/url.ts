@@ -95,6 +95,8 @@ export function writeQuery(params: URLSearchParams): void {
         '',
         formatHashRoute({ path, query: qs, anchor }),
       );
+      // the router of the offline file keeps its idea of the shown query in step
+      if (typeof window.dispatchEvent === 'function') window.dispatchEvent(new Event('dp:query'));
       return;
     }
     const url = new URL(window.location.href);

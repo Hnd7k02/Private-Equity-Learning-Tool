@@ -18,7 +18,8 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 
-export const FILE = resolve('release/dry-powder.html');
+/** The file under test; DP_OFFLINE_FILE points the tests at another build. */
+export const FILE = resolve(process.env.DP_OFFLINE_FILE ?? 'release/dry-powder.html');
 export const FILE_URL = pathToFileURL(FILE).href;
 
 const LOCAL = /^(file|data|blob|about):/;

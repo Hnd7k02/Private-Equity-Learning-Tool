@@ -42,6 +42,9 @@ export function initTopNav(): void {
 
   const header = document.querySelector<HTMLElement>('header.topnav');
   if (!header) return;
+  // the offline file keeps the header across pages: start each page with it shown and light
+  header.removeAttribute('data-hidden');
+  header.removeAttribute('data-over-dark');
   const root = document.documentElement;
   const phone = matchMedia('(max-width: 767px)');
   let height = 0;
@@ -116,7 +119,11 @@ export function initTopNav(): void {
   function watchDark(): void {
     if (typeof IntersectionObserver !== 'function') return;
     const targets = document.querySelectorAll(DARK);
-    if (!targets.length) return;
+    if (!targets.length) {
+      io?.disconnect();
+      header!.removeAttribute('data-over-dark');
+      return;
+    }
     io?.disconnect();
     over.clear();
     const bottom = Math.max(0, innerHeight - Math.max(height, 1));

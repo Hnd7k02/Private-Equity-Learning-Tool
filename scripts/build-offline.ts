@@ -495,6 +495,8 @@ async function main(): Promise<void> {
     `Dry Powder ${versionLabel} wird geladen … Bleibt nur dieser Text stehen (ohne gelben Diagnose-Kasten), führt diese Ansicht kein JavaScript aus, zum Beispiel die Vorschau der iPad-Dateien-App. Öffne die Datei in Chrome, Edge oder Safari und erlaube JavaScript.`,
   );
 
+  // #dp-top and #dp-bottom are display:contents: the header and footer become boxes of <body>
+  // as on the website, so the sticky header sticks to the page, not to a wrapper (review R1).
   const html = `<!doctype html>
 <html lang="de-CH">
 <head>
@@ -511,9 +513,9 @@ async function main(): Promise<void> {
 <style>${css}</style>
 </head>
 <body>
-<div id="dp-top"></div>
+<div id="dp-top" style="display:contents"></div>
 <main id="main" tabindex="-1"><p class="container" id="dp-loading" style="padding:48px 16px;font-family:system-ui,sans-serif">${loading}</p></main>
-<div id="dp-bottom"></div>
+<div id="dp-bottom" style="display:contents"></div>
 <div id="dp-announcer" class="sr-only" aria-live="polite"></div>
 <script id="dp-diag">${diagnose.js}</script>
 <script id="dp-data" type="application/octet-stream">${packed}</script>

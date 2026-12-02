@@ -56,7 +56,9 @@ test('the protected characters arrive on screen', async ({ page, open }) => {
     await islandsMounted(page);
     // Δ sits in a derivation: open the disclosures, as a reader would
     await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
-    const text = await page.locator('body').innerText();
-    for (const c of chars) expect(text, `${c} on ${route}`).toContain(c);
+    // each character sits in a rendered, visible element of the page (not only in its source)
+    for (const c of chars) {
+      await expect(page.locator('#main').getByText(c).first(), `${c} on ${route}`).toBeVisible();
+    }
   }
 });

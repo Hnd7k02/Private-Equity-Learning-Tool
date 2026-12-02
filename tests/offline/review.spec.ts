@@ -1,0 +1,135 @@
+/**
+ * Regression tests for the findings of the independent M4 review (router and state, iPad), each
+ * confirmed by a skeptic before the fix (docs/OFFLINE.md §7, DECISIONS D-49).
+ */
+import { currentRoute, expect, islandsMounted, test } from './fixtures';
+import { isPhone } from './device';
+
+test('R1: the header stays at the top while the page scrolls', async ({ page, open }, info) => {
+  test.skip(isPhone(info.project.name), 'phones: the header hides on scroll down by design');
+  await open('/glossar/');
+  await page.evaluate(() => window.scrollTo(0, 1500));
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.querySelector('header.topnav')!.getBoundingClientRect().top),
+    )
+    .toBe(0);
+  // the glossary bar sticks right below it, with no empty band in between
+  const gap = await page.evaluate(() => {
+    const h = document.querySelector('header.topnav')!.getBoundingClientRect();
+    const b = document.querySelector('[data-gl-bar]')!.getBoundingClientRect();
+    return Math.round(b.top - h.bottom);
+  });
+  expect(Math.abs(gap)).toBeLessThanOrEqual(1);
+});
+
+test('R2: picking a result in the «G» overlay closes it and shows the entry', async ({
+  page,
+  open,
+}) => {
+  await open('/module/04-buyout-lbo/1/');
+  await page.locator('body').click({ position: { x: 5, y: 300 } });
+  await page.keyboard.press('g');
+  const overlay = page.locator('dialog.gloss-overlay');
+  await expect(overlay).toBeVisible();
+  await page.locator('#gloss-search').fill('Hurdle');
+  await overlay.locator('a[href^="#/glossar/"]').first().click();
+  await expect(overlay).toBeHidden();
+  await expect(page.locator('#main')).toHaveAttribute('data-route', '/glossar/');
+  const target = page.locator('.gl-entry[data-target]');
+  await expect(target).toBeVisible();
+  await expect(target).toBeFocused();
+});
+
+test('R2: a result link without the query of a filtered glossary shows all entries', async ({
+  page,
+  open,
+}) => {
+  await open('/glossar/?q=ebitda');
+  await page.locator('body').click({ position: { x: 5, y: 300 } });
+  await page.keyboard.press('g');
+  await page.locator('#gloss-search').fill('Hurdle');
+  await page.locator('dialog.gloss-overlay a[href^="#/glossar/#term-"]').first().click();
+  await expect(page.locator('#glossary-q')).toHaveValue('');
+  await expect(page.locator('.gl-entry[data-target]')).toBeVisible();
+});
+
+test('R3: a route change shows the phone header again', async ({ page, open }, info) => {
+  test.skip(!isPhone(info.project.name), 'the header hides only below 768 px');
+  await open('/module/03-j-kurve/1/');
+  for (let y = 0; y <= 2400; y += 300) {
+    await page.evaluate((v) => window.scrollTo(0, v), y);
+    await page.waitForTimeout(60);
+  }
+  await expect(page.locator('header.topnav')).toHaveAttribute('data-hidden', '');
+  await page.evaluate(() => {
+    const a = document.querySelector<HTMLAnchorElement>('#main a[href="#/module/03-j-kurve/2/"]');
+    a?.click();
+  });
+  await expect(page.locator('#main')).toHaveAttribute('data-route', '/module/03-j-kurve/2/');
+  await expect(page.locator('header.topnav')).not.toHaveAttribute('data-hidden', '');
+});
+
+test('R5: a deep-linked entry and source are highlighted', async ({ page, open }) => {
+  await open('/glossar/#term-hurdle');
+  const entry = page.locator('#term-hurdle');
+  await expect(entry).toHaveAttribute('data-target', '');
+  expect(await entry.evaluate((e) => getComputedStyle(e).boxShadow)).not.toBe('none');
+  await open('/ueber/#src-jefferies-gsmr-fy2025');
+  const src = page.locator('#src-jefferies-gsmr-fy2025');
+  expect(await src.evaluate((e) => getComputedStyle(e).boxShadow)).not.toBe('none');
+});
+
+test('R7: a reload keeps the position, a typed address opens at the top', async ({
+  page,
+  open,
+}) => {
+  await open('/glossar/');
+  await page.evaluate(() => window.scrollTo(0, 2000));
+  await page.waitForTimeout(600);
+  await page.reload();
+  await page.waitForFunction(() => window.__DP_READY__ === true);
+  await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBeGreaterThan(1900);
+  // a typed address (no history state) to a page visited before starts at its top
+  await page.evaluate(() => (window.location.hash = '#/labore/'));
+  await expect(page.locator('#main')).toHaveAttribute('data-route', '/labore/');
+  await page.evaluate(() => (window.location.hash = '#/glossar/'));
+  await expect(page.locator('#main')).toHaveAttribute('data-route', '/glossar/');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test('R8: a typed query after typing in the search mounts the page again', async ({
+  page,
+  open,
+}) => {
+  await open('/glossar/?q=Fee');
+  await page.locator('#glossary-q').fill('IRR');
+  await expect.poll(() => currentRoute(page)).toBe('/glossar/?q=IRR');
+  await page.evaluate(() => (window.location.hash = '#/glossar/?q=Fee'));
+  await expect(page.locator('#glossary-q')).toHaveValue('Fee');
+});
+
+test('R9: an anchor with an umlaut jumps to its heading', async ({ page, open }) => {
+  await open(`/module/07-spektrum/2/#${encodeURIComponent('grössensegmente')}`);
+  await expect(page.locator('[id="grössensegmente"]')).toBeInViewport();
+});
+
+test('R10: in-page anchors enter the history; a plain #id stays on the page', async ({
+  page,
+  open,
+}) => {
+  await open('/ueber/');
+  const toc = page.locator('#main a[data-toc="methodik"]').first();
+  await expect(toc).toHaveAttribute('href', '#/ueber/#methodik');
+  await toc.evaluate((a) => (a as HTMLAnchorElement).click());
+  await expect.poll(() => currentRoute(page)).toBe('/ueber/#methodik');
+  await expect(page.locator('#methodik')).toBeInViewport();
+  await page.goBack();
+  await expect(page.locator('#main')).toHaveAttribute('data-route', '/ueber/');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(50);
+
+  await page.evaluate(() => (window.location.hash = '#quellen'));
+  await expect(page.locator('#main')).toHaveAttribute('data-route', '/ueber/');
+  await expect.poll(() => currentRoute(page)).toBe('/ueber/#quellen');
+  await islandsMounted(page);
+});

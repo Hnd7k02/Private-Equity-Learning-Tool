@@ -6,7 +6,7 @@
 import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { fileProblems } from '../../scripts/lib/filecheck';
 import { simulateMail, transportProblems } from '../../scripts/lib/transport';
@@ -47,7 +47,7 @@ test.describe('the file', () => {
   });
 
   test('the versioned copy is byte-identical and the version is in the file', () => {
-    const copy = resolve('release', versionedFileName());
+    const copy = join(dirname(FILE), versionedFileName());
     expect(versionedFileName()).toBe(`dry-powder-v${OFFLINE_VERSION.number}.html`);
     expect(sha(copy)).toBe(sha(FILE));
     const html = readFileSync(FILE, 'utf8');

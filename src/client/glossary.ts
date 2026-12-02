@@ -275,6 +275,11 @@ function openOverlay(): void {
     status.dataset.glossStatus = '';
     const list = document.createElement('ul');
     list.className = 'gloss-overlay-list';
+    // picking a result closes the overlay; in the offline file the page changes without a
+    // reload, so the modal would otherwise stay open over the new page (review R2)
+    list.addEventListener('click', (ev) => {
+      if ((ev.target as Element | null)?.closest('a')) overlay?.close();
+    });
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'btn btn-light gloss-overlay-close';
@@ -323,7 +328,10 @@ export function shortcutsEnabled(): boolean {
 export function initGlossary(): void {
   const sc = scope('glossary');
   const { signal } = sc;
-  sc.cleanup(() => closePopover(false));
+  sc.cleanup(() => {
+    closePopover(false);
+    if (overlay?.open) overlay.close();
+  });
   if (!load()) return;
   document.querySelectorAll<HTMLElement>('[data-gloss-scope]').forEach(linkScope);
   document.addEventListener(

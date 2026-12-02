@@ -384,7 +384,7 @@ const occurrencesOf = (id: string, home?: string) => {
     border-color: var(--ff-line-strong);
     box-shadow: var(--ff-shadow-hero);
   }
-  .gl-entry:target {
+  .gl-entry:is(:target, [data-target]) {
     border-color: var(--dp-mechanik);
     box-shadow: 0 0 0 3px var(--dp-mechanik-soft);
     animation: gl-flash 900ms ease-out;
@@ -577,7 +577,7 @@ const occurrencesOf = (id: string, home?: string) => {
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .gl-entry:target {
+    .gl-entry:is(:target, [data-target]) {
       animation: none;
     }
     .gl-bar {

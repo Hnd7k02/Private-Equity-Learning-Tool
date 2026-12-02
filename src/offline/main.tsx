@@ -181,16 +181,43 @@ let base = '/';
 const isSitePath = (href: string | null): boolean =>
   !!href && href.startsWith('/') && !href.startsWith('//');
 
-/** Turns "/Private-Equity-Learning-Tool/glossar/" into "#/glossar/" so links stay in the file. */
+/** Decoded anchor id; a broken percent escape stays as it is. */
+function decodeId(id: string): string {
+  try {
+    return decodeURIComponent(id);
+  } catch {
+    return id;
+  }
+}
+
+/**
+ * Turns "/Private-Equity-Learning-Tool/glossar/" into "#/glossar/" so links stay in the file.
+ * An in-page anchor in the content ("#methodik") becomes the full route ("#/ueber/#methodik"):
+ * a copied link, Ctrl-click or a new tab then open the right page (review R10).
+ */
 function rewriteLink(a: Element): void {
   for (const name of ['href', 'action']) {
     const v = a.getAttribute(name);
     if (v && isSitePath(v)) a.setAttribute(name, hashHref(v, base));
   }
+  const href = a.getAttribute('href');
+  const route = main?.dataset.route;
+  if (
+    route &&
+    href &&
+    href.length > 1 &&
+    href.startsWith('#') &&
+    !href.startsWith('#/') &&
+    href !== '#main' &&
+    a.tagName === 'A' &&
+    main.contains(a)
+  ) {
+    a.setAttribute('href', `#${route}${currentQuery ? `?${currentQuery}` : ''}${href}`);
+  }
 }
 
 function rewriteLinks(root: ParentNode): void {
-  root.querySelectorAll('a[href^="/"], form[action^="/"]').forEach(rewriteLink);
+  root.querySelectorAll('a[href^="/"], a[href^="#"], form[action^="/"]').forEach(rewriteLink);
 }
 
 /* ------------------------------------------------------------------------------------------ */
@@ -208,12 +235,46 @@ const main = document.getElementById('main')!;
 const top = document.getElementById('dp-top')!;
 const bottom = document.getElementById('dp-bottom')!;
 const announcer = document.getElementById('dp-announcer');
-const scrollMemory = new Map<string, number>();
+/** the route being shown (set when a change starts) */
 let current = '';
 /** query of the route when it was last rendered (a changed query mounts the page again) */
 let currentQuery = '';
-let navByLink = false;
 let first = true;
+
+/*
+ * Scroll position per history entry (review R6, R7): kept in history.state, so back, forward and
+ * a reload restore it, and a typed hash (an entry without state) opens at the top. Written when
+ * a link leaves the page, on pagehide and 400 ms after scrolling stops, never on every scroll
+ * event (WebKit throttles replaceState).
+ */
+interface EntryState {
+  dpY?: number;
+}
+let saveTimer = 0;
+function saveY(): void {
+  window.clearTimeout(saveTimer);
+  try {
+    const state = (history.state as EntryState | null) ?? {};
+    history.replaceState({ ...state, dpY: Math.round(window.scrollY) }, '');
+  } catch {
+    /* history not available (sandboxed view): positions are simply not kept */
+  }
+}
+/**
+ * Scrolls to a saved position. A smooth scroll to an anchor that is still running (Back right
+ * after a jump) is cancelled by the first call but leaves the page a little off; the second call
+ * in the next frame lands exactly.
+ */
+function restoreY(y: number): void {
+  window.scrollTo(0, y);
+  requestAnimationFrame(() => {
+    if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
+  });
+}
+function savedY(): number | undefined {
+  const y = (history.state as EntryState | null)?.dpY;
+  return typeof y === 'number' ? y : undefined;
+}
 
 /** Header, footer and the glossary configuration: once, they are the same on every page. */
 function mountChrome(): void {
@@ -303,19 +364,42 @@ type VtDoc = Document & {
   };
 };
 
-function show(force = false): void {
-  const { path: raw, query, anchor } = parseHashRoute(window.location.hash);
-  const path = resolveRoute(raw, data.pages, data.aliases);
-  const page = data.pages[path] ?? data.pages[NOT_FOUND]!;
-  // same page and same query: only the anchor; a new query (typed into the address bar, a link
-  // through the hash fallback) mounts the page again, so islands and scripts read it
-  const sameRoute = path === current && query === currentQuery;
-  if (sameRoute && !first && !force) {
-    navByLink = false;
-    if (anchor) jumpToId(anchor);
+/**
+ * Shows the route of the current URL. `traversal`: back/forward (popstate), where the entry's
+ * saved scroll position wins over its anchor.
+ */
+function show(force = false, traversal = false): void {
+  const parsed = parseHashRoute(window.location.hash);
+  const { path: raw, query } = parsed;
+  const anchor = decodeId(parsed.anchor);
+  // a plain "#id" while a page is open (typed, or an old copied in-page link): an anchor on the
+  // open page, not the home page (review R10)
+  if (!raw && anchor && !first) {
+    try {
+      history.replaceState(
+        history.state,
+        '',
+        `#${current}${currentQuery ? `?${currentQuery}` : ''}#${parsed.anchor}`,
+      );
+    } catch {
+      /* ignore */
+    }
+    jumpToId(anchor);
     return;
   }
-  if (current) scrollMemory.set(current, window.scrollY);
+  const path = resolveRoute(raw, data.pages, data.aliases);
+  const page = data.pages[path] ?? data.pages[NOT_FOUND]!;
+  // same page and same query: only the scroll position or the anchor; a new query (typed into the
+  // address bar, a link through the hash fallback) mounts the page again, so islands and scripts
+  // read it
+  const sameRoute = path === current && query === currentQuery;
+  if (sameRoute && !first && !force) {
+    const y = traversal ? savedY() : undefined;
+    if (y !== undefined) restoreY(y);
+    else if (anchor) jumpToId(anchor);
+    else if (traversal) restoreY(0);
+    return;
+  }
   const prev = current;
   current = path;
   currentQuery = query;
@@ -323,18 +407,15 @@ function show(force = false): void {
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const doc = document as VtDoc;
   const wasFirst = first;
-  const byLink = navByLink;
-  navByLink = false;
   first = false;
   const run = () => {
     swap(path, page);
     runPageScripts();
-    // scroll: anchor (which also takes the focus), else restored position (back/forward), else top
-    const jumped = !!anchor && jumpToId(anchor, false);
-    if (!jumped) {
-      const y = !byLink ? scrollMemory.get(path) : undefined;
-      window.scrollTo(0, y ?? 0);
-    }
+    // scroll: the entry's saved position (back/forward, reload), else the anchor (which also
+    // takes the focus), else the top
+    const y = traversal || wasFirst ? savedY() : undefined;
+    const jumped = y === undefined && !!anchor && jumpToId(anchor, false);
+    if (!jumped) restoreY(y ?? 0);
     if (wasFirst) window.__DP_READY__ = true;
     else {
       if (!jumped) main.focus({ preventScroll: true });
@@ -380,16 +461,25 @@ function navigate(route: string): void {
   const next = parseHashRoute(target);
   const now = parseHashRoute(window.location.hash);
   const resolved = resolveRoute(next.path, data.pages, data.aliases);
-  if (resolved === current && (!next.query || next.query === now.query)) {
-    // Link to the page that is already open (without a query of its own): no history entry and
-    // no remount, so an island keeps its state; only the anchor if there is one.
-    navByLink = false;
-    if (next.anchor) jumpToId(next.anchor);
+  if (resolved === current && next.query === now.query) {
+    // Link to the page that is already open with the same query: no remount, so an island keeps
+    // its state. An anchor gets its own history entry, as on the website, so Back returns to the
+    // position before the jump; a link to the page itself adds nothing.
+    if (next.anchor) {
+      saveY();
+      try {
+        history.pushState(null, '', target);
+      } catch {
+        /* ignore: the jump still happens */
+      }
+      jumpToId(decodeId(next.anchor));
+    }
     return;
   }
-  navByLink = true;
-  // Same page with another query (e.g. the glossary search from the «G» overlay on the
-  // glossary page): mount again and replace the entry.
+  // The page that is left keeps its position in its history entry (R7).
+  saveY();
+  // Same page with another query (e.g. the glossary search from the «G» overlay on the glossary
+  // page, or a link without the query that is in the URL): mount again and replace the entry.
   const force = resolved === current;
   try {
     if (force) history.replaceState(null, '', target);
@@ -454,9 +544,28 @@ window.addEventListener('submit', (e) => {
 });
 
 // Back/forward after pushState fires 'popstate'; typed or programmatic hash changes fire
-// 'hashchange'. show() ignores the second call for the same route.
-window.addEventListener('popstate', () => show());
+// 'hashchange' (and popstate, with an empty state). show() ignores the second call for the same
+// route. A position save still pending from the page that is left must not land in the entry
+// that is arriving.
+window.addEventListener('popstate', () => {
+  window.clearTimeout(saveTimer);
+  show(false, true);
+});
 window.addEventListener('hashchange', () => show());
+window.addEventListener('pagehide', saveY);
+window.addEventListener(
+  'scroll',
+  () => {
+    window.clearTimeout(saveTimer);
+    saveTimer = window.setTimeout(saveY, 400);
+  },
+  { passive: true },
+);
+// src/lib/url.ts writeQuery() changed the query of the open page (glossary search, atlas
+// comparison) without a navigation: the shown page and the URL agree again (review R8).
+window.addEventListener('dp:query', () => {
+  currentQuery = parseHashRoute(window.location.hash).query;
+});
 
 // Links created later by islands or page scripts are rewritten as well.
 new MutationObserver((records) => {
