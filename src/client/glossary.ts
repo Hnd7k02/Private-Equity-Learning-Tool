@@ -334,7 +334,10 @@ export function initGlossary(): void {
   const { signal } = sc;
   sc.cleanup(() => {
     closePopover(false);
+    // a new page starts with a fresh «G» overlay (empty search), as on the website (review PC R3)
     if (overlay?.open) overlay.close();
+    overlay?.remove();
+    overlay = null;
   });
   if (!load()) return;
   // if linking fails in an old browser, the listeners below still come: popovers of the links

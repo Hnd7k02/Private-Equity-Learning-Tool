@@ -130,6 +130,6 @@ Meilensteine M1–M4 aus `docs/OFFLINE.md` §7; nach jedem Task committen und pu
 - [x] T-1006 Transport-Regel, Bedeutungsbeweis, Mailsimulation, Startdiagnose, Version und byteidentische Kopie (M2)
 - [x] T-1007 `playwright.offline.config.ts` und `tests/offline/` (Crawl, Inseln, Regler, Glossar, Anker, Zurück/Vor, Fortschritt, 404, Diagnose, Transport, Grösse, axe)
 - [x] T-1008 CI-Jobs «Offline Chromium» und «Offline WebKit iPad», `release.yml` (M3)
-- [ ] T-1009 Unabhängige Reviews (PC-Browser, iPad WebKit, Router-Zustand) mit Skeptiker, Befunde beheben (M4)
+- [x] T-1009 Unabhängige Reviews (PC-Browser, iPad WebKit, Router-Zustand) mit Skeptiker, Befunde beheben (M4)
 - [ ] T-1010 QA-Runden mit Screenshots der Datei auf 1440 und 820
 - [ ] T-1011 Bericht in `PROGRESS.md`, Pull Request auf `main`

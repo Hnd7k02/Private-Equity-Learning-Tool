@@ -2,6 +2,10 @@
  * Regression tests for the findings of the independent M4 review (router and state, iPad), each
  * confirmed by a skeptic before the fix (docs/OFFLINE.md §7, DECISIONS D-49).
  */
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { currentRoute, expect, islandsMounted, test } from './fixtures';
 import { isPhone } from './device';
 
@@ -183,4 +187,60 @@ test('I10: external sources open in a new tab and keep the file open', async ({ 
       ).length,
   );
   expect(bad).toBe(0);
+});
+
+test('PC R3: the «G» overlay starts empty on a new page', async ({ page, open }) => {
+  await open('/labore/');
+  await page.locator('body').click({ position: { x: 5, y: 300 } });
+  await page.keyboard.press('g');
+  await page.locator('#gloss-search').fill('Hurdle');
+  await page.keyboard.press('Escape');
+  await page.locator('#dp-top a.nav-pill', { hasText: 'GP-Atlas' }).click();
+  await expect(page.locator('#main')).toHaveAttribute('data-route', '/gp-atlas/');
+  await page.locator('body').click({ position: { x: 5, y: 300 } });
+  await page.keyboard.press('g');
+  await expect(page.locator('#gloss-search')).toHaveValue('');
+  await expect(page.locator('dialog.gloss-overlay')).toHaveCount(1);
+});
+
+test('PC R4: a copy saved with the overlay open starts clean', async ({ page, open }, info) => {
+  test.skip(info.project.name !== 'chromium-1440', 'one browser is enough for the saved copy');
+  await open('/module/04-buyout-lbo/1/');
+  await page.locator('body').click({ position: { x: 5, y: 300 } });
+  await page.keyboard.press('g');
+  await page.locator('#gloss-search').fill('Hurdle');
+  // «Webpage, Complete»: the live DOM, saved as a file next to nothing else
+  const html = await page.content();
+  const dir = mkdtempSync(join(tmpdir(), 'dp-saved-'));
+  const copy = join(dir, 'Dry Powder.html');
+  writeFileSync(copy, html);
+  await page.goto(pathToFileURL(copy).href);
+  await page.waitForFunction(() => window.__DP_READY__ === true);
+  await expect(page.locator('#glossary-data')).toHaveCount(1);
+  await expect(page.locator('dialog.gloss-overlay')).toHaveCount(0);
+  await page.locator('body').click({ position: { x: 5, y: 300 } });
+  await page.keyboard.press('g');
+  const input = page.locator('#gloss-search');
+  await expect(input).toHaveCount(1);
+  expect(await input.evaluate((i) => (i as HTMLInputElement).labels?.length ?? 0)).toBe(1);
+});
+
+test('PC R5: the waterfall legend swatch keeps its legend size', async ({ page, open }) => {
+  await open('/labore/waterfall/');
+  await islandsMounted(page);
+  const sw = page.locator('svg.ghost-key-sw').first();
+  await expect(sw).toBeAttached();
+  const box = await sw.evaluate((s) => s.getBoundingClientRect().width);
+  expect(box).toBeLessThan(40);
+});
+
+test('PC R6: the dark lab stage prints as designed', async ({ page, open }) => {
+  await open('/labore/waterfall/');
+  await page.emulateMedia({ media: 'print' });
+  const adjust = await page
+    .locator('.lab-shell')
+    .first()
+    .evaluate((el) => getComputedStyle(el).getPropertyValue('print-color-adjust'));
+  expect(adjust).toBe('exact');
+  await page.emulateMedia({ media: 'screen' });
 });

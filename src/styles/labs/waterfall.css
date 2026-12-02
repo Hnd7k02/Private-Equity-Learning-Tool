@@ -8,8 +8,10 @@
   gap: 10px;
   min-width: 0;
 }
-[data-lab='waterfall'] .wf-cascade svg,
-[data-lab='waterfall'] .wf-timeline svg {
+/* not the ghost-key swatch of the legend: same specificity, it won by load order on the website
+   and drew a 148 × 67 px box (review PC R5) */
+[data-lab='waterfall'] .wf-cascade svg:not(.ghost-key-sw),
+[data-lab='waterfall'] .wf-timeline svg:not(.ghost-key-sw) {
   display: block;
   width: 100%;
   height: auto;

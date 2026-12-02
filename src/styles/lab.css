@@ -1178,3 +1178,12 @@
     transition: none;
   }
 }
+
+/* Print: the lab stage is a dark surface; without background graphics its light text prints
+   white on white. Print it as designed (review PC R6). */
+@media print {
+  .lab-shell {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

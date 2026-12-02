@@ -290,7 +290,25 @@ function savedY(): number | undefined {
 }
 
 /** Header, footer and the glossary configuration: once, they are the same on every page. */
+/**
+ * A copy saved with Ctrl+S («Webpage, Complete») contains what the scripts added to <body>: a
+ * second glossary block, the «G» overlay, a popover. Removed, or the copy gets an overlay or a
+ * popover that cannot be closed and a search field without its label (review PC R4). In such a
+ * copy they come after the main script, so the parser adds them only after the start: check
+ * again at DOMContentLoaded.
+ */
+let ownGlossaryBlock: HTMLElement | null = null;
+function removeSavedLeftovers(): void {
+  document.querySelectorAll('#glossary-data, dialog.gloss-overlay, .gloss-pop').forEach((el) => {
+    if (el !== ownGlossaryBlock) el.remove();
+  });
+}
+
 function mountChrome(): void {
+  removeSavedLeftovers();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', removeSavedLeftovers, { once: true });
+  }
   top.innerHTML = data.chrome.top;
   bottom.innerHTML = data.chrome.footer;
   rewriteLinks(top);
@@ -298,6 +316,7 @@ function mountChrome(): void {
   const cfg = document.createElement('script');
   cfg.type = 'application/json';
   cfg.id = 'glossary-data';
+  ownGlossaryBlock = cfg;
   cfg.textContent = data.chrome.glossary;
   document.body.appendChild(cfg);
 }

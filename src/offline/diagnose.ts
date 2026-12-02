@@ -64,7 +64,8 @@ function flags(): { started: boolean; ready: boolean } {
   return { started: w.__DP_OFFLINE__ === true, ready: w.__DP_READY__ === true };
 }
 
-window.setTimeout(() => {
+/** After 4 s: still loading (slow network share) → wait for the whole file, then check. */
+function check(): void {
   const f = flags();
   if (f.ready) return; // started
   const main = document.getElementById('main');
@@ -93,4 +94,13 @@ window.setTimeout(() => {
     box.appendChild(p);
   }
   main.appendChild(box);
+}
+
+// On a slow medium (a network share) the file can still be arriving after 4 s: the main script
+// has not even started then, and the lengths would look wrong. Check at DOMContentLoaded
+// instead (review PC R2); the main script starts the app synchronously, so the result is known.
+window.setTimeout(() => {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', check, { once: true });
+  } else check();
 }, 4000);

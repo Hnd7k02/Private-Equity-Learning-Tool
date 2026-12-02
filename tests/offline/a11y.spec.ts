@@ -54,10 +54,25 @@ test('the protected characters arrive on screen', async ({ page, open }) => {
   for (const [route, chars] of SCREEN) {
     await open(route);
     await islandsMounted(page);
-    // Δ sits in a derivation: open the disclosures, as a reader would
-    await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
-    // each character sits in a rendered, visible element of the page (not only in its source)
     for (const c of chars) {
+      // open the disclosures around the first occurrence (Δ sits in a derivation) and bring it
+      // into view, as a reader would; then it must be in a visible element
+      await page.evaluate((ch) => {
+        const main = document.getElementById('main')!;
+        const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          if (!n.nodeValue?.includes(ch)) continue;
+          for (
+            let d = n.parentElement?.closest('details');
+            d;
+            d = d.parentElement?.closest('details')
+          ) {
+            d.open = true;
+          }
+          n.parentElement?.scrollIntoView({ block: 'center' });
+          return;
+        }
+      }, c);
       await expect(
         page.locator('#main').getByText(c).filter({ visible: true }).first(),
         `${c} on ${route}`,
