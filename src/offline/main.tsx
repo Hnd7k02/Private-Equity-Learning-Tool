@@ -210,6 +210,8 @@ const bottom = document.getElementById('dp-bottom')!;
 const announcer = document.getElementById('dp-announcer');
 const scrollMemory = new Map<string, number>();
 let current = '';
+/** query of the route when it was last rendered (a changed query mounts the page again) */
+let currentQuery = '';
 let navByLink = false;
 let first = true;
 
@@ -302,10 +304,12 @@ type VtDoc = Document & {
 };
 
 function show(force = false): void {
-  const { path: raw, anchor } = parseHashRoute(window.location.hash);
+  const { path: raw, query, anchor } = parseHashRoute(window.location.hash);
   const path = resolveRoute(raw, data.pages, data.aliases);
   const page = data.pages[path] ?? data.pages[NOT_FOUND]!;
-  const sameRoute = path === current;
+  // same page and same query: only the anchor; a new query (typed into the address bar, a link
+  // through the hash fallback) mounts the page again, so islands and scripts read it
+  const sameRoute = path === current && query === currentQuery;
   if (sameRoute && !first && !force) {
     navByLink = false;
     if (anchor) jumpToId(anchor);
@@ -314,6 +318,7 @@ function show(force = false): void {
   if (current) scrollMemory.set(current, window.scrollY);
   const prev = current;
   current = path;
+  currentQuery = query;
 
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const doc = document as VtDoc;
