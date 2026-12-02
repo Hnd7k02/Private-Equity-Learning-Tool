@@ -9,16 +9,24 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import AtlasNav from '@/components/atlas/AtlasNav.astro';
 import EstimateNote from '@/components/atlas/EstimateNote.astro';
 import TickerTile from '@/components/atlas/TickerTile';
+import DealTimeline from '@/components/atlas/DealTimeline.astro';
 import AtlasDna from '@/components/islands/AtlasDna';
 import { ATLAS, GPS, type Aum, type Fields, type Gp } from '@/data/gp';
 import { getModule } from '@/data/modules';
 import { atlas as dict } from '@/i18n/dict/atlas';
 import { tr, translator } from '@/i18n/types';
 import { aboutPath, atlasPath, modulePath } from '@/i18n/routes';
-import { aumText, asOfText, metricText, normalizeAmounts } from '@/lib/atlas/aum';
+import {
+  aumBars,
+  aumText,
+  aumTicks,
+  asOfText,
+  metricText,
+  normalizeAmounts,
+} from '@/lib/atlas/aum';
 import { FX_NOTE, cleanFxNote } from '@/lib/atlas/notes';
 import { crossLinks, dealText, dealTimeline, dealYear, STATUS_TONE } from '@/lib/atlas/deals';
-import { compareQuery } from '@/lib/atlas/compare';
+import { compareQuery, nearestHouse } from '@/lib/atlas/compare';
 import { fmtBn } from '@/lib/format';
 import { collectSources } from '@/lib/sources';
 import '@/components/atlas/atlas-base.css';
@@ -83,8 +91,28 @@ const links = crossLinks(g).map((l) => {
     module: t('type.module', { n: m.n, title: sec ? tr(sec.title, lang) : tr(m.title, lang) }),
   };
 });
-const compareHref =
-  atlasPath('vergleich', lang) + compareQuery([g.id, g.id === 'blackstone' ? 'kkr' : 'blackstone']);
+// Comparison partner: the nearest house on the default matrix axes.
+const partner = nearestHouse(GPS, g.id, { x: 'size', y: 'spec' });
+const compareHref = atlasPath('vergleich', lang) + compareQuery(partner ? [g.id, partner] : [g.id]);
+
+// AuM ruler: every house with a comparable number on one scale, this one highlighted.
+const bars = aumBars(GPS);
+const hasAum = aum.usdBn !== null && Number.isFinite(aum.usdBn);
+const rank = bars.bars.findIndex((b) => b.id === g.id) + 1;
+const rulerTicks = aumTicks(bars.max, 2);
+const RW = 300;
+const rx = (v: number) => 8 + (v / Math.max(1, bars.max)) * (RW - 16);
+const missingNames = bars.missing.map((id) => GPS.find((x) => x.id === id)!.name);
+// Facts strip and the right end of the deal timeline (latest year in the data).
+const yearOf = (s: string) => Number(/\b(19|20)\d{2}\b/.exec(s)?.[0] ?? 0);
+const nowYear = Math.max(...GPS.map((x) => yearOf(x.aum.asOf)));
+const dealYears = g.deals.map(dealYear).filter((y): y is number => y !== null);
+const dealSpanText =
+  dealYears.length === 0
+    ? ''
+    : Math.min(...dealYears) === Math.max(...dealYears)
+      ? ` · ${Math.min(...dealYears)}`
+      : ` · ${Math.min(...dealYears)}–${Math.max(...dealYears)}`;
 const products = g.products ?? [];
 const hasResearch = !!g.flagship || products.length > 0;
 const axisLabel = (id: string) => t(`axis.${id}` as 'axis.size');
@@ -103,10 +131,13 @@ const posSummary = ATLAS.axes.map((a) => `${axisLabel(a.id)} ${g.pos[a.id]}`).jo
       <AtlasNav lang={lang} current={null} />
     </div>
 
-    <header class="at-phead card-hero">
+    <header class:list={['at-phead card-hero', g.listing ? 'is-listed' : 'is-private']}>
       <div class="at-phead-id">
         <TickerTile g={g} size="lg" />
         <div class="at-phead-title">
+          <p class="at-phead-eyebrow">
+            {t('profile.atlas')} · {g.fullProfile ? t('profile.full') : t('card.short')}
+          </p>
           <h1 class="h1-module at-h1">{g.name}</h1>
           <p class="at-phead-sub">
             {g.regionLabel} · {t('profile.founded', { year: g.founded })}
@@ -126,9 +157,41 @@ const posSummary = ATLAS.axes.map((a) => `${axisLabel(a.id)} ${g.pos[a.id]}`).jo
           </ul>
         </div>
       </div>
-      <div class="at-kpi">
+      <dl class="at-facts">
+        <div>
+          <dt>{t('facts.founded')}</dt>
+          <dd>{g.founded}</dd>
+        </div>
+        <div>
+          <dt>{t('facts.seat')}</dt>
+          <dd>{g.regionLabel}</dd>
+        </div>
+        <div>
+          <dt>{t('facts.owner')}</dt>
+          <dd>
+            {g.listing
+              ? t('tile.listed', { exchange: g.listing.exchange, ticker: g.listing.ticker })
+              : t('matrix.private')}
+          </dd>
+        </div>
+        <div>
+          <dt>{t('profile.deals')}</dt>
+          <dd>
+            {g.deals.length}
+            {dealSpanText}
+          </dd>
+        </div>
+      </dl>
+      <div class:list={['at-kpi', !hasAum && 'is-none']}>
         <p class="at-kpi-label">{metricText(aum)}</p>
-        <p class="at-kpi-value">{aumText(aum, lang)}</p>
+        {hasAum ? (
+          <p class="at-kpi-value">{aumText(aum, lang)}</p>
+        ) : (
+          <>
+            <p class="at-kpi-none">{t('matrix.noAum')}</p>
+            <p class="at-kpi-detail">{aum.display}</p>
+          </>
+        )}
         <p class="at-kpi-asof">{t('aum.asOf', { date: asOfText(aum.asOf, lang) })}</p>
         {kpiNote && <p class="at-kpi-detail">{kpiNote}</p>}
         {fxText && <p class="at-kpi-detail">{fxText}</p>}
@@ -140,15 +203,46 @@ const posSummary = ATLAS.axes.map((a) => `${axisLabel(a.id)} ${g.pos[a.id]}`).jo
             <span>{aum.source}</span>
           )}
         </p>
+        <figure
+          class="at-ruler"
+          role="img"
+          aria-label={
+            hasAum
+              ? t('ruler.aria', { name: g.name, rank, of: bars.bars.length })
+              : t('ruler.ariaNone', { name: g.name })
+          }
+        >
+          <svg viewBox={`0 0 ${RW} 46`} width="100%" aria-hidden="true">
+            <line class="at-ruler-base" x1="8" x2={RW - 8} y1="20" y2="20" />
+            {rulerTicks.map((v) => (
+              <g class="at-ruler-tick">
+                <line x1={rx(v)} x2={rx(v)} y1="16" y2="24" />
+                <text x={rx(v)} y="40" text-anchor={v === 0 ? 'start' : 'middle'}>
+                  {v === 0 ? '0' : fmtBn(v, 'USD', 0, lang)}
+                </text>
+              </g>
+            ))}
+            {bars.bars
+              .filter((b) => b.id !== g.id)
+              .map((b) => (
+                <circle class="at-ruler-other" cx={rx(b.usdBn)} cy="20" r="4" />
+              ))}
+            {hasAum && <circle class="at-ruler-me" cx={rx(aum.usdBn!)} cy="20" r="7" />}
+          </svg>
+          <figcaption class="at-ruler-cap">
+            {hasAum ? t('card.rank', { rank, of: bars.bars.length }) : t('ruler.none')}
+            {missingNames.length > 0 &&
+              ` · ${t('ruler.missing', { names: missingNames.join(', ') })}`}
+          </figcaption>
+        </figure>
       </div>
+      <aside class="at-cue" aria-labelledby="at-cue-label">
+        <p class="at-cue-label" id="at-cue-label">
+          {t('profile.cue')}
+        </p>
+        <p class="at-cue-text">{g.cue}</p>
+      </aside>
     </header>
-
-    <aside class="at-cue" aria-labelledby="at-cue-label">
-      <p class="at-cue-label" id="at-cue-label">
-        {t('profile.cue')}
-      </p>
-      <p class="at-cue-text">{g.cue}</p>
-    </aside>
 
     <div class="at-pgrid">
       <div class="at-pmain">
@@ -185,6 +279,7 @@ const posSummary = ATLAS.axes.map((a) => `${axisLabel(a.id)} ${g.pos[a.id]}`).jo
             {t('profile.deals')}
           </h2>
           <p class="at-psec-lead">{t('profile.dealsLead')}</p>
+          <DealTimeline deals={g.deals} now={nowYear} founded={g.founded} lang={lang} />
           <ol class="at-timeline">
             {deals.map((d) => {
               const y = dealYear(d);

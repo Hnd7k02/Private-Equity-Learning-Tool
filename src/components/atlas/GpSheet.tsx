@@ -4,13 +4,14 @@
  * and a click on the backdrop close it, and focus returns to the dot that opened it (handled by
  * the caller through `onClose`). The recognition cue is the one dark element of the page.
  */
-import { useEffect, useRef } from 'preact/hooks';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import type { AxisId, Gp } from '@/data/gp/types';
+import { GPS, getGp } from '@/data/gp';
 import { atlas as dict } from '@/i18n/dict/atlas';
 import { translator, type Lang } from '@/i18n/types';
 import { atlasPath } from '@/i18n/routes';
 import { aumText, asOfText, metricText } from '@/lib/atlas/aum';
-import { compareQuery } from '@/lib/atlas/compare';
+import { compareQuery, nearestHouse } from '@/lib/atlas/compare';
 import { STATUS_TONE, dealText, dealTimeline, dealYear } from '@/lib/atlas/deals';
 import TickerTile from './TickerTile';
 import DnaGrid from './DnaGrid';
@@ -19,21 +20,28 @@ export interface GpSheetProps {
   g: Gp | null;
   lang?: Lang;
   axes?: { x: AxisId; y: AxisId };
+  /** House ids in the order of the matrix (left to right) for the previous/next buttons. */
+  order?: readonly string[];
+  onStep?: (id: string) => void;
   onClose: () => void;
 }
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
-export default function GpSheet({ g, lang = 'de', axes, onClose }: GpSheetProps) {
+export default function GpSheet({ g, lang = 'de', axes, order, onStep, onClose }: GpSheetProps) {
   const t = translator(dict, lang);
   const ref = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const done = useRef(true);
 
-  useEffect(() => {
+  // A layout effect: the dialog opens in the same task as the click, before any late close
+  // event of an earlier sheet can arrive.
+  useLayoutEffect(() => {
     const d = ref.current;
     if (!d) return;
     if (g && !d.open) {
+      done.current = false;
       d.showModal();
       closeRef.current?.focus();
     } else if (!g && d.open) {
@@ -41,7 +49,17 @@ export default function GpSheet({ g, lang = 'de', axes, onClose }: GpSheetProps)
     }
   }, [g?.id]);
 
-  const close = () => ref.current?.close();
+  // Tell the caller right away (Esc, close button, backdrop): the native close event comes a
+  // task later and may arrive after the next house was opened.
+  const finish = () => {
+    if (done.current) return;
+    done.current = true;
+    onClose();
+  };
+  const close = () => {
+    ref.current?.close();
+    finish();
+  };
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key !== 'Tab' || !ref.current) return;
@@ -69,13 +87,25 @@ export default function GpSheet({ g, lang = 'de', axes, onClose }: GpSheetProps)
     if (!inside) close();
   };
 
-  const other = g?.id === 'blackstone' ? 'kkr' : 'blackstone';
+  // Comparison partner: the nearest house on the current axes (else the first other one).
+  const other =
+    (g && axes ? nearestHouse(GPS, g.id, axes) : null) ??
+    GPS.find((o) => o.id !== g?.id)?.id ??
+    null;
+  const idx = g && order ? order.indexOf(g.id) : -1;
+  const step = (d: -1 | 1) =>
+    order && idx >= 0 && order.length > 1 ? order[(idx + d + order.length) % order.length]! : null;
+  const prevId = step(-1);
+  const nextId = step(1);
   return (
     <dialog
       ref={ref}
       class="at-sheet"
       aria-labelledby="at-sheet-title"
-      onClose={onClose}
+      onCancel={finish}
+      onClose={() => {
+        if (!ref.current?.open) finish();
+      }}
       onKeyDown={onKeyDown}
       onClick={onClick}
     >
@@ -91,6 +121,30 @@ export default function GpSheet({ g, lang = 'de', axes, onClose }: GpSheetProps)
                 {g.regionLabel} · {t('card.founded', { year: g.founded })}
               </p>
             </div>
+            {onStep && prevId && nextId && (
+              <span class="at-sheet-steps">
+                <button
+                  type="button"
+                  class="at-sheet-step"
+                  aria-label={t('sheet.prev', { name: getGp(prevId).name })}
+                  onClick={() => onStep(prevId)}
+                >
+                  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+                    <path d="M11 4 6 9l5 5" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  class="at-sheet-step"
+                  aria-label={t('sheet.next', { name: getGp(nextId).name })}
+                  onClick={() => onStep(nextId)}
+                >
+                  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+                    <path d="m7 4 5 5-5 5" />
+                  </svg>
+                </button>
+              </span>
+            )}
             <button
               ref={closeRef}
               type="button"
@@ -128,14 +182,30 @@ export default function GpSheet({ g, lang = 'de', axes, onClose }: GpSheetProps)
             <p class="at-sheet-cue-text">{g.cue}</p>
           </div>
           {axes && (
-            <p class="at-sheet-pos">
-              <span>
-                {t(`axis.${axes.x}`)} <b>{g.pos[axes.x]}</b>
-              </span>
-              <span>
-                {t(`axis.${axes.y}`)} <b>{g.pos[axes.y]}</b>
-              </span>
-            </p>
+            <div class="at-sheet-posbox">
+              <MiniMatrix
+                g={g}
+                axes={axes}
+                label={t('sheet.posLabel', {
+                  name: g.name,
+                  x: t(`axis.${axes.x}`),
+                  xv: g.pos[axes.x],
+                  y: t(`axis.${axes.y}`),
+                  yv: g.pos[axes.y],
+                })}
+              />
+              <div class="at-sheet-pos">
+                <p class="at-sheet-h">{t('sheet.pos')}</p>
+                <p>
+                  <span class="at-sheet-pos-axis">X</span> {t(`axis.${axes.x}`)}{' '}
+                  <b>{g.pos[axes.x]}</b>
+                </p>
+                <p>
+                  <span class="at-sheet-pos-axis is-y">Y</span> {t(`axis.${axes.y}`)}{' '}
+                  <b>{g.pos[axes.y]}</b>
+                </p>
+              </div>
+            </div>
           )}
           <h3 class="at-sheet-h">{t('dna.title')}</h3>
           <DnaGrid key={g.id} g={g} lang={lang} idPrefix="sheet" list={false} />
@@ -158,13 +228,40 @@ export default function GpSheet({ g, lang = 'de', axes, onClose }: GpSheetProps)
             </a>
             <a
               class="btn btn-light"
-              href={atlasPath('vergleich', lang) + compareQuery([g.id, other])}
+              href={atlasPath('vergleich', lang) + compareQuery(other ? [g.id, other] : [g.id])}
             >
-              {t('profile.compare')}
+              {other ? t('sheet.compareWith', { name: getGp(other).name }) : t('profile.compare')}
             </a>
           </div>
         </div>
       )}
     </dialog>
+  );
+}
+
+/** Thumbnail of the current matrix with this house highlighted (positions 0–100). */
+function MiniMatrix({ g, axes, label }: { g: Gp; axes: { x: AxisId; y: AxisId }; label: string }) {
+  const S = 112;
+  const P = 12;
+  const at = (v: number) => P + (v / 100) * (S - 2 * P);
+  const atY = (v: number) => S - at(v);
+  return (
+    <svg
+      class="at-sheet-mini"
+      width={S}
+      height={S}
+      viewBox={`0 0 ${S} ${S}`}
+      role="img"
+      aria-label={label}
+    >
+      <rect x="0.5" y="0.5" width={S - 1} height={S - 1} rx="12" />
+      <line class="mid" x1={S / 2} y1={6} x2={S / 2} y2={S - 6} />
+      <line class="mid" x1={6} y1={S / 2} x2={S - 6} y2={S / 2} />
+      {GPS.filter((o) => o.id !== g.id).map((o) => (
+        <circle key={o.id} class="other" cx={at(o.pos[axes.x])} cy={atY(o.pos[axes.y])} r={3} />
+      ))}
+      <circle class="halo" cx={at(g.pos[axes.x])} cy={atY(g.pos[axes.y])} r={9} />
+      <circle class="me" cx={at(g.pos[axes.x])} cy={atY(g.pos[axes.y])} r={5} />
+    </svg>
   );
 }

@@ -13,6 +13,7 @@ const PAGES = [
   'labore/lbo/',
   'labore/waterfall/',
   'gp-atlas/',
+  'gp-atlas/matrix/',
   'gp-atlas/heatmap/',
   'glossar/',
   'ueber/',
@@ -24,7 +25,6 @@ const PAGES = [
  * Selectors are matched with Element.matches(); remove an entry once the target is ≥ 44 px.
  */
 const KNOWN = [
-  '.at-mx-dot', // atlas matrix dots at 390: 28 px, a deliberate exception (DECISIONS D-30)
   '.shortcut-toggle input', // the whole 44 px label is the target, the box itself is 22 px
 ];
 

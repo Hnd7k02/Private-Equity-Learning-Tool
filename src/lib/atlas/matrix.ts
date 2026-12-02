@@ -136,3 +136,84 @@ export function dodge(
   }
   return out;
 }
+
+/**
+ * Bubble radius for a Total AuM, area-true: the area grows with the AuM
+ * (r = min + (max − min) · √(usdBn / maxUsdBn)). Houses without a comparable number get a fixed
+ * small radius (`min + 3`) and are drawn dashed.
+ */
+export function bubbleRadius(
+  usdBn: number | null,
+  maxUsdBn: number,
+  range: { min: number; max: number },
+): number {
+  if (usdBn === null || !Number.isFinite(usdBn) || !(maxUsdBn > 0)) return range.min + 3;
+  const share = Math.min(1, Math.max(0, usdBn / maxUsdBn));
+  return range.min + (range.max - range.min) * Math.sqrt(share);
+}
+
+export interface HitDot {
+  id: string;
+  px: number;
+  py: number;
+  r: number;
+}
+
+/**
+ * Nearest-dot hit testing: the dot whose centre is closest to the pointer, if it lies within
+ * max(`minReach`, r + 8) px. With a reach of 22 px every dot offers a 44 px wide target, and in
+ * dense clusters the nearest centre wins instead of whichever element lies on top.
+ */
+export function nearestDot(
+  dots: readonly HitDot[],
+  x: number,
+  y: number,
+  minReach = 22,
+): string | null {
+  let best: string | null = null;
+  let bestD = Infinity;
+  for (const d of dots) {
+    const dist = Math.hypot(d.px - x, d.py - y);
+    if (dist <= Math.max(minReach, d.r + 8) && dist < bestD) {
+      best = d.id;
+      bestD = dist;
+    }
+  }
+  return best;
+}
+
+export interface PeekPlace {
+  side: 'right' | 'left' | 'above' | 'below';
+  /** Left edge of the card in px. */
+  left: number;
+  /** Exactly one of `top` (px from the plot top) and `bottom` (px from the plot bottom). */
+  top?: number;
+  bottom?: number;
+}
+
+/**
+ * Place of the hover card for a dot: beside it (right first, then left), growing upwards from
+ * the dot's lower edge where there is room, else downwards. On narrow plots where it fits on
+ * neither side it sits above or below the dot. The card never covers its dot and stays inside
+ * the plot; anchoring by `bottom` lets a shorter card stay next to its dot.
+ */
+export function peekPlacement(
+  dot: { x: number; y: number; r: number },
+  card: { w: number; h: number },
+  plot: { width: number; height: number },
+  gap = 12,
+): PeekPlace {
+  const d = dot.r + gap;
+  const H = plot.height;
+  const vertical = (anchorY: number) =>
+    anchorY - card.h >= 0 ? { bottom: H - anchorY } : { top: Math.max(0, anchorY - 2 * dot.r) };
+  if (dot.x + d + card.w <= plot.width) {
+    return { side: 'right', left: dot.x + d, ...vertical(Math.min(H, dot.y + dot.r)) };
+  }
+  if (dot.x - d - card.w >= 0) {
+    return { side: 'left', left: dot.x - d - card.w, ...vertical(Math.min(H, dot.y + dot.r)) };
+  }
+  const left = Math.min(Math.max(4, dot.x - card.w / 2), Math.max(4, plot.width - card.w - 4));
+  if (dot.y - d - card.h >= 0) return { side: 'above', left, bottom: H - (dot.y - d) };
+  return { side: 'below', left, top: Math.min(dot.y + d, Math.max(0, H - card.h)) };
+}

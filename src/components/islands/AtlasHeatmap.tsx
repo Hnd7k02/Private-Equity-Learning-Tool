@@ -1,9 +1,11 @@
 /**
  * Sector heatmap (§9 Heatmap): houses × six sectors in heat density (Selective, Active, Strong,
  * Core Edge), every cell with its level as text. A click on a column header sorts by that sector
- * (strongest first, again for weakest first); rows glide to their new place (FLIP, none with
- * reduced motion). A click on a cell opens the evidence in a detail row below. Cells use a roving
- * tab stop: Tab enters the grid once, arrow keys, Home and End move between cells.
+ * (strongest first, again for weakest first); rows glide to their new place with the spring,
+ * opaque and staggered, rows moving up lifted above the others (FLIP, none with reduced motion).
+ * Hover or keyboard focus on a cell shows its evidence in a card above the cell and highlights
+ * row and column (crosshair); a click pins the evidence in a detail row below. Cells use a
+ * roving tab stop: Tab enters the grid once, arrow keys, Home and End move between cells.
  */
 import { Fragment } from 'preact';
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -22,7 +24,7 @@ import {
 import { usePrefersReducedMotion } from '@/components/ui/hooks';
 import TickerTile from '@/components/atlas/TickerTile';
 import { levelScale, levelSr } from '@/lib/atlas/levels';
-import { createFlip } from '@/components/atlas/flip';
+import { createFlip, springEasing, springMs } from '@/components/atlas/flip';
 
 export interface AtlasHeatmapProps {
   lang?: Lang;
@@ -50,10 +52,31 @@ export default function AtlasHeatmap({ lang = 'de' }: AtlasHeatmapProps) {
   const [sort, setSort] = useState<HeatSort>(DEFAULT_HEAT_SORT);
   const [open, setOpen] = useState<{ gp: string; s: number } | null>(null);
   const [pos, setPos] = useState({ r: 0, c: 0 });
+  const [hot, setHot] = useState<{
+    r: number;
+    c: number;
+    x: number;
+    y: number;
+    below: boolean;
+  } | null>(null);
+  const cardRef = useRef<HTMLElement>(null);
   const reduced = usePrefersReducedMotion();
   const bodyRef = useRef<HTMLTableSectionElement>(null);
   const cells = useRef(new Map<string, HTMLButtonElement>());
-  const flip = useMemo(() => createFlip(), []);
+  // Rows fly opaque, staggered by their new place; rows moving up are lifted above the others.
+  const flip = useMemo(
+    () =>
+      createFlip(springMs(), {
+        easing: springEasing(),
+        delay: (el) => Math.min(200, Number(el.dataset.rank ?? 0) * 18),
+        onMove: (el, _dx, dy) => {
+          el.classList.add('is-flying');
+          if (dy > 0) el.classList.add('is-rising');
+          window.setTimeout(() => el.classList.remove('is-flying', 'is-rising'), springMs() + 240);
+        },
+      }),
+    [],
+  );
   const rows = sortByHeat(GPS, sort);
   const orderKey = rows.map((g) => g.id).join(',');
 
@@ -62,8 +85,25 @@ export default function AtlasHeatmap({ lang = 'de' }: AtlasHeatmapProps) {
   }, [orderKey]);
 
   const sortBy = (next: HeatSort) => {
+    setHot(null);
     flip.capture(bodyRef.current);
     setSort(next);
+  };
+
+  // Evidence card above (or, near the top, below) the hovered or focused cell.
+  const peek = (el: HTMLElement, r: number, c: number) => {
+    const card = cardRef.current;
+    if (!card) return;
+    const a = el.getBoundingClientRect();
+    const b = card.getBoundingClientRect();
+    const below = a.top - b.top < 190;
+    setHot({
+      r,
+      c,
+      x: Math.min(Math.max(a.left - b.left + a.width / 2, 160), b.width - 160),
+      y: below ? a.bottom - b.top + 8 : a.top - b.top - 8,
+      below,
+    });
   };
 
   const sortedText =
@@ -107,7 +147,12 @@ export default function AtlasHeatmap({ lang = 'de' }: AtlasHeatmapProps) {
   const sortedCol = sort.by === 'sector' ? sort.index : -1;
 
   return (
-    <section class="at-heat-card card" aria-labelledby="at-heat-title">
+    <section
+      class="at-heat-card card"
+      aria-labelledby="at-heat-title"
+      ref={cardRef}
+      onMouseLeave={() => setHot(null)}
+    >
       <div class="at-heat-top">
         <h2 id="at-heat-title" class="at-h3">
           {t('heat.caption')}
@@ -157,7 +202,7 @@ export default function AtlasHeatmap({ lang = 'de' }: AtlasHeatmapProps) {
                   key={s}
                   scope="col"
                   aria-sort={ariaSort(i)}
-                  class={sortedCol === i ? 'is-sorted' : ''}
+                  class={`${sortedCol === i ? 'is-sorted' : ''}${hot?.c === i ? ' is-cross' : ''}`}
                 >
                   <button
                     type="button"
@@ -182,7 +227,11 @@ export default function AtlasHeatmap({ lang = 'de' }: AtlasHeatmapProps) {
               const cur = isOpen ? g.heat[open.s] : undefined;
               return (
                 <Fragment key={g.id}>
-                  <tr data-flip={g.id} class={isOpen ? 'is-open' : ''}>
+                  <tr
+                    data-flip={g.id}
+                    data-rank={r}
+                    class={`${isOpen ? 'is-open' : ''}${hot?.r === r ? ' is-cross' : ''}`}
+                  >
                     <th scope="row">
                       <a class="at-heat-house" href={atlasPath(g.id, lang)}>
                         <TickerTile g={g} size="sm" />
@@ -207,7 +256,17 @@ export default function AtlasHeatmap({ lang = 'de' }: AtlasHeatmapProps) {
                               setOpen(on ? null : { gp: g.id, s: c });
                             }}
                             onKeyDown={(e) => onKey(e, r, c)}
-                            onFocus={() => setPos({ r, c })}
+                            onFocus={(e) => {
+                              setPos({ r, c });
+                              const el = e.currentTarget as HTMLElement;
+                              // keyboard only: a tap pins the evidence below instead
+                              if (el.matches(':focus-visible')) peek(el, r, c);
+                            }}
+                            onBlur={() => setHot(null)}
+                            onPointerEnter={(e) => {
+                              if (e.pointerType !== 'touch')
+                                peek(e.currentTarget as HTMLElement, r, c);
+                            }}
                           >
                             <span class="sr-only">
                               {t('heat.cellName', { name: g.name, sector: sectors[c] ?? '' })}
@@ -224,7 +283,7 @@ export default function AtlasHeatmap({ lang = 'de' }: AtlasHeatmapProps) {
                     })}
                   </tr>
                   {isOpen && cur && (
-                    <tr class="at-heat-detail" id={detailId}>
+                    <tr class="at-heat-detail" id={detailId} data-flip={`d-${g.id}`}>
                       <td colSpan={sectors.length + 1}>
                         <div class="at-heat-detail-box" role="status" aria-live="polite">
                           <p class="at-heat-detail-head">
@@ -281,6 +340,41 @@ export default function AtlasHeatmap({ lang = 'de' }: AtlasHeatmapProps) {
         </table>
       </div>
       <p class="at-heat-hint">{t('heat.keys')}</p>
+      {hot &&
+        (() => {
+          const g = rows[hot.r];
+          const h = g?.heat[hot.c];
+          if (!g || !h) return null;
+          return (
+            <div
+              key={`${g.id}-${hot.c}`}
+              class={`at-heat-pop${hot.below ? ' is-below' : ''}`}
+              style={`left:${hot.x}px;top:${hot.y}px`}
+              aria-hidden="true"
+            >
+              <p class="at-heat-pop-head">
+                <TickerTile g={g} size="sm" />
+                <b>{g.name}</b>
+                <span>{sectors[hot.c]}</span>
+              </p>
+              <p class="at-heat-pop-level">
+                <span class={`at-heat-chip lv-${h.level}`}>{levels[h.level]}</span>
+                <span>{t(`level.${h.level}`)}</span>
+              </p>
+              <p class="at-heat-pop-text">
+                {h.evidence.trim() ? (
+                  <>
+                    <b>{t('dna.evidence')}: </b>
+                    {h.evidence}
+                  </>
+                ) : (
+                  t('dna.noEvidence')
+                )}
+              </p>
+              <p class="at-heat-pop-hint">{t('heat.pin')}</p>
+            </div>
+          );
+        })()}
     </section>
   );
 }
