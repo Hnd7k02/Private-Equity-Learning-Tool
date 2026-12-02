@@ -107,7 +107,7 @@ Pro Modul gilt: 4 Abschnitte, mindestens ein Denkfehler, Merksatz pro Abschnitt,
 
 ## P8 · Stretch (erst nach zwei Loop-Runden ohne neue Fehler)
 
-- [ ] T-801 Offline-Einzeldatei nach Forward First (D-08)
+- [ ] T-801 Offline-Einzeldatei nach Forward First (D-08) → eigene Phase O (D-47)
 - [ ] T-802 Englisch komplett (D-09)
 - [x] T-803 Fünf zusätzliche GP-Kurzprofile mit Belegen (D-10, D-39)
 
@@ -117,3 +117,19 @@ Pro Modul gilt: 4 Abschnitte, mindestens ein Denkfehler, Merksatz pro Abschnitt,
 - [ ] T-902 Letzter Durchlauf: check, build, e2e, backtest
 - [ ] T-903 Morgenbericht oben in `PROGRESS.md`
 - [ ] T-904 Letzter Commit und Push
+
+## Phase O · Offline-HTML (docs/OFFLINE.md, D-47)
+
+Meilensteine M1–M4 aus `docs/OFFLINE.md` §7; nach jedem Task committen und pushen.
+
+- [ ] T-1001 Forward First nach `/tmp/ff` klonen, D-13, D-40, D-41, D-42 und den Offline-Code lesen; Plan als D-48 in `DECISIONS.md`
+- [ ] T-1002 Seitenskripte in `src/client/` als idempotente `init()`-Funktionen; Web-E2E bleibt grün
+- [ ] T-1003 URL-Helfer für Hash-Routen und normale URLs; Inseln und Skripte, die Query, Anker oder Basis-Pfad lesen, darauf umstellen
+- [ ] T-1004 `scripts/build-offline.ts`: Seiten packen, Aliasse, Links umschreiben, Schriften und Favicon als Data-URIs, CSP, Grössenlimit
+- [ ] T-1005 `src/offline/main.tsx`: Router, Insel-Mount aller 24 Inseln, Seitenskripte nach jedem Wechsel, View Transitions mit Fallback (M1: erste lauffähige `release/dry-powder.html` pushen)
+- [ ] T-1006 Transport-Regel, Bedeutungsbeweis, Mailsimulation, Startdiagnose, Version und byteidentische Kopie (M2)
+- [ ] T-1007 `playwright.offline.config.ts` und `tests/offline/` (Crawl, Inseln, Regler, Glossar, Anker, Zurück/Vor, Fortschritt, 404, Diagnose, Transport, Grösse, axe)
+- [ ] T-1008 CI-Jobs «Offline Chromium» und «Offline WebKit iPad», `release.yml` (M3)
+- [ ] T-1009 Unabhängige Reviews (PC-Browser, iPad WebKit, Router-Zustand) mit Skeptiker, Befunde beheben (M4)
+- [ ] T-1010 QA-Runden mit Screenshots der Datei auf 1440 und 820
+- [ ] T-1011 Bericht in `PROGRESS.md`, Pull Request auf `main`
