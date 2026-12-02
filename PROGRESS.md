@@ -7,6 +7,7 @@
 - **Fünf neue GP-Profile** (Apollo, Ares, Thoma Bravo, Ardian, Hg) mit Quellen; ein unabhängiger Faktencheck fand 23 Punkte, alle korrigiert (D-39).
 - **Zeit:** Um etwa 02:00 erreichten alle Agents das Nutzungslimit, der Worker startete neu und lief erst um 06:25 weiter. Danach keine neuen Features, nur bereits grün committete Arbeit zusammengeführt und geprüft (D-45).
 - **Offen:** einzelne Feinschliff-Punkte aus den Kritiken (siehe «Phase D: offen»), WebKit läuft nur in der CI (letzter Lauf vor Batch 2: nur ein iPad-Überlauf im Atlas, inzwischen behoben, aber noch nicht in der CI bestätigt).
+- **Nach-Runde (02.12., ab 07:30, mit Freigabe):** Die CI zum Endstand der Nacht war rot (13 Fehler: Zeitraffer-Quelle, WebKit-Telefonerkennung in den Tests, Reglerfüllung bei reduzierter Bewegung, Fokus der Becken, Lernpfad-Breakpoint). Alles behoben, dazu Wertblase auf deaktivierten Reglern und ein wackeliger axe-Lauf auf der Startseite; die CI läuft jetzt in fünf parallelen Jobs (D-46).
 - **Bitte prüfen:** Ansicht der neuen Startseite und eines Labors auf dem eigenen Handy; offene Fragen zu den GP-Daten unten.
 - **Ansehen:** Vorher/Nachher-Screenshots in `docs/screenshots/before/` und `docs/screenshots/after/`, README-Bilder neu; lokal `npm ci && npm run build && npm run preview`.
 
@@ -70,7 +71,7 @@ Nicht mehr umgesetzt, weil die Agents um etwa 02:00 das Nutzungslimit erreichten
 - Silbentrennung an Bindestrichen auf dem Handy («J-|Kurve», «Catch-|up»): ein Rehype-Schritt, der kurze Komposita in `.nobr` setzt (Klasse liegt in `base.css` bereit).
 - Modul-Feinschliff aus der Layout-QA: verschachtelte `<p>` in Praxis-Boxen (01/4, 02/4, 10/4), Formeln in 04/3 und 06/3 auf dem Handy umbrechen, fette Absätze in 10/4 als Überschriften, die vierspaltige Tabelle in 07/3 auf dem Handy.
 - Icon-Set noch nicht überall übernommen (Quiz, Risiko-Rendite-Karte, Landkarte, Lernpfad); einige Labels unter 11 px (`.lab-tile-tag`, `.rr-fam`, einzelne Atlas-Labels).
-- Quell-IDs mit Personennamen in Ankern (`takahashi-alexander-2002`, `kaplan-schoar-2005`); im sichtbaren Text stehen keine Namen mehr.
+- ~~Quell-IDs mit Personennamen in Ankern~~: erledigt, Autorennamen wissenschaftlicher Quellen sind erlaubt (D-46).
 - Die unabhängige Abschluss-QA (sechs Blickwinkel) brach am Limit ab; WebKit (iPhone, iPad) prüft erst die CI nach dem letzten Push.
 
 ## Log
@@ -81,6 +82,7 @@ Nicht mehr umgesetzt, weil die Agents um etwa 02:00 das Nutzungslimit erreichten
 | 21:45                | T-002 Geschwister-Repos nach `/tmp` geklont, `CLAUDE.md`, `DECISIONS.md`, Struktur gelesen | ok                                                  |
 | 21:46                | T-003 `python3 docs/reference/pm_reference.py`                                             | Exit 0, Ausgabe identisch mit `REFERENCE_VALUES.md` |
 | 00:29                | T-803: fünf GP-Kurzprofile (Apollo, Ares, Thoma Bravo, Ardian, Hg), Quiz q32 bis q41       | Branch `feat/gp-atlas-five-houses`, Tests grün      |
+| 08:20 (02.12.)       | Nach-Runde: CI-Fehler behoben, CI in Check-Job und vier E2E-Jobs aufgeteilt (D-46)         | lokal Check, Build, E2E Chromium 390/1440 grün      |
 
 ## Offene Fragen
 
