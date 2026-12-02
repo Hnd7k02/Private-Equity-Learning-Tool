@@ -10,7 +10,7 @@ const FIGS: { path: string; id: string; states: number; num?: boolean }[] = [
   { path: 'module/04-buyout-lbo/1/', id: 'kaufpreis', states: 0 },
   { path: 'module/04-buyout-lbo/2/', id: 'hebel', states: 2 },
   { path: 'module/05-waterfall/1/', id: 'gewinn', states: 0 },
-  { path: 'module/05-waterfall/2/', id: 'becken', states: 3 },
+  { path: 'module/05-waterfall/2/', id: 'becken', states: 4 },
   { path: 'module/07-spektrum/1/', id: 'potenz', states: 2 },
   { path: 'module/08-private-credit/3/', id: 'treppe', states: 0 },
   { path: 'module/09-secondaries-evergreen/2/', id: 'gpled', states: 0, num: false },
@@ -80,8 +80,9 @@ test('becken: keyboard moves the state, focus is visible, basins change', async 
   await page.goto('module/05-waterfall/2/');
   const fig = page.locator('[data-secfig="becken"]');
   const checked = fig.locator('.sf-radio:checked');
-  await expect(checked).toHaveValue('1');
+  await expect(checked).toHaveValue('2');
   await checked.focus();
+  await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('ArrowLeft');
   await expect(fig.locator('.sf-radio:checked')).toHaveValue('0');
   const outline = await fig

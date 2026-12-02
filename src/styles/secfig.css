@@ -216,6 +216,23 @@
   outline: 2px solid var(--ff-long);
   outline-offset: 2px;
 }
+/* Phones: the options share one row in equal columns, the short label sits above */
+@media (max-width: 640px) {
+  .sf-seg-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+  .sf-opt-face {
+    width: 100%;
+    padding: 4px 4px;
+    text-align: center;
+  }
+  .sf-opt-hint {
+    font-size: 10px;
+  }
+}
 
 /* ---------- State machine: the checked radio picks --k / --o and the visible [data-st] ---------- */
 .sf-v {
@@ -734,8 +751,9 @@
     margin: 0;
   }
   .sfk-times {
-    margin: 0;
-    font-size: 18px;
+    grid-column: 2;
+    margin: 4px 0 0;
+    font-size: 16px;
   }
 }
 
@@ -927,7 +945,8 @@
   position: relative;
   font-size: 12px;
   font-weight: 800;
-  text-align: center;
+  display: flex;
+  justify-content: center;
   white-space: nowrap;
 }
 .sfg-brace::after {
@@ -1036,6 +1055,9 @@
   background: repeating-linear-gradient(135deg, #8d949f 0 2px, #dfe2e6 2px 5px);
 }
 @container sfviz (max-width: 479px) {
+  .sfg-brace {
+    justify-content: flex-end;
+  }
   .sfg-legend li {
     grid-template-columns: 12px minmax(0, 1fr) auto;
   }
@@ -1795,10 +1817,15 @@
     gap: 2px;
   }
   .sfm-peak {
-    translate: -70% 0;
+    translate: -20% 0;
   }
   .sfm-free {
-    translate: -80% 0;
+    left: 0;
+    bottom: 44px;
+    width: 104px;
+    translate: 0 0;
+    white-space: normal;
+    text-align: left;
   }
 }
 
@@ -1851,6 +1878,10 @@
   font-weight: 600;
   white-space: nowrap;
   visibility: hidden;
+  z-index: 2;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--ff-surface);
 }
 .sfi-col.is-first .sfi-val {
   visibility: visible;
@@ -1859,7 +1890,7 @@
   bottom: calc((1 - var(--z) + var(--v)) * 100% + 3px);
 }
 .sfi-col.is-neg .sfi-val {
-  top: calc((var(--z) + var(--v)) * 100% + 3px);
+  bottom: calc((1 - var(--z)) * 100% + 4px);
   color: var(--ff-bad-text);
 }
 .sfi-net {

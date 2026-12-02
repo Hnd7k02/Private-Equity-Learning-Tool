@@ -63,10 +63,12 @@ export function basins(lang: Lang = 'de'): BasinsModel {
   const f = EXAMPLE_FUND;
   const paid = val('m05.paidIn');
   const years = val('m05.years');
-  const moics = [WF_SCENARIOS.miss.moic, val('m05.moic'), WF_SCENARIOS.homerun.moic];
+  /** Halfway through the catch-up tier: between «hurdle covered» and «catch-up full». */
+  const midCatchUp = (val('m05.hurdleMultiple') + val('m05.fullCatchUpMultiple')) / 2;
+  const moics = [WF_SCENARIOS.miss.moic, midCatchUp, val('m05.moic'), WF_SCENARIOS.homerun.moic];
   const res = moics.map((m) => singleDealWaterfall(paid, m, years, f.hurdle, f.carry, f.catchUp));
-  const base = res[1]!;
-  const top = res[2]!;
+  const base = res[2]!;
+  const top = res[3]!;
   const cap = {
     roc: paid,
     pref: base.prefFull,
@@ -107,7 +109,7 @@ export function basins(lang: Lang = 'de'): BasinsModel {
   );
   return {
     states: moics.map((m) => fmtMultiple(m, 2, lang)),
-    defaultState: 1,
+    defaultState: 2,
     tiers,
     spills,
     proceeds: res.map((_, s) => money(paid * moics[s]!, lang)),

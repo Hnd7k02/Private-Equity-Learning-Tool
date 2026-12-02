@@ -50,6 +50,11 @@ describe('05/2 Vier Becken', () => {
     expect(tier('cu').fill[0]).toBe(0);
     expect(tier('split').fill[0]).toBe(0);
     expect(m.spills.map((sp) => sp[0])).toEqual([1, 0, 0]);
+    // catch-up running: basin 3 partly full, split empty
+    expect(tier('cu').fill[1]).toBeGreaterThan(0.2);
+    expect(tier('cu').fill[1]).toBeLessThan(0.8);
+    expect(tier('split').fill[1]).toBe(0);
+    expect(m.spills.map((sp) => sp[1])).toEqual([1, 1, 0]);
     expect(m.spills.map((sp) => sp[d])).toEqual([1, 1, 1]);
     // LP layer of the split is 1 − carry of the split water
     const split = tier('split');

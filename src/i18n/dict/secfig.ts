@@ -15,8 +15,9 @@ export const secfig = defineDict({
     'becken.legend': 'Brutto-Multiple des Deals',
     'becken.legendShort': 'Multiple',
     'becken.st0': 'Hurdle verfehlt',
-    'becken.st1': 'Basisfall',
-    'becken.st2': 'Home-Run',
+    'becken.st1': 'Catch-up läuft',
+    'becken.st2': 'Basisfall',
+    'becken.st3': 'Home-Run',
     'becken.roc': 'Kapital zurück',
     'becken.pref': 'Hurdle',
     'becken.cu': 'Catch-up',
@@ -30,8 +31,10 @@ export const secfig = defineDict({
     'becken.see0':
       'Das Geld reicht nur für Becken 1 und einen Teil von Becken 2. Die Hurdle ist nicht voll, der GP bekommt nichts.',
     'becken.see1':
-      'Becken 1 bis 3 sind voll. Erst der Überlauf aus der Hurdle füllt den Catch-up des GP, der Rest wird im Split geteilt.',
+      'Kapital und Hurdle sind gedeckt. Jetzt geht jeder weitere Dollar an den GP, bis er seinen Carry-Anteil aufgeholt hat. Der Split ist noch leer.',
     'becken.see2':
+      'Becken 1 bis 3 sind voll. Erst der Überlauf aus der Hurdle füllt den Catch-up des GP, der Rest wird im Split geteilt.',
+    'becken.see3':
       'Die ersten drei Becken bleiben gleich voll. Jeder zusätzliche Dollar landet im Split.',
     'becken.th.tier': 'Stufe',
     'becken.empty': 'leer',
@@ -206,8 +209,9 @@ export const secfig = defineDict({
     'becken.legend': 'Gross multiple of the deal',
     'becken.legendShort': 'Multiple',
     'becken.st0': 'Hurdle missed',
-    'becken.st1': 'Base case',
-    'becken.st2': 'Home run',
+    'becken.st1': 'Catch-up running',
+    'becken.st2': 'Base case',
+    'becken.st3': 'Home run',
     'becken.roc': 'Return of capital',
     'becken.pref': 'Hurdle',
     'becken.cu': 'Catch-up',
@@ -221,8 +225,10 @@ export const secfig = defineDict({
     'becken.see0':
       'The money only fills basin 1 and part of basin 2. The hurdle is not met, the GP gets nothing.',
     'becken.see1':
-      'Basins 1 to 3 are full. Only the overflow from the hurdle fills the GP catch-up; the rest is split.',
+      'Capital and hurdle are covered. Now every further dollar goes to the GP until the carry share is caught up. The split is still empty.',
     'becken.see2':
+      'Basins 1 to 3 are full. Only the overflow from the hurdle fills the GP catch-up; the rest is split.',
+    'becken.see3':
       'The first three basins stay equally full. Every extra dollar lands in the split.',
     'becken.th.tier': 'Tier',
     'becken.empty': 'empty',
