@@ -1,5 +1,16 @@
 # PROGRESS – Dry Powder
 
+## Bericht Phase O: Offline-Datei (2. Dezember 2026)
+
+- **Ergebnis:** `release/dry-powder.html`, **Version 1** vom 02.12.2026, **1.53 MB** (1’603’886 Bytes, Ziel ≤ 3 MB, Grenze 5 MB); `release/dry-powder-v1.html` ist byteidentisch (SHA-256 im Build und in den Tests geprüft). Alle 95 Routen (85 Seiten, 10 Aliasse), alle 24 Inseln, Glossar mit Suche, Popover und «G»-Overlay, GP-Atlas mit 16 Häusern, Quiz und Fortschritt in `localStorage` wie im Web. Kein Netz, kein Server; CSP ohne jeden Netzaufruf.
+- **Laden:** Im Branch `claude/brave-thompson-i3se5j` (nach dem Merge auf `main`) die Datei `release/dry-powder.html` öffnen, «Download raw file», per Mail an den Arbeits-PC, dort Doppelklick: öffnet in Chrome oder Edge. Nach dem Merge erzeugt Actions → «Release» → «Run workflow» ein GitHub Release mit der Datei als Download (vorher laufen alle Prüfungen).
+- **iPad:** Die Vorschau der Dateien-App führt kein JavaScript aus, und iPadOS öffnet lokale HTML-Dateien nicht im Browser. Der Ladetext sagt das und verlinkt die Website. Auf dem iPad bleibt die Website der Weg (D-49).
+- **Transport:** Jedes Byte ist ASCII; nur die Escapes aus dem Mailtest von Forward First; Bedeutungsbeweis (acorn, regexpp), Mailsimulation und Prüfung der geschriebenen Bytes im Build (D-48). Startdiagnose mit gelbem Kasten, wenn die Datei nach 4 s nicht bereit ist (auf langsamen Netzlaufwerken erst bei `DOMContentLoaded`).
+- **Tests:** `npm run check` grün (1’080 Unit-Tests, Coverage `src/lib` über 99 %), Backtest unverändert, Web-E2E auf Chromium 390 und 1440: 447 bestanden; Offline-E2E über `file://` mit gesperrtem Netz auf Chromium 1440 und 390: 96 bestanden (Rest gezielt nur in einem Projekt oder nur auf Touch); WebKit iPad hoch und quer laufen in der CI (Jobs «Offline Chromium» und «Offline WebKit iPad»).
+- **Härtung (M4):** Drei unabhängige Reviews (PC-Browser, iPad WebKit, Router-Zustand), jeder Befund von einem separaten Skeptiker nachgestellt: 24 verschiedene Befunde bestätigt, keiner widerlegt, alle bis auf einen behoben, jeder mit Regressionstest (D-49). Einige Korrekturen verbessern auch die Website (Glas in Safari 17, 44-px-Regler auf iOS, Popover am unteren Rand, Druck der Labore, Legende im Waterfall-Labor).
+- **Offen:** Test auf den echten Geräten (Arbeits-PC mit Edge, iPad); das Atlas-Quiz beginnt nach Zurück eine neue Runde (bekannter Unterschied, D-49); tatsächliche Browser-Untergrenze Safari bzw. iPadOS 16.4 und Chrome 111; Silbentrennung an Bindestrichen auf dem Handy (aus Phase D).
+- **Pull Request:** offen auf `main`, nicht gemergt.
+
 ## Morgenbericht
 
 - **Fertig:** Phase D (Design-Uplift) auf allen Seitentypen: Startseite mit Hero «Fonds-Monitor», selbstzeichnendem Zeitraffer und sichtbarem Fortschritt; Lab-Kit 2 für alle 9 Labore (eigene Regler, KPI-Delta zur Basis, Tooltips mit Herleitung, Basis als Geisterlinie, Bottom Sheet auf dem Handy); GP-Atlas mit 16 Häusern (AuM-Blasen, Feder, Seitenblatt, Deal-Zeitstrahl, Heatmap-Belege); Modulseiten mit Seitenleiste ab 1180 px, Merksatz-Karte und Grafik in jedem Abschnitt; globaler Kopf, Icon-Set, 404 mit J-Kurve, Glossar als Lexikon.
@@ -9,7 +20,7 @@
 - **Offen:** einzelne Feinschliff-Punkte aus den Kritiken (siehe «Phase D: offen»), WebKit läuft nur in der CI (letzter Lauf vor Batch 2: nur ein iPad-Überlauf im Atlas, inzwischen behoben, aber noch nicht in der CI bestätigt).
 - **Nach-Runde (02.12., ab 07:30, mit Freigabe):** Die CI zum Endstand der Nacht war rot (13 Fehler: Zeitraffer-Quelle, WebKit-Telefonerkennung in den Tests, Reglerfüllung bei reduzierter Bewegung, Fokus der Becken, Lernpfad-Breakpoint). Alles behoben, dazu die Wertblase auf deaktivierten Reglern, ein verschluckter Tipp auf «Regler» direkt nach dem Laden und ein wackeliger axe-Lauf auf der Startseite; die CI läuft jetzt in fünf parallelen Jobs (D-46).
 - **Live:** <https://hnd7k02.github.io/Private-Equity-Learning-Tool/> (PR #1 gemergt, Pages aktiv, CI auf `main` grün).
-- **Nächster Auftrag:** Phase O, eine Offline-Datei für den Arbeits-PC (`docs/OFFLINE.md`, D-47). Start in Claude Code mit dem Prompt aus `docs/OFFLINE.md` §9.
+- **Nächster Auftrag:** Phase O ist erledigt, siehe «Bericht Phase O» oben.
 - **Bitte prüfen:** Ansicht der neuen Startseite und eines Labors auf dem eigenen Handy; offene Fragen zu den GP-Daten unten.
 - **Ansehen:** Vorher/Nachher-Screenshots in `docs/screenshots/before/` und `docs/screenshots/after/`, README-Bilder neu; lokal `npm ci && npm run build && npm run preview`.
 
@@ -26,7 +37,7 @@
 
 ## Stand
 
-- Phase: P0–P6 fertig, QA-Runden 1 und 2 abgeschlossen, Phase D (Design-Uplift) abgeschlossen
+- Phase: P0–P6 fertig, QA-Runden 1 und 2 abgeschlossen, Phase D (Design-Uplift) abgeschlossen, Phase O (Offline-Datei) abgeschlossen
 - Start der Nacht-Session: Dienstag, 1. Dezember 2026, 21:39 (Europe/Zurich)
 - Branch: `claude/brave-thompson-i3se5j`
 - Vor jedem Push: `npm run check` und `npm run build` grün im sauberen Worktree; E2E der betroffenen Bereiche auf Chromium 390 und 1440 (CI zusätzlich WebKit iPhone und iPad)
@@ -35,18 +46,19 @@ Vorbereitet (1. Dezember 2026): Konzept und Designrichtung vom Auftraggeber abge
 
 ## Phasen
 
-| Phase                      | Status | Notiz                                                                                           |
-| -------------------------- | ------ | ----------------------------------------------------------------------------------------------- |
-| P0 Gerüst                  | fertig | Astro 7, TS strict, Preact, MDX, Vitest, Playwright + axe, CI, Pages-Workflow                   |
-| P1 Rechenkern              | fertig | `src/lib/pm`, Backtest gegen Python-Referenz: 250 Fälle je Modell, 0 Abweichungen               |
-| P2 Design-System und Hülle | fertig | Tokens, Kopf, Footer, Glossar-Overlay, Fortschritt                                              |
-| P3 Labore                  | fertig | 9 Labore auf dem Rechenkern                                                                     |
-| P4 Inhalte                 | fertig | 10 Module × 4 Abschnitte + Quiz, Glossar mit 155 Begriffen, Quellen                             |
-| P5 GP-Atlas                | fertig | Galerie, Profile, Matrix, Heatmap, Vergleich, Quiz                                              |
-| P6 Qualität                | fertig | Lints, Coverage ≥ 90 %, E2E mit axe auf allen Seitentypen                                       |
-| QA-Loop                    | fertig | Runde 1 (Reviews, Touch, Tastatur, Bewegung) und Runde 2 (Didaktik, Layout, WebKit)             |
-| Phase D Design-Uplift      | fertig | Kritiken je Bereich, Umsetzung in sieben Bereichen, zwei geprüfte Batches (D-37, D-40 bis D-45) |
-| P8 Stretch                 | fertig | Fünf weitere GP-Profile mit Faktencheck (D-39)                                                  |
+| Phase                      | Status | Notiz                                                                                              |
+| -------------------------- | ------ | -------------------------------------------------------------------------------------------------- |
+| P0 Gerüst                  | fertig | Astro 7, TS strict, Preact, MDX, Vitest, Playwright + axe, CI, Pages-Workflow                      |
+| P1 Rechenkern              | fertig | `src/lib/pm`, Backtest gegen Python-Referenz: 250 Fälle je Modell, 0 Abweichungen                  |
+| P2 Design-System und Hülle | fertig | Tokens, Kopf, Footer, Glossar-Overlay, Fortschritt                                                 |
+| P3 Labore                  | fertig | 9 Labore auf dem Rechenkern                                                                        |
+| P4 Inhalte                 | fertig | 10 Module × 4 Abschnitte + Quiz, Glossar mit 155 Begriffen, Quellen                                |
+| P5 GP-Atlas                | fertig | Galerie, Profile, Matrix, Heatmap, Vergleich, Quiz                                                 |
+| P6 Qualität                | fertig | Lints, Coverage ≥ 90 %, E2E mit axe auf allen Seitentypen                                          |
+| QA-Loop                    | fertig | Runde 1 (Reviews, Touch, Tastatur, Bewegung) und Runde 2 (Didaktik, Layout, WebKit)                |
+| Phase D Design-Uplift      | fertig | Kritiken je Bereich, Umsetzung in sieben Bereichen, zwei geprüfte Batches (D-37, D-40 bis D-45)    |
+| P8 Stretch                 | fertig | Fünf weitere GP-Profile mit Faktencheck (D-39)                                                     |
+| Phase O Offline-Datei      | fertig | `release/dry-powder.html` Version 1, 1.53 MB, Reviews mit Skeptiker, PR auf `main` (D-47 bis D-49) |
 
 ## Phase D: Design-Uplift
 
