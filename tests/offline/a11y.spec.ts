@@ -58,7 +58,10 @@ test('the protected characters arrive on screen', async ({ page, open }) => {
     await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
     // each character sits in a rendered, visible element of the page (not only in its source)
     for (const c of chars) {
-      await expect(page.locator('#main').getByText(c).first(), `${c} on ${route}`).toBeVisible();
+      await expect(
+        page.locator('#main').getByText(c).filter({ visible: true }).first(),
+        `${c} on ${route}`,
+      ).toBeVisible();
     }
   }
 });

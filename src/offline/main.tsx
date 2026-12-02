@@ -201,6 +201,17 @@ function rewriteLink(a: Element): void {
     if (v && isSitePath(v)) a.setAttribute(name, hashHref(v, base));
   }
   const href = a.getAttribute('href');
+  // external sources open in a new tab: the file, its route and the lab state stay (review I10)
+  if (href && /^https?:\/\//.test(href) && a.tagName === 'A' && !a.hasAttribute('target')) {
+    a.setAttribute('target', '_blank');
+    a.setAttribute('rel', 'noopener noreferrer');
+    if (!a.querySelector('.dp-newtab')) {
+      const sr = document.createElement('span');
+      sr.className = 'sr-only dp-newtab';
+      sr.textContent = ' (öffnet in neuem Tab)';
+      a.append(sr);
+    }
+  }
   const route = main?.dataset.route;
   if (
     route &&
@@ -217,7 +228,9 @@ function rewriteLink(a: Element): void {
 }
 
 function rewriteLinks(root: ParentNode): void {
-  root.querySelectorAll('a[href^="/"], a[href^="#"], form[action^="/"]').forEach(rewriteLink);
+  root
+    .querySelectorAll('a[href^="/"], a[href^="#"], a[href^="http"], form[action^="/"]')
+    .forEach(rewriteLink);
 }
 
 /* ------------------------------------------------------------------------------------------ */

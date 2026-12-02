@@ -76,7 +76,7 @@ jobs:
             echo "- Branch: ${GITHUB_REF_NAME} · Commit: $(git rev-parse --short HEAD)"
             echo
             echo "Arbeits-PC: herunterladen, Doppelklick, öffnet in Chrome oder Edge. Kein Netz, kein Login."
-            echo "iPad: herunterladen, in der Dateien-App antippen. Bleibt nur der Ladetext stehen, führt diese Ansicht kein JavaScript aus: dann in Safari öffnen."
+            echo "iPad: Die Vorschau der Dateien-App führt kein JavaScript aus, und iPadOS öffnet lokale HTML-Dateien nicht im Browser. Auf dem iPad darum die Website öffnen: https://hnd7k02.github.io/Private-Equity-Learning-Tool/"
             echo
             echo "Nur zu Bildungszwecken. Keine Anlageberatung. Beispielwerte, keine Marktdaten."
           } > notes.md

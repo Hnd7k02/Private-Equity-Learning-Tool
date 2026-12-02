@@ -74,6 +74,14 @@ test.describe('the file', () => {
     expect(fileProblems(bytes, { scripts })).toEqual([]);
   });
 
+  test('the loading text works without JavaScript and names the way for the iPad', () => {
+    const html = readFileSync(FILE, 'utf8');
+    const loading =
+      /<p class="container" id="dp-loading"[^>]*>([\s\S]*?)<\/p>/.exec(html)?.[1] ?? '';
+    expect(loading).toContain('am Computer');
+    expect(loading).toContain('href="https://hnd7k02.github.io/Private-Equity-Learning-Tool/"');
+  });
+
   test('all pages, aliases, the chrome and the disclaimer are packed', () => {
     const { pages, aliases, chrome } = packed();
     expect(Object.keys(pages).length + Object.keys(aliases).length).toBe(95);

@@ -4,6 +4,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   THUMB,
+  HIT,
+  valueAt,
   autoTicks,
   layoutMarkLabels,
   monoWidth,
@@ -24,11 +26,27 @@ describe('slider geometry', () => {
     expect(sliderShare(Number.NaN, 0, 1)).toBe(0);
   });
 
-  it('puts the thumb centre where the native thumb is (thumb/2 … width − thumb/2)', () => {
-    expect(thumbCenter(0, 300)).toBe(THUMB / 2);
-    expect(thumbCenter(1, 300)).toBe(300 - THUMB / 2);
+  it('puts the thumb centre where the native thumb is (hit/2 … width − hit/2)', () => {
+    expect(HIT).toBe(44);
+    expect(THUMB).toBeLessThan(HIT);
+    expect(thumbCenter(0, 300)).toBe(HIT / 2);
+    expect(thumbCenter(1, 300)).toBe(300 - HIT / 2);
     expect(thumbCenter(0.5, 300)).toBe(150);
-    expect(thumbCenter(1, 10)).toBe(THUMB / 2);
+    expect(thumbCenter(1, 10)).toBe(HIT / 2);
+  });
+
+  it('finds the value under a tap on the rail (inverse of thumbCenter, on the step grid)', () => {
+    expect(valueAt(HIT / 2, 300, 0, 10, 1)).toBe(0);
+    expect(valueAt(300 - HIT / 2, 300, 0, 10, 1)).toBe(10);
+    expect(valueAt(150, 300, 0, 10, 1)).toBe(5);
+    expect(valueAt(-50, 300, 0, 10, 1)).toBe(0);
+    expect(valueAt(999, 300, 0, 10, 1)).toBe(10);
+    expect(valueAt(thumbCenter(0.37, 300), 300, 5, 15, 0.5)).toBe(8.5);
+    expect(valueAt(thumbCenter(0.333, 300), 300, 0, 1, 0.01)).toBe(0.33);
+    expect(valueAt(150, 300, 0, 10, 0)).toBe(5);
+    for (const p of [0, 0.1, 0.25, 0.5, 0.9, 1]) {
+      expect(valueAt(thumbCenter(p, 420), 420, 2, 12, 0.1)).toBeCloseTo(2 + p * 10, 1);
+    }
   });
 
   it('chooses nice ruler ticks on the step grid', () => {

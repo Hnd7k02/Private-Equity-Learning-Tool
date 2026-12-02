@@ -126,6 +126,8 @@
 }
 .lab-slider {
   --thumb: 22px;
+  /* native thumb: touch target (44 px, iOS drags only from it) and value mapping (D-49) */
+  --hit: 44px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   grid-template-areas:
@@ -211,7 +213,7 @@
 }
 .lab-slider-fill {
   left: 0;
-  width: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--p));
+  width: calc(var(--hit) / 2 + (100% - var(--hit)) * var(--p));
   background: linear-gradient(
     90deg,
     color-mix(in srgb, var(--stage-accent) 45%, transparent),
@@ -219,8 +221,8 @@
   );
 }
 .lab-slider-zone {
-  left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--a));
-  width: calc((100% - var(--thumb)) * (var(--b) - var(--a)));
+  left: calc(var(--hit) / 2 + (100% - var(--hit)) * var(--a));
+  width: calc((100% - var(--hit)) * (var(--b) - var(--a)));
   border-radius: 0;
   background: repeating-linear-gradient(45deg, rgba(251, 146, 60, 0.6) 0 2px, transparent 2px 5px);
 }
@@ -228,7 +230,7 @@
   background: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.3) 0 2px, transparent 2px 5px);
 }
 .lab-slider-tick {
-  left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--t));
+  left: calc(var(--hit) / 2 + (100% - var(--hit)) * var(--t));
   top: calc(50% + 6px);
   width: 1px;
   height: 5px;
@@ -244,7 +246,7 @@
   background: rgba(255, 255, 255, 0.7);
 }
 .lab-slider-base {
-  left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--t));
+  left: calc(var(--hit) / 2 + (100% - var(--hit)) * var(--t));
   top: calc(50% - 13px);
   width: 0;
   height: 0;
@@ -258,7 +260,7 @@
   opacity: 1;
 }
 .lab-slider-thumb {
-  left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--p));
+  left: calc(var(--hit) / 2 + (100% - var(--hit)) * var(--p));
   top: 50%;
   width: var(--thumb);
   height: var(--thumb);
@@ -290,7 +292,7 @@
 .lab-slider-bubble {
   --bx: -50%;
   --ax: 50%;
-  left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--p));
+  left: calc(var(--hit) / 2 + (100% - var(--hit)) * var(--p));
   bottom: calc(50% + 17px);
   z-index: 2;
   padding: 3px 8px;
@@ -333,8 +335,8 @@
   opacity: 1;
   transform: translate(var(--bx), 0);
 }
-/* The native input: transparent, over the whole rail; its thumb keeps 22 × 44 px for hit testing
-   and for the value mapping (the drawn thumb uses the same width). */
+/* The native input: transparent, over the whole rail; its thumb is 44 × 44 px for hit testing
+   and for the value mapping (the drawn parts use the same --hit width). */
 .lab-range {
   -webkit-appearance: none;
   appearance: none;
@@ -363,13 +365,13 @@
 .lab-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: var(--thumb);
+  width: var(--hit);
   height: var(--ff-touch);
   border: 0;
   background: transparent;
 }
 .lab-range::-moz-range-thumb {
-  width: var(--thumb);
+  width: var(--hit);
   height: var(--ff-touch);
   border: 0;
   border-radius: 0;

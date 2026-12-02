@@ -21,6 +21,8 @@ import {
   monoWidth,
   sliderShare,
   thumbCenter,
+  valueAt,
+  HIT,
   type MarkLabel,
 } from './sliderGeometry';
 
@@ -257,7 +259,18 @@ export function LabSlider(p: LabSliderProps): JSX.Element {
           disabled={p.disabled}
           aria-valuetext={p.valueText}
           onInput={(e) => p.onInput(Number((e.currentTarget as HTMLInputElement).value))}
-          onPointerDown={() => setActive(true)}
+          onPointerDown={(e) => {
+            setActive(true);
+            // iOS WebKit drags only from the native thumb and ignores a tap elsewhere on the rail:
+            // the tap sets the value from the touch point (review I6). Chromium jumps on its own
+            // to the same value.
+            if (e.pointerType !== 'touch' || p.disabled) return;
+            const r = (e.currentTarget as HTMLInputElement).getBoundingClientRect();
+            const x = e.clientX - r.left;
+            if (Math.abs(x - thumbCenter(share(p.value), r.width)) <= HIT / 2) return;
+            const v = valueAt(x, r.width, p.min, p.max, p.step);
+            if (v !== p.value) p.onInput(v);
+          }}
           onKeyDown={onKey}
         />
         <span class="lab-slider-thumb" aria-hidden="true" />

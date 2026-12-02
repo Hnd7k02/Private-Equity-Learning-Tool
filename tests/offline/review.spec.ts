@@ -133,3 +133,54 @@ test('R10: in-page anchors enter the history; a plain #id stays on the page', as
   await expect.poll(() => currentRoute(page)).toBe('/ueber/#quellen');
   await islandsMounted(page);
 });
+
+test('I3: a glossary popover near the bottom of the screen stays on screen', async ({
+  page,
+  open,
+}, info) => {
+  test.skip(isPhone(info.project.name), 'phones use the bottom sheet');
+  await open('/module/04-buyout-lbo/1/');
+  const term = page.locator('#main a.gloss').nth(3);
+  await term.scrollIntoViewIfNeeded();
+  // put the term near the bottom edge of the viewport
+  await term.evaluate((a) => {
+    const r = a.getBoundingClientRect();
+    window.scrollBy(0, r.bottom - window.innerHeight + 40);
+  });
+  await term.click();
+  const pop = page.locator('.gloss-pop');
+  await expect(pop).toBeVisible();
+  const box = await pop.evaluate((p) => {
+    const r = p.getBoundingClientRect();
+    return { top: r.top, bottom: r.bottom, vh: window.innerHeight };
+  });
+  expect(box.top).toBeGreaterThanOrEqual(0);
+  expect(box.bottom).toBeLessThanOrEqual(box.vh);
+});
+
+test('I8: touch screens get 44 px glossary letters and chips', async ({ page, open }) => {
+  await open('/glossar/');
+  const coarse = await page.evaluate(() => matchMedia('(pointer: coarse)').matches);
+  test.skip(!coarse, 'only for touch screens');
+  const sizes = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('.gl-az a:not([hidden])')].map((a) => {
+      const r = a.getBoundingClientRect();
+      return Math.min(r.width, r.height);
+    }),
+  );
+  expect(Math.min(...sizes)).toBeGreaterThanOrEqual(44);
+});
+
+test('I10: external sources open in a new tab and keep the file open', async ({ page, open }) => {
+  await open('/ueber/');
+  const links = page.locator('#main a[href^="https://"]');
+  expect(await links.count()).toBeGreaterThan(50);
+  const bad = await links.evaluateAll(
+    (as) =>
+      as.filter(
+        (a) =>
+          a.getAttribute('target') !== '_blank' || !/noopener/.test(a.getAttribute('rel') ?? ''),
+      ).length,
+  );
+  expect(bad).toBe(0);
+});

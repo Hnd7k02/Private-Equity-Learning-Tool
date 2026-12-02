@@ -64,6 +64,8 @@ const FONT_KEEP = [
 ];
 /** Folders searched for island sources (the chunk name is the component file name). */
 const ISLAND_DIRS = ['src/components'];
+/** The website (GitHub Pages), named in the loading text for the iPad. */
+const WEBSITE = 'https://hnd7k02.github.io/Private-Equity-Learning-Tool/';
 /** Browsers of the work PC and the iPad (esbuild target). */
 const TARGET = ['chrome100', 'edge100', 'safari15'];
 
@@ -423,8 +425,8 @@ async function main(): Promise<void> {
   }
 
   // leftovers that would need the network: a local path (the file has no neighbours), Astro's
-  // asset folder, or an external resource (links to external sources may stay: they open in a
-  // new tab and load nothing into the file)
+  // asset folder, or an external resource (links to external sources may stay: the router opens
+  // them in a new tab, src/offline/main.tsx, and they load nothing into the file)
   const parts: [string, string][] = [
     ['header', top],
     ['footer', footer],
@@ -492,8 +494,10 @@ async function main(): Promise<void> {
     'Dry Powder: ein interaktives Lerntool für Private Markets. Offline-Datei, nur zu Bildungszwecken. Keine Anlageberatung.',
   );
   const loading = htmlAscii(
-    `Dry Powder ${versionLabel} wird geladen … Bleibt nur dieser Text stehen (ohne gelben Diagnose-Kasten), führt diese Ansicht kein JavaScript aus, zum Beispiel die Vorschau der iPad-Dateien-App. Öffne die Datei in Chrome, Edge oder Safari und erlaube JavaScript.`,
+    `Dry Powder ${versionLabel} wird geladen … Bleibt nur dieser Text stehen (ohne gelben Diagnose-Kasten), führt diese Ansicht kein JavaScript aus, zum Beispiel die Vorschau der iPad-Dateien-App. Öffne die Datei am Computer in Chrome, Edge oder Safari und erlaube JavaScript. Auf dem iPad öffnest du stattdessen die Website:`,
   );
+  // a plain link works without JavaScript; iPadOS cannot open a local .html as a page (review I4)
+  const website = `<a href="${WEBSITE}">${WEBSITE.replace(/^https:\/\//, '').replace(/\/$/, '')}</a>`;
 
   // #dp-top and #dp-bottom are display:contents: the header and footer become boxes of <body>
   // as on the website, so the sticky header sticks to the page, not to a wrapper (review R1).
@@ -514,7 +518,7 @@ async function main(): Promise<void> {
 </head>
 <body>
 <div id="dp-top" style="display:contents"></div>
-<main id="main" tabindex="-1"><p class="container" id="dp-loading" style="padding:48px 16px;font-family:system-ui,sans-serif">${loading}</p></main>
+<main id="main" tabindex="-1"><p class="container" id="dp-loading" style="padding:48px 16px;font-family:system-ui,sans-serif">${loading} ${website}</p></main>
 <div id="dp-bottom" style="display:contents"></div>
 <div id="dp-announcer" class="sr-only" aria-live="polite"></div>
 <script id="dp-diag">${diagnose.js}</script>

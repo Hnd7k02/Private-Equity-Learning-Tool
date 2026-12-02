@@ -29,7 +29,17 @@ export function compileTerm(e: GlossaryEntry): CompiledTerm {
 }
 
 export function compileTerms(entries: readonly GlossaryEntry[]): CompiledTerm[] {
-  return entries.map(compileTerm);
+  const out: CompiledTerm[] = [];
+  for (const e of entries) {
+    // A browser without lookbehind (Safari before 16.4) cannot compile some term patterns: that
+    // term stays unlinked instead of stopping the glossary (D-49, review I9).
+    try {
+      out.push(compileTerm(e));
+    } catch {
+      /* skip this term */
+    }
+  }
+  return out;
 }
 
 export interface Match {

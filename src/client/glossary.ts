@@ -15,6 +15,7 @@ import { compileTerms, linkSegments, type CompiledTerm } from '@/lib/glosslink';
 import { fold, searchText, searchTokens, matchesTokens } from '@/lib/glossary';
 import { iconSvg } from '@/components/ui/icons';
 import { scope } from '@/lib/lifecycle';
+import { popoverTop } from '@/lib/popover';
 
 type Entry = Pick<
   GlossaryEntry,
@@ -203,7 +204,10 @@ function openPopover(a: HTMLElement, id: string): void {
       Math.min(window.scrollX + r.left, window.scrollX + window.innerWidth - w - 16),
     );
     pop.style.left = `${left}px`;
-    pop.style.top = `${window.scrollY + r.bottom + 8}px`;
+    // below the term when it fits, else above it, else on screen (review I3)
+    const y = popoverTop(r, pop.getBoundingClientRect().height, window.innerHeight);
+    pop.style.top = `${window.scrollY + y}px`;
+    pop.dataset.side = y < r.top ? 'above' : 'below';
   }
   close.focus();
 }
@@ -333,7 +337,13 @@ export function initGlossary(): void {
     if (overlay?.open) overlay.close();
   });
   if (!load()) return;
-  document.querySelectorAll<HTMLElement>('[data-gloss-scope]').forEach(linkScope);
+  // if linking fails in an old browser, the listeners below still come: popovers of the links
+  // rendered at build time and the «G» overlay keep working (review I9)
+  try {
+    document.querySelectorAll<HTMLElement>('[data-gloss-scope]').forEach(linkScope);
+  } catch (e) {
+    console.warn('Dry Powder: glossary links skipped', e);
+  }
   document.addEventListener(
     'click',
     (ev) => {
