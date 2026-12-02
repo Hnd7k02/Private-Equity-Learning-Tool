@@ -38,6 +38,9 @@ import {
   type LboScenarioId,
 } from '@/lib/labs/lbo';
 import { useSpringArray } from './useSpringArray';
+import { tLab } from '@/components/lab/labText';
+import { HIGH_LEVERAGE } from '@/lib/pm';
+import { fmtPp } from '@/lib/format';
 import '@/styles/labs/lbo.css';
 
 const t = translator(dict, 'de');
@@ -245,6 +248,8 @@ export default function LboLab(props: LboLabProps): JSX.Element {
     setP({ ...LBO_SCENARIOS[id] });
     setAnim((a) => a + 1);
   };
+  const B = LBO_SCENARIOS.base;
+  const r0 = useMemo(() => lbo(B), [B]);
   const capped = leverageCapped(p, r);
   const shareMissing = mode === 'share' && b.mode !== 'share';
   const scenarioLabel = (id: LboScenarioId) => {
@@ -262,6 +267,8 @@ export default function LboLab(props: LboLabProps): JSX.Element {
       label: t('lbo.kpi.moic'),
       value: r.moic,
       format: (v) => fmtMultiple(v),
+      base: r0.moic,
+      better: 'up',
       sub: t('lbo.kpi.moicSub', {
         from: fmtNumber(r.eq0, 'de', { digits: 0 }),
         to: fmtNumber(r.eqT, 'de', { digits: 0 }),
@@ -272,6 +279,9 @@ export default function LboLab(props: LboLabProps): JSX.Element {
       label: t('lbo.kpi.irr'),
       value: r.irr,
       format: (v) => fmtPct(v),
+      base: r0.irr,
+      delta: (d) => fmtPp(d),
+      better: 'up',
       sub: t('lbo.kpi.irrSub', { years: fmtYears(p.years) }),
       tone: r.irr < 0 ? 'bad' : 'good',
     },
@@ -280,6 +290,8 @@ export default function LboLab(props: LboLabProps): JSX.Element {
       label: t('lbo.kpi.ev'),
       value: r.evT,
       format: (v) => num1(v),
+      base: r0.evT,
+      better: 'up',
       sub: t('lbo.kpi.unit'),
     },
     {
@@ -287,6 +299,8 @@ export default function LboLab(props: LboLabProps): JSX.Element {
       label: t('lbo.kpi.debt'),
       value: r.debtT,
       format: (v) => num1(v),
+      base: r0.debtT,
+      better: 'down',
       sub: t('lbo.kpi.unit'),
     },
   ];
@@ -303,6 +317,8 @@ export default function LboLab(props: LboLabProps): JSX.Element {
           label={t('lbo.scenarios')}
           value={scenario}
           onChange={pick}
+          custom
+          onReset={() => pick('base')}
           items={LBO_SCENARIO_IDS.map((id) => ({ id, label: scenarioLabel(id) }))}
         />
       }
@@ -317,6 +333,8 @@ export default function LboLab(props: LboLabProps): JSX.Element {
             step={LBO_RANGES.mIn.step}
             valueText={fmtMultiple(p.mIn, 1)}
             onInput={(v) => set({ mIn: round1(v) })}
+            base={B.mIn}
+            baseText={fmtMultiple(B.mIn, 1)}
           />
           <LabSlider
             id="lbo-lev"
@@ -327,6 +345,11 @@ export default function LboLab(props: LboLabProps): JSX.Element {
             step={LBO_RANGES.lev.step}
             valueText={t('lbo.levValue', { lev: fmtMultiple(p.lev, 1) })}
             onInput={(v) => set({ lev: round1(v) })}
+            base={B.lev}
+            baseText={fmtMultiple(B.lev, 1)}
+            zones={[
+              { from: HIGH_LEVERAGE, to: LBO_RANGES.lev.max, label: tLab('lab.mark.highLev') },
+            ]}
             hint={
               capped
                 ? t('lbo.levCapped', { lev: fmtMultiple(effectiveLeverage(p, r), 1) })
@@ -342,6 +365,9 @@ export default function LboLab(props: LboLabProps): JSX.Element {
             step={LBO_RANGES.g.step * 100}
             valueText={fmtPct(p.g, 0, true)}
             onInput={(v) => set({ g: Math.round(v) / 100 })}
+            base={Math.round(B.g * 100)}
+            baseText={fmtPct(B.g, 0, true)}
+            marks={[{ value: 0, label: fmtPct(0, 0) }]}
           />
           <LabSlider
             id="lbo-mout"
@@ -352,6 +378,9 @@ export default function LboLab(props: LboLabProps): JSX.Element {
             step={LBO_RANGES.mOut.step}
             valueText={fmtMultiple(p.mOut, 1)}
             onInput={(v) => set({ mOut: round1(v) })}
+            base={B.mOut}
+            baseText={fmtMultiple(B.mOut, 1)}
+            marks={[{ value: p.mIn, label: tLab('lab.mark.entry') }]}
           />
           <LabSlider
             id="lbo-pay"
@@ -363,6 +392,8 @@ export default function LboLab(props: LboLabProps): JSX.Element {
             valueText={t('lbo.paydownValue', { p: fmtPct(p.paydown, 0) })}
             hint={t('lbo.paydownHint')}
             onInput={(v) => set({ paydown: Math.round(v) / 100 })}
+            base={Math.round(B.paydown * 100)}
+            baseText={fmtPct(B.paydown, 0)}
           />
           <LabSlider
             id="lbo-years"
@@ -373,6 +404,8 @@ export default function LboLab(props: LboLabProps): JSX.Element {
             step={LBO_RANGES.years.step}
             valueText={fmtYears(p.years)}
             onInput={(v) => set({ years: Math.round(v) })}
+            base={B.years}
+            baseText={fmtYears(B.years)}
           />
         </>
       }

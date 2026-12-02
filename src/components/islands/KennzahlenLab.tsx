@@ -71,6 +71,7 @@ import {
 } from '@/lib/labs/kennzahlen';
 import { spreadLabels } from '@/lib/labs/kapitalstruktur';
 import '@/styles/labs/kennzahlen.css';
+import { tLab } from '@/components/lab/labText';
 
 const t = translator(dict, 'de');
 
@@ -917,6 +918,9 @@ export default function KennzahlenLab(props: KennzahlenLabProps): JSX.Element {
           {...KZ_RANGES.multiple}
           valueText={mult1(multiple)}
           onInput={(v) => setMultiple(snap(v, KZ_RANGES.multiple))}
+          base={KZ_DEFAULTS.multiple}
+          baseText={mult1(KZ_DEFAULTS.multiple)}
+          marks={[{ value: 1, label: tLab('lab.mark.capitalBack') }]}
         />
         <LabSlider
           id="kz-years"
@@ -925,6 +929,8 @@ export default function KennzahlenLab(props: KennzahlenLabProps): JSX.Element {
           {...KZ_RANGES.years}
           valueText={fmtYears(years)}
           onInput={(v) => setYears(snap(v, KZ_RANGES.years))}
+          base={KZ_DEFAULTS.years}
+          baseText={fmtYears(KZ_DEFAULTS.years)}
         />
       </>
     );
@@ -936,6 +942,9 @@ export default function KennzahlenLab(props: KennzahlenLabProps): JSX.Element {
         value: model.irr,
         format: pct2,
         sub: t('kz.kpi.irrSub', { years: fmtYears(years) }),
+        base: timingModel(KZ_DEFAULTS.multiple, KZ_DEFAULTS.years).irr,
+        delta: pp1,
+        better: 'up',
         spark: model.points.map((q) => q.irr),
       },
       {
@@ -951,6 +960,8 @@ export default function KennzahlenLab(props: KennzahlenLabProps): JSX.Element {
         value: model.profit,
         format: money,
         sub: t('kz.kpi.profitSub', { base: money(TIMING_BASE) }),
+        base: timingModel(KZ_DEFAULTS.multiple, KZ_DEFAULTS.years).profit,
+        better: 'up',
         tone: 'good',
       },
       {
@@ -1027,6 +1038,8 @@ export default function KennzahlenLab(props: KennzahlenLabProps): JSX.Element {
           step={1}
           valueText={fmtYear(year)}
           onInput={(v) => setYear(clamp(Math.round(v), 1, series.length))}
+          base={KZ_DEFAULTS.year}
+          baseText={fmtYear(KZ_DEFAULTS.year)}
         />
       </>
     );
@@ -1141,6 +1154,9 @@ export default function KennzahlenLab(props: KennzahlenLabProps): JSX.Element {
           {...KZ_RANGES.rate}
           valueText={pct1(rate)}
           onInput={(v) => setRate(snap(v, KZ_RANGES.rate))}
+          base={KZ_DEFAULTS.rate}
+          baseText={pct1(KZ_DEFAULTS.rate)}
+          marks={breakEven === null ? [] : [{ value: breakEven, label: tLab('lab.mark.par') }]}
         />
       </>
     );
@@ -1153,6 +1169,8 @@ export default function KennzahlenLab(props: KennzahlenLabProps): JSX.Element {
         format: ratio3,
         sub: over ? t('kz.kpi.pmeOver') : t('kz.kpi.pmeUnder'),
         tone: over ? 'good' : 'bad',
+        base: pmeModel(rows, KZ_DEFAULTS.rate).pme,
+        better: 'up',
         spark: curve.map((q) => q.pme),
       },
       {
@@ -1260,6 +1278,8 @@ export default function KennzahlenLab(props: KennzahlenLabProps): JSX.Element {
           {...KZ_RANGES.delayMonths}
           valueText={monthsText(delayMonths)}
           onInput={(v) => setDelay(snap(v, KZ_RANGES.delayMonths))}
+          base={KZ_DEFAULTS.delayMonths}
+          baseText={monthsText(KZ_DEFAULTS.delayMonths)}
         />
         <LabSlider
           id="kz-cost"
@@ -1268,6 +1288,8 @@ export default function KennzahlenLab(props: KennzahlenLabProps): JSX.Element {
           {...KZ_RANGES.cost}
           valueText={pct2(cost)}
           onInput={(v) => setCost(snap(v, KZ_RANGES.cost))}
+          base={KZ_DEFAULTS.cost}
+          baseText={pct2(KZ_DEFAULTS.cost)}
         />
       </>
     );

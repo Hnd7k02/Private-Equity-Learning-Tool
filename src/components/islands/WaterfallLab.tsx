@@ -45,6 +45,8 @@ import {
   type WfScenarioId,
 } from '@/lib/labs/waterfall';
 import { useSpringArray } from './useSpringArray';
+import { tLab } from '@/components/lab/labText';
+import { fmtPp } from '@/lib/format';
 import '@/styles/labs/waterfall.css';
 
 const t = translator(dict, 'de');
@@ -660,6 +662,7 @@ export default function WaterfallLab(props: WaterfallLabProps): JSX.Element {
       catchUp: pct0(s.catchUp),
     });
   };
+  const r0 = useMemo(() => waterfallModel(WF_BASE).result, []);
   const kpis: KpiDef[] = [
     {
       id: 'lp',
@@ -668,6 +671,8 @@ export default function WaterfallLab(props: WaterfallLabProps): JSX.Element {
       format: (v) => fmtMoney(v),
       sub: t('wf.kpi.lpSub', { moic: fmtMultiple(r.lpMoic), irr: fmtPct(r.lpIrr) }),
       tone: 'lp',
+      base: r0.lp,
+      better: 'up',
     },
     {
       id: 'gp',
@@ -676,6 +681,7 @@ export default function WaterfallLab(props: WaterfallLabProps): JSX.Element {
       format: (v) => fmtMoney(v),
       sub: t('wf.kpi.gpSub', { share: fmtPct(r.gpShare) }),
       tone: 'gp',
+      base: r0.gp,
     },
     {
       id: 'irr',
@@ -684,6 +690,9 @@ export default function WaterfallLab(props: WaterfallLabProps): JSX.Element {
       format: (v) => fmtPct(v),
       sub: t('wf.kpi.irrSub', { irr: fmtPct(m.grossIrr) }),
       tone: r.lpIrr < 0 ? 'bad' : 'good',
+      base: r0.lpIrr,
+      delta: (dd) => fmtPp(dd),
+      better: 'up',
     },
   ];
   const twoRows = d.rows;
@@ -699,6 +708,8 @@ export default function WaterfallLab(props: WaterfallLabProps): JSX.Element {
           label={t('wf.scenarios')}
           value={scenario}
           onChange={pick}
+          custom
+          onReset={() => pick('base')}
           items={WF_SCENARIO_IDS.map((id) => ({
             id,
             label: scenarioLabel(id),
@@ -717,6 +728,12 @@ export default function WaterfallLab(props: WaterfallLabProps): JSX.Element {
             step={WF_RANGES.moic.step}
             valueText={fmtMultiple(inp.moic)}
             onInput={(v) => set({ moic: round2(v) })}
+            base={WF_BASE.moic}
+            baseText={fmtMultiple(WF_BASE.moic)}
+            marks={[
+              { value: 1, label: tLab('lab.mark.capitalBack') },
+              { value: 1 + r.prefFull / PAID_IN, label: tLab('lab.mark.hurdle') },
+            ]}
           />
           <LabSlider
             id="wf-years"
@@ -727,6 +744,8 @@ export default function WaterfallLab(props: WaterfallLabProps): JSX.Element {
             step={WF_RANGES.years.step}
             valueText={fmtYears(inp.years)}
             onInput={(v) => set({ years: Math.round(v) })}
+            base={WF_BASE.years}
+            baseText={fmtYears(WF_BASE.years)}
           />
           <LabSlider
             id="wf-hurdle"
@@ -737,6 +756,8 @@ export default function WaterfallLab(props: WaterfallLabProps): JSX.Element {
             step={WF_RANGES.hurdle.step * 100}
             valueText={pct0(inp.hurdle)}
             onInput={(v) => set({ hurdle: Math.round(v) / 100 })}
+            base={Math.round(WF_BASE.hurdle * 100)}
+            baseText={pct0(WF_BASE.hurdle)}
           />
           <LabSlider
             id="wf-carry"
@@ -747,6 +768,8 @@ export default function WaterfallLab(props: WaterfallLabProps): JSX.Element {
             step={WF_RANGES.carry.step * 100}
             valueText={pct0(inp.carry)}
             onInput={(v) => set({ carry: Math.round(v) / 100 })}
+            base={Math.round(WF_BASE.carry * 100)}
+            baseText={pct0(WF_BASE.carry)}
           />
           <div class="wf-cu">
             <span class="wf-cu-label" aria-hidden="true">
