@@ -97,6 +97,24 @@ test('becken: keyboard moves the state, focus is visible, basins change', async 
   await expect(fig.locator('[data-tier="cu"] .sfb-amts:visible')).toContainText('0');
 });
 
+test('becken: basins fill on a scroll timeline where supported', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('module/05-waterfall/2/');
+  const css = await page
+    .locator('[data-secfig="becken"] [data-tier="pref"] .sfb-w')
+    .evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return {
+        supported: CSS.supports('animation-timeline: view()'),
+        name: cs.animationName,
+        timeline: cs.animationTimeline,
+      };
+    });
+  test.skip(!css.supported, 'no scroll-driven animations in this browser');
+  expect(css.name).toBe('sfb-fill');
+  expect(css.timeline).toBe('--sfb');
+});
+
 test('reduced motion: section figures run no animation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('module/05-waterfall/2/');

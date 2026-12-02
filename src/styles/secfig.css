@@ -416,36 +416,41 @@
   }
 }
 
+/* The fill follows the scroll position of the basins (view timeline). The timeline sits in its
+   own, more specific rule: the CSS minifier would otherwise fold it into the animation shorthand,
+   which browsers reject. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .sfb-w {
       animation: sfb-fill linear both;
-      animation-timeline: --sfb;
-    }
-    .sfb-tier[data-tier='roc'] .sfb-w {
-      animation-range: cover 4% cover 17%;
-    }
-    .sfb-tier[data-tier='pref'] .sfb-w {
-      animation-range: cover 20% cover 29%;
-    }
-    .sfb-tier[data-tier='cu'] .sfb-w {
-      animation-range: cover 32% cover 37%;
-    }
-    .sfb-tier[data-tier='split'] .sfb-w {
-      animation-range: cover 40% cover 50%;
     }
     .sfb-spill path {
       animation: sfb-show linear both;
+    }
+    .sfb .sfb-tier .sfb-w,
+    .sfb .sfb-tier .sfb-spill path {
       animation-timeline: --sfb;
     }
+    .sfb-tier[data-tier='roc'] .sfb-w {
+      animation-range: cover 12% cover 24%;
+    }
     .sfb-tier[data-tier='roc'] .sfb-spill path {
-      animation-range: cover 17% cover 20%;
+      animation-range: cover 24% cover 26%;
+    }
+    .sfb-tier[data-tier='pref'] .sfb-w {
+      animation-range: cover 26% cover 34%;
     }
     .sfb-tier[data-tier='pref'] .sfb-spill path {
-      animation-range: cover 29% cover 32%;
+      animation-range: cover 34% cover 36%;
+    }
+    .sfb-tier[data-tier='cu'] .sfb-w {
+      animation-range: cover 36% cover 40%;
     }
     .sfb-tier[data-tier='cu'] .sfb-spill path {
-      animation-range: cover 37% cover 40%;
+      animation-range: cover 40% cover 42%;
+    }
+    .sfb-tier[data-tier='split'] .sfb-w {
+      animation-range: cover 42% cover 50%;
     }
   }
 }
@@ -2926,8 +2931,10 @@
   @supports (animation-timeline: view()) {
     .sfk-stack .sfk-block {
       animation: sfk-drop linear both;
+      animation-range: cover calc(14% + var(--b) * 2.4%) cover calc(18% + var(--b) * 2.4%);
+    }
+    .sfk .sfk-stack .sfk-block {
       animation-timeline: --sfk;
-      animation-range: cover calc(6% + var(--b) * 2.4%) cover calc(9% + var(--b) * 2.4%);
     }
   }
 }
