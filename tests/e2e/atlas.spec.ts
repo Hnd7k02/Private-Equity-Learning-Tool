@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import {
   test,
   expect,
@@ -126,30 +127,35 @@ test.describe('GP-Atlas profile', () => {
   });
 });
 
+/** Picks an axis with the chips (≥ 760 px) or the compact select (phones). */
+async function chooseAxis(page: Page, which: 'X' | 'Y', name: string) {
+  const group = page.getByRole('group', { name: `${which}-Achse` });
+  if (await group.isVisible()) await group.getByRole('button', { name, exact: true }).click();
+  else await page.getByRole('combobox', { name: `${which}-Achse` }).selectOption({ label: name });
+}
+
 test.describe('GP-Atlas matrix', () => {
   test('switches axes and opens the side sheet', async ({ page }) => {
     await page.goto('gp-atlas/matrix/');
     await expect(page.locator('[data-estimate-note]').first()).toBeVisible();
     await hydrated(page, '.at-matrix');
     const dots = page.locator('.at-mx-dot');
-    await expect(dots).toHaveCount(11);
+    const n = await dots.count();
+    expect(n).toBeGreaterThanOrEqual(11);
     const bx = page.locator('.at-mx-dot[data-gp="blackstone"]');
     await expect(bx).toHaveAttribute('aria-label', /Grösse 92, Fokus 18/);
-
-    const xGroup = page.getByRole('group', { name: 'X-Achse' });
-    await xGroup.getByRole('button', { name: 'Eigentum' }).click();
-    await expect(xGroup.getByRole('button', { name: 'Eigentum' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
+    // size and ownership are part of the name: AuM with its date, listed or partner-owned
+    await expect(bx).toHaveAttribute('aria-label', /kotiert, Total AuM USD\s1’368\sMrd\.\s\(Stand/);
+    await expect(page.locator('.at-mx-dot[data-gp="permira"]')).toHaveAttribute(
+      'aria-label',
+      /partnergehalten, keine vergleichbare AuM-Zahl/,
     );
+    await expect(page.locator('.at-mx-legend')).toContainText('eigene Einschätzung');
+
+    await chooseAxis(page, 'X', 'Eigentum');
     await expect(bx).toHaveAttribute('aria-label', /Eigentum 96, Fokus 18/);
     // picking the y axis for x swaps them
-    await xGroup.getByRole('button', { name: 'Fokus' }).click();
-    const yGroup = page.getByRole('group', { name: 'Y-Achse' });
-    await expect(yGroup.getByRole('button', { name: 'Eigentum' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    await chooseAxis(page, 'X', 'Fokus');
     await expect(bx).toHaveAttribute('aria-label', /Fokus 18, Eigentum 96/);
     await expect(page.locator('.at-mx-why')).toContainText('Partnergehalten');
 
@@ -158,17 +164,28 @@ test.describe('GP-Atlas matrix', () => {
       els.map((e) => parseFloat((e as HTMLElement).style.left)),
     );
     expect([...xs].sort((a, b) => a - b)).toEqual(xs);
+    // every label is shown (never hidden) and the quadrants count every house once
+    await expect(page.locator('.at-mx-label')).toHaveCount(n);
+    const counts = await page
+      .locator('.at-mx-quad-n')
+      .evaluateAll((els) => els.reduce((s, e) => s + Number(e.textContent), 0));
+    expect(counts).toBe(n);
+    await expect(page.locator('.at-mx-quad-house')).toHaveCount(n);
 
-    // dots can sit close together on phones: open by keyboard, then by the label
+    // keyboard: Enter on a bubble opens the sheet, Esc gives focus back
     await bx.focus();
     await page.keyboard.press('Enter');
     const sheet = page.getByRole('dialog', { name: 'Blackstone' });
     await expect(sheet).toBeVisible();
     await expect(sheet).toContainText('Think Blackstone');
     await expect(page.getByRole('button', { name: 'Schliessen' })).toBeFocused();
+    await expect(sheet.locator('.at-sheet-mini')).toHaveAttribute('aria-label', /Fokus 18/);
     await expectNoA11yViolations(page);
+    // browse without closing: the next house in reading order
+    await sheet.getByRole('button', { name: /^Nächstes Haus: / }).click();
+    await expect(page.locator('#at-sheet-title')).not.toHaveText('Blackstone');
     await page.keyboard.press('Escape');
-    await expect(sheet).toBeHidden();
+    await expect(page.locator('dialog.at-sheet')).toBeHidden();
     await expect(bx).toBeFocused();
 
     // a click on the label opens too; Tab stays in the sheet, the close button closes
@@ -177,12 +194,110 @@ test.describe('GP-Atlas matrix', () => {
     for (let i = 0; i < 25; i++) await page.keyboard.press('Tab');
     const inside = await page.evaluate(() => !!document.activeElement?.closest('dialog'));
     expect(inside).toBe(true);
+    await expect(sheet.getByRole('link', { name: /^Vergleichen mit / })).toHaveAttribute(
+      'href',
+      /vergleich\/\?a=blackstone&b=/,
+    );
     await page.getByRole('button', { name: 'Schliessen' }).click();
     await expect(sheet).toBeHidden();
+
+    // the quadrant summary opens the sheet as well
+    await page.locator('.at-mx-quad-house', { hasText: 'KKR' }).click();
+    await expect(page.getByRole('dialog', { name: 'KKR' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.at-mx-quad-house', { hasText: 'KKR' })).toBeFocused();
 
     await page.getByText('Positionen als Tabelle').click();
     await expect(page.locator('.at-mx-table table')).toContainText('Blackstone');
     await expectNoHorizontalScroll(page);
+    await expectNoA11yViolations(page);
+  });
+
+  test('nearest-dot hit testing: every bubble answers 10 px off its centre', async ({ page }) => {
+    await page.goto('gp-atlas/matrix/');
+    await hydrated(page, '.at-matrix');
+    // plot top under the sticky header
+    await page.evaluate(() =>
+      window.scrollBy(0, document.querySelector('.at-mx-plot')!.getBoundingClientRect().top - 90),
+    );
+    const ids = await page
+      .locator('.at-mx-dot')
+      .evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.gp!));
+    for (const id of ids) {
+      const box = (await page.locator(`.at-mx-dot[data-gp="${id}"]`).boundingBox())!;
+      const cx = box.x + box.width / 2;
+      const cy = box.y + box.height / 2;
+      // aim 10 px off the centre, away from the closest neighbour
+      const off = await page.evaluate(
+        ([me, x, y]) => {
+          let best = { dx: 0, dy: 0, d: Infinity };
+          for (const el of document.querySelectorAll<HTMLElement>('.at-mx-dot')) {
+            if (el.dataset.gp === me) continue;
+            const r = el.getBoundingClientRect();
+            const dx = r.left + r.width / 2 - (x as number);
+            const dy = r.top + r.height / 2 - (y as number);
+            const d = Math.hypot(dx, dy);
+            if (d < best.d) best = { dx, dy, d };
+          }
+          return { x: (-best.dx / best.d) * 10, y: (-best.dy / best.d) * 10 };
+        },
+        [id, cx, cy] as const,
+      );
+      await page.mouse.click(cx + off.x, cy + off.y);
+      const sheet = page.locator('dialog.at-sheet');
+      await expect(sheet).toBeVisible();
+      await expect(page.locator(`.at-mx-dot[data-gp="${id}"]`)).toHaveClass(/is-open/);
+      await page.keyboard.press('Escape');
+      await expect(sheet).toBeHidden();
+    }
+  });
+
+  test('hover card with cue and AuM, bubbles glide on an axis switch', async ({ page }, info) => {
+    test.skip(info.project.name.includes('390'), 'hover needs a fine pointer');
+    await page.goto('gp-atlas/matrix/');
+    await hydrated(page, '.at-matrix');
+    await page.evaluate(() =>
+      window.scrollBy(0, document.querySelector('.at-mx-plot')!.getBoundingClientRect().top - 90),
+    );
+    const kkr = page.locator('.at-mx-dot[data-gp="kkr"]');
+    const box = (await kkr.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2 + 3, box.y + box.height / 2);
+    const peek = page.locator('.at-mx-peek');
+    await expect(peek).toBeVisible();
+    await expect(peek).toContainText('KKR');
+    await expect(peek).toContainText(/USD\s\d.*\sMrd\./);
+    await expect(peek).toContainText('Stand');
+    const plot = (await page.locator('.at-mx-plot').boundingBox())!;
+    const pb = (await peek.boundingBox())!;
+    expect(pb.x).toBeGreaterThanOrEqual(plot.x - 1);
+    expect(pb.x + pb.width).toBeLessThanOrEqual(plot.x + plot.width + 1);
+    await page.mouse.move(plot.x + 2, plot.y + plot.height + 200);
+    await expect(peek).toHaveCount(0);
+
+    // keyboard focus shows the card as well
+    await kkr.focus();
+    await expect(peek).toContainText('KKR');
+    await kkr.blur();
+
+    // the spring: shortly after the switch the bubbles are between start and end
+    const before = await page
+      .locator('.at-mx-dot')
+      .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().left));
+    await page
+      .getByRole('group', { name: 'X-Achse' })
+      .getByRole('button', { name: 'Plattform' })
+      .click();
+    await page.waitForTimeout(60);
+    const running = await page.evaluate(
+      () => document.getAnimations().filter((a) => a.playState === 'running').length,
+    );
+    expect(running).toBeGreaterThan(5);
+    await page.waitForTimeout(1100);
+    const after = await page
+      .locator('.at-mx-dot')
+      .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().left));
+    expect(after).not.toEqual(before);
+    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
     await expectNoA11yViolations(page);
   });
 });
@@ -318,11 +433,16 @@ test.describe('GP-Atlas with reduced motion', () => {
     const bx = page.locator('.at-mx-dot[data-gp="blackstone"]');
     const dur = await bx.evaluate((e) => parseFloat(getComputedStyle(e).transitionDuration));
     expect(dur).toBeLessThan(0.01);
-    await page
-      .getByRole('group', { name: 'Y-Achse' })
-      .getByRole('button', { name: 'Plattform' })
-      .click();
+    await chooseAxis(page, 'Y', 'Plattform');
     await expect(bx).toHaveAttribute('aria-label', /Plattform 95/);
+    // no glide at all: no FLIP animation and nothing longer than the global 0.01 ms floor
+    const moving = await page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((a) => a.id === 'dp-flip' || Number(a.effect?.getComputedTiming().duration) > 1)
+        .map((a) => (a.effect as KeyframeEffect | null)?.target?.className ?? a.id),
+    );
+    expect(moving).toEqual([]);
     await bx.focus();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('dialog', { name: 'Blackstone' })).toBeVisible();
