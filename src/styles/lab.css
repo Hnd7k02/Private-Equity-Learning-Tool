@@ -206,14 +206,17 @@
   margin-top: -3px;
   border-radius: 999px;
 }
+/* The drawn rail starts and ends half a drawn thumb outside the thumb's travel (inset by
+   (hit − thumb) / 2), so at the minimum the fill hides under the thumb, as before the 44 px hit
+   area (D-49). */
 .lab-slider-track {
-  left: 0;
-  right: 0;
+  left: calc((var(--hit) - var(--thumb)) / 2);
+  right: calc((var(--hit) - var(--thumb)) / 2);
   background: rgba(255, 255, 255, 0.14);
 }
 .lab-slider-fill {
-  left: 0;
-  width: calc(var(--hit) / 2 + (100% - var(--hit)) * var(--p));
+  left: calc((var(--hit) - var(--thumb)) / 2);
+  width: calc(var(--thumb) / 2 + (100% - var(--hit)) * var(--p));
   background: linear-gradient(
     90deg,
     color-mix(in srgb, var(--stage-accent) 45%, transparent),
