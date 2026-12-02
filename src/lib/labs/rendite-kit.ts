@@ -68,7 +68,7 @@ export function splitLabel(
   fontSize: number,
   mono = false,
 ): string[] {
-  const clean = label.replace(/\|/g, '');
+  const clean = label.replace(/\u007c/g, '');
   if (textWidth(clean, fontSize, mono) <= maxWidth) return [clean];
   if (label.includes('|')) {
     const [a = '', ...rest] = label.split('|');

@@ -7,12 +7,12 @@ import { ATLAS } from '@/data/gp';
 
 /** "Positionen (pos, 0–100) und …" → "Positionen (Skala 0–100) und …". */
 export function cleanPositionsNote(note: string): string {
-  return note.replace(/\(\s*pos\s*,\s*/g, '(Skala ');
+  return note.replace(/\u0028\s*pos\s*,\s*/g, '(Skala ');
 }
 
-/** "ECB-Referenzkurs" → "EZB-Referenzkurs". */
+/** "ECB-Referenzkurs" → "EZB-Referenzkurs" (whole word; without \b, not a mail-safe escape, D-48). */
 export function cleanFxNote(note: string): string {
-  return note.replace(/\bECB\b/g, 'EZB');
+  return note.replace(/(^|[^\w])ECB(?![\w])/g, '$1EZB');
 }
 
 export const POSITIONS_NOTE = cleanPositionsNote(ATLAS.meta.positionsNote);

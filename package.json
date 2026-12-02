@@ -11,6 +11,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && tsx scripts/check-links.ts",
+    "build:offline": "astro build && tsx scripts/build-offline.ts",
     "preview": "astro preview",
     "astro": "astro",
     "typecheck": "astro check",
@@ -22,6 +23,7 @@
     "test:coverage": "vitest run --coverage",
     "check": "npm run typecheck && npm run lint && npm run test:coverage && npm run lint:content && npm run lint:links",
     "e2e": "playwright test",
+    "e2e:offline": "playwright test -c playwright.offline.config.ts",
     "backtest": "tsx scripts/backtest.ts",
     "screenshots": "tsx scripts/screenshots.ts"
   },

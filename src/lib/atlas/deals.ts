@@ -8,15 +8,23 @@
 import type { Deal, DealStatus, Gp } from '@/data/gp/types';
 import type { SectionKey } from '@/i18n/routes';
 
+/**
+ * A four-digit year 18xx to 20xx as a whole word. The character before it is part of the match
+ * (group 1 is the year): \b is not a mail-safe escape for the offline file and a lookbehind
+ * fails in older WebKit (D-48).
+ */
+const YEAR = /(?:^|[^\w])((?:18|19|20)\d{2})(?![\w])/;
+const YEARS = new RegExp(YEAR.source, 'g');
+
 /** First four-digit year in the deal text, or null ("Buyout Betreuung; Börsengang 2024" → 2024). */
 export function dealYear(d: Pick<Deal, 'y'>): number | null {
-  const m = /\b(18|19|20)\d{2}\b/.exec(d.y);
-  return m ? Number(m[0]) : null;
+  const m = YEAR.exec(d.y);
+  return m ? Number(m[1]) : null;
 }
 
 /** Deal text without the leading year ("2007, Buyout — …" → "Buyout — …"). */
 export function dealText(d: Pick<Deal, 'y'>): string {
-  return d.y.replace(/^\s*(18|19|20)\d{2}\s*[,·:–-]\s*/, '');
+  return d.y.replace(/^\s*(18|19|20)\d{2}\s*[,\u00b7:\u2013-]\s*/, '');
 }
 
 /** Timeline order: by year, deals without a year at the end; stable otherwise. */
@@ -40,7 +48,7 @@ export interface DealSpan {
   kind: 'span' | 'entry' | 'exit-only' | 'none';
 }
 
-const EXIT_WORD = /(börsengang|verkauf|teilverkauf|exit|ipo)/i;
+const EXIT_WORD = /(b\u00f6rsengang|verkauf|teilverkauf|exit|ipo)/i;
 
 /**
  * Holding period of an anchor deal from its year text: all four-digit years; the first is the
@@ -49,17 +57,18 @@ const EXIT_WORD = /(börsengang|verkauf|teilverkauf|exit|ipo)/i;
  * sold or listed. «2016/17» counts as 2016.
  */
 export function dealSpan(d: Pick<Deal, 'y' | 's'>): DealSpan {
-  const years = [...d.y.matchAll(/\b(?:18|19|20)\d{2}\b/g)].map((m) => Number(m[0]));
+  const years = [...d.y.matchAll(YEARS)].map((m) => Number(m[1]));
   if (!years.length) return { from: null, to: null, kind: 'none' };
   const exited = d.s === 'EXITED' || d.s === 'IPO';
   if (years.length === 1) {
     const y = years[0]!;
-    const i = d.y.search(/\b(?:18|19|20)\d{2}\b/);
+    const ym = YEAR.exec(d.y)!;
+    const i = ym.index + ym[0].length - 4;
     const before = d.y.slice(Math.max(0, i - 16), i);
     const after = d.y.slice(i + 4, i + 20);
     if (
       exited &&
-      (EXIT_WORD.test(before) || /^\s*[,;:]?\s*(verkauf|börsengang|exit|ipo)/i.test(after))
+      (EXIT_WORD.test(before) || /^\s*[,;:]?\s*(verkauf|b\u00f6rsengang|exit|ipo)/i.test(after))
     )
       return { from: null, to: y, kind: 'exit-only' };
     return { from: y, to: null, kind: 'entry' };
@@ -122,7 +131,7 @@ const PATTERNS: Array<{ type: DealType; re: RegExp; slug: string; section: Secti
   { type: 'takeprivate', re: /take-?private/i, slug: '04-buyout-lbo', section: '4' },
   {
     type: 'buyandbuild',
-    re: /buy-and-build|plattform-aufbau|zukäufe|add-on/i,
+    re: /buy-and-build|plattform-aufbau|zuk\u00e4ufe|add-on/i,
     slug: '04-buyout-lbo',
     section: '4',
   },

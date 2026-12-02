@@ -31,22 +31,26 @@ const label = t('two.label', {
   <div class="sfw" style={`--cols:${m.years + 1}`}>
     <span class="sfw-lane">{t('two.deals')}</span>
     <div class="sfw-row">
-      <span class="sfw-ev sfw-ev--in" style="grid-column:1">
+      <span class="sfw-ev sfw-ev--in" style="grid-column:1" data-col="1">
         {t('two.each', { v: m.dealIn })}
       </span>
-      <span class="sfw-ev sfw-ev--good" style={`grid-column:${m.aYear + 1}`}>
+      <span class="sfw-ev sfw-ev--good" style={`grid-column:${m.aYear + 1}`} data-col={m.aYear + 1}>
         {t('two.exitA', { v: m.aOut, m: m.aMoic })}
       </span>
-      <span class="sfw-ev sfw-ev--bad" style={`grid-column:${m.bYear + 1}`}>
+      <span class="sfw-ev sfw-ev--bad" style={`grid-column:${m.bYear + 1}`} data-col={m.bYear + 1}>
         {t('two.exitB', { v: m.bOut, m: m.bMoic })}
       </span>
     </div>
     <span class="sfw-lane">{t('two.american')}</span>
     <div class="sfw-row">
-      <span class="sfw-ev sfw-ev--carry" style={`grid-column:${m.aYear + 1}`}>
+      <span
+        class="sfw-ev sfw-ev--carry"
+        style={`grid-column:${m.aYear + 1}`}
+        data-col={m.aYear + 1}
+      >
         {t('two.carry', { v: m.amCarry })}
       </span>
-      <span class="sfw-ev sfw-ev--claw" style={`grid-column:${m.bYear + 1}`}>
+      <span class="sfw-ev sfw-ev--claw" style={`grid-column:${m.bYear + 1}`} data-col={m.bYear + 1}>
         {t('two.claw', { v: m.clawback })}
         <small>{t('two.keeps', { v: m.allowed })}</small>
       </span>

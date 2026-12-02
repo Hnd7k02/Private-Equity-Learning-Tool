@@ -12,3 +12,4 @@ src/data/gp/*.json
 src/components/content/Link.astro
 src/components/content/Gloss.astro
 src/components/content/Fact.astro
+release/
