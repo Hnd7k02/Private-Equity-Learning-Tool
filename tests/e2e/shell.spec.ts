@@ -147,7 +147,7 @@ test.describe('keyboard shortcut setting', () => {
 test.describe('about page', () => {
   test('methodology, sources and progress reset', async ({ page }) => {
     await page.goto('ueber/');
-    await expect(page.locator('#methodik')).toContainText('Takahashi');
+    await expect(page.locator('#methodik')).toContainText('Yale-Modell');
     await expect(page.locator('#src-takahashi-alexander-2002')).toBeVisible();
     await page.evaluate(() =>
       localStorage.setItem(

@@ -28,6 +28,19 @@ export const about = defineDict({
     'about.shortcutsLead':
       'Die Taste G öffnet auf jeder Seite die Glossar-Suche. Wenn sie dich stört (zum Beispiel mit Spracheingabe), schalte sie hier aus. Die Einstellung bleibt in diesem Browser gespeichert.',
     'about.shortcutsToggle': 'Taste G öffnet die Glossar-Suche',
+    'about.result': 'Ergebnis für eine Zusage von {c} (Vintage {v}):',
+    'about.kpiTrough': 'Tiefpunkt',
+    'about.kpiBreakEven': 'Break-even',
+    'about.kpiGross': 'Brutto-MOIC',
+    'about.kpiTvpi': 'Netto-TVPI',
+    'about.kpiIrr': 'Netto-IRR',
+    'about.gridCaption': 'Erledigte Abschnitte und Quiz pro Modul',
+    'about.gridQuiz': 'Quiz',
+    'about.gridDone': 'erledigt',
+    'about.gridOpen': 'offen',
+    'about.gridSum': '{done} von {total} erledigt',
+    'about.storageOff':
+      'Dein Browser speichert gerade nichts (privates Fenster oder gesperrte Website-Daten). Alles funktioniert, nur vergisst Dry Powder deinen Fortschritt beim Schliessen.',
   },
   en: {
     'about.title': 'About Dry Powder',
@@ -55,5 +68,18 @@ export const about = defineDict({
     'about.shortcutsLead':
       'The G key opens the glossary search on every page. If it gets in your way (for example with speech input), switch it off here. The setting is stored in this browser.',
     'about.shortcutsToggle': 'G key opens the glossary search',
+    'about.result': 'Result for a commitment of {c} (vintage {v}):',
+    'about.kpiTrough': 'Trough',
+    'about.kpiBreakEven': 'Break-even',
+    'about.kpiGross': 'Gross MOIC',
+    'about.kpiTvpi': 'Net TVPI',
+    'about.kpiIrr': 'Net IRR',
+    'about.gridCaption': 'Completed sections and quiz per module',
+    'about.gridQuiz': 'Quiz',
+    'about.gridDone': 'done',
+    'about.gridOpen': 'open',
+    'about.gridSum': '{done} of {total} done',
+    'about.storageOff':
+      'Your browser is not storing anything right now (private window or blocked site data). Everything works, Dry Powder just forgets your progress when you close it.',
   },
 });
