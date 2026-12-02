@@ -35,6 +35,15 @@ import {
   yieldModel,
   yieldTip,
 } from '@/lib/labs/kapitalstruktur';
+import {
+  GATE_BASE,
+  GATE_SCENARIOS,
+  firstSaleIndex,
+  gateGeom,
+  gateTip,
+  isGateBase,
+  runGate,
+} from '@/lib/labs/evergreen';
 
 describe('chart kit: tooltip placement', () => {
   const frame = { w: 800, h: 320 };
@@ -276,5 +285,35 @@ describe('Kapitalstruktur: tranche and yield tips from the core', () => {
     expect(blend.derivation?.replace(/\u00a0/g, ' ')).toBe(
       '(40 % × 9.00 % + 20 % × 13.00 %) ÷ 60 % = 10.33 %',
     );
+  });
+});
+
+describe('Evergreen gate: tips and ghost from simulateGate', () => {
+  const nb = (s?: string) => s?.replace(/\u00a0/g, ' ');
+
+  it('explains a quarter with the queue and the gate', () => {
+    const s = { ...GATE_SCENARIOS.welle };
+    const run = runGate(s);
+    const tip = gateTip(run, 2, false);
+    expect(tip.title).toContain('Q3');
+    expect(nb(tip.derivation)).toBe(
+      '18.4 % + 14.6 % = 33.0 % beantragt · min(33.0 %, 4.6 %) = 4.6 % ausbezahlt · Quote 14 %',
+    );
+    expect(tip.rows.some((r) => r.tone === 'warn')).toBe(true);
+    expect(firstSaleIndex(run)).toBe(2);
+    expect(isGateBase(s)).toBe(false);
+    expect(isGateBase({ ...GATE_BASE })).toBe(true);
+    const free = runGate({ ...GATE_SCENARIOS.ohneGate });
+    expect(nb(gateTip(free, 0, true).derivation)).toContain('ohne Gate');
+    expect(gateTip(free, 0, true).rows.some((r) => r.label === 'Gate')).toBe(false);
+  });
+
+  it('covers the ghost values in the y domain', () => {
+    const run = runGate({ ...GATE_SCENARIOS.ruhig });
+    const base = runGate({ ...GATE_BASE }).rows;
+    const o = { width: 600, left: 50, right: 590, top: 30, base: 280, noGate: false };
+    const plain = gateGeom(run.rows, o);
+    const withGhost = gateGeom(run.rows, { ...o, domain: base });
+    expect(withGhost.yMax).toBeGreaterThan(plain.yMax);
   });
 });

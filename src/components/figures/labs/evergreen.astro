@@ -94,9 +94,11 @@ export interface Props {
     stroke-dasharray: 3 2;
     stroke-opacity: 0.8;
   }
-  [data-lab='evergreen'] .eg-ribbon {
-    fill: var(--dp-night-orange);
-    fill-opacity: 0.16;
+  /* the queue carried to the next quarter: a thin dashed connector, no tinted area */
+  [data-lab='evergreen'] .eg-carry {
+    stroke: rgb(251 146 60 / 0.75);
+    stroke-width: 1.2;
+    stroke-dasharray: 3 3;
   }
   [data-lab='evergreen'] .eg-lid {
     fill: none;
@@ -315,8 +317,10 @@ export interface Props {
   [data-lab='evergreen'] .eg-sw-paid-res {
     background: var(--dp-night-teal);
   }
-  [data-lab='evergreen'] .eg-sw-ribbon {
-    background: color-mix(in srgb, var(--dp-night-orange) 30%, transparent);
+  [data-lab='evergreen'] .eg-sw-carry {
+    height: 0;
+    border-top: 1.5px dashed rgb(251 146 60 / 0.85);
+    border-radius: 0;
   }
   [data-lab='evergreen'] .eg-sw-lid {
     height: 0;
