@@ -21,6 +21,13 @@ import { translator } from '@/i18n/types';
 import { fmtNumber, fmtPct, fmtPp, fmtYears } from '@/lib/format';
 import { clamp, niceTicks, scaleLinear } from '@/lib/chart';
 import {
+  baseYieldInput,
+  isBaseYield,
+  stackCallout,
+  trancheTip,
+  yieldTip,
+  type TrancheKey,
+  type YieldInput,
   CS_DEFAULTS,
   CS_RANGES,
   CS_SCENARIOS,
@@ -45,6 +52,15 @@ import {
 } from '@/lib/labs/kapitalstruktur';
 import '@/styles/labs/kapitalstruktur.css';
 import { tLab } from '@/components/lab/labText';
+import {
+  ChartCallout,
+  ChartFrame,
+  HitRect,
+  markProps,
+  useChartCursor,
+} from '@/components/lab/ChartTip';
+import { SvgGhostKey } from '@/components/lab/GhostLegend';
+import { pickCallout, type Box } from '@/lib/labs/chart-tip';
 
 const t = translator(dict, 'de');
 
@@ -232,82 +248,123 @@ function StackChart(p: {
     lossH: mzB.lossH + snB.lossH,
   };
 
+  // marks for the tooltip: the tranches from the top
+  const marks: { key: TrancheKey; b: Block }[] = p.unitranche
+    ? [
+        { key: 'equity', b: eqB },
+        { key: 'unitranche', b: uniBlock },
+      ]
+    : ([
+        { key: 'equity', b: eqB },
+        { key: 'mezz', b: mzB },
+        { key: 'senior', b: snB },
+      ].filter((m) => m.b.h > 0.5) as { key: TrancheKey; b: Block }[]);
+  const cur = useChartCursor(marks.length);
+  const hovered = cur.index !== null ? marks[cur.index] : undefined;
+  const tip = hovered ? trancheTip(p.stack, p.drop, hovered.key) : null;
+  const anchor: Box | null = hovered
+    ? { x: x0, y: hovered.b.y, w: colW, h: Math.max(4, hovered.b.h) }
+    : null;
+  const markOf = (key: TrancheKey) => {
+    const i = marks.findIndex((m) => m.key === key);
+    return i < 0 ? {} : markProps(cur, i);
+  };
+
+  // the decline line, always drawn (at the top while nothing is lost)
+  const pillY = clamp(lineY + 6, top, top + stackH - 22);
+  const co = stackCallout(p.stack, p.drop, p.unitranche);
+  const coLayout = co
+    ? pickCallout(
+        x0 + colW - 14,
+        top + co.boundary * stackH,
+        co.text,
+        [
+          ['n', 14],
+          ['s', 14],
+          ['n', 4],
+        ],
+        { x0: 4, x1: x0 + colW - 2, y0: top + 2, y1: top + stackH - 2 },
+        [
+          { x: x0 + colW / 2 - newEvW / 2, y: pillY, w: newEvW, h: 22 },
+          { x: rx, y: lineY - 2, w: colW + 20, h: 4 },
+        ],
+      )
+    : null;
+
   return (
     <div class="cs-chart" ref={wrap}>
-      <svg class="cs-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
-        <defs>
-          <pattern
-            id="cs-loss-hatch"
-            width="7"
-            height="7"
-            patternUnits="userSpaceOnUse"
-            patternTransform="rotate(45)"
-          >
-            <rect width="7" height="7" class="cs-hatch-bg" />
-            <line x1="0" y1="0" x2="0" y2="7" class="cs-hatch-line" />
-          </pattern>
-          <linearGradient id="cs-uni-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="var(--dp-night-violet)" />
-            <stop offset="1" stop-color="var(--dp-night-blue)" />
-          </linearGradient>
-        </defs>
-        <text class="cs-head" x={rx} y={16} text-anchor="end">
-          {t('cs.ruler')}
-        </text>
-        <text class="cs-head" x={x0} y={16}>
-          {t('cs.ev')}
-        </text>
-        <line class="cs-ruler" x1={rx} x2={rx} y1={top} y2={top + stackH} />
-        {drop > 0.001 && <line class="cs-ruler-loss" x1={rx} x2={rx} y1={top} y2={lineY} />}
-        {ticks.map((v) => (
-          <g key={v}>
-            <line
-              class="cs-ruler-tick"
-              x1={rx - 5}
-              x2={rx}
-              y1={top + v * stackH}
-              y2={top + v * stackH}
-            />
-            <text class="tick" x={rx - 9} y={top + v * stackH + 4} text-anchor="end">
-              {dropText(v)}
-            </text>
+      <ChartFrame cursor={cur} label={t('cs.stackGroup')} vbW={W} vbH={H} tip={tip} anchor={anchor}>
+        <svg class="cs-svg" data-ct-svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
+          <defs>
+            <pattern
+              id="cs-loss-hatch"
+              width="7"
+              height="7"
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(45)"
+            >
+              <rect width="7" height="7" class="cs-hatch-bg" />
+              <line x1="0" y1="0" x2="0" y2="7" class="cs-hatch-line" />
+            </pattern>
+            <linearGradient id="cs-uni-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="var(--dp-night-violet)" />
+              <stop offset="1" stop-color="var(--dp-night-blue)" />
+            </linearGradient>
+          </defs>
+          <text class="cs-head" x={rx} y={16} text-anchor="end">
+            {t('cs.ruler')}
+          </text>
+          <text class="cs-head" x={x0} y={16}>
+            {t('cs.ev')}
+          </text>
+          <line class="cs-ruler" x1={rx} x2={rx} y1={top} y2={top + stackH} />
+          {drop > 0.001 && <line class="cs-ruler-loss" x1={rx} x2={rx} y1={top} y2={lineY} />}
+          {ticks.map((v) => (
+            <g key={v}>
+              <line
+                class="cs-ruler-tick"
+                x1={rx - 5}
+                x2={rx}
+                y1={top + v * stackH}
+                y2={top + v * stackH}
+              />
+              <text class="tick" x={rx - 9} y={top + v * stackH + 4} text-anchor="end">
+                {dropText(v)}
+              </text>
+            </g>
+          ))}
+
+          <g {...markOf('equity')}>{fillRect(eqB, 'cs-block is-equity ct-target')}</g>
+          <g opacity={1 - u}>
+            <g {...markOf('mezz')}>{fillRect(mzB, 'cs-block is-mezz ct-target')}</g>
+            <g {...markOf('senior')}>{fillRect(snB, 'cs-block is-senior ct-target')}</g>
           </g>
-        ))}
+          {u > 0.01 && (
+            <g opacity={u} {...markOf('unitranche')}>
+              {fillRect(uniBlock, 'cs-block is-uni ct-target')}
+            </g>
+          )}
+          {lossRect(eqB)}
+          {p.unitranche ? lossRect(uniBlock) : [lossRect(mzB), lossRect(snB)]}
 
-        {fillRect(eqB, 'cs-block is-equity')}
-        <g opacity={1 - u}>
-          {fillRect(mzB, 'cs-block is-mezz')}
-          {fillRect(snB, 'cs-block is-senior')}
-        </g>
-        {u > 0.01 && <g opacity={u}>{fillRect(uniBlock, 'cs-block is-uni')}</g>}
-        {lossRect(eqB)}
-        {p.unitranche ? lossRect(uniBlock) : [lossRect(mzB), lossRect(snB)]}
-
-        {drop > 0.001 && (
-          <g class="cs-line">
+          <g class={`cs-line ${drop > 0.001 ? '' : 'is-rest'}`}>
             <line x1={rx} x2={x0 + colW + 6} y1={lineY} y2={lineY} />
             <g class="cs-newev">
-              <rect
-                x={x0 + colW / 2 - newEvW / 2}
-                y={clamp(lineY + 6, top, top + stackH - 22)}
-                width={newEvW}
-                height={22}
-                rx={11}
-              />
-              <text
-                x={x0 + colW / 2}
-                y={clamp(lineY + 6, top, top + stackH - 22) + 15}
-                text-anchor="middle"
-              >
+              <rect x={x0 + colW / 2 - newEvW / 2} y={pillY} width={newEvW} height={22} rx={11} />
+              <text x={x0 + colW / 2} y={pillY + 15} text-anchor="middle">
                 {newEv}
               </text>
             </g>
           </g>
-        )}
+          {co && coLayout && <ChartCallout key="cushion" id={`cushion-${co.key}`} c={coLayout} />}
 
-        {renderLabels(splitPlaced, 1 - u)}
-        {renderLabels(mergedPlaced, u)}
-      </svg>
+          {renderLabels(splitPlaced, 1 - u)}
+          {renderLabels(mergedPlaced, u)}
+          {marks.map((m, i) => (
+            <HitRect key={m.key} i={i} x={x0} y={m.b.y} w={colW} h={m.b.h} />
+          ))}
+        </svg>
+      </ChartFrame>
     </div>
   );
 }
@@ -316,17 +373,32 @@ function StackChart(p: {
  * Yield: bridge and expected-loss grid
  * ==================================================================================== */
 
-function BridgeChart(p: { model: YieldModel; unitranche: boolean; base: number; spread: number }) {
+function BridgeChart(p: {
+  model: YieldModel;
+  input: YieldInput;
+  unitranche: boolean;
+  base: number;
+  spread: number;
+}) {
   const wrap = useRef<HTMLDivElement>(null);
   const W = Math.max(280, Math.round(useElementWidth(wrap, 640)));
   const narrow = W < 460;
   const steps = p.model.steps;
+  const cur = useChartCursor(steps.length);
+  const ghostModel = useMemo(
+    () => (isBaseYield(p.input) ? null : yieldModel(baseYieldInput())),
+    [isBaseYield(p.input)],
+  );
   const rowH = 30;
-  const head = 8;
+  const head = ghostModel ? 22 : 8;
   const H = head + steps.length * rowH + 26;
   const labW = narrow ? 128 : 160;
   const valW = narrow ? 62 : 72;
-  const maxV = Math.max(0.1, ...steps.map((s) => Math.max(s.from, s.to)));
+  const maxV = Math.max(
+    0.1,
+    ...steps.map((s) => Math.max(s.from, s.to)),
+    ...(ghostModel?.steps ?? []).map((s) => Math.max(s.from, s.to)),
+  );
   const ticks = niceTicks(0, maxV, narrow ? 2 : 4);
   const topV = ticks[ticks.length - 1]! >= maxV - 1e-9 ? ticks[ticks.length - 1]! : maxV;
   const sx = scaleLinear([0, topV], [labW, W - valW]);
@@ -348,57 +420,109 @@ function BridgeChart(p: { model: YieldModel; unitranche: boolean; base: number; 
     el: pct2(p.model.el),
     net: pct2(p.model.net),
   });
+  const idx = cur.index;
+  const tip = idx !== null ? yieldTip(p.input, p.model, idx) : null;
+  const rowY = (i: number) => head + i * rowH + 5;
+  const anchor: Box | null =
+    idx !== null
+      ? (() => {
+          const s = steps[idx]!;
+          const x = sx(Math.min(s.from, s.to));
+          return { x, y: rowY(idx), w: Math.max(4, Math.abs(sx(s.to) - sx(s.from))), h: 20 };
+        })()
+      : null;
   return (
     <div class="cs-bridge" ref={wrap}>
-      <svg class="cs-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
-        <defs>
-          <pattern
-            id="cs-el-hatch"
-            width="6"
-            height="6"
-            patternUnits="userSpaceOnUse"
-            patternTransform="rotate(45)"
-          >
-            <rect width="6" height="6" class="cs-hatch-bg" />
-            <line x1="0" y1="0" x2="0" y2="6" class="cs-hatch-line" />
-          </pattern>
-        </defs>
-        {ticks.map((v) => (
-          <g key={v}>
-            <line
-              class={v === 0 ? 'zero-line' : 'grid-line'}
-              x1={sx(v)}
-              x2={sx(v)}
-              y1={head}
-              y2={H - 22}
-            />
-            <text class="tick" x={sx(v)} y={H - 6} text-anchor="middle">
-              {fmtPct(v, tickDigits)}
-            </text>
-          </g>
-        ))}
-        {steps.map((s, i) => {
-          const y = head + i * rowH + 5;
-          const x = sx(Math.min(s.from, s.to));
-          const w = Math.abs(sx(s.to) - sx(s.from));
-          const next = steps[i + 1];
-          const joins = next && next.kind !== 'total' && Math.abs(next.from - s.to) < 1e-12;
-          return (
-            <g key={s.key} class={`cs-step is-${s.kind} is-${s.key}`}>
-              <text class="cs-step-name" x={0} y={y + 14}>
-                {name(s)}
+      <ChartFrame
+        cursor={cur}
+        label={t('cs.bridgeGroup')}
+        vbW={W}
+        vbH={H}
+        tip={tip}
+        anchor={anchor}
+      >
+        <svg class="cs-svg" data-ct-svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
+          <defs>
+            <pattern
+              id="cs-el-hatch"
+              width="6"
+              height="6"
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(45)"
+            >
+              <rect width="6" height="6" class="cs-hatch-bg" />
+              <line x1="0" y1="0" x2="0" y2="6" class="cs-hatch-line" />
+            </pattern>
+          </defs>
+          {ticks.map((v) => (
+            <g key={v}>
+              <line
+                class={v === 0 ? 'zero-line' : 'grid-line'}
+                x1={sx(v)}
+                x2={sx(v)}
+                y1={head}
+                y2={H - 22}
+              />
+              <text class="tick" x={sx(v)} y={H - 6} text-anchor="middle">
+                {fmtPct(v, tickDigits)}
               </text>
-              <rect class="cs-step-bar" x={x} y={y} width={Math.max(w, 1)} height={20} rx={3} />
-              <text class="cs-step-val" x={W} y={y + 14} text-anchor="end">
-                {val(s)}
-              </text>
-              {joins && (
-                <line class="cs-join" x1={sx(s.to)} x2={sx(s.to)} y1={y + 20} y2={y + rowH} />
-              )}
             </g>
-          );
-        })}
-      </svg>
+          ))}
+          {ghostModel && <SvgGhostKey x={W} y={12} />}
+          {ghostModel && (
+            <g class="ghost-in" data-ghost="">
+              {steps.map((s, i) => {
+                const gs = ghostModel.steps.find((q) => q.key === s.key);
+                if (!gs) return null;
+                const gx = sx(Math.min(gs.from, gs.to));
+                const gw = Math.abs(sx(gs.to) - sx(gs.from));
+                return gw > 0.5 ? (
+                  <rect
+                    key={s.key}
+                    class="ghost-bar"
+                    x={gx}
+                    y={rowY(i) - 2}
+                    width={gw}
+                    height={24}
+                    rx={4}
+                  />
+                ) : null;
+              })}
+            </g>
+          )}
+          {steps.map((s, i) => {
+            const y = rowY(i);
+            const x = sx(Math.min(s.from, s.to));
+            const w = Math.abs(sx(s.to) - sx(s.from));
+            const next = steps[i + 1];
+            const joins = next && next.kind !== 'total' && Math.abs(next.from - s.to) < 1e-12;
+            return (
+              <g key={s.key} class={`cs-step is-${s.kind} is-${s.key}`} {...markProps(cur, i)}>
+                <text class="cs-step-name" x={0} y={y + 14}>
+                  {name(s)}
+                </text>
+                <rect
+                  class="cs-step-bar ct-target"
+                  x={x}
+                  y={y}
+                  width={Math.max(w, 1)}
+                  height={20}
+                  rx={3}
+                />
+                <text class="cs-step-val" x={W} y={y + 14} text-anchor="end">
+                  {val(s)}
+                </text>
+                {joins && (
+                  <line class="cs-join" x1={sx(s.to)} x2={sx(s.to)} y1={y + 20} y2={y + rowH} />
+                )}
+              </g>
+            );
+          })}
+          {steps.map((s, i) => (
+            <HitRect key={s.key} i={i} x={0} y={rowY(i) - 4} w={W} h={rowH - 2} />
+          ))}
+        </svg>
+      </ChartFrame>
     </div>
   );
 }
@@ -474,7 +598,8 @@ export default function CapitalStackLab(props: CapitalStackLabProps): JSX.Elemen
     Number((r.min + Math.round((clamp(v, r.min, r.max) - r.min) / r.step) * r.step).toFixed(6));
 
   const losses = stackLosses(stack, drop);
-  const yields = yieldModel({ base, spread, fee, pd, lgd, unitranche, stack });
+  const yieldInput: YieldInput = { base, spread, fee, pd, lgd, unitranche, stack };
+  const yields = yieldModel(yieldInput);
   const sparks = useMemo(
     () => ({
       equity: lossSeries(stack, 'equity'),
@@ -668,7 +793,13 @@ export default function CapitalStackLab(props: CapitalStackLabProps): JSX.Elemen
         />
       </div>
       <div class="cs-yield-charts">
-        <BridgeChart model={yields} unitranche={unitranche} base={base} spread={spread} />
+        <BridgeChart
+          model={yields}
+          input={yieldInput}
+          unitranche={unitranche}
+          base={base}
+          spread={spread}
+        />
         <LossGrid pd={pd} lgd={lgd} el={yields.el} />
       </div>
     </div>

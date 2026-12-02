@@ -3,6 +3,21 @@ import { defineDict } from '../types';
 /** Strings of the lab «evergreen»: Gate-Simulator and Secondary-Rechner (§8.7). */
 export const evergreen = defineDict({
   de: {
+    'eg.tip.title': '{q} · in % des Start-NAV',
+    'eg.tip.new': 'Neue Anträge',
+    'eg.tip.carried': 'Warteschlange davor',
+    'eg.tip.cap': 'Gate',
+    'eg.tip.paid': 'Ausbezahlt',
+    'eg.tip.fromReserve': 'davon aus Reserve',
+    'eg.tip.fromSales': 'davon aus Verkäufen',
+    'eg.tip.queued': 'Neue Warteschlange',
+    'eg.tip.derive':
+      '{new} + {carried} = {req} beantragt · min({req}, {cap}) = {paid} ausbezahlt · Quote {fill}',
+    'eg.tip.deriveNoGate':
+      '{new} + {carried} = {req} beantragt · ohne Gate = {paid} ausbezahlt · Quote {fill}',
+    'eg.co.sale': 'Reserve leer: ab {q} Verkäufe',
+    'eg.co.queue': 'Gate voll: Rest wartet',
+    'eg.gate.group': 'Rücknahmen pro Quartal.',
     'eg.title': 'Gate-Simulator und Secondary-Rechner',
     'eg.tabs': 'Ansicht wählen',
     'eg.tab.gate': 'Gate-Simulator',
@@ -160,6 +175,21 @@ export const evergreen = defineDict({
       'Ein Abschlag ist kein Geschenk: Er kann auch zeigen, dass der Markt dem NAV nicht ganz traut.',
   },
   en: {
+    'eg.tip.title': '{q} · in % of start NAV',
+    'eg.tip.new': 'New requests',
+    'eg.tip.carried': 'Queue before',
+    'eg.tip.cap': 'Gate',
+    'eg.tip.paid': 'Paid out',
+    'eg.tip.fromReserve': 'of which from reserve',
+    'eg.tip.fromSales': 'of which from sales',
+    'eg.tip.queued': 'New queue',
+    'eg.tip.derive':
+      '{new} + {carried} = {req} requested · min({req}, {cap}) = {paid} paid · fill {fill}',
+    'eg.tip.deriveNoGate':
+      '{new} + {carried} = {req} requested · no gate = {paid} paid · fill {fill}',
+    'eg.co.sale': 'Reserve empty: sales from {q}',
+    'eg.co.queue': 'Gate full: the rest waits',
+    'eg.gate.group': 'Redemptions per quarter.',
     'eg.title': 'Gate simulator and secondary calculator',
     'eg.tabs': 'Choose view',
     'eg.tab.gate': 'Gate simulator',

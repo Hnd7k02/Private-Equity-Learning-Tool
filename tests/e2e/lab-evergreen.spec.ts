@@ -146,3 +146,23 @@ test.describe('Secondary-Rechner', () => {
     await axe(page);
   });
 });
+
+test.describe('Evergreen gate: tooltips, ghost and callout', () => {
+  test('quarters explain themselves; base ghost and the reserve callout', async ({ page }) => {
+    await open(page);
+    await expect(lab(page).locator('[data-ghost]')).toHaveCount(0);
+    await chip(page, 'Rücknahmewelle').click();
+    await expect(lab(page).locator('[data-ghost]')).toHaveCount(1);
+    await expect(lab(page).locator('[data-callout="sale"]')).toContainText(/Reserve leer: ?ab Q3/);
+    const frame = lab(page).locator('.ct-frame');
+    await frame.focus();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    const tip = frame.locator('.ct-tip');
+    await expect(tip).toContainText('Q3');
+    await expect(tip).toContainText(/= 33\.0.% beantragt/);
+    await expect(tip).toContainText(/Quote 14.%/);
+    await axe(page);
+  });
+});

@@ -33,8 +33,12 @@ import {
   SEC_SCENARIOS,
   SEC_SCENARIO_IDS,
   CALM_REQUESTS,
+  GATE_BASE,
+  firstSaleIndex,
   gateGeom,
   gateKpis,
+  gateTip,
+  isGateBase,
   gateText,
   irrByHolding,
   matchGateScenario,
@@ -53,6 +57,15 @@ import {
   type SecScenarioId,
 } from '@/lib/labs/evergreen';
 import { spreadLabels } from '@/lib/labs/spread-labels';
+import {
+  ChartCallout,
+  ChartFrame,
+  HitRect,
+  markProps,
+  useChartCursor,
+} from '@/components/lab/ChartTip';
+import { SvgGhostKey } from '@/components/lab/GhostLegend';
+import { pickCallout, type Box } from '@/lib/labs/chart-tip';
 
 const t = translator(dict, 'de');
 
@@ -75,8 +88,13 @@ interface GateChartProps {
   uid: string;
 }
 
+const BASE_RUN = runGate(GATE_BASE);
+
 function GateChart({ s, run, width, uid }: GateChartProps): JSX.Element {
   const rm = usePrefersReducedMotion();
+  const cur = useChartCursor(run.rows.length);
+  // base case as a ghost of the requested bars (off at base)
+  const ghostRows = isGateBase(s) ? null : BASE_RUN.rows.slice(0, run.rows.length);
   const rows = run.rows;
   const K = 7;
   const flat = rows.flatMap((r) => [
@@ -105,14 +123,23 @@ function GateChart({ s, run, width, uid }: GateChartProps): JSX.Element {
   const right = W - (narrow ? 4 : 10);
   const top = 30;
   const base = top + (narrow ? 196 : 250);
-  const g = gateGeom(vals, { width: W, left, right, top, base, noGate: s.noGate });
+  const g = gateGeom(vals, {
+    width: W,
+    left,
+    right,
+    top,
+    base,
+    noGate: s.noGate,
+    domain: ghostRows ?? undefined,
+  });
+  const gy = (v: number) => g.base - (Math.max(0, v) / g.yMax) * (g.base - g.top);
   const xLab = base + 18;
   const fillY = base + 42;
   const meterY = base + 48;
   const resY = base + 66;
   const capsH = 10;
   const saleY = resY + capsH + 15;
-  const firstSale = rows.findIndex((r) => r.fromSales > 1e-9);
+  const firstSale = firstSaleIndex(run);
   const H = saleY + 6;
   const k = gateKpis(run);
   const q1 = rows[0]!;
@@ -143,178 +170,274 @@ function GateChart({ s, run, width, uid }: GateChartProps): JSX.Element {
   const lastBar = g.bars[g.bars.length - 1]!;
   const lidLabelY = Math.max(top + 2, lastBar.yCap - 7);
 
+  // tooltip of the quarter under the cursor; the tip keeps clear of its whole column
+  const idx = cur.index;
+  const tip = idx !== null ? gateTip(run, idx, s.noGate) : null;
+  const anchor: Box | null =
+    idx !== null
+      ? {
+          x: g.bars[idx]!.x - 2,
+          y: g.bars[idx]!.yReq - 4,
+          w: g.bars[idx]!.w + 4,
+          h: H - g.bars[idx]!.yReq,
+        }
+      : null;
+
+  // callout at the first quarter that needs asset sales: the reserve is used up there
+  const obstacles: Box[] = g.bars.map((b) => ({ x: b.x, y: b.yReq, w: b.w, h: base - b.yReq }));
+  obstacles.push({ x: right - 150, y: lidLabelY - 12, w: 150, h: 16 });
+  const sale = firstSale >= 0 ? g.bars[firstSale] : undefined;
+  const saleCallout =
+    sale && rows[firstSale]
+      ? pickCallout(
+          sale.cx,
+          sale.yReq - 2,
+          t('eg.co.sale', { q: qLabel(rows[firstSale]!.q) }),
+          [
+            ['n', 26],
+            ['n', 50],
+            ['n', 12],
+          ],
+          { x0: left, x1: right, y0: 2, y1: base - 4 },
+          obstacles,
+        )
+      : null;
+
   return (
-    <svg class="eg-svg" viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={aria}>
-      <defs>
-        <pattern
-          id={hatch}
-          width="6"
-          height="6"
-          patternUnits="userSpaceOnUse"
-          patternTransform="rotate(45)"
-        >
-          <rect width="6" height="6" class="eg-hatch-bg" />
-          <line x1="0" y1="0" x2="0" y2="6" class="eg-hatch-line" />
-        </pattern>
-      </defs>
-
-      {wave.length > 0 && (
-        <g class="eg-wave">
-          <rect
-            x={g.left + g.slot * (wave[0]! - 1)}
-            y={top - 18}
-            width={g.slot * wave.length}
-            height={base - top + 18}
-            rx="8"
-          />
-          <text
-            class="eg-wave-label"
-            x={g.left + g.slot * (wave[0]! - 1 + wave.length / 2)}
-            y={top - 6}
-            text-anchor="middle"
+    <ChartFrame cursor={cur} label={t('eg.gate.group')} vbW={W} vbH={H} tip={tip} anchor={anchor}>
+      <svg
+        class="eg-svg"
+        data-ct-svg
+        viewBox={`0 0 ${W} ${H}`}
+        width={W}
+        height={H}
+        role="img"
+        aria-label={aria}
+      >
+        <defs>
+          <pattern
+            id={hatch}
+            width="6"
+            height="6"
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(45)"
           >
-            {t('eg.gate.waveBand')}
-          </text>
-        </g>
-      )}
+            <rect width="6" height="6" class="eg-hatch-bg" />
+            <line x1="0" y1="0" x2="0" y2="6" class="eg-hatch-line" />
+          </pattern>
+        </defs>
 
-      {g.ticks.map((tk) => (
-        <g key={`t${tk.v}`}>
-          <line
-            class={tk.v === 0 ? 'zero-line' : 'grid-line'}
-            x1={left}
-            x2={right}
-            y1={tk.y}
-            y2={tk.y}
-          />
-          <text class="tick" x={left - 8} y={tk.y + 4} text-anchor="end">
-            {fmtPct(tk.v / run.startNav, 0)}
-          </text>
-        </g>
-      ))}
-
-      {g.ribbons.map((pts, i) =>
-        pts ? <polygon key={`r${i}`} class="eg-ribbon" points={pts} /> : null,
-      )}
-
-      {g.bars.map((b, i) => {
-        const v = vals[i]!;
-        const queueH = Math.max(0, b.yPaid - b.yReq);
-        const salesH = Math.max(0, b.yRes - b.yPaid);
-        const resH = Math.max(0, base - b.yRes);
-        return (
-          <g key={`b${i}`}>
-            {queueH > 0.5 && (
-              <rect
-                class="eg-queue"
-                x={b.x}
-                y={b.yReq}
-                width={b.w}
-                height={queueH}
-                fill={`url(#${hatch})`}
-                rx="2"
-              />
-            )}
-            {salesH > 0 && (
-              <rect class="eg-paid" x={b.x} y={b.yPaid} width={b.w} height={salesH} rx="2" />
-            )}
-            {resH > 0 && (
-              <rect class="eg-paid-res" x={b.x} y={b.yRes} width={b.w} height={resH} rx="2" />
-            )}
-            {v.carried > 1e-6 && base - b.yCarried > 3 && (
-              <line
-                class="eg-carried"
-                x1={b.x + 2}
-                x2={b.x + b.w - 2}
-                y1={b.yCarried}
-                y2={b.yCarried}
-              />
-            )}
-          </g>
-        );
-      })}
-
-      {lid && <path class="eg-lid" d={lid} />}
-      {!s.noGate ? (
-        <text class="eg-lid-label eg-halo" x={right} y={lidLabelY} text-anchor="end">
-          {t('eg.gate.lid', { gate: fmtPct(s.gate, 1) })}
-        </text>
-      ) : (
-        <text class="eg-lid-label eg-halo" x={right} y={top - 6} text-anchor="end">
-          {t('eg.gate.noLid')}
-        </text>
-      )}
-
-      <line class="zero-line" x1={left} x2={right} y1={base} y2={base} />
-
-      {g.bars.map((b, i) => (
-        <text key={`x${i}`} class="tick" x={b.cx} y={xLab} text-anchor="middle">
-          {qLabel(i + 1)}
-        </text>
-      ))}
-
-      <text class="eg-row-label" x={0} y={fillY}>
-        {t('eg.gate.rowFill')}
-      </text>
-      <text class="eg-row-label" x={0} y={resY + capsH - 1}>
-        {t('eg.gate.rowReserve')}
-      </text>
-
-      {g.bars.map((b, i) => {
-        const v = vals[i]!;
-        const fill = Math.max(0, Math.min(1, v.fill));
-        const res = Math.max(0, Math.min(1, v.reserve / resMax));
-        const sold = rows[i] && rows[i]!.fromSales > 1e-9;
-        const mw = Math.min(b.w + 6, g.slot - 4);
-        const mx = b.cx - mw / 2;
-        return (
-          <g key={`m${i}`}>
+        {wave.length > 0 && (
+          <g class="eg-wave">
+            <rect
+              x={g.left + g.slot * (wave[0]! - 1)}
+              y={top - 18}
+              width={g.slot * wave.length}
+              height={base - top + 18}
+              rx="8"
+            />
             <text
-              class={`eg-fill-text ${fill < 0.999 ? 'is-cut' : ''}`}
-              x={b.cx}
-              y={fillY}
+              class="eg-wave-label"
+              x={g.left + g.slot * (wave[0]! - 1 + wave.length / 2)}
+              y={top - 6}
               text-anchor="middle"
             >
-              {fmtPct(v.fill, 0)}
+              {t('eg.gate.waveBand')}
             </text>
-            <rect class="eg-meter-track" x={mx} y={meterY} width={mw} height="3" rx="1.5" />
-            <rect class="eg-meter" x={mx} y={meterY} width={mw * fill} height="3" rx="1.5" />
-            <rect
-              class={`eg-caps-track ${sold ? 'is-sold' : ''}`}
-              x={mx}
-              y={resY}
-              width={mw}
-              height={capsH}
-              rx={capsH / 2}
-            />
-            {res > 0.002 && (
-              <rect
-                class="eg-caps"
-                x={mx + 1.5}
-                y={resY + 1.5}
-                width={Math.max(0, (mw - 3) * res)}
-                height={capsH - 3}
-                rx={(capsH - 3) / 2}
-              />
-            )}
           </g>
-        );
-      })}
-      {firstSale >= 0 && g.bars[firstSale] && (
-        <text
-          class="eg-sale-label"
-          x={
-            firstSale === g.bars.length - 1
-              ? right
-              : Math.max(left, g.bars[firstSale]!.cx - g.slot / 2 + 2)
-          }
-          y={saleY}
-          text-anchor={firstSale === g.bars.length - 1 ? 'end' : 'start'}
-        >
-          {t('eg.gate.sale')} ↑
+        )}
+
+        {g.ticks.map((tk) => (
+          <g key={`t${tk.v}`}>
+            <line
+              class={tk.v === 0 ? 'zero-line' : 'grid-line'}
+              x1={left}
+              x2={right}
+              y1={tk.y}
+              y2={tk.y}
+            />
+            <text class="tick" x={left - 8} y={tk.y + 4} text-anchor="end">
+              {fmtPct(tk.v / run.startNav, 0)}
+            </text>
+          </g>
+        ))}
+
+        {ghostRows && (
+          <g class="ghost-in" data-ghost="">
+            {ghostRows.map((r, i) => {
+              const b = g.bars[i];
+              if (!b) return null;
+              const yq = gy(r.requested);
+              return g.base - yq > 0.5 ? (
+                <rect
+                  key={`g${i}`}
+                  class="ghost-bar"
+                  x={b.x - 3}
+                  y={yq}
+                  width={b.w + 6}
+                  height={g.base - yq}
+                  rx={3}
+                />
+              ) : null;
+            })}
+          </g>
+        )}
+        {g.ribbons.map((pts, i) => {
+          if (!pts) return null;
+          const a = g.bars[i]!;
+          const b = g.bars[i + 1]!;
+          return (
+            <line
+              key={`r${i}`}
+              class="eg-carry"
+              x1={a.x + a.w}
+              y1={a.yReq}
+              x2={b.x}
+              y2={b.yCarried}
+            />
+          );
+        })}
+
+        {g.bars.map((b, i) => {
+          const v = vals[i]!;
+          const queueH = Math.max(0, b.yPaid - b.yReq);
+          const salesH = Math.max(0, b.yRes - b.yPaid);
+          const resH = Math.max(0, base - b.yRes);
+          return (
+            <g key={`b${i}`} {...markProps(cur, i)}>
+              {queueH > 0.5 && (
+                <rect
+                  class="eg-queue"
+                  x={b.x}
+                  y={b.yReq}
+                  width={b.w}
+                  height={queueH}
+                  fill={`url(#${hatch})`}
+                  rx="2"
+                />
+              )}
+              {salesH > 0 && (
+                <rect class="eg-paid" x={b.x} y={b.yPaid} width={b.w} height={salesH} rx="2" />
+              )}
+              {resH > 0 && (
+                <rect class="eg-paid-res" x={b.x} y={b.yRes} width={b.w} height={resH} rx="2" />
+              )}
+              {v.carried > 1e-6 && base - b.yCarried > 3 && (
+                <line
+                  class="eg-carried"
+                  x1={b.x + 2}
+                  x2={b.x + b.w - 2}
+                  y1={b.yCarried}
+                  y2={b.yCarried}
+                />
+              )}
+            </g>
+          );
+        })}
+
+        {lid && <path class="eg-lid" d={lid} />}
+        {!s.noGate ? (
+          <text class="eg-lid-label eg-halo" x={right} y={lidLabelY} text-anchor="end">
+            {t('eg.gate.lid', { gate: fmtPct(s.gate, 1) })}
+          </text>
+        ) : (
+          <text class="eg-lid-label eg-halo" x={right} y={top - 6} text-anchor="end">
+            {t('eg.gate.noLid')}
+          </text>
+        )}
+
+        <line class="zero-line" x1={left} x2={right} y1={base} y2={base} />
+
+        {g.bars.map((b, i) => (
+          <text key={`x${i}`} class="tick" x={b.cx} y={xLab} text-anchor="middle">
+            {qLabel(i + 1)}
+          </text>
+        ))}
+
+        <text class="eg-row-label" x={0} y={fillY}>
+          {t('eg.gate.rowFill')}
         </text>
-      )}
-    </svg>
+        <text class="eg-row-label" x={0} y={resY + capsH - 1}>
+          {t('eg.gate.rowReserve')}
+        </text>
+
+        {g.bars.map((b, i) => {
+          const v = vals[i]!;
+          const fill = Math.max(0, Math.min(1, v.fill));
+          const res = Math.max(0, Math.min(1, v.reserve / resMax));
+          const sold = rows[i] && rows[i]!.fromSales > 1e-9;
+          const mw = Math.min(b.w + 6, g.slot - 4);
+          const mx = b.cx - mw / 2;
+          return (
+            <g key={`m${i}`}>
+              <text
+                class={`eg-fill-text ${fill < 0.999 ? 'is-cut' : ''}`}
+                x={b.cx}
+                y={fillY}
+                text-anchor="middle"
+              >
+                {fmtPct(v.fill, 0)}
+              </text>
+              <rect class="eg-meter-track" x={mx} y={meterY} width={mw} height="3" rx="1.5" />
+              <rect class="eg-meter" x={mx} y={meterY} width={mw * fill} height="3" rx="1.5" />
+              <rect
+                class={`eg-caps-track ${sold ? 'is-sold' : ''}`}
+                x={mx}
+                y={resY}
+                width={mw}
+                height={capsH}
+                rx={capsH / 2}
+              />
+              {res > 0.002 && (
+                <rect
+                  class="eg-caps"
+                  x={mx + 1.5}
+                  y={resY + 1.5}
+                  width={Math.max(0, (mw - 3) * res)}
+                  height={capsH - 3}
+                  rx={(capsH - 3) / 2}
+                />
+              )}
+            </g>
+          );
+        })}
+        {firstSale >= 0 && g.bars[firstSale] && (
+          <text
+            class="eg-sale-label"
+            x={
+              firstSale === g.bars.length - 1
+                ? right
+                : Math.max(left, g.bars[firstSale]!.cx - g.slot / 2 + 2)
+            }
+            y={saleY}
+            text-anchor={firstSale === g.bars.length - 1 ? 'end' : 'start'}
+          >
+            {t('eg.gate.sale')} ↑
+          </text>
+        )}
+        {ghostRows && <SvgGhostKey x={right} y={12} />}
+        {saleCallout && <ChartCallout key="sale" id="sale" c={saleCallout} tone="warn" />}
+        {idx !== null && (
+          <line
+            class="ct-cross"
+            x1={g.bars[idx]!.cx}
+            x2={g.bars[idx]!.cx}
+            y1={top - 18}
+            y2={base}
+          />
+        )}
+        {g.bars.map((_, i) => (
+          <HitRect
+            key={`h${i}`}
+            i={i}
+            x={g.left + g.slot * i}
+            y={top - 18}
+            w={g.slot}
+            h={H - top + 18}
+          />
+        ))}
+      </svg>
+    </ChartFrame>
   );
 }
 
@@ -344,7 +467,7 @@ function GateLegend({ s, uid }: { s: GateLabState; uid: string }): JSX.Element {
         {t('eg.gate.lg.queue')}
       </li>
       <li>
-        <span class="eg-sw eg-sw-ribbon" aria-hidden="true" />
+        <span class="eg-sw eg-sw-carry" aria-hidden="true" />
         {t('eg.gate.lg.carry')}
       </li>
       {!s.noGate && (
@@ -353,14 +476,6 @@ function GateLegend({ s, uid }: { s: GateLabState; uid: string }): JSX.Element {
           {t('eg.gate.lg.gate')}
         </li>
       )}
-      <li>
-        <span class="eg-sw eg-sw-caps" aria-hidden="true" />
-        {t('eg.gate.lg.reserve')}
-      </li>
-      <li>
-        <span class="eg-sw eg-sw-sold" aria-hidden="true" />
-        {t('eg.gate.lg.sale')}
-      </li>
     </ul>
   );
 }
