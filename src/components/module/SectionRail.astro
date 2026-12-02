@@ -55,7 +55,7 @@ const hintId = `rail-hint-${m.slug}-${current}`;
     {t('rail.title')}
   </h2>
 
-  <section class="rail-card rail-steps" aria-labelledby={`rail-steps-${current}`}>
+  <div class="rail-card rail-steps" role="group" aria-labelledby={`rail-steps-${current}`}>
     <div class="rail-steps-head">
       <p class="rail-eyebrow" id={`rail-steps-${current}`}>
         <span class="rail-fam-dot" aria-hidden="true"></span>
@@ -98,10 +98,10 @@ const hintId = `rail-hint-${m.slug}-${current}`;
         </li>
       ))}
     </ol>
-  </section>
+  </div>
 
   {nums.length > 0 && (
-    <section class="rail-card rail-nums" aria-labelledby={`rail-nums-${current}`}>
+    <div class="rail-card rail-nums" role="group" aria-labelledby={`rail-nums-${current}`}>
       <p class="rail-eyebrow" id={`rail-nums-${current}`}>
         {t('rail.nums')}
       </p>
@@ -135,11 +135,11 @@ const hintId = `rail-hint-${m.slug}-${current}`;
         ))}
       </ul>
       <p class="rail-note">{t('rail.numsNote')}</p>
-    </section>
+    </div>
   )}
 
   {terms.length > 0 && (
-    <section class="rail-card rail-terms" aria-labelledby={`rail-terms-${current}`}>
+    <div class="rail-card rail-terms" role="group" aria-labelledby={`rail-terms-${current}`}>
       <p class="rail-eyebrow" id={`rail-terms-${current}`}>
         {t('rail.terms')}
       </p>
@@ -158,7 +158,7 @@ const hintId = `rail-hint-${m.slug}-${current}`;
           <path d="M2 7H12M8 3L12 7L8 11" />
         </svg>
       </a>
-    </section>
+    </div>
   )}
 </aside>
 
@@ -484,8 +484,8 @@ const hintId = `rail-hint-${m.slug}-${current}`;
     .rail-title {
       grid-column: 1 / -1;
     }
-    .rail-nums:only-of-type,
-    .rail-terms:only-of-type {
+    .mod-rail:not(:has(.rail-nums)) .rail-terms,
+    .mod-rail:not(:has(.rail-terms)) .rail-nums {
       grid-column: 1 / -1;
     }
   }
