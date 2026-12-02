@@ -1,6 +1,8 @@
 # Checks every push: types, ESLint, Prettier, unit tests with coverage, content lint, link check,
-# the build, the backtest against the Python reference and the end-to-end tests with axe in
-# Chromium (390 × 844 with touch, 1440 × 900) and WebKit (iPhone 390 × 844, iPad 820 × 1180).
+# the build and the backtest against the Python reference (job «check»), and the end-to-end tests
+# with axe in four parallel jobs, one per device: Chromium 390 × 844 with touch, Chromium
+# 1440 × 900, WebKit iPhone 390 × 844 and WebKit iPad 820 × 1180 (job «e2e»). One job for all four
+# took 34 minutes and hit the 40-minute limit; split, each device reports on its own.
 # No network besides npm ci and the Playwright browser download; Astro telemetry is off.
 # Deployment to GitHub Pages: pages.yml. Runner pinned to Ubuntu 24.04.
 name: CI
@@ -24,9 +26,9 @@ env:
 
 jobs:
   check:
-    name: Check, build, backtest and end-to-end tests
+    name: Check, build and backtest
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -43,14 +45,40 @@ jobs:
         run: npm run build
       - name: Backtest (TypeScript core against the Python reference)
         run: npm run backtest
-      - name: Install Playwright Chromium and WebKit
-        run: npx playwright install --with-deps chromium webkit
-      - name: End-to-end tests (Chromium 390 and 1440, WebKit iPhone and iPad, axe)
-        run: npm run e2e
+
+  e2e:
+    name: End-to-end ${{ matrix.project }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: chromium-390
+            browser: chromium
+          - project: chromium-1440
+            browser: chromium
+          - project: webkit-iphone
+            browser: webkit
+          - project: webkit-ipad
+            browser: webkit
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Install Playwright ${{ matrix.browser }}
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: End-to-end tests with axe (${{ matrix.project }})
+        run: npx playwright test --project=${{ matrix.project }}
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: test-results
+          name: test-results-${{ matrix.project }}
           path: |
             test-results/
             playwright-report/
