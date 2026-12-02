@@ -121,7 +121,7 @@ const firstModule = modulePath(MODULES[0]!.slug, '1', lang);
   }
   /* over the lab band or a lab stage the glass would turn into a grey slab */
   .topnav[data-over-dark] {
-    background: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.95);
   }
   .topnav[data-hidden]:not(:focus-within) {
     transform: translateY(-100%);
@@ -168,6 +168,9 @@ const firstModule = modulePath(MODULES[0]!.slug, '1', lang);
     transition:
       background-color 150ms ease,
       color 150ms ease;
+  }
+  .nav-pill:active {
+    background: var(--ff-chip);
   }
   .nav-pill.is-active {
     background: var(--ff-chip);
@@ -289,6 +292,12 @@ const firstModule = modulePath(MODULES[0]!.slug, '1', lang);
     }
     .btn-continue {
       padding: 0 16px;
+    }
+  }
+  /* phones in landscape: every pixel of height counts, the header scrolls with the page */
+  @media (max-height: 500px) and (orientation: landscape) {
+    .topnav {
+      position: relative;
     }
   }
   @media (prefers-reduced-motion: reduce) {

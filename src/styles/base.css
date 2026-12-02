@@ -893,6 +893,12 @@ h2,
 h3 {
   overflow-wrap: break-word;
 }
+/* Type floor: superscripts (footnote marks, exponents) never below 11 px. */
+sup,
+sub {
+  font-size: max(0.83em, 11px); /* 0.83em = the browser default «smaller» */
+}
+
 /* A short compound that must not break at its hyphen (J-Kurve, LP-IRR, Catch-up). */
 .nobr {
   white-space: nowrap;
