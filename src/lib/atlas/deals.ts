@@ -39,6 +39,7 @@ export const STATUS_TONE: Record<DealStatus, StatusTone> = {
   CLOSED: 'neutral',
   IPO: 'blue',
   ANNOUNCED: 'warn',
+  ACQUIRED: 'neutral',
 };
 
 export type DealType =

@@ -26,7 +26,8 @@ describe('GP-Atlas data schema', () => {
     expect(g.aum.source.length).toBeGreaterThan(3);
     expect(g.aum.asOf.length).toBeGreaterThan(3);
     expect(g.deals.length).toBeGreaterThanOrEqual(3);
-    for (const d of g.deals) expect(['EXITED', 'CLOSED', 'IPO', 'ANNOUNCED']).toContain(d.s);
+    for (const d of g.deals)
+      expect(['EXITED', 'CLOSED', 'IPO', 'ANNOUNCED', 'ACQUIRED']).toContain(d.s);
     expect(g.watch.length).toBeGreaterThanOrEqual(1);
     expect(g.cue.length).toBeGreaterThan(10);
     const keys = g.fullProfile

@@ -14,7 +14,8 @@
       "EXITED": "verkauft",
       "CLOSED": "abgeschlossen, im Portfolio",
       "IPO": "Börsengang",
-      "ANNOUNCED": "angekündigt"
+      "ANNOUNCED": "angekündigt",
+      "ACQUIRED": "Übernahme durch den GP selbst, kein Fondsinvestment"
     }
   },
   "axes": [
@@ -1207,8 +1208,8 @@
       "deals": [
         {
           "n": "ADT",
-          "y": "2016, Take-private Sicherheitsdienste; Börsengang 2018",
-          "s": "IPO"
+          "y": "2016, Take-private Sicherheitsdienste; Börsengang 2018; vollständiger Ausstieg im Mai 2026",
+          "s": "EXITED"
         },
         {
           "n": "Yahoo",
@@ -1222,8 +1223,8 @@
         },
         {
           "n": "Intel Fab 34 (Irland)",
-          "y": "2024, 49 % am Joint Venture um Intels Chipfabrik, rund USD 11 Mrd.; Rückkauf durch Intel im April 2026 vereinbart",
-          "s": "ANNOUNCED"
+          "y": "2024, 49 % am Joint Venture um Intels Chipfabrik, rund USD 11 Mrd.; Rückkauf durch Intel am 8. April 2026 vollzogen",
+          "s": "EXITED"
         }
       ],
       "heat": [
@@ -1293,7 +1294,7 @@
         "own": 86
       },
       "fields": {
-        "dna": "1997 in Los Angeles gegründet und mit Direktkrediten an mittelständische Firmen gross geworden. Credit ist nicht Beiwerk, sondern das Kerngeschäft: knapp zwei Drittel des Vermögens liegen in der Credit-Sparte, Private Equity ist einer der kleinsten Bereiche.",
+        "dna": "1997 in Los Angeles als Kreditmanager gegründet, zuerst mit Leveraged Loans und High Yield Bonds. Gross geworden ist Ares vor allem mit Direktkrediten an mittelständische Firmen, ab 2004 über die kotierte BDC Ares Capital. Credit ist nicht Beiwerk, sondern das Kerngeschäft: knapp zwei Drittel des Vermögens liegen in der Credit-Sparte, Private Equity ist einer der kleinsten Bereiche.",
         "sector": "Generalist über die Branchen, Spezialist in der Kapitalstruktur: Direct Lending, Alternative Credit, Real Assets (Immobilien, Logistik, Infrastruktur), Secondaries und Private Equity im mittleren Marktsegment.",
         "sweet": "Senior- und Unitranche-Kredite an Buyouts im US- und europäischen Mittelstand, als Direktkreditgeber statt Bankensyndikat. Im Private Equity Wachstums-Buyouts im mittleren Segment, mit der Option auf Distressed-Investments in Krisenphasen."
       },
@@ -1305,8 +1306,8 @@
       "deals": [
         {
           "n": "Floor & Decor",
-          "y": "2010, Buyout eines Bodenbelag-Händlers; Börsengang 2017",
-          "s": "IPO"
+          "y": "2010, Buyout eines Bodenbelag-Händlers (mit Freeman Spogli); Börsengang 2017, vollständig verkauft bis August 2020",
+          "s": "EXITED"
         },
         {
           "n": "American Capital",
@@ -1315,13 +1316,13 @@
         },
         {
           "n": "Landmark Partners",
-          "y": "2021, Kauf des Secondaries-Managers; Basis der eigenen Secondaries-Sparte",
-          "s": "CLOSED"
+          "y": "2021, Übernahme des Secondaries-Managers durch Ares Management selbst; seit 2022 als Ares Secondaries geführt, der Name Landmark entfällt",
+          "s": "ACQUIRED"
         },
         {
           "n": "GCP International",
-          "y": "2025, Kauf des internationalen Geschäfts von GLP Capital Partners (Logistik, digitale Infrastruktur)",
-          "s": "CLOSED"
+          "y": "2025, Übernahme des internationalen Geschäfts von GLP Capital Partners (ohne Greater China; Logistik, digitale Infrastruktur) durch Ares Management selbst; heute Teil der Real-Assets-Sparte",
+          "s": "ACQUIRED"
         }
       ],
       "heat": [
@@ -1388,11 +1389,11 @@
         "own": 4
       },
       "fields": {
-        "dna": "Hervorgegangen aus einer Chicagoer Buyout-Partnerschaft mit Wurzeln bis 1980, seit 2008 unter heutigem Namen. Investiert ausschliesslich in Software und ist bekannt für ein wiederholbares operatives Playbook und Buy-and-Build: Plattform kaufen, Zukäufe integrieren, Margen heben.",
-        "sector": "Ausschliesslich Software: Cybersecurity, Unternehmens- und HR-Software, Software für Finanzdienstleister und Healthcare-IT. Nach eigenen Angaben der grösste auf Software fokussierte Investor.",
-        "sweet": "Take-privates kotierter Softwarefirmen mit Unternehmenswerten von USD 10 Mrd. und mehr im Flaggschiff; die Discover-Serie für das mittlere Segment, dazu ein eigener Europa-Fonds."
+        "dna": "Hervorgegangen aus einer Chicagoer Buyout-Partnerschaft mit Wurzeln bis 1980, seit 2008 unter heutigem Namen. Investiert fast ausschliesslich in Software und Technologie und ist bekannt für ein wiederholbares operatives Playbook und Buy-and-Build: Plattform kaufen, Zukäufe integrieren, Margen heben.",
+        "sector": "Fokus auf Software und Technologie: Cybersecurity, Unternehmens- und HR-Software, Software für Finanzdienstleister und Healthcare-IT. Nach eigenen Angaben der grösste auf Software fokussierte Investor.",
+        "sweet": "Im Flaggschiff grosse Take-privates kotierter Softwarefirmen im Milliardenbereich, einzelne über USD 10 Mrd. (Proofpoint, Dayforce); die Discover-Serie für das mittlere Segment, dazu ein eigener Europa-Fonds."
       },
-      "cue": "Think Thoma Bravo, wenn ein kotierter Softwarekonzern für über USD 10 Mrd. von der Börse geht.",
+      "cue": "Think Thoma Bravo, wenn ein kotierter Softwarekonzern für mehrere Milliarden von der Börse geht.",
       "watch": [
         "Konzentrationsrisiko: Das ganze Haus hängt an Software als Anlageklasse — fallen die Bewertungen, trifft es alle Fonds gleichzeitig.",
         "Sehr grosse Take-privates brauchen offene Exit-Märkte: Software-IPOs oder Käufer, die Milliarden zahlen."
@@ -1400,8 +1401,8 @@
       "deals": [
         {
           "n": "SolarWinds",
-          "y": "2016, Take-private gemeinsam mit Silver Lake; Börsengang 2018",
-          "s": "IPO"
+          "y": "2016, Take-private gemeinsam mit Silver Lake; Börsengang 2018; 2025 Verkauf an Turn/River Capital",
+          "s": "EXITED"
         },
         {
           "n": "Proofpoint",
@@ -1422,7 +1423,7 @@
       "heat": [
         {
           "level": 3,
-          "evidence": "Proofpoint, Dayforce, SolarWinds; ausschliesslich Software"
+          "evidence": "Proofpoint, Dayforce, SolarWinds; Fokus auf Software und Technologie"
         },
         {
           "level": 1,
@@ -1489,7 +1490,7 @@
       },
       "cue": "Think Ardian, wenn ein institutioneller Investor ein grosses Fondsportfolio auf einen Schlag verkaufen will.",
       "watch": [
-        "Drei Säulen mit sehr unterschiedlicher Logik — Secondaries, Infrastruktur, Buyout — unter einem Dach zu steuern, ist anspruchsvoll.",
+        "Geschäfte mit sehr unterschiedlicher Logik — etwa Secondaries, Infrastruktur und Buyout — unter einem Dach zu steuern, ist anspruchsvoll.",
         "Der Ausbau des Privatanleger-Kanals (Evergreen- und ELTIF-Vehikel) bringt Rücknahmeversprechen in ein illiquides Geschäft."
       ],
       "deals": [
@@ -1500,12 +1501,12 @@
         },
         {
           "n": "Heathrow",
-          "y": "2024, rund 22.6 % an der Flughafen-Holding FGP Topco, parallel zu einem Staatsfonds; Ardian wird grösster Aktionär",
+          "y": "2024, rund 22.6 % an der Flughafen-Holding FGP Topco, parallel zu einem Staatsfonds; Juli 2025 auf rund 32.6 % aufgestockt, damit grösster Aktionär",
           "s": "CLOSED"
         },
         {
           "n": "Energia Group",
-          "y": "2026, 100 % am irischen Energieversorger, rund EUR 2.75 Mrd. inkl. Schulden (Vollzug Juni 2026)",
+          "y": "2026, 100 % am irischen Energieversorger; Kaufpreis nicht offengelegt (Vollzug Juni 2026)",
           "s": "CLOSED"
         }
       ],
@@ -1585,7 +1586,7 @@
       "deals": [
         {
           "n": "Visma",
-          "y": "2006, Take-private an der Börse Oslo; seither Mehrheitsaktionär, Bewertung 2023 rund EUR 19 Mrd.",
+          "y": "2006, Take-private an der Börse Oslo; seither beteiligt, heute Mehrheitsaktionär; Bewertung 2023 rund EUR 19 Mrd.",
           "s": "CLOSED"
         },
         {
@@ -1618,7 +1619,7 @@
         },
         {
           "level": 2,
-          "evidence": "Software für Buchhaltung, Steuern und Compliance (Visma, AuditBoard)"
+          "evidence": "Versicherungsbroker Howden (Beteiligung seit 2021), dazu Software und Daten für Versicherer und Vermögensverwalter"
         },
         {
           "level": 0,

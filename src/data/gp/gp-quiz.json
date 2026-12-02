@@ -595,7 +595,7 @@
     "text": "Ein US-Chipkonzern braucht Milliarden für eine Fabrik in Europa, will aber weder Aktien ausgeben noch die Kontrolle abgeben. Ein Finanzinvestor übernimmt 49 % an einem Joint Venture rund um die Fabrik.",
     "gp": "apollo",
     "deal": "Intel Fab 34, 2024",
-    "status": "ANNOUNCED",
+    "status": "EXITED",
     "cues": [
       "Hybrid Capital",
       "Kapitalstruktur statt Kontrolle",
@@ -620,10 +620,10 @@
       "Medien und Internet",
       "Value-Ansatz"
     ],
-    "why": "Ein Konzernabgang, den strategische Käufer meiden — gekauft mit Blick auf Cashflow und Kapitalstruktur statt auf eine Wachstumsstory.",
+    "why": "Ein Carve-out aus einem Grosskonzern: Der Verkäufer trennt sich von einem Geschäft ausserhalb seines Kerns, Apollo übernimmt die Mehrheit, der Verkäufer bleibt mit 10 % beteiligt. Solche Konzernabgänge mit massgeschneiderter Struktur passen zu Apollo.",
     "notThis": {
       "gp": "advent",
-      "why": "Advent ist der Carve-out-Spezialist, aber in Payments und Pharma; hier ist es ein Medien-Asset mit Value-Logik."
+      "why": "Advent ist der Carve-out-Spezialist, aber in Payments und Pharma; hier ist es ein Medien-Asset aus einem Telekomkonzern, mit massgeschneiderter Struktur."
     }
   },
   {
@@ -652,7 +652,7 @@
     "text": "Ein US-Kreditmanager kauft 2021 einen Secondaries-Spezialisten mit über drei Jahrzehnten Erfahrung und baut damit eine eigene Secondaries-Sparte auf.",
     "gp": "ares",
     "deal": "Landmark Partners, 2021",
-    "status": "CLOSED",
+    "status": "ACQUIRED",
     "cues": [
       "Zukauf einer Plattform",
       "Secondaries",
@@ -668,7 +668,7 @@
     "id": "q36",
     "difficulty": "easy",
     "category": "sector",
-    "text": "Ein kotierter Anbieter von HR- und Lohnsoftware wird für rund USD 12 Mrd. von der Börse genommen. Der Käufer investiert ausschliesslich in Software.",
+    "text": "Ein kotierter Anbieter von HR- und Lohnsoftware wird für rund USD 12 Mrd. von der Börse genommen. Der Käufer ist auf Software spezialisiert.",
     "gp": "thomabravo",
     "deal": "Dayforce, 2026",
     "status": "CLOSED",
@@ -725,7 +725,7 @@
     "id": "q39",
     "difficulty": "hard",
     "category": "combination",
-    "text": "Ein Investor kauft 2016 die Mehrheit an einem italienischen Hersteller von Klinik-Software und baut daraus mit Zukäufen ganzer Healthcare-IT-Sparten von Konzernen eine europäische Plattform.",
+    "text": "Ein Investor kauft 2016 die Mehrheit an einem italienischen Hersteller von Klinik-Software und baut daraus mit Zukäufen von Healthcare-IT-Sparten grosser Konzerne eine europäische Plattform.",
     "gp": "ardian",
     "deal": "Dedalus, 2016",
     "status": "CLOSED",
@@ -744,7 +744,7 @@
     "id": "q40",
     "difficulty": "easy",
     "category": "specialism",
-    "text": "Ein Investor nimmt 2006 einen norwegischen Anbieter von Buchhaltungs- und Lohnsoftware von der Börse und bleibt fast zwei Jahrzehnte lang Mehrheitsaktionär.",
+    "text": "Ein Investor nimmt 2006 einen norwegischen Anbieter von Buchhaltungs- und Lohnsoftware von der Börse, bleibt seither beteiligt und hält heute die Mehrheit.",
     "gp": "hg",
     "deal": "Visma, 2006",
     "status": "CLOSED",

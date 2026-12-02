@@ -258,6 +258,14 @@ Quellen für die Recherche-Ergebnisse im GP-Atlas (`src/data/gp/research.json`):
 - URL: https://www.sec.gov/Archives/edgar/data/1703056/000119312518016233/d517732d424b4.htm
 - Belegt: Übernahme der damals an der NYSE kotierten The ADT Corporation am 2. Mai 2016; Kotierung an der NYSE (ADT); von Apollo verwaltete Fonds behalten nach dem Börsengang die Stimmenmehrheit.
 
+## adt-8k-2026-05
+
+- Titel: ADT Inc., Current Report on Form 8-K (Items 5.02, 5.03, 8.01)
+- Herausgeber: ADT Inc., eingereicht bei der SEC (EDGAR)
+- Datum: 2026-05-08
+- URL: https://www.sec.gov/Archives/edgar/data/1703056/000170305626000078/adt-20260504.htm
+- Belegt: Von Apollo verwaltete Fonds verkaufen im Rahmen eines Secondary Offerings alle verbleibenden ADT-Aktien; Abschluss am 5. Mai 2026; die von Apollo entsandten Verwaltungsräte treten zurück. Der Verkaufspreis wird im Tool bewusst nicht genannt.
+
 ## apollo-yahoo-2021
 
 - Titel: Apollo Funds Complete Acquisition of Yahoo
@@ -290,13 +298,21 @@ Quellen für die Recherche-Ergebnisse im GP-Atlas (`src/data/gp/research.json`):
 - URL: https://www.intc.com/news-events/press-releases/detail/1764/intel-to-repurchase-49-equity-interest-in-ireland-fab
 - Belegt: Vereinbarung vom 1. April 2026: Intel kauft den Anteil von 49 % am Joint Venture zu Fab 34 von Apollo zurück.
 
+## intel-10q-q3-2026
+
+- Titel: Intel Corporation, Quarterly Report on Form 10-Q for the quarter ended September 26, 2026
+- Herausgeber: Intel Corporation, eingereicht bei der SEC (EDGAR)
+- Datum: 2026-10-30
+- URL: https://www.sec.gov/Archives/edgar/data/50863/000005086326000191/intc-20260926.htm
+- Belegt: Am 8. April 2026 hat Intel den Anteil von 49 % von Apollo an Ireland SCIP (Fab 34) zurückgekauft; per 26.09.2026 hält Intel 100 %. Der Rückkaufpreis wird im Tool bewusst nicht genannt (zusammen mit dem Einstieg wäre er eine Renditeangabe).
+
 ## ares-q3-2026
 
 - Titel: Ares Management Corporation, Third Quarter 2026 Earnings Presentation (Form 8-K, Exhibit 99.2)
 - Herausgeber: Ares Management Corporation, eingereicht bei der SEC (EDGAR)
 - Datum: 2026-10-29
 - URL: https://www.sec.gov/Archives/edgar/data/1176948/000162828026067994/a2026q3-ex992earningspre.htm
-- Belegt: Total AuM USD 690.6 Mrd. per 30.09.2026 (Credit USD 446.3 Mrd., Real Assets USD 161.6 Mrd., Secondaries USD 46.3 Mrd., Private Equity USD 24.5 Mrd., übrige USD 12.0 Mrd.); Fee-Paying AuM USD 416.4 Mrd.; ASIF und APMF als Perpetual-Vehikel; SDL III mit Jahrgang 2023.
+- Belegt: Total AuM USD 690.6 Mrd. per 30.09.2026 (Credit USD 446.2 Mrd., Real Assets USD 161.6 Mrd., Secondaries USD 46.3 Mrd., Private Equity USD 24.5 Mrd., übrige USD 12.0 Mrd.); Fee-Paying AuM USD 416.4 Mrd.; ASIF und APMF als Perpetual-Vehikel; SDL III mit Jahrgang 2023.
 
 ## ares-10k-2024
 
@@ -304,7 +320,15 @@ Quellen für die Recherche-Ergebnisse im GP-Atlas (`src/data/gp/research.json`):
 - Herausgeber: Ares Management Corporation, eingereicht bei der SEC (EDGAR)
 - Datum: 2025-02-27
 - URL: https://www.sec.gov/Archives/edgar/data/1176948/000162828025008665/ares-20241231.htm
-- Belegt: «Since our inception in 1997»; Sitz in Los Angeles; Corporate Private Equity: Wachstums-Buyouts im nordamerikanischen und europäischen Mittelstand, mit der Möglichkeit, in Krisenphasen auf Distressed-Investments zu wechseln.
+- Belegt: «Since our inception in 1997»; Sitz in Los Angeles; Corporate Private Equity: Wachstums-Buyouts im nordamerikanischen und europäischen Mittelstand, mit der Möglichkeit, in Krisenphasen auf Distressed-Investments zu wechseln; 2022 Rebranding der Secondaries-Gruppe zu Ares Secondaries, der Name Landmark wird nicht mehr verwendet.
+
+## ares-424b4-2014
+
+- Titel: Ares Management, L.P., Prospectus (Form 424B4)
+- Herausgeber: Ares Management, L.P., eingereicht bei der SEC (EDGAR)
+- Datum: 2014-05-05
+- URL: https://www.sec.gov/Archives/edgar/data/1176948/000104746914004598/a2219983z424b4.htm
+- Belegt: «Since our inception in 1997»; Track Records von über 15 Jahren in Bank Loans und High Yield Bonds (per 31.12.2013); Ares Capital Corporation (ARCC) als erstes Direct-Lending-Vehikel, Börsengang 2004; die Direct Lending Group erzielte 2013 rund 40 % der Fee-Einnahmen.
 
 ## ares-sdl-iii-2024
 
@@ -329,6 +353,14 @@ Quellen für die Recherche-Ergebnisse im GP-Atlas (`src/data/gp/research.json`):
 - Datum: 2017-04-28
 - URL: https://www.sec.gov/Archives/edgar/data/1507079/000104746917003069/a2232006z424b4.htm
 - Belegt: Übernahme von Floor & Decor im November 2010; Ares Corporate Opportunities Fund III hält nach dem Börsengang rund 61 % der Class-A-Aktien.
+
+## fnd-def14a-2021
+
+- Titel: Floor & Decor Holdings, Inc., Definitive Proxy Statement (Form DEF 14A) for the 2021 Annual Meeting
+- Herausgeber: Floor & Decor Holdings, Inc., eingereicht bei der SEC (EDGAR)
+- Datum: 2021-03-22
+- URL: https://www.sec.gov/Archives/edgar/data/1507079/000110465921039734/tm212453-3_def14a.htm
+- Belegt: Ares Corporate Opportunities Fund III und Freeman Spogli halten seit August 2020 keine Aktien mehr («As of August 2020, Ares no longer hold any shares of our capital stock»), nach den Secondary Offerings im Geschäftsjahr 2020. Damit ist der Exit vollständig.
 
 ## arcc-acas-2017
 
@@ -362,6 +394,14 @@ Quellen für die Recherche-Ergebnisse im GP-Atlas (`src/data/gp/research.json`):
 - URL: https://www.businesswire.com/news/home/20250303508549/en/Ares-Management-Corporation-Completes-Acquisition-of-GCP-International
 - Belegt: Abschluss der Übernahme des internationalen Geschäfts von GLP Capital Partners (ohne Greater China); Ausbau in Logistik und digitaler Infrastruktur.
 
+## ares-10q-q3-2026
+
+- Titel: Ares Management Corporation, Quarterly Report on Form 10-Q for the quarter ended September 30, 2026
+- Herausgeber: Ares Management Corporation, eingereicht bei der SEC (EDGAR)
+- Datum: 2026-11-06
+- URL: https://www.sec.gov/Archives/edgar/data/1176948/000162828026071628/ares-20260930.htm
+- Belegt: GCP Acquisition im ersten Quartal 2025 abgeschlossen; die Fonds aus GCP International werden in der Real Assets Group geführt.
+
 ## thomabravo-inc-2026
 
 - Titel: Thoma Bravo Earns Spot on Inc.’s Founder-Friendly Investors List for Fourth Consecutive Year
@@ -378,6 +418,14 @@ Quellen für die Recherche-Ergebnisse im GP-Atlas (`src/data/gp/research.json`):
 - URL: https://www.thomabravo.com/press-releases/thoma-bravo-completes-34.4-billion-fundraise
 - Belegt: Thoma Bravo Fund XVI mit USD 24.3 Mrd. am Hard Cap (gleich gross wie der Vorgänger), Discover Fund V mit USD 8.1 Mrd., erster Europa-Fonds mit rund EUR 1.8 Mrd.; zusammen über USD 34.4 Mrd.
 
+## thomabravo-xvi-formd-2025
+
+- Titel: Thoma Bravo Fund XVI-A, L.P., Form D/A (Notice of Exempt Offering of Securities)
+- Herausgeber: Thoma Bravo Fund XVI-A, L.P., eingereicht bei der SEC (EDGAR)
+- Datum: 2025-06-16
+- URL: https://www.sec.gov/Archives/edgar/data/2001372/000200137225000001/0002001372-25-000001-index.html
+- Belegt: Datum des ersten Verkaufs (erster Close) 31.05.2024; daraus Vintage 2024 (Konvention: Jahr des ersten Close).
+
 ## thomabravo-history
 
 - Titel: Thoma Bravo, History
@@ -393,6 +441,14 @@ Quellen für die Recherche-Ergebnisse im GP-Atlas (`src/data/gp/research.json`):
 - Datum: 2019-02-25
 - URL: https://www.sec.gov/Archives/edgar/data/1739942/000173994219000010/swi-2018123110xk.htm
 - Belegt: Take-private durch die Sponsoren (Silver Lake und Thoma Bravo) am 5. Februar 2016; Börsengang im Oktober 2018.
+
+## solarwinds-turnriver-2025
+
+- Titel: Turn/River Completes Acquisition of SolarWinds (Form 8-K, Exhibit 99.1)
+- Herausgeber: SolarWinds Corporation, eingereicht bei der SEC (EDGAR)
+- Datum: 2025-04-16
+- URL: https://www.sec.gov/Archives/edgar/data/1739942/000119312525082231/d938698dex991.htm
+- Belegt: Vollzug der Übernahme durch Turn/River Capital am 16. April 2025; die Aktionäre werden in Cash abgefunden, SolarWinds ist nicht mehr an der NYSE kotiert. Laut Informationsschreiben (Form DEFM14C) stimmten Fonds von Thoma Bravo und Silver Lake als Hauptaktionäre schriftlich zu. Der Kaufpreis wird im Tool bewusst nicht genannt.
 
 ## proofpoint-tb-2021
 
@@ -424,7 +480,7 @@ Quellen für die Recherche-Ergebnisse im GP-Atlas (`src/data/gp/research.json`):
 - Herausgeber: Dayforce, Inc., eingereicht bei der SEC (EDGAR)
 - Datum: 2026-02-04
 - URL: https://www.sec.gov/Archives/edgar/data/1725057/000114036126003628/ef20064744_ex99-2.htm
-- Belegt: Abschluss der Übernahme von Dayforce (HR- und Lohnsoftware) durch Thoma Bravo am 4. Februar 2026 für rund USD 12.3 Mrd.
+- Belegt: Abschluss der Übernahme von Dayforce (HR- und Lohnsoftware) durch Thoma Bravo am 4. Februar 2026 für rund USD 12.3 Mrd.; Firmenbeschreibung: nach eigenen Angaben die grösste auf Software fokussierte Investmentfirma, investiert in Software- und Technologieunternehmen.
 
 ## ardian-acousti-2026
 
@@ -441,6 +497,14 @@ Quellen für die Recherche-Ergebnisse im GP-Atlas (`src/data/gp/research.json`):
 - Datum: 2025-01-16
 - URL: https://finanzen.net/nachricht/aktien/ardian-raises-record-30-billion-for-world-s-largest-ever-secondaries-platform-14156583
 - Belegt: USD 30 Mrd. für die Secondaries-Plattform der neunten Generation (Ardian Secondary Fund IX); nach Firmenangabe die grösste Secondaries-Plattform bis dahin.
+
+## ardian-asf-ix-formd-2022
+
+- Titel: ASF IX L.P., Form D (Notice of Exempt Offering of Securities)
+- Herausgeber: ASF IX L.P., eingereicht bei der SEC (EDGAR)
+- Datum: 2022-08-02
+- URL: https://www.sec.gov/Archives/edgar/data/1940062/000194006222000001/primary_doc.xml
+- Belegt: Datum des ersten Verkaufs (erster Close) 08.07.2022; daraus Vintage 2022 (Konvention: Jahr des ersten Close). Die Final Close im Januar 2025 ist nicht das Vintage.
 
 ## ardian-aif-vi-2025
 
@@ -506,6 +570,14 @@ Quellen für die Recherche-Ergebnisse im GP-Atlas (`src/data/gp/research.json`):
 - URL: https://pif.gov.sa/en/news-and-insights/press-releases/2024/pif-completes-its-acquisition-of-15-stake-in-heathrow-airport
 - Belegt: Der Staatsfonds übernimmt rund 15 % an FGP Topco; gleichzeitig erwirbt Ardian über ein separates Vehikel rund 22.6 % von denselben Aktionären.
 
+## ardian-heathrow-2025
+
+- Titel: Ferrovial SE announces the completion of the sale of its entire stake in Heathrow (Form 6-K, Exhibit 99.1)
+- Herausgeber: Ferrovial SE, eingereicht bei der SEC (EDGAR)
+- Datum: 2025-07-03
+- URL: https://www.sec.gov/Archives/edgar/data/1468522/000146852225000083/a20250703heathrowsale_en.htm
+- Belegt: Ferrovial (5.25 %), La Caisse (2.65 %) und USS (2.1 %) haben den im Februar 2025 vereinbarten Verkauf von zusammen 10 % an FGP Topco an Ardian vollzogen (Vereinbarung: Ferrovial, Form 6-K vom 26.02.2025). Zusammen mit den rund 22.6 % von 2024 hält Ardian damit rund 32.6 % und bleibt grösster Aktionär.
+
 ## ardian-energia-2026
 
 - Titel: Ardian completes the acquisition of Energia Group
@@ -520,7 +592,7 @@ Quellen für die Recherche-Ergebnisse im GP-Atlas (`src/data/gp/research.json`):
 - Herausgeber: The Irish Times
 - Datum: 2026-02-18
 - URL: https://www.irishtimes.com/business/2026/02/18/sale-of-energia-in-275bn-deal-wins-approval-from-european-regulators/
-- Belegt: Transaktionswert rund EUR 2.75 Mrd. inklusive Schulden; Freigabe durch die EU-Wettbewerbsbehörde.
+- Belegt: Freigabe der Übernahme durch die EU-Kommission (Bericht vom 18. Februar 2026). Kaufpreis nicht offengelegt; die Zeitung nennt einen geschätzten Unternehmenswert von rund EUR 2.75 Mrd. inkl. Nettoschulden, andere Berichte nennen tiefere Werte. Darum nennt das Tool keinen Betrag.
 
 ## hg-investors-2026
 
@@ -560,7 +632,7 @@ Quellen für die Recherche-Ergebnisse im GP-Atlas (`src/data/gp/research.json`):
 - Herausgeber: Hg
 - Datum: 2020-08-21
 - URL: https://hgcapital.com/insights/hg-leads-further-majority-investment-in-visma-valued-at-ususd12-2-billion-in
-- Belegt: Hg führte 2006 das Delisting von Visma von der Börse Oslo an und ist seither Mehrheitsaktionär.
+- Belegt: Hg führte 2006 das Delisting von Visma von der Börse Oslo an, ist nach eigener Angabe seither Lead- oder Co-Lead-Investor und hält nach der Transaktion 2020 rund 54 %.
 
 ## hg-visma-2023
 
@@ -593,3 +665,19 @@ Quellen für die Recherche-Ergebnisse im GP-Atlas (`src/data/gp/research.json`):
 - Datum: 2024-05-23
 - URL: https://www.businesswire.com/news/home/20240523118304/en/AuditBoard-Agrees-to-be-Acquired-by-Hg-for-Over-3-Billion
 - Belegt: Übernahme von AuditBoard (Audit- und Risikosoftware, USA) durch Hg für über USD 3 Mrd.
+
+## hg-howden-2020
+
+- Titel: Hg invests in Hyperion in a transaction valued at US$5 billion
+- Herausgeber: Howden Group Holdings (vormals Hyperion)
+- Datum: 2020-09-29
+- URL: https://www.howdengroupholdings.com/news-insights/2020/pr-20-09-29-b
+- Belegt: Hg beteiligt sich am Versicherungsbroker Hyperion, heute Howden Group Holdings (über mehrere Suchergebnisse gegengeprüft).
+
+## howden-shareholders-2026
+
+- Titel: Howden Group Holdings, Our shareholders
+- Herausgeber: Howden Group Holdings (Website)
+- Datum: 2026
+- URL: https://www.howdengroupholdings.com/about-us/our-shareholders
+- Belegt: Hg ist seit März 2021 Aktionär von Howden (über mehrere Suchergebnisse gegengeprüft).

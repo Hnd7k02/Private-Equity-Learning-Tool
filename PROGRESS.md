@@ -60,7 +60,7 @@ _Fakten ohne belastbare Quelle, Entscheide, die der Auftraggeber prüfen sollte.
 - Ungeprüftes Lehrbuchwissen im Modul 02 (bitte gegenlesen): Zahlungsfrist im Capital Call Notice «meist rund zehn Geschäftstage»; Abwahl «For Cause» mit tieferer Schwelle als No-Fault Divorce; Gebührenrabatt für frühe Zusagen; Steuertransparenz der Limited Partnership; Vergleich mit der Schweizer Kommanditgesellschaft.
 - Modul 08: IMF- und BIS-Seiten waren gesperrt; die zwei IMF-Zitate sind über Suchauszüge geprüft. Ein BIS-Artikel 2026 sieht andere Wachstumstreiber von Private Credit als das IMF; der Text folgt dem IMF.
 - Modul 09: EUR-Lex, fedlex und FCA waren gesperrt; ELTIF-2.0-Details über mehrere Sekundärquellen geprüft, Quelle ist die Verordnung selbst. Die Grenzen der BVV 2 für Pensionskassen fehlen deshalb.
-- GP-Atlas, fünf neue Kurzprofile (D-39): Grösse und Final Close von Hg Saturn 4 nicht belegt; Hg-AuM ohne Stichtag; Ardian-AuM ist «verwaltet oder beraten»; kein Privatanleger-Produkt von Thoma Bravo gefunden; Vollzug des Intel-Rückkaufs (Fab 34) offen. Details in `docs/research/RESEARCH_NOTES.md`, Fragen 14–18.
+- GP-Atlas, fünf neue Kurzprofile (D-39): Grösse und Final Close von Hg Saturn 4 nicht belegt; Hg-AuM ohne Stichtag; Ardian-AuM ist «verwaltet oder beraten»; kein Privatanleger-Produkt von Thoma Bravo gefunden; Final Close von Ares SDL IV offen. Faktencheck vom 02.12.2026 eingearbeitet (23 Korrekturen, u. a. Status von ADT, Intel Fab 34, Floor & Decor und SolarWinds). Details in `docs/research/RESEARCH_NOTES.md`, Fragen 14–18.
 - Forward First: Die Pages-Adresse zeigt nicht das Tool (es wird als Offline-Datei über GitHub Releases verteilt); Modul 10 verlinkt darum das Repo.
 
 ## So siehst du das Ergebnis an

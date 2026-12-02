@@ -271,7 +271,13 @@ describe('deals and cross links', () => {
   });
 
   it('maps every status to a tone', () => {
-    expect(Object.keys(STATUS_TONE).sort()).toEqual(['ANNOUNCED', 'CLOSED', 'EXITED', 'IPO']);
+    expect(Object.keys(STATUS_TONE).sort()).toEqual([
+      'ACQUIRED',
+      'ANNOUNCED',
+      'CLOSED',
+      'EXITED',
+      'IPO',
+    ]);
   });
 
   it('links deal types to the module sections', () => {

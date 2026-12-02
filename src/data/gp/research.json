@@ -388,7 +388,7 @@
         "sourceId": "apollo-ads-10k-2022"
       }
     ],
-    "sources": ["apollo-q3-2026", "apollo-10k-2025", "apollo-fund-x-2023", "apollo-ads-10k-2022", "adt-424b4-2018", "apollo-yahoo-2021", "univar-apollo-2023", "intel-fab34-2024", "intel-fab34-2026"]
+    "sources": ["apollo-q3-2026", "apollo-10k-2025", "apollo-fund-x-2023", "apollo-ads-10k-2022", "adt-424b4-2018", "apollo-yahoo-2021", "univar-apollo-2023", "intel-fab34-2024", "intel-fab34-2026", "adt-8k-2026-05", "intel-10q-q3-2026"]
   },
   "ares": {
     "aum": {
@@ -405,7 +405,7 @@
     },
     "flagship": {
       "series": "Ares Senior Direct Lending (SDL, US-Direct-Lending), daneben Ares Corporate Opportunities (ACOF, Private Equity)",
-      "lastFund": "Ares Senior Direct Lending Fund III",
+      "lastFund": "Ares Senior Direct Lending Fund III (letzter Fonds mit Final Close)",
       "sizeUsdBn": 15.3,
       "sizeNote": "Rund USD 15.3 Mrd. Eigenkapitalzusagen (Ziel USD 10 Mrd.), Final Close Juli 2024; mit verbundenen Vehikeln und erwarteter Fremdfinanzierung rund USD 33.6 Mrd.",
       "vintage": 2023,
@@ -421,7 +421,7 @@
         "sourceId": "ares-asif-10k-2024"
       }
     ],
-    "sources": ["ares-q3-2026", "ares-10k-2024", "ares-sdl-iii-2024", "ares-asif-10k-2024", "fnd-424b4-2017", "arcc-acas-2017", "arcc-10k-2017", "ares-landmark-2021", "ares-gcp-2025"]
+    "sources": ["ares-q3-2026", "ares-10k-2024", "ares-sdl-iii-2024", "ares-asif-10k-2024", "fnd-424b4-2017", "arcc-acas-2017", "arcc-10k-2017", "ares-landmark-2021", "ares-gcp-2025", "ares-424b4-2014", "fnd-def14a-2021", "ares-10q-q3-2026"]
   },
   "thomabravo": {
     "aum": {
@@ -440,12 +440,12 @@
       "series": "Thoma Bravo Fund (nummerierte Flaggschiff-Serie), daneben Discover (Mid-Market) und ein Europa-Fonds",
       "lastFund": "Thoma Bravo Fund XVI",
       "sizeUsdBn": 24.3,
-      "sizeNote": "Final Close Juni 2025 am Hard Cap, gleich gross wie der Vorgänger; zusammen mit Discover Fund V (USD 8.1 Mrd.) und dem ersten Europa-Fonds (rund EUR 1.8 Mrd.) über USD 34.4 Mrd.",
-      "vintage": 2025,
+      "sizeNote": "Erster Close am 31.05.2024 (SEC Form D/A), Final Close Juni 2025 am Hard Cap, gleich gross wie der Vorgänger; zusammen mit Discover Fund V (USD 8.1 Mrd.) und dem ersten Europa-Fonds (rund EUR 1.8 Mrd.) über USD 34.4 Mrd.",
+      "vintage": 2024,
       "sourceId": "thomabravo-xvi-2025",
       "asOf": "03.06.2025"
     },
-    "sources": ["thomabravo-inc-2026", "thomabravo-xvi-2025", "thomabravo-history", "solarwinds-10k-2018", "proofpoint-tb-2021", "nasdaq-adenza-2023", "nasdaq-adenza-close-2023", "dayforce-tb-2026"]
+    "sources": ["thomabravo-inc-2026", "thomabravo-xvi-2025", "thomabravo-history", "solarwinds-10k-2018", "proofpoint-tb-2021", "nasdaq-adenza-2023", "nasdaq-adenza-close-2023", "dayforce-tb-2026", "thomabravo-xvi-formd-2025", "solarwinds-turnriver-2025"]
   },
   "ardian": {
     "aum": {
@@ -464,8 +464,8 @@
       "series": "Ardian Secondary Fund (ASF, Secondaries), daneben Infrastructure Fund und Buyout Fund",
       "lastFund": "Ardian Secondary Fund IX (ASF IX)",
       "sizeUsdBn": 30,
-      "sizeNote": "Rund USD 30 Mrd. für die Secondaries-Plattform der neunten Generation, Final Close Januar 2025; nach Firmenangabe die grösste Secondaries-Plattform bis dahin",
-      "vintage": 2025,
+      "sizeNote": "Fundraising ab 2022 (erster Close Juli 2022 laut SEC Form D), rund USD 30 Mrd. für die Secondaries-Plattform der neunten Generation, Final Close Januar 2025; nach Firmenangabe die grösste Secondaries-Plattform bis dahin",
+      "vintage": 2022,
       "sourceId": "ardian-asf-ix-2025",
       "asOf": "16.01.2025"
     },
@@ -485,7 +485,7 @@
         "sourceId": "ardian-access-2025"
       }
     ],
-    "sources": ["ardian-acousti-2026", "ardian-asf-ix-2025", "ardian-access-2025", "ardian-spinout-2013", "ardian-shareholders-2026", "ardian-dedalus-2016", "dedalus-agfa-2020", "ardian-heathrow-2024", "pif-heathrow-2024", "ardian-energia-2026", "energia-approval-2026", "ardian-aif-vi-2025"]
+    "sources": ["ardian-acousti-2026", "ardian-asf-ix-2025", "ardian-access-2025", "ardian-spinout-2013", "ardian-shareholders-2026", "ardian-dedalus-2016", "dedalus-agfa-2020", "ardian-heathrow-2024", "pif-heathrow-2024", "ardian-energia-2026", "energia-approval-2026", "ardian-aif-vi-2025", "ardian-asf-ix-formd-2022", "ardian-heathrow-2025"]
   },
   "hg": {
     "aum": {
@@ -525,6 +525,6 @@
         "sourceId": "hgt-ar-2024"
       }
     ],
-    "sources": ["hg-investors-2026", "hg-history-2025", "hgt-ar-2024", "hg-fusion-2025", "hg-visma-2020", "hg-visma-2023", "visma-ipo-delay-2026", "hg-ideagen-2022", "hg-auditboard-2024"]
+    "sources": ["hg-investors-2026", "hg-history-2025", "hgt-ar-2024", "hg-fusion-2025", "hg-visma-2020", "hg-visma-2023", "visma-ipo-delay-2026", "hg-ideagen-2022", "hg-auditboard-2024", "hg-howden-2020", "howden-shareholders-2026"]
   }
 }
