@@ -15,7 +15,7 @@ Ein helles, interaktives Lerntool für Private Markets: zehn Module vom Capital 
 
 ## Regeln, die immer gelten
 
-- **Privat und öffentlich.** Kein Bezug zum Arbeitgeber des Auftraggebers, keine internen Begriffe oder Produktpaletten einer Bank, keine Personennamen (einzige Ausnahme: Autorenzeile in Footer und README). Content-Lint erzwingt das.
+- **Privat und öffentlich.** Kein Bezug zum Arbeitgeber des Auftraggebers, keine internen Begriffe oder Produktpaletten einer Bank, keine Personennamen (Ausnahmen: Autorenzeile in Footer und README; Autorinnen und Autoren wissenschaftlicher Quellen in Quellenangaben und Modellnamen, z. B. «Takahashi und Alexander (2002)», D-46). Content-Lint erzwingt das.
 - **Lernhilfe, keine Anlageberatung.** Footer und Über-Seite: «Nur zu Bildungszwecken. Keine Anlageberatung. Beispielwerte, keine Marktdaten.» Produkte von GPs nur beschreibend, ohne Performance, ohne Zeichnungslinks.
 - **Zahlen-Integrität.** Jede Zahl aus `src/lib/pm` oder `src/data`; in MDX nur `<Num>` bzw. `<Fact>`. Die Python-Referenz `docs/reference/pm_reference.py` ist die Spezifikation des Rechenkerns.
 - **Fakten-Integrität.** Statistiken, Marktgrössen, Fondsgrössen, Regulierung nur mit Quelle und Datum in `src/content/sources.md`. Unsicher: weglassen, offene Frage in `PROGRESS.md`.

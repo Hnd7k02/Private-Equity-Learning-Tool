@@ -58,7 +58,7 @@ export const zeitraffer = defineDict({
     'zr.f.legend':
       'RC: Abrufrate ({rc}) · t: Fondsjahr · L: Laufzeit ({life}) · B: Bow ({bow}) · G: Wertzuwachs pro Jahr ({growth})',
     'zr.f.note':
-      'Yale-Modell, ein verbreitetes Cashflow-Modell für Private-Equity-Fonds, in Jahresschritten. Gebühren und Carry gehen danach ab: Die Kurve zeigt deine Netto-Sicht als LP.',
+      'Yale-Modell nach Takahashi und Alexander (2002), ein verbreitetes Cashflow-Modell für Private-Equity-Fonds, in Jahresschritten. Gebühren und Carry gehen danach ab: Die Kurve zeigt deine Netto-Sicht als LP.',
     'zr.table': 'Werte als Tabelle',
     'zr.tableScroll': 'Tabelle (seitlich scrollbar)',
     'zr.caption': 'Beispielfonds, Zusage {commitment}, Werte in USD am Ende jedes Jahres',
@@ -136,7 +136,7 @@ export const zeitraffer = defineDict({
     'zr.f.legend':
       'RC: rate of contribution ({rc}) · t: fund year · L: fund life ({life}) · B: bow ({bow}) · G: growth per year ({growth})',
     'zr.f.note':
-      'Yale model, a widely used cash-flow model for private equity funds, in yearly steps. Fees and carry come off afterwards: the curve shows your net view as an LP.',
+      'Yale model by Takahashi and Alexander (2002), a widely used cash-flow model for private equity funds, in yearly steps. Fees and carry come off afterwards: the curve shows your net view as an LP.',
     'zr.table': 'Values as a table',
     'zr.tableScroll': 'Table (scrolls sideways)',
     'zr.caption': 'Example fund, commitment {commitment}, values in USD at each year end',
