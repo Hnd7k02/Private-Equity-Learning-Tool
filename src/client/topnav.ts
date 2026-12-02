@@ -124,9 +124,10 @@ export function initTopNav(): void {
   onFrame();
   if (typeof ResizeObserver === 'function') new ResizeObserver(measure).observe(header);
   else addEventListener('resize', measure);
+  // also catches a phone turned to landscape, where the header stops being sticky
   let resizeTimer = 0;
   addEventListener('resize', () => {
     clearTimeout(resizeTimer);
-    resizeTimer = window.setTimeout(watchDark, 150);
+    resizeTimer = window.setTimeout(measure, 150);
   });
 }

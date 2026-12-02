@@ -30,8 +30,8 @@ const chips = [
         {t('notfound.eyebrow')}
       </p>
       <h1 class="h1-module">
-        {h1}
-        {h1Punct && <span class="pk">{h1Punct}</span>}
+        {/* one expression: a line break between {h1} and the span would render a space */}
+        {[h1, h1Punct && <span class="pk">{h1Punct}</span>]}
         <span class="sr-only">{t('notfound.title')} (404)</span>
       </h1>
       <p class="lead">{t('notfound.lead')}</p>
@@ -76,14 +76,35 @@ const chips = [
     <figure class="nf-figure">
       <div class="nf-card">
         <svg viewBox="0 0 520 280" role="img" aria-label={t('notfound.figure')}>
-          <line class="nf-zero" x1="24" y1="110" x2="496" y2="110"></line>
-          <path class="nf-curve" pathLength="1" d="M32 110 C 92 112, 140 214, 206 214"></path>
-          <path class="nf-rise" d="M206 214 C 286 214, 364 150, 470 50"></path>
-          <line class="nf-leader" x1="212" y1="220" x2="246" y2="244"></line>
-          <circle class="nf-halo" cx="206" cy="214" r="6"></circle>
-          <circle class="nf-dot" cx="206" cy="214" r="6"></circle>
-          <circle class="nf-home" cx="470" cy="50" r="7"></circle>
+          <path
+            class="nf-valley"
+            d="M40 110 C 100 112, 140 228, 200 228 C 255 228, 300 170, 340 110 Z"
+          ></path>
+          <path class="nf-gain" d="M340 110 C 380 50, 430 38, 488 34 L488 110 Z"></path>
+          <line class="nf-axis" x1="28" y1="250" x2="28" y2="28"></line>
+          <path class="nf-axis" d="M23.5 35 L28 26 L32.5 35"></path>
+          <line class="nf-zero" x1="28" y1="110" x2="500" y2="110"></line>
+          <path class="nf-zero" d="M493 105.5 L502 110 L493 114.5"></path>
+          <path class="nf-curve" pathLength="1" d="M40 110 C 100 112, 140 228, 200 228"></path>
+          <path
+            class="nf-rise"
+            d="M200 228 C 255 228, 300 170, 340 110 C 380 50, 430 38, 488 34"
+          ></path>
+          <circle class="nf-be" cx="340" cy="110" r="4.5"></circle>
+          <line class="nf-leader" x1="206" y1="234" x2="236" y2="256"></line>
+          <circle class="nf-halo" cx="200" cy="228" r="6"></circle>
+          <circle class="nf-dot" cx="200" cy="228" r="6"></circle>
+          <circle class="nf-home" cx="488" cy="34" r="7"></circle>
         </svg>
+        <span class="nf-label nf-label--y" aria-hidden="true">
+          {t('notfound.axisY')}
+        </span>
+        <span class="nf-label nf-label--x" aria-hidden="true">
+          {t('notfound.axisX')}
+        </span>
+        <span class="nf-label nf-label--be" aria-hidden="true">
+          {t('notfound.breakEven')}
+        </span>
         <span class="nf-pill nf-pill--here" aria-hidden="true">
           {t('notfound.here')}
         </span>
@@ -214,9 +235,28 @@ const chips = [
     width: 100%;
     height: auto;
   }
+  /* static end state first; the motion below only builds up to it (off with reduced motion) */
+  .nf-valley {
+    fill: rgba(234, 88, 12, 0.1);
+    animation: nf-fade 500ms ease 350ms both;
+  }
+  .nf-gain {
+    fill: rgba(22, 163, 74, 0.12);
+    animation: nf-fade 400ms ease 900ms both;
+  }
+  .nf-axis {
+    fill: none;
+    stroke: var(--ff-ref);
+    stroke-width: 1.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
   .nf-zero {
+    fill: none;
     stroke: var(--ff-axis);
     stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   .nf-curve {
     fill: none;
@@ -225,7 +265,7 @@ const chips = [
     stroke-linecap: round;
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
-    animation: nf-draw 900ms cubic-bezier(0.65, 0, 0.35, 1) 150ms forwards;
+    animation: nf-draw 650ms cubic-bezier(0.65, 0, 0.35, 1) 100ms forwards;
   }
   .nf-rise {
     fill: none;
@@ -233,35 +273,66 @@ const chips = [
     stroke-width: 2.75;
     stroke-linecap: round;
     stroke-dasharray: 2 9;
-    opacity: 0;
-    animation: nf-fade 500ms ease 1000ms forwards;
+    animation: nf-fade 450ms ease 650ms both;
+  }
+  .nf-be {
+    fill: #fff;
+    stroke: var(--ff-ink);
+    stroke-width: 2;
+    animation: nf-fade 300ms ease 850ms both;
   }
   .nf-leader {
     stroke: var(--ff-ink);
     stroke-width: 1.25;
-    opacity: 0;
-    animation: nf-fade 300ms ease 1050ms forwards;
+    animation: nf-fade 300ms ease 750ms both;
   }
   .nf-dot {
     fill: var(--ff-ink);
     transform-box: fill-box;
     transform-origin: center;
-    transform: scale(0);
-    animation: nf-pop 380ms var(--dp-spring) 1000ms forwards;
+    animation: nf-pop 380ms var(--dp-spring) 700ms both;
   }
   .nf-halo {
     fill: var(--ff-ink);
     opacity: 0;
     transform-box: fill-box;
     transform-origin: center;
-    animation: nf-pulse 1600ms ease-out 1300ms 2;
+    animation: nf-pulse 1600ms ease-out 1100ms 2;
   }
   .nf-home {
     fill: var(--ff-linear);
     stroke: #fff;
     stroke-width: 3;
-    opacity: 0;
-    animation: nf-fade 400ms ease 1400ms forwards;
+    animation: nf-fade 300ms ease 1000ms both;
+  }
+  .nf-label {
+    position: absolute;
+    font-family: var(--ff-font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--ff-muted);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .nf-label--y {
+    /* right of the arrow tip of the vertical axis (28 / 520, 28 / 280) */
+    left: calc(5.4% + 10px);
+    top: 10%;
+    transform: translateY(-50%);
+  }
+  .nf-label--x {
+    /* under the arrow of the zero line, right edge */
+    right: 4%;
+    top: calc(39.3% + 8px);
+  }
+  .nf-label--be {
+    /* above the zero line, left of the break-even marker (340 / 520, 110 / 280): the only
+       corner the curve never crosses */
+    right: calc(100% - 65.4% + 8px);
+    top: calc(39.3% - 6px);
+    transform: translateY(-100%);
+    animation: nf-fade 300ms ease 900ms both;
   }
   .nf-pill {
     position: absolute;
@@ -273,25 +344,24 @@ const chips = [
     font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
-    opacity: 0;
-    animation: nf-fade 300ms ease 1150ms forwards;
+    animation: nf-fade 300ms ease 850ms both;
   }
   .nf-pill--here {
-    /* at the end of the leader line (246 / 520, 244 / 280) */
-    left: 47.3%;
-    top: 87.1%;
+    /* at the end of the leader line (236 / 520, 256 / 280) */
+    left: 45.4%;
+    top: 91.4%;
     transform: translateY(-50%);
     background: var(--ff-ink);
     color: #fff;
   }
   .nf-pill--home {
-    /* left of the blue dot (470 / 520, 50 / 280) */
-    right: calc(100% - 90.4% + 14px);
-    top: 17.9%;
+    /* left of the blue dot (488 / 520, 34 / 280) */
+    right: calc(100% - 93.8% + 14px);
+    top: 12.1%;
     transform: translateY(-50%);
     background: var(--ff-linear-soft);
     color: var(--ff-linear-text);
-    animation-delay: 1400ms;
+    animation-delay: 1000ms;
   }
   @keyframes nf-draw {
     to {
@@ -299,13 +369,13 @@ const chips = [
     }
   }
   @keyframes nf-fade {
-    to {
-      opacity: 1;
+    from {
+      opacity: 0;
     }
   }
   @keyframes nf-pop {
-    to {
-      transform: scale(1);
+    from {
+      transform: scale(0);
     }
   }
   @keyframes nf-pulse {
@@ -319,24 +389,12 @@ const chips = [
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .nf-curve,
-    .nf-rise,
-    .nf-leader,
-    .nf-dot,
-    .nf-home,
-    .nf-pill {
+    .notfound :is(svg *, .nf-pill, .nf-label) {
       animation: none;
-      opacity: 1;
-      stroke-dashoffset: 0;
-    }
-    .nf-dot {
-      transform: none;
     }
     .nf-curve {
       stroke-dasharray: none;
-    }
-    .nf-halo {
-      animation: none;
+      stroke-dashoffset: 0;
     }
   }
   @media (max-width: 899px) {
@@ -347,6 +405,8 @@ const chips = [
     }
     .nf-figure {
       order: -1;
+      width: 100%;
+      max-width: 520px;
     }
   }
   @media (max-width: 640px) {
