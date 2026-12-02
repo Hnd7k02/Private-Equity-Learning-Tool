@@ -118,7 +118,9 @@ export function LabShell(p: LabShellProps): JSX.Element {
 
   // swipe on the toggle: up opens, down closes (a tap toggles)
   const swipe = useRef<{ y: number; at: number } | null>(null);
-  const swiped = useRef(0);
+  // time of the last swipe: the click that follows it is ignored. −∞ until the first swipe, so a
+  // tap in the first 400 ms after the page loads still toggles (0 swallowed it on fast devices).
+  const swiped = useRef(Number.NEGATIVE_INFINITY);
   const toggle = (next: boolean) => {
     dock.setOpen(next);
     if (!next) return;
