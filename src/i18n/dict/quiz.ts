@@ -30,6 +30,7 @@ export const quiz = defineDict({
     'quiz.reviewWrong': 'falsch',
     'quiz.newBest': 'Neues bestes Ergebnis.',
     'quiz.passHint': 'Bestanden ab {pass} von {total}.',
+    'quiz.takeaways': 'Das Wichtigste aus dem Modul',
   },
   en: {
     'quiz.title': 'Quiz · Question {n} of {total}',
@@ -59,5 +60,6 @@ export const quiz = defineDict({
     'quiz.reviewWrong': 'wrong',
     'quiz.newBest': 'New best result.',
     'quiz.passHint': 'Pass mark: {pass} of {total}.',
+    'quiz.takeaways': 'The key points of the module',
   },
 });

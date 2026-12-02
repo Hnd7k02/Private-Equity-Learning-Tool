@@ -1,0 +1,571 @@
+---
+/**
+ * Section rail (critique P1-A). From 1180 px a sticky column next to the reading column:
+ * 1. «Abschnitte» – the four sections and the quiz with status (src/client/module.ts) and a
+ *    reading-progress line on the current row (CSS scroll timeline, no script);
+ * 2. «Kernzahlen» – two or three numbers of the section from src/lib/nums (src/data/section-keys.ts);
+ *    hovering or focusing a tile marks the same number in the text, a click scrolls to it;
+ * 3. «Begriffe» – glossary terms of the section in the order of their first mention (built from
+ *    the MDX with sectionTerms()); a chip opens the same popover as the links in the text.
+ * Below 1180 px the same aside follows the article as «Auf einen Blick» (cards 2 and 3 only).
+ * Everything is rendered on the server; the script only changes colours (no layout shift).
+ */
+import { type ModuleDef } from '@/data/modules';
+import { moduleui } from '@/i18n/dict/moduleui';
+import { common } from '@/i18n/dict/common';
+import { glossaryPath, modulePath, SECTION_KEYS, type SectionKey } from '@/i18n/routes';
+import { tr, translator } from '@/i18n/types';
+
+export interface RailNum {
+  of: string;
+  label: string;
+  value: string;
+  inText: boolean;
+}
+export interface RailTerm {
+  id: string;
+  term: string;
+}
+interface Props {
+  module: ModuleDef;
+  current: SectionKey;
+  nums: RailNum[];
+  terms: RailTerm[];
+}
+const { module: m, current, nums, terms } = Astro.props;
+const t = translator(moduleui, 'de');
+const tc = translator(common, 'de');
+const rows = SECTION_KEYS.map((key, i) => ({
+  key,
+  n: key === 'quiz' ? '' : String(i + 1),
+  label: key === 'quiz' ? tc('module.quiz') : tr(m.sections[i]!.short, 'de'),
+  href: modulePath(m.slug, key),
+  current: key === current,
+}));
+const glance = nums.length > 0 || terms.length > 0;
+const hintId = `rail-hint-${m.slug}-${current}`;
+---
+
+<aside
+  class="mod-rail"
+  aria-labelledby={`rail-title-${current}`}
+  data-glance={glance ? 'true' : 'false'}
+>
+  <h2 class="rail-title" id={`rail-title-${current}`}>
+    {t('rail.title')}
+  </h2>
+
+  <section class="rail-card rail-steps" aria-labelledby={`rail-steps-${current}`}>
+    <div class="rail-steps-head">
+      <p class="rail-eyebrow" id={`rail-steps-${current}`}>
+        <span class="rail-fam-dot" aria-hidden="true"></span>
+        {m.n} · {t('rail.sections')}
+      </p>
+      <p class="rail-progress-text" data-rail-count data-template={t('rail.progress')}>
+        {t('rail.progress', { done: 0, total: rows.length })}
+      </p>
+      <span class="rail-bar" aria-hidden="true">
+        <span data-rail-bar></span>
+      </span>
+    </div>
+    <ol
+      class="rail-list"
+      data-rail-steps
+      data-slug={m.slug}
+      data-sr-done={t('stepper.done')}
+      data-sr-current={t('stepper.current')}
+    >
+      {rows.map((r) => (
+        <li class="rail-row" data-state={r.current ? 'current' : 'open'} data-rail-row={r.key}>
+          <a
+            class="rail-link"
+            href={r.href}
+            data-rail-step={r.key}
+            aria-current={r.current ? 'step' : undefined}
+          >
+            <span class="rail-node" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 16 16">
+                <path d="M3.5 8.4L6.6 11.4L12.5 4.8" />
+              </svg>
+            </span>
+            <span class="rail-label">
+              {r.n && <span class="rail-n">{r.n}</span>}
+              {r.label}
+              <span class="sr-only" data-step-sr />
+            </span>
+          </a>
+          {r.current && <span class="rail-read" aria-hidden="true" />}
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  {nums.length > 0 && (
+    <section class="rail-card rail-nums" aria-labelledby={`rail-nums-${current}`}>
+      <p class="rail-eyebrow" id={`rail-nums-${current}`}>
+        {t('rail.nums')}
+      </p>
+      <span class="sr-only" id={hintId}>
+        {t('rail.numsHint')}
+      </span>
+      <ul class="rail-num-list">
+        {nums.map((n) => (
+          <li>
+            {n.inText ? (
+              <button type="button" class="rail-num" data-hl-num={n.of} aria-describedby={hintId}>
+                <span class="rail-num-label">{n.label}</span>
+                <span class="rail-num-value">{n.value}</span>
+                <svg
+                  class="rail-num-go"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 14 14"
+                  aria-hidden="true"
+                >
+                  <path d="M7 2V12M3 8L7 12L11 8" />
+                </svg>
+              </button>
+            ) : (
+              <div class="rail-num">
+                <span class="rail-num-label">{n.label}</span>
+                <span class="rail-num-value">{n.value}</span>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p class="rail-note">{t('rail.numsNote')}</p>
+    </section>
+  )}
+
+  {terms.length > 0 && (
+    <section class="rail-card rail-terms" aria-labelledby={`rail-terms-${current}`}>
+      <p class="rail-eyebrow" id={`rail-terms-${current}`}>
+        {t('rail.terms')}
+      </p>
+      <ul class="rail-term-list">
+        {terms.map((x) => (
+          <li>
+            <a class="gloss rail-term" href={`${glossaryPath()}#term-${x.id}`} data-gloss={x.id}>
+              {x.term}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a class="rail-more" href={glossaryPath()}>
+        {t('rail.allTerms')}
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+          <path d="M2 7H12M8 3L12 7L8 11" />
+        </svg>
+      </a>
+    </section>
+  )}
+</aside>
+
+<style>
+  .mod-rail {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+    min-width: 0;
+    max-width: var(--ff-measure);
+  }
+  .rail-title {
+    font-family: var(--ff-font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fam-text, var(--ff-muted));
+  }
+  .rail-card {
+    min-width: 0;
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    padding: 20px;
+    border-radius: var(--ff-r-card);
+    background: var(--ff-surface);
+    border: 1px solid var(--ff-line);
+  }
+  .rail-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--ff-font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fam-text, var(--ff-muted));
+  }
+  .rail-fam-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--fam, var(--ff-ink));
+  }
+
+  /* ---------- Card 1: sections with status ---------- */
+  .rail-steps {
+    display: none;
+  }
+  .rail-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+  }
+  .rail-row {
+    position: relative;
+  }
+  /* connector between two nodes: 2 px line from this node to the next one */
+  .rail-row:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 9px;
+    top: 32px;
+    bottom: -12px;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--ff-line);
+  }
+  .rail-row[data-state='done']:not(:last-child)::after {
+    background: var(--ff-good);
+  }
+  .rail-read {
+    position: absolute;
+    left: 9px;
+    top: 32px;
+    bottom: -12px;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--fam, var(--ff-ink));
+    transform: scaleY(0);
+    transform-origin: top;
+    z-index: 1;
+  }
+  .rail-row:last-child .rail-read {
+    display: none;
+  }
+  .rail-link {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    min-height: var(--ff-touch);
+    margin-inline: -8px;
+    padding-inline: 8px;
+    border-radius: var(--ff-r-control);
+    color: var(--ff-ink-2);
+  }
+  .rail-link:hover {
+    background: var(--ff-surface-2);
+    color: var(--ff-ink);
+  }
+  .rail-node {
+    position: relative;
+    z-index: 2;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ff-surface);
+    box-shadow: inset 0 0 0 1.5px var(--ff-line-strong);
+  }
+  .rail-node svg {
+    display: none;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .rail-row[data-state='done'] .rail-node {
+    background: var(--ff-good);
+    box-shadow: none;
+  }
+  .rail-row[data-state='done'] .rail-node svg {
+    display: block;
+  }
+  .rail-link[aria-current='step'] .rail-node {
+    background: var(--ff-surface);
+    box-shadow:
+      inset 0 0 0 6px var(--ff-surface),
+      inset 0 0 0 10px var(--fam, var(--ff-ink)),
+      0 0 0 3px var(--fam-soft, var(--ff-chip));
+  }
+  .rail-row[data-state='current-done'] .rail-node {
+    background: var(--ff-good);
+    box-shadow: 0 0 0 3px var(--ff-good-soft);
+  }
+  .rail-row[data-state='current-done'] .rail-node svg {
+    display: block;
+  }
+  .rail-label {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+    min-width: 0;
+  }
+  .rail-n {
+    font-family: var(--ff-font-mono);
+    font-weight: 600;
+    color: var(--ff-muted);
+    margin-right: 6px;
+  }
+  .rail-link[aria-current='step'] {
+    color: var(--ff-ink);
+  }
+  .rail-link[aria-current='step'] .rail-n {
+    color: var(--fam-text, var(--ff-ink));
+  }
+  .rail-steps-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 12px;
+  }
+  .rail-progress-text {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ff-muted);
+  }
+  .rail-bar {
+    grid-column: 1 / -1;
+    display: block;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--ff-chip);
+    overflow: hidden;
+  }
+  .rail-bar > span {
+    display: block;
+    height: 100%;
+    background: var(--fam, var(--ff-ink));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 320ms var(--dp-spring);
+  }
+
+  /* ---------- Card 2: key numbers ---------- */
+  .rail-num-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .rail-num {
+    position: relative;
+    width: 100%;
+    display: grid;
+    gap: 1px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--ff-surface-2);
+    text-align: left;
+    color: var(--ff-ink);
+  }
+  button.rail-num {
+    cursor: pointer;
+    min-height: var(--ff-touch);
+    padding-right: 36px;
+    transition: background-color 120ms ease;
+  }
+  button.rail-num:hover,
+  button.rail-num:focus-visible {
+    background: var(--fam-soft, var(--ff-chip));
+  }
+  .rail-num-label {
+    font-family: var(--ff-font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--fam-text, var(--ff-muted));
+  }
+  .rail-num-value {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .rail-num-go {
+    position: absolute;
+    right: 12px;
+    bottom: 14px;
+    fill: none;
+    stroke: var(--ff-muted);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.7;
+  }
+  button.rail-num:hover .rail-num-go,
+  button.rail-num:focus-visible .rail-num-go {
+    stroke: var(--fam-text, var(--ff-ink));
+    opacity: 1;
+  }
+  .rail-note {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ff-muted);
+  }
+
+  /* ---------- Card 3: terms ---------- */
+  .rail-term-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 6px;
+  }
+  .mod-rail a.rail-term {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--ff-touch);
+    padding: 0 12px;
+    border-radius: var(--ff-r-pill);
+    border: 1px solid var(--ff-line-strong);
+    background: var(--ff-surface);
+    color: var(--ff-ink);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    /* 36 px chip, 44 px hit area */
+    position: relative;
+  }
+  .mod-rail a.rail-term::after {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
+  }
+  .mod-rail a.rail-term:hover {
+    border-color: var(--fam, var(--ff-ink));
+    color: var(--fam-text, var(--ff-ink));
+  }
+  .rail-more {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--ff-touch);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ff-ink-2);
+  }
+  .rail-more svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .rail-more:hover {
+    color: var(--ff-ink);
+  }
+
+  /* ---------- Below 1180 px: «Auf einen Blick» after the article ---------- */
+  .mod-rail[data-glance='false'] {
+    display: none;
+  }
+  @media (min-width: 760px) and (max-width: 1179.98px) {
+    .mod-rail {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+    .rail-title {
+      grid-column: 1 / -1;
+    }
+    .rail-nums:only-of-type,
+    .rail-terms:only-of-type {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 759.98px) {
+    .rail-num-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .rail-num {
+      padding: 10px 12px;
+    }
+    button.rail-num {
+      padding-right: 12px;
+    }
+    .rail-num-go {
+      display: none;
+    }
+    .rail-num-value {
+      font-size: 17px;
+      white-space: normal;
+    }
+  }
+
+  /* ---------- From 1180 px: sticky rail ---------- */
+  @media (min-width: 1180px) {
+    .mod-rail,
+    .mod-rail[data-glance='false'] {
+      display: grid;
+      position: sticky;
+      top: calc(var(--dp-topnav-h, 72px) + 24px);
+      max-height: calc(100dvh - var(--dp-topnav-h, 72px) - 48px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      z-index: 1;
+      /* room for focus rings inside the scroll box */
+      padding: 3px;
+      margin: -3px;
+    }
+    .mod-rail:focus-within {
+      z-index: 3;
+    }
+    .rail-title {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    .rail-steps {
+      display: grid;
+    }
+    .rail-card {
+      padding: 16px 18px;
+      gap: 10px;
+    }
+    /* compact chips in the rail; the ::after keeps a 44 px hit area */
+    .mod-rail a.rail-term {
+      min-height: 36px;
+    }
+  }
+  @supports (animation-timeline: view()) {
+    .rail-read {
+      animation: rail-read linear both;
+      animation-timeline: --dp-read;
+      animation-range: contain 0% contain 100%;
+    }
+  }
+  @keyframes rail-read {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rail-bar > span,
+    button.rail-num {
+      transition: none;
+    }
+  }
+</style>

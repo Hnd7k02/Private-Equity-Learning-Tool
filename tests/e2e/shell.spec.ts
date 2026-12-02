@@ -99,7 +99,10 @@ test.describe('module page', () => {
 
   test('last section links to the next module', async ({ page }) => {
     await page.goto('module/02-fondsstruktur/quiz/');
-    await expect(page.locator('.pager .btn-dark')).toHaveAttribute('href', /03-j-kurve\/1\//);
+    await expect(page.locator('.pager [data-pager-next]')).toHaveAttribute(
+      'href',
+      /03-j-kurve\/1\//,
+    );
   });
 });
 

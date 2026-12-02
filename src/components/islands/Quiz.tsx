@@ -6,6 +6,10 @@
  * Options are real buttons with aria-pressed; after answering the correct option turns green,
  * a wrong pick red, and the explanation of the picked option (plus the correct one) is announced
  * in a live region. Styles: .qz-* in src/styles/quiz.css. Adapted from Forward First.
+ * Feedback moment (critique P2-B): the key of the right option turns into a check that draws
+ * itself, a wrong pick shakes once and shows a cross, the progress dot fills; the result shows a
+ * score ring and the module's takeaways. Only transform, opacity and stroke move; reduced motion
+ * shows the end states at once.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { QuizView } from '@/content/quiz/types';
@@ -13,39 +17,59 @@ import { quiz as quizDict } from '@/i18n/dict/quiz';
 import { translator, type Lang } from '@/i18n/types';
 import { QUIZ_PASS, loadProgress, recordQuiz, setLast, updateProgress } from '@/lib/progress';
 
+export interface QuizTakeaway {
+  /** Section number. */
+  n: string;
+  /** Short section label. */
+  short: string;
+  text: string;
+}
+
 export interface QuizProps {
   lang: Lang;
   mode: 'check' | 'quiz';
   slug: string;
   questions: QuizView[];
+  /** Quiz mode: the takeaways of the module's sections, shown on the result screen. */
+  takeaways?: QuizTakeaway[];
 }
 
 const KEYS = ['A', 'B', 'C', 'D'] as const;
 
-function CheckIcon() {
+function CheckIcon({ size = 14 }: { size?: number }) {
   return (
-    <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M3.5 8.4L6.6 11.4L12.5 4.8" />
+    <svg class="qz-ico" width={size} height={size} viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M3.5 8.4L6.6 11.4L12.5 4.8" pathLength={1} />
     </svg>
   );
 }
 
-function CrossIcon() {
+function CrossIcon({ size = 14 }: { size?: number }) {
   return (
-    <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M4.5 4.5L11.5 11.5M11.5 4.5L4.5 11.5" />
+    <svg class="qz-ico" width={size} height={size} viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M4.5 4.5L11.5 11.5" pathLength={1} />
+      <path d="M11.5 4.5L4.5 11.5" pathLength={1} />
     </svg>
   );
 }
 
-/** Explanations sometimes start with their own verdict ("Richtig. …"); the card already shows one. */
+/**
+ * Explanations often start with their own verdict («Richtig.», «Nein.», «Fast:»); the card
+ * already shows one («Nicht ganz.»), so it is dropped and the rest starts with a capital.
+ */
 const VERDICT =
-  /^\s*(?:richtig|correct|genau|exactly|falsch|wrong|incorrect|nicht ganz|not quite)\s*[.!:\u2013\u2014-]\s*/i;
+  /^\s*(?:richtig|correct|genau|exactly|falsch|wrong|incorrect|nicht ganz|not quite|nein|no|fast|almost)\s*[.!:,–—-]\s*/i;
 export function stripVerdict(text: string): string {
-  return text.replace(VERDICT, '');
+  const rest = text.replace(VERDICT, '');
+  return rest === text ? text : rest.charAt(0).toUpperCase() + rest.slice(1);
 }
 
-export default function Quiz({ lang, mode, slug, questions }: QuizProps) {
+const reducedMotion = () =>
+  typeof window !== 'undefined' &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export default function Quiz({ lang, mode, slug, questions, takeaways = [] }: QuizProps) {
   const t = translator(quizDict, lang);
   const tm = t;
   const total = questions.length;
@@ -57,6 +81,7 @@ export default function Quiz({ lang, mode, slug, questions }: QuizProps) {
   const [newBest, setNewBest] = useState(false);
   const [round, setRound] = useState(0);
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
 
   const q = questions[index];
@@ -76,6 +101,15 @@ export default function Quiz({ lang, mode, slug, questions }: QuizProps) {
   useEffect(() => {
     if (moved.current) titleRef.current?.focus();
   }, [index, finished, round]);
+
+  // After an answer, bring the explanation and the next button into view (phones).
+  useEffect(() => {
+    if (!answered) return;
+    actionsRef.current?.scrollIntoView({
+      block: 'nearest',
+      behavior: reducedMotion() ? 'auto' : 'smooth',
+    });
+  }, [answered, index]);
 
   if (!q) return null;
 
@@ -111,6 +145,7 @@ export default function Quiz({ lang, mode, slug, questions }: QuizProps) {
 
   if (finished) {
     const passed = score >= QUIZ_PASS;
+    const share = total > 0 ? score / total : 0;
     return (
       <section
         class="qz"
@@ -123,13 +158,37 @@ export default function Quiz({ lang, mode, slug, questions }: QuizProps) {
           <h3 id={titleId} class="qz-title" ref={titleRef} tabIndex={-1}>
             {tm('quiz.resultTitle')}
           </h3>
-          <p class="qz-score" data-score={score}>
-            {t('quiz.result', { score, total })}
-          </p>
-          <p class="qz-verdict" role="status">
-            {passed ? <CheckIcon /> : null}
-            {passed ? t('quiz.passed') : t('quiz.failed')}
-          </p>
+          <div class="qz-result-top">
+            <svg
+              class="qz-ring"
+              width="96"
+              height="96"
+              viewBox="0 0 96 96"
+              aria-hidden="true"
+              style={`--qz-ring: ${1 - share}`}
+            >
+              <circle class="qz-ring-track" cx="48" cy="48" r="42" />
+              <circle class="qz-ring-value" cx="48" cy="48" r="42" pathLength={1} />
+              <text
+                class="qz-ring-text"
+                x="48"
+                y="49"
+                text-anchor="middle"
+                dominant-baseline="middle"
+              >
+                {`${score}/${total}`}
+              </text>
+            </svg>
+            <div class="qz-result-text">
+              <p class="qz-score" data-score={score}>
+                {t('quiz.result', { score, total })}
+              </p>
+              <p class="qz-verdict" role="status">
+                {passed ? <CheckIcon /> : null}
+                {passed ? t('quiz.passed') : t('quiz.failed')}
+              </p>
+            </div>
+          </div>
           <ol class="qz-review" aria-label={tm('quiz.review')}>
             {questions.map((qq, i) => (
               <li key={qq.id} data-ok={results[i] ? 'true' : 'false'}>
@@ -143,6 +202,21 @@ export default function Quiz({ lang, mode, slug, questions }: QuizProps) {
               </li>
             ))}
           </ol>
+          {takeaways.length > 0 ? (
+            <div class="qz-takeaways">
+              <h4 class="qz-takeaways-title">{tm('quiz.takeaways')}</h4>
+              <ol>
+                {takeaways.map((k) => (
+                  <li key={k.n}>
+                    <span class="qz-takeaways-n">
+                      {k.n} · {k.short}
+                    </span>
+                    <span class="qz-takeaways-text">{k.text}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ) : null}
           <p class="qz-best">
             {best !== null ? t('quiz.best', { score: best, total }) : ''}
             {newBest ? ` · ${tm('quiz.newBest')}` : ''}
@@ -193,6 +267,8 @@ export default function Quiz({ lang, mode, slug, questions }: QuizProps) {
                       : 'quiz.dotOpen';
               return (
                 <li key={qq.id} data-state={state}>
+                  {state === 'correct' ? <CheckIcon size={8} /> : null}
+                  {state === 'wrong' ? <CrossIcon size={8} /> : null}
                   <span class="sr-only">{tm(key, { n: i + 1 })}</span>
                 </li>
               );
@@ -226,7 +302,13 @@ export default function Quiz({ lang, mode, slug, questions }: QuizProps) {
               onClick={() => pick(i)}
             >
               <span class="qz-key" aria-hidden="true">
-                {KEYS[i]}
+                {state === 'correct' ? (
+                  <CheckIcon size={16} />
+                ) : state === 'wrong' ? (
+                  <CrossIcon size={16} />
+                ) : (
+                  KEYS[i]
+                )}
               </span>
               <span class={o.mono ? 'qz-label mono' : 'qz-label'}>{o.label}</span>
               {answered && i === q.correct ? (
@@ -255,7 +337,7 @@ export default function Quiz({ lang, mode, slug, questions }: QuizProps) {
       </div>
 
       {answered ? (
-        <div class="qz-actions">
+        <div class="qz-actions" ref={actionsRef}>
           {mode === 'quiz' ? (
             <button type="button" class="btn btn-dark" onClick={next} data-next>
               {index + 1 < total ? t('quiz.next') : t('quiz.finish')}
