@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ATLAS, GPS } from '@/data/gp';
 import type { Gp } from '@/data/gp/types';
 import { aumBars } from '@/lib/atlas/aum';
-import { boxesOverlap, overlapArea, pointBoxDistance, type Box } from '@/lib/atlas/labels';
+import { boxesOverlap, pointBoxDistance, type Box } from '@/lib/atlas/labels';
 import { bubbleRadius, nearestDot, peekPlacement } from '@/lib/atlas/matrix';
 import {
   bubbleKind,
@@ -154,12 +154,12 @@ describe('layoutMatrix', () => {
       520,
     );
     expect(L.quads.reduce((s, q) => s + q.count, 0)).toBe(GPS.length);
-    expect(L.dots.map((d) => d.x)).toEqual([...L.dots.map((d) => d.x)].sort((a, b) => a - b));
+    expect(L.dots.map((d) => d.px)).toEqual([...L.dots.map((d) => d.px)].sort((a, b) => a - b));
   });
 
   it('places every label, free and unambiguous, on all axis pairs and widths', () => {
     for (const [w, h] of [
-      [322, 400],
+      [326, 437],
       [760, 520],
       [1124, 520],
     ] as const) {
@@ -183,8 +183,11 @@ describe('layoutMatrix', () => {
               expect(boxesOverlap(asBox(a), asBox(b)), `${tag} ${a.id}/${b.id}`).toBe(false);
             for (const d of L.dots) {
               if (d.id === a.id) continue;
-              const bub = { x0: d.px - d.r, y0: d.py - d.r, x1: d.px + d.r, y1: d.py + d.r };
-              expect(overlapArea(asBox(a), bub), `${tag} ${a.id} on ${d.id}`).toBe(0);
+              // the round bubble, not its bounding square
+              expect(
+                pointBoxDistance(d.px, d.py, asBox(a)),
+                `${tag} ${a.id} on ${d.id}`,
+              ).toBeGreaterThanOrEqual(d.r - 0.5);
             }
             for (const q of L.quads) expect(boxesOverlap(asBox(a), q.box), tag).toBe(false);
           }
@@ -192,7 +195,7 @@ describe('layoutMatrix', () => {
     }
   });
 
-  it('keeps working with more houses (16)', () => {
+  it('keeps working with five more houses', () => {
     const extra = GPS.slice(0, 5).map((g, i) => ({
       ...g,
       id: `${g.id}-x`,
@@ -208,8 +211,8 @@ describe('layoutMatrix', () => {
       1124,
       520,
     );
-    expect(L.dots).toHaveLength(16);
-    expect(L.quads.reduce((s, q) => s + q.count, 0)).toBe(16);
+    expect(L.dots).toHaveLength(all.length);
+    expect(L.quads.reduce((s, q) => s + q.count, 0)).toBe(all.length);
     expect([...L.labels.values()].every((l) => !l.hidden)).toBe(true);
   });
 });

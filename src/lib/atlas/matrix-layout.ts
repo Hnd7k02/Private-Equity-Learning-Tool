@@ -14,6 +14,7 @@ import {
   keyboardOrder,
   matrixPoints,
   quadrantCounts,
+  visualOrder,
   type MatrixPoint,
 } from './matrix';
 
@@ -101,7 +102,7 @@ export interface QuadLabel {
 
 export interface MatrixLayout {
   geo: Geometry;
-  /** In keyboard order: left to right, top to bottom for equal x. */
+  /** In the order they are drawn (after pushing apart): left to right, then top to bottom. */
   dots: LayoutDot[];
   labels: Map<string, LayoutLabel>;
   quads: QuadLabel[];
@@ -162,7 +163,10 @@ export function layoutMatrix(
       inner,
     ).map((d) => [d.id, d]),
   );
-  const dots: LayoutDot[] = points.map((p) => {
+  // Tab order follows the picture: pushed-apart dots can swap their left-to-right order.
+  const byPoint = new Map(points.map((p) => [p.id, p]));
+  const drawn = visualOrder([...pushed.values()]).map((d) => byPoint.get(d.id)!);
+  const dots: LayoutDot[] = drawn.map((p) => {
     const g = byId.get(p.id)!;
     const { px, py } = pushed.get(p.id)!;
     const quad = `${p.x >= 50 ? 'h' : 'l'}${p.y >= 50 ? 'h' : 'l'}` as Quad;

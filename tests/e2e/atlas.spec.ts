@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import {
   test,
@@ -7,8 +9,15 @@ import {
   hydrated,
 } from './fixtures';
 
+/** Houses in data order (the pager follows it); 11 from the input, more with D-10. */
+const GPS = (
+  JSON.parse(readFileSync(join(process.cwd(), 'src/data/gp/gp-atlas.json'), 'utf8')) as {
+    gps: Array<{ id: string }>;
+  }
+).gps;
+
 test.describe('GP-Atlas gallery', () => {
-  test('filters, sorts and shows the size comparison', async ({ page }) => {
+  test('filters, sorts and shows the size comparison', async ({ page }, info) => {
     await page.goto('gp-atlas/');
     await expect(page.locator('h1')).toHaveText('GP-Atlas');
     await expect(page.locator('.at-head .eyebrow')).toContainText('AuM-Stand je Haus');
@@ -16,30 +25,53 @@ test.describe('GP-Atlas gallery', () => {
     await expect(page.locator('.at-nav [aria-current="page"]')).toHaveText('Galerie');
     await hydrated(page, '.at-gallery');
     const cards = page.locator('.at-cards .at-card');
-    await expect(cards).toHaveCount(11);
-    await expect(page.locator('.at-aum-list li')).toHaveCount(9);
+    // at least the 11 houses of the input data (D-06), plus the short profiles of D-10
+    await expect(cards.first()).toBeVisible();
+    const total = await cards.count();
+    expect(total).toBeGreaterThanOrEqual(11);
+    expect(await page.locator('.at-aum-list li').count()).toBeGreaterThanOrEqual(9);
     await expect(page.locator('.at-aum-missing')).toContainText('keine Angabe');
     await expect(page.locator('.at-aum-list li').first()).toContainText('Blackstone');
     await expect(page.locator('.at-aum-list li').first()).toContainText('Stand');
 
+    const regions = await page.locator('.at-card-region').allTextContents();
+    const inEurope = regions.filter((r) => r.includes('Europa')).length;
+    expect(inEurope).toBeGreaterThanOrEqual(4);
+    // cards come first: on phones the first card is on the first screen
+    const firstTop = (await cards.first().boundingBox())!.y;
+    expect(firstTop).toBeLessThan(info.project.name.includes('390') ? 760 : 700);
+    // richer cards: size ruler with rank, anchor deals with their years
+    await expect(cards.first().locator('.at-card-rank')).toContainText('Rang 1 von');
+    await expect(cards.first().locator('.at-card-deals')).toContainText(/Ankerdeals? · \d{4}/);
+    // on phones the filter groups fold away behind one button
+    const toggle = page.locator('.at-filter-toggle');
+    if (await toggle.isVisible()) {
+      await expect(page.locator('#at-filter-groups')).toBeHidden();
+      await toggle.click();
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    }
     const europa = page.locator('fieldset', { hasText: 'Region' }).getByRole('button', {
       name: 'Europa',
     });
     await europa.click();
     await expect(europa).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('.at-count')).toHaveText(/^4 von 11/);
-    await expect(cards).toHaveCount(4);
+    await expect(page.locator('.at-count')).toHaveText(new RegExp(`^${inEurope} von ${total}`));
+    await expect(cards).toHaveCount(inEurope);
     for (const r of await page.locator('.at-card-region').allTextContents()) {
       expect(r).toContain('Europa');
     }
     await expect(page.locator('.at-aum-item.is-dim').first()).toBeVisible();
 
     await page.getByRole('button', { name: 'partnergehalten' }).click();
-    await expect(page.locator('.at-count')).toHaveText(/^1 von 11/);
-    await expect(cards.first()).toContainText('Permira');
+    await expect(page.locator('.at-count')).toHaveText(new RegExp(`^\\d+ von ${total}`));
+    await expect(cards.filter({ hasText: 'Permira' })).toHaveCount(1);
+    for (const c of await cards.all()) {
+      await expect(c.locator('.at-card-region')).toContainText('Europa');
+      await expect(c).toContainText('partnergehalten');
+    }
 
     await page.getByRole('button', { name: 'Filter zurücksetzen' }).click();
-    await expect(cards).toHaveCount(11);
+    await expect(cards).toHaveCount(total);
     await page.getByRole('button', { name: 'Name', exact: true }).click();
     await expect(cards.first()).toContainText('Advent International');
     await page.getByRole('button', { name: 'Gründung' }).click();
@@ -81,6 +113,17 @@ test.describe('GP-Atlas profile', () => {
     // deals with translated status
     await expect(page.locator('.at-timeline')).toContainText('verkauft');
     await expect(page.locator('.at-timeline')).not.toContainText('EXITED');
+    // stronger head: facts strip and AuM ruler; deals as a time graphic from 760 px
+    await expect(page.locator('.at-facts')).toContainText('Gegründet');
+    await expect(page.locator('.at-ruler')).toHaveAttribute('aria-label', /Rang 1 von \d+/);
+    const tlg = page.locator('.at-tlg');
+    if ((page.viewportSize()?.width ?? 0) >= 760) {
+      await expect(tlg).toBeVisible();
+      await expect(tlg).toHaveAttribute('aria-label', /^5 Ankerdeals auf der Zeitachse: /);
+      await expect(tlg.locator('.at-tlg-name')).toHaveCount(5);
+    } else {
+      await expect(tlg).toBeHidden();
+    }
     // sector DNA with evidence on tap
     await hydrated(page, '.at-dna');
     const health = page.locator('.at-dna-tile', { hasText: 'Healthcare' });
@@ -107,9 +150,10 @@ test.describe('GP-Atlas profile', () => {
       'href',
       /gp-atlas\/kkr\/$/,
     );
+    // the pager wraps around: before the first house comes the last one of the data
     await expect(page.locator('.at-pager-link.is-prev')).toHaveAttribute(
       'href',
-      /gp-atlas\/francisco\/$/,
+      new RegExp(`gp-atlas/${GPS[GPS.length - 1]!.id}/$`),
     );
     await expectNoHorizontalScroll(page);
     await expectNoA11yViolations(page);
@@ -122,6 +166,9 @@ test.describe('GP-Atlas profile', () => {
     await expect(page.locator('.at-pchips')).toContainText('partnergehalten');
     await expect(page.getByRole('link', { name: /Mehr im Börsen-Atlas/ })).toHaveCount(0);
     await expect(page.locator('.at-cue')).toHaveCount(1);
+    // no comparable AuM: plain words, never the big number style
+    await expect(page.locator('.at-kpi-none')).toHaveText('keine vergleichbare AuM-Zahl');
+    await expect(page.locator('.at-kpi-value')).toHaveCount(0);
     await expectNoHorizontalScroll(page);
     await expectNoA11yViolations(page);
   });
@@ -140,8 +187,9 @@ test.describe('GP-Atlas matrix', () => {
     await expect(page.locator('[data-estimate-note]').first()).toBeVisible();
     await hydrated(page, '.at-matrix');
     const dots = page.locator('.at-mx-dot');
-    const n = await dots.count();
-    expect(n).toBeGreaterThanOrEqual(11);
+    await expect(dots).toHaveCount(GPS.length);
+    expect(GPS.length).toBeGreaterThanOrEqual(11);
+    const n = GPS.length;
     const bx = page.locator('.at-mx-dot[data-gp="blackstone"]');
     await expect(bx).toHaveAttribute('aria-label', /Grösse 92, Fokus 18/);
     // size and ownership are part of the name: AuM with its date, listed or partner-owned
@@ -307,7 +355,7 @@ test.describe('GP-Atlas heatmap', () => {
     await page.goto('gp-atlas/heatmap/');
     await hydrated(page, '.at-heat');
     const rows = page.locator('.at-heat tbody tr:not(.at-heat-detail)');
-    await expect(rows).toHaveCount(11);
+    await expect(rows).toHaveCount(GPS.length);
     await expect(rows.first()).toContainText('Advent International');
 
     const software = page.getByRole('button', { name: /^Software/ });
@@ -320,11 +368,26 @@ test.describe('GP-Atlas heatmap', () => {
     await expect(th).toHaveAttribute('aria-sort', 'ascending');
     await expect(rows.first().locator('.at-heat-cell').first()).toHaveClass(/lv-0/);
 
+    // let the rows settle (the spring overshoots briefly) before aiming at one cell
+    await page.waitForFunction(() =>
+      document.getAnimations().every((a) => a.playState !== 'running'),
+    );
     const cell = page.getByRole('button', { name: /^Blackstone, Consumer: Core Edge/ });
     await cell.click();
     await expect(cell).toHaveAttribute('aria-expanded', 'true');
     const detail = page.locator('.at-heat-detail');
     await expect(detail).toContainText('Hilton, Merlin Entertainments');
+    // with a fine pointer the evidence shows on hover, row and column are highlighted
+    if (!page.viewportSize() || page.viewportSize()!.width >= 1000) {
+      const other = page.getByRole('button', { name: /^Blackstone, Software/ });
+      await other.hover();
+      const pop = page.locator('.at-heat-pop');
+      await expect(pop).toBeVisible();
+      await expect(pop).toContainText('Blackstone');
+      await expect(pop).toContainText('Software');
+      await expect(page.locator('.at-heat thead th.is-cross')).toContainText('Software');
+      await expect(page.locator('.at-heat tbody tr.is-cross')).toContainText('Blackstone');
+    }
     await expectNoA11yViolations(page);
     // arrow keys move between cells
     await cell.focus();

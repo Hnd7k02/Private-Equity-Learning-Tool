@@ -1159,6 +1159,477 @@
         "wealthProductsHintUnverified": "prüfen",
         "todo": "Flaggschiff-Serie (letzter Fonds, Grösse, Vintage) und Produkte für Privatanleger recherchieren; nur mit Quelle und Datum übernehmen. AuM auf die neueste publizierte Zahl aktualisieren."
       }
+    },
+    {
+      "id": "apollo",
+      "abbr": "APO",
+      "name": "Apollo",
+      "fullProfile": false,
+      "region": "USA",
+      "regionLabel": "USA · New York",
+      "segment": "Mega-Cap",
+      "spec": "Generalist",
+      "founded": 1990,
+      "listing": {
+        "exchange": "NYSE",
+        "ticker": "APO"
+      },
+      "aum": {
+        "display": "USD 1’074 Mrd.",
+        "metric": "Total AuM",
+        "usdBn": 1074,
+        "note": null,
+        "source": "Apollo Q3 2026 Results (Form 8-K)",
+        "asOf": "30.09.2026",
+        "metricDetail": "Total AuM; Credit USD 870 Mrd., Equity USD 204 Mrd.; Fee-Generating AuM USD 880 Mrd.",
+        "original": null,
+        "fx": null
+      },
+      "facts": "1990 · New York · Total AuM USD 1’074 Mrd. · Retirement Services über Athene · kotiert (NYSE)",
+      "pos": {
+        "size": 84,
+        "spec": 25,
+        "fin": 85,
+        "them": 32,
+        "multi": 98,
+        "own": 92
+      },
+      "fields": {
+        "dna": "Seit der Gründung 1990 ein Value- und Credit-Haus: kaufen, was andere meiden, und über die Kapitalstruktur verdienen. Seit der Fusion mit dem Versicherer Athene 2022 speist eine Altersvorsorge-Bilanz die Kreditplattform. Private Equity ist nur noch ein kleinerer Teil des Hauses; rund vier Fünftel des Vermögens sind Credit.",
+        "sector": "Generalist mit Value-Ansatz: Chemie und Industrie, Sicherheitsdienste, Medien und Internet. Dazu Hybrid Value (strukturiertes Kapital zwischen Kredit und Eigenkapital) und eine eigene Infrastruktur-Fondsserie.",
+        "sweet": "Take-privates und Carve-outs mit Unternehmenswerten von mehreren Milliarden. Dazu Finanzierungen für Grosskonzerne, die Milliarden brauchen, ohne Aktien auszugeben."
+      },
+      "cue": "Think Apollo, wenn ein Konzern Milliarden braucht, aber weder Aktien ausgeben noch die Kontrolle abgeben will.",
+      "watch": [
+        "Die Plattform hängt an der Versicherungsbilanz von Athene — Zinsen und Regulierung der Altersvorsorge treffen das ganze Haus.",
+        "Credit ist der Motor, nicht der Buyout-Arm: Wer Apollo als Private-Equity-Haus liest, sieht nur einen kleinen Teil."
+      ],
+      "deals": [
+        {
+          "n": "ADT",
+          "y": "2016, Take-private Sicherheitsdienste; Börsengang 2018",
+          "s": "IPO"
+        },
+        {
+          "n": "Yahoo",
+          "y": "2021, Carve-out aus Verizon (vormals Verizon Media), rund USD 5 Mrd.; Verizon behält 10 %",
+          "s": "CLOSED"
+        },
+        {
+          "n": "Univar Solutions",
+          "y": "2023, Take-private Chemiedistribution, Enterprise Value rund USD 8.1 Mrd.",
+          "s": "CLOSED"
+        },
+        {
+          "n": "Intel Fab 34 (Irland)",
+          "y": "2024, 49 % am Joint Venture um Intels Chipfabrik, rund USD 11 Mrd.; Rückkauf durch Intel im April 2026 vereinbart",
+          "s": "ANNOUNCED"
+        }
+      ],
+      "heat": [
+        {
+          "level": 1,
+          "evidence": "Yahoo (Internet und Medien)"
+        },
+        {
+          "level": 1,
+          "evidence": ""
+        },
+        {
+          "level": 2,
+          "evidence": "Univar Solutions, Intel Fab 34"
+        },
+        {
+          "level": 2,
+          "evidence": "ADT (Sicherheit für Privathaushalte)"
+        },
+        {
+          "level": 3,
+          "evidence": "Athene (Altersvorsorge, seit 2022 Teil von Apollo)"
+        },
+        {
+          "level": 1,
+          "evidence": "Infrastructure Opportunities Fund II"
+        }
+      ],
+      "research": {
+        "flagshipHintUnverified": "Apollo Investment Fund (nummerierte Buyout-Serie), daneben Hybrid Value",
+        "wealthProductsHintUnverified": "Apollo Debt Solutions BDC (ADS), Apollo Aligned Alternatives prüfen",
+        "todo": "Flaggschiff-Serie und Produkte für Privatanleger recherchiert (T-803, research.json); AuM bei jeder neuen Publikation aktualisieren, nur mit Quelle und Datum."
+      }
+    },
+    {
+      "id": "ares",
+      "abbr": "ARES",
+      "name": "Ares",
+      "fullProfile": false,
+      "region": "USA",
+      "regionLabel": "USA · Los Angeles",
+      "segment": "Upper-Mid",
+      "spec": "Generalist",
+      "founded": 1997,
+      "listing": {
+        "exchange": "NYSE",
+        "ticker": "ARES"
+      },
+      "aum": {
+        "display": "USD 691 Mrd.",
+        "metric": "Total AuM",
+        "usdBn": 691,
+        "note": null,
+        "source": "Ares Q3 2026 Results (Form 8-K)",
+        "asOf": "30.09.2026",
+        "metricDetail": "Total AuM; Credit USD 446 Mrd., Real Assets USD 162 Mrd., Secondaries USD 46 Mrd., Private Equity USD 25 Mrd.",
+        "original": null,
+        "fx": null
+      },
+      "facts": "1997 · Los Angeles · Total AuM USD 691 Mrd. · Credit knapp zwei Drittel · kotiert (NYSE)",
+      "pos": {
+        "size": 45,
+        "spec": 18,
+        "fin": 71,
+        "them": 28,
+        "multi": 90,
+        "own": 86
+      },
+      "fields": {
+        "dna": "1997 in Los Angeles gegründet und mit Direktkrediten an mittelständische Firmen gross geworden. Credit ist nicht Beiwerk, sondern das Kerngeschäft: knapp zwei Drittel des Vermögens liegen in der Credit-Sparte, Private Equity ist einer der kleinsten Bereiche.",
+        "sector": "Generalist über die Branchen, Spezialist in der Kapitalstruktur: Direct Lending, Alternative Credit, Real Assets (Immobilien, Logistik, Infrastruktur), Secondaries und Private Equity im mittleren Marktsegment.",
+        "sweet": "Senior- und Unitranche-Kredite an Buyouts im US- und europäischen Mittelstand, als Direktkreditgeber statt Bankensyndikat. Im Private Equity Wachstums-Buyouts im mittleren Segment, mit der Option auf Distressed-Investments in Krisenphasen."
+      },
+      "cue": "Think Ares, wenn ein Mittelstands-Buyout seine Finanzierung aus einer Hand braucht.",
+      "watch": [
+        "Im Direct Lending konkurrieren Banken und viele neue Fonds um dieselben Kredite — ein Kreditzyklus träfe das Kerngeschäft direkt.",
+        "Wachstum über Zukäufe (Landmark, GCP International) bringt neue Anlageklassen, aber auch Integrationsarbeit."
+      ],
+      "deals": [
+        {
+          "n": "Floor & Decor",
+          "y": "2010, Buyout eines Bodenbelag-Händlers; Börsengang 2017",
+          "s": "IPO"
+        },
+        {
+          "n": "American Capital",
+          "y": "2017, Übernahme durch die kotierte BDC Ares Capital, rund USD 4.2 Mrd. in Cash und Aktien",
+          "s": "CLOSED"
+        },
+        {
+          "n": "Landmark Partners",
+          "y": "2021, Kauf des Secondaries-Managers; Basis der eigenen Secondaries-Sparte",
+          "s": "CLOSED"
+        },
+        {
+          "n": "GCP International",
+          "y": "2025, Kauf des internationalen Geschäfts von GLP Capital Partners (Logistik, digitale Infrastruktur)",
+          "s": "CLOSED"
+        }
+      ],
+      "heat": [
+        {
+          "level": 1,
+          "evidence": ""
+        },
+        {
+          "level": 1,
+          "evidence": ""
+        },
+        {
+          "level": 1,
+          "evidence": ""
+        },
+        {
+          "level": 2,
+          "evidence": "Floor & Decor"
+        },
+        {
+          "level": 1,
+          "evidence": ""
+        },
+        {
+          "level": 2,
+          "evidence": "Infrastruktur-Fonds in der Real-Assets-Sparte; digitale Infrastruktur aus GCP International"
+        }
+      ],
+      "research": {
+        "flagshipHintUnverified": "Ares Senior Direct Lending Fund (SDL), daneben Ares Corporate Opportunities Fund (ACOF)",
+        "wealthProductsHintUnverified": "Ares Strategic Income Fund (ASIF), Ares Private Markets Fund prüfen",
+        "todo": "Flaggschiff-Serie und Produkte für Privatanleger recherchiert (T-803, research.json); AuM bei jeder neuen Publikation aktualisieren, nur mit Quelle und Datum."
+      }
+    },
+    {
+      "id": "thomabravo",
+      "abbr": "TB",
+      "name": "Thoma Bravo",
+      "fullProfile": false,
+      "region": "USA",
+      "regionLabel": "USA · Chicago",
+      "segment": "Large",
+      "spec": "Spezialist",
+      "founded": 2008,
+      "listing": null,
+      "aum": {
+        "display": "rund USD 170 Mrd.",
+        "metric": "Total AuM",
+        "usdBn": 170,
+        "note": "Firmenangabe in einer Pressemitteilung vom 29.10.2026",
+        "source": "Thoma Bravo Pressemitteilung vom 29.10.2026",
+        "asOf": "30.06.2026",
+        "metricDetail": "Total AuM, Firmenangabe",
+        "original": null,
+        "fx": null
+      },
+      "facts": "2008 unter heutigem Namen, Wurzeln bis 1980 · Chicago · Total AuM rund USD 170 Mrd. · partnergehalten",
+      "pos": {
+        "size": 74,
+        "spec": 97,
+        "fin": 31,
+        "them": 67,
+        "multi": 11,
+        "own": 4
+      },
+      "fields": {
+        "dna": "Hervorgegangen aus einer Chicagoer Buyout-Partnerschaft mit Wurzeln bis 1980, seit 2008 unter heutigem Namen. Investiert ausschliesslich in Software und ist bekannt für ein wiederholbares operatives Playbook und Buy-and-Build: Plattform kaufen, Zukäufe integrieren, Margen heben.",
+        "sector": "Ausschliesslich Software: Cybersecurity, Unternehmens- und HR-Software, Software für Finanzdienstleister und Healthcare-IT. Nach eigenen Angaben der grösste auf Software fokussierte Investor.",
+        "sweet": "Take-privates kotierter Softwarefirmen mit Unternehmenswerten von USD 10 Mrd. und mehr im Flaggschiff; die Discover-Serie für das mittlere Segment, dazu ein eigener Europa-Fonds."
+      },
+      "cue": "Think Thoma Bravo, wenn ein kotierter Softwarekonzern für über USD 10 Mrd. von der Börse geht.",
+      "watch": [
+        "Konzentrationsrisiko: Das ganze Haus hängt an Software als Anlageklasse — fallen die Bewertungen, trifft es alle Fonds gleichzeitig.",
+        "Sehr grosse Take-privates brauchen offene Exit-Märkte: Software-IPOs oder Käufer, die Milliarden zahlen."
+      ],
+      "deals": [
+        {
+          "n": "SolarWinds",
+          "y": "2016, Take-private gemeinsam mit Silver Lake; Börsengang 2018",
+          "s": "IPO"
+        },
+        {
+          "n": "Proofpoint",
+          "y": "2021, Take-private Cybersecurity, rund USD 12.3 Mrd.",
+          "s": "CLOSED"
+        },
+        {
+          "n": "Adenza",
+          "y": "2023, Verkauf an Nasdaq für rund USD 10.5 Mrd. in Cash und Aktien; Thoma Bravo hatte Calypso und AxiomSL zusammengeführt",
+          "s": "EXITED"
+        },
+        {
+          "n": "Dayforce",
+          "y": "2026, Take-private HR- und Lohnsoftware, rund USD 12.3 Mrd. (Vollzug Februar 2026)",
+          "s": "CLOSED"
+        }
+      ],
+      "heat": [
+        {
+          "level": 3,
+          "evidence": "Proofpoint, Dayforce, SolarWinds; ausschliesslich Software"
+        },
+        {
+          "level": 1,
+          "evidence": ""
+        },
+        {
+          "level": 0,
+          "evidence": ""
+        },
+        {
+          "level": 0,
+          "evidence": ""
+        },
+        {
+          "level": 2,
+          "evidence": "Adenza (Risiko- und Regulierungssoftware für Banken)"
+        },
+        {
+          "level": 0,
+          "evidence": ""
+        }
+      ],
+      "research": {
+        "flagshipHintUnverified": "Thoma Bravo Fund (nummerierte Serie), daneben Discover und Europa-Fonds",
+        "wealthProductsHintUnverified": "prüfen",
+        "todo": "Flaggschiff-Serie und Produkte für Privatanleger recherchiert (T-803, research.json); AuM bei jeder neuen Publikation aktualisieren, nur mit Quelle und Datum."
+      }
+    },
+    {
+      "id": "ardian",
+      "abbr": "ARD",
+      "name": "Ardian",
+      "fullProfile": false,
+      "region": "Europa",
+      "regionLabel": "Europa · Paris",
+      "segment": "Large",
+      "spec": "Generalist",
+      "founded": 1996,
+      "listing": null,
+      "aum": {
+        "display": "rund USD 200 Mrd.",
+        "metric": "Verwaltetes oder beratenes Vermögen",
+        "usdBn": 200,
+        "note": "Firmenangabe «manages or advises», inkl. beratener Mandate; über 1’920 Kunden",
+        "source": "Ardian Pressemitteilung vom 07.04.2026",
+        "asOf": "07.04.2026",
+        "metricDetail": "Verwaltetes oder beratenes Vermögen, Firmenangabe",
+        "original": null,
+        "fx": null
+      },
+      "facts": "1996 als AXA Private Equity gegründet, seit 2013 unabhängig als Ardian · Paris · rund USD 200 Mrd. verwaltet oder beraten · nicht kotiert",
+      "pos": {
+        "size": 58,
+        "spec": 16,
+        "fin": 36,
+        "them": 39,
+        "multi": 78,
+        "own": 20
+      },
+      "fields": {
+        "dna": "1996 als Private-Equity-Arm des Versicherers AXA gestartet, 2013 per Management-Buyout unabhängig geworden und in Ardian umbenannt. Nicht kotiert; neben dem Management halten institutionelle Minderheitsaktionäre Anteile. Europäisch verankert, mit sehr breiter Investorenbasis.",
+        "sector": "Multi-Asset in drei Säulen: Private Equity (Secondaries und Primaries, Buyout, Expansion), Real Assets (Infrastruktur, Immobilien) und Credit. Im Buyout quer durch Industrie, Healthcare und Dienstleistungen.",
+        "sweet": "Eine der grössten Secondaries-Plattformen weltweit und eine grosse europäische Infrastruktur-Serie. Im Buyout europäische Mid- und Large-Caps, oft mit Plattform-Aufbau über Zukäufe."
+      },
+      "cue": "Think Ardian, wenn ein institutioneller Investor ein grosses Fondsportfolio auf einen Schlag verkaufen will.",
+      "watch": [
+        "Drei Säulen mit sehr unterschiedlicher Logik — Secondaries, Infrastruktur, Buyout — unter einem Dach zu steuern, ist anspruchsvoll.",
+        "Der Ausbau des Privatanleger-Kanals (Evergreen- und ELTIF-Vehikel) bringt Rücknahmeversprechen in ein illiquides Geschäft."
+      ],
+      "deals": [
+        {
+          "n": "Dedalus",
+          "y": "2016, 60 % am Healthcare-Softwarehaus aus Florenz; danach Plattform-Aufbau durch Zukäufe, u. a. eines Teils der Healthcare-IT von Agfa-Gevaert",
+          "s": "CLOSED"
+        },
+        {
+          "n": "Heathrow",
+          "y": "2024, rund 22.6 % an der Flughafen-Holding FGP Topco, parallel zu einem Staatsfonds; Ardian wird grösster Aktionär",
+          "s": "CLOSED"
+        },
+        {
+          "n": "Energia Group",
+          "y": "2026, 100 % am irischen Energieversorger, rund EUR 2.75 Mrd. inkl. Schulden (Vollzug Juni 2026)",
+          "s": "CLOSED"
+        }
+      ],
+      "heat": [
+        {
+          "level": 1,
+          "evidence": ""
+        },
+        {
+          "level": 2,
+          "evidence": "Dedalus (Healthcare-Software)"
+        },
+        {
+          "level": 1,
+          "evidence": ""
+        },
+        {
+          "level": 1,
+          "evidence": ""
+        },
+        {
+          "level": 1,
+          "evidence": ""
+        },
+        {
+          "level": 3,
+          "evidence": "Heathrow, Energia Group, Infrastructure Fund VI"
+        }
+      ],
+      "research": {
+        "flagshipHintUnverified": "Ardian Secondary Fund (ASF, nummerierte Serie), daneben Infrastructure Fund und Buyout Fund",
+        "wealthProductsHintUnverified": "Ardian Access (Evergreen), ELTIF prüfen",
+        "todo": "Flaggschiff-Serie und Produkte für Privatanleger recherchiert (T-803, research.json); AuM bei jeder neuen Publikation aktualisieren, nur mit Quelle und Datum."
+      }
+    },
+    {
+      "id": "hg",
+      "abbr": "HG",
+      "name": "Hg",
+      "fullProfile": false,
+      "region": "Europa",
+      "regionLabel": "Europa · London",
+      "segment": "Upper-Mid",
+      "spec": "Spezialist",
+      "founded": 1990,
+      "listing": null,
+      "aum": {
+        "display": "rund USD 110 Mrd.",
+        "metric": "Total AuM",
+        "usdBn": 110,
+        "note": "Firmenangabe auf der Website, ohne Stichtag",
+        "source": "Hg Firmenangabe",
+        "asOf": "2026",
+        "metricDetail": "Total AuM, Firmenangabe",
+        "original": null,
+        "fx": null
+      },
+      "facts": "1990 als Mercury Private Equity gegründet, seit 2000 unabhängig · London · Total AuM rund USD 110 Mrd. · partnergehalten",
+      "pos": {
+        "size": 51,
+        "spec": 93,
+        "fin": 24,
+        "them": 74,
+        "multi": 6,
+        "own": 10
+      },
+      "fields": {
+        "dna": "1990 als Private-Equity-Arm von Mercury Asset Management gestartet, seit 2000 unabhängig und zu 100 % im Besitz der Partner. Investiert fast ausschliesslich in Software und Services und hält die besten Plattformen über mehrere Fonds hinweg.",
+        "sector": "Software und technologiegestützte Services; Schwerpunkte Buchhaltung und Steuern, Lohn und Personal, Governance, Risiko und Compliance.",
+        "sweet": "Drei Grössenklassen: Saturn für grosse Transaktionen in Milliardenhöhe, Genesis für das mittlere Segment, Mercury für kleinere Firmen. Europäisch verankert, zunehmend transatlantisch."
+      },
+      "cue": "Think Hg, wenn eine europäische Buchhaltungs- oder Compliance-Software einen langfristigen Eigentümer sucht.",
+      "watch": [
+        "Viel Wert steckt in wenigen sehr grossen Software-Plattformen; der Börsengang von Visma wurde verschoben.",
+        "KI kann Aufgaben übernehmen, für die Kunden heute Buchhaltungs- und Compliance-Software bezahlen."
+      ],
+      "deals": [
+        {
+          "n": "Visma",
+          "y": "2006, Take-private an der Börse Oslo; seither Mehrheitsaktionär, Bewertung 2023 rund EUR 19 Mrd.",
+          "s": "CLOSED"
+        },
+        {
+          "n": "Ideagen",
+          "y": "2022, Take-private am Londoner AIM, rund GBP 1.06 Mrd.",
+          "s": "CLOSED"
+        },
+        {
+          "n": "AuditBoard",
+          "y": "2024, Kauf der US-Audit- und Risikosoftware für über USD 3 Mrd.",
+          "s": "CLOSED"
+        }
+      ],
+      "heat": [
+        {
+          "level": 3,
+          "evidence": "Visma, AuditBoard, Ideagen"
+        },
+        {
+          "level": 0,
+          "evidence": ""
+        },
+        {
+          "level": 0,
+          "evidence": ""
+        },
+        {
+          "level": 0,
+          "evidence": ""
+        },
+        {
+          "level": 2,
+          "evidence": "Software für Buchhaltung, Steuern und Compliance (Visma, AuditBoard)"
+        },
+        {
+          "level": 0,
+          "evidence": ""
+        }
+      ],
+      "research": {
+        "flagshipHintUnverified": "Hg Saturn (Large Cap), daneben Genesis und Mercury",
+        "wealthProductsHintUnverified": "Hg Fusion (Evergreen), HgCapital Trust prüfen",
+        "todo": "Flaggschiff-Serie und Produkte für Privatanleger recherchiert (T-803, research.json); AuM bei jeder neuen Publikation aktualisieren, nur mit Quelle und Datum."
+      }
     }
   ]
 }

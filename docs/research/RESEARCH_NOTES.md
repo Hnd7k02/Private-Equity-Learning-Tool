@@ -92,6 +92,22 @@ Hinweise zur Darstellung:
 - **Vintage** ist bei BCP IX, NA XIV und CP VIII der Beginn der Investitionsperiode, sonst das Jahr des Final Close.
 - **Francisco Partners** nennt seit Juli 2026 «über USD 75 Mrd. eingeworbenes Kapital seit Gründung» (`fp-viii-2026`). Das ist keine AuM-Kennzahl; `research.json` lässt die AuM deshalb unverändert. Wer will, kann die Angabe in `aum.metricDetail` der Eingabe ergänzen (Entscheid in `DECISIONS.md`).
 
+## GP-Atlas: fünf zusätzliche Kurzprofile (T-803, D-10)
+
+Neu in `src/data/gp/gp-atlas.json` (gleiches Schema wie die Kurzprofile), `research.json` (AuM mit `sourceId`, Flaggschiff, Produkte, `sources` mit allen Deal-Belegen) und `src/content/sources/gp.md`. Geöffnet im Original wurden nur die Dokumente auf `www.sec.gov` (8-K, 10-K, 424B4); alle anderen Angaben sind über mehrere Suchtreffer gegengeprüft (Titel, Datum, Zahl).
+
+| Haus | Gründung, Sitz, Börse | AuM | Flaggschiff | Produkte für Privatanleger | Ankerdeals |
+|---|---|---|---|---|---|
+| Apollo | 1990 (10-K), New York, NYSE: APO | USD 1’074 Mrd. per 30.09.2026 (8-K) | Apollo Investment Fund X, USD 19.9 Mrd. Committed Capital (10-K), Jahrgang 2023 | ADS (Non-Traded BDC, 2022) | ADT (424B4), Yahoo, Univar, Intel Fab 34 (Rückkauf vereinbart) |
+| Ares | 1997 (10-K), Los Angeles, NYSE: ARES | USD 691 Mrd. per 30.09.2026 (8-K) | Senior Direct Lending Fund III, USD 15.3 Mrd. Eigenkapital (2024) | ASIF (Non-Traded BDC, Dezember 2022 laut 10-K) | Floor & Decor (424B4), American Capital (8-K, 10-K), Landmark, GCP International |
+| Thoma Bravo | 2008 unter heutigem Namen, Wurzeln 1980, Chicago, partnergehalten | rund USD 170 Mrd. per 30.06.2026 (Firmenangabe 29.10.2026) | Fund XVI, USD 24.3 Mrd. (Juni 2025) | keine gefunden | SolarWinds (10-K), Proofpoint, Adenza, Dayforce (alle 8-K) |
+| Ardian | 1996 als AXA Private Equity, seit 2013 unabhängig, Paris, nicht kotiert | rund USD 200 Mrd. verwaltet oder beraten (Firmenangabe 07.04.2026) | Secondaries-Plattform ASF IX, rund USD 30 Mrd. (Januar 2025) | Ardian Access Solution FCPR (2023), Ardian Access SICAV-RAIF (2025) | Dedalus, Heathrow, Energia Group |
+| Hg | 1990, seit 2000 unabhängig, London, zu 100 % im Besitz der Partner | rund USD 110 Mrd. (Firmenangabe ohne Stichtag) | Hg Saturn 4 (Grösse nicht belegt) | Hg Fusion (Ende 2023), HgCapital Trust (kotiert) | Visma, Ideagen, AuditBoard |
+
+Positionen und Heatmap-Stufen sind eigene Einschätzungen im Massstab der elf Häuser (z. B. Fokus: Thoma Bravo 97 wie Francisco 95, Hg 93; Plattform: Apollo 98, Ares 90, Ardian 78). Die Werte sind so gewählt, dass die Matrix-Beschriftungen auf allen 30 Achsenpaaren am Desktop frei bleiben und die Tippflächen am Phone höchstens wenig verschoben werden (`tests/unit/atlas-labels.test.ts`, `atlas-lib.test.ts`).
+
+Bewusst weggelassen, weil nicht belegt: Deal-Werte von SolarWinds, Landmark und GCP International; der Kaufpreis von Intels Rückkauf (wäre eine Renditeangabe); NextGen Healthcare als Beleg bei Thoma Bravo; Grösse und Final Close von Hg Saturn 4.
+
 ## Offene Fragen
 
 1. **Treemap mit neuerem Stichtag.** Öffentliche Aufteilung der Private-Markets-AuM nach Anlageklasse für 2025 aus einer einzigen Quelle (Preqin Global Reports 2026 und McKinsey sind hinter Paywall).
@@ -107,3 +123,8 @@ Hinweise zur Darstellung:
 11. **Bain Capital AuM**: Die Firmenangabe (rund USD 225 Mrd.) trägt kein Stichtagsdatum; die Eingabe nannte USD 185 Mrd. (älterer Textbaustein).
 12. **Bulletins der SEC** zu Interval-Fonds und Non-Traded BDCs sind undatiert; `Datum` in den Quellen ist das Abrufdatum.
 13. **Bankennamen als Quelle.** Die Secondary-Zahlen stammen von Jefferies (Investmentbank) als Herausgeber. Laut Content Guide keine Banken als Akteure im Text; als Quellenangabe sollte es passen, bitte im Review bestätigen.
+14. **Hg Saturn 4:** Grösse und Datum des Final Close nur aus Sekundärquellen (USD 12 bis 14.5 Mrd., Februar 2025, widersprüchlich); belegt ist nur die Zusage von HgCapital Trust über USD 1 Mrd. Hg-AuM (rund USD 110 Mrd.) ist eine Website-Angabe ohne Stichtag.
+15. **Ardian-AuM** ist «verwaltet oder beraten» (inkl. Beratungsmandate) und damit nicht ganz vergleichbar mit Total AuM; im Grössenvergleich trotzdem gezeigt, mit Hinweis im Profil. ASF IX: Die USD 30 Mrd. sind eine «Plattform»-Zahl; ob Mandate eingeschlossen sind, ist offen.
+16. **Thoma Bravo:** kein Produkt für Privatanleger gefunden (Stand Dezember 2026); Firmengeschichte (Wurzeln 1980, Name seit 2008) nur über Website und Profile gegengeprüft. Sitz als Chicago angegeben (daneben Büros in San Francisco und Miami).
+17. **Intel Fab 34:** Rückkauf am 01.04.2026 vereinbart; Vollzug nicht gefunden, darum Status «angekündigt». Ebenso offen: Vollzug des AXA-Ausstiegs bei Ardian (erwartet Ende 2026 bis Anfang 2027) und neuer Termin für den Börsengang von Visma.
+18. **Querverweise der Labore:** Die Risiko-Rendite-Karte verlinkt noch nur die elf ursprünglichen Häuser (z. B. Private Credit ohne Apollo und Ares, Secondaries ohne Ardian); Anpassung ist ein Inhaltsentscheid.

@@ -5,7 +5,7 @@
  * down, then two rings further out, which the matrix connects with a leader line) and takes the
  * first one that touches neither an already placed label, nor another dot (with its own radius),
  * nor the plot border, and that lies closer to its own dot than to any other (else it reads as
- * the neighbour's name; such a place is only taken with a leader line). Three placement orders
+ * the neighbour's name; such a place is only taken with a leader line). Five placement orders
  * are tried and the best result kept. If no place is free, it takes the candidate with the
  * least overlap, or is hidden when `allowHide` is set. Labels with a higher priority are placed
  * first. Pure: no DOM, all sizes in CSS pixels.
@@ -152,6 +152,8 @@ export function placeLabels(
     [...indexed].sort((a, b) => prio(a, b) || a.i - b.i),
     [...indexed].sort((a, b) => prio(a, b) || b.it.w - a.it.w || a.i - b.i),
     [...indexed].sort((a, b) => prio(a, b) || a.it.y - b.it.y || a.i - b.i),
+    [...indexed].sort((a, b) => prio(a, b) || b.it.x - a.it.x || a.i - b.i),
+    [...indexed].sort((a, b) => prio(a, b) || b.it.y - a.it.y || a.i - b.i),
   ];
   let bestRun: { result: Map<string, LabelPlacement>; overlap: number; ambiguous: number } | null =
     null;
