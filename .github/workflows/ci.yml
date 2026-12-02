@@ -3,6 +3,9 @@
 # with axe in four parallel jobs, one per device: Chromium 390 × 844 with touch, Chromium
 # 1440 × 900, WebKit iPhone 390 × 844 and WebKit iPad 820 × 1180 (job «e2e»). One job for all four
 # took 34 minutes and hit the 40-minute limit; split, each device reports on its own.
+# The offline file release/dry-powder.html (Phase O, D-47, D-48) has two more jobs: «Offline
+# Chromium» (1440 × 900 and 390 × 844) and «Offline WebKit iPad» (portrait and landscape); each
+# builds the file (with its transport check) and opens it over file:// with the network blocked.
 # No network besides npm ci and the Playwright browser download; Astro telemetry is off.
 # Deployment to GitHub Pages: pages.yml. Runner pinned to Ubuntu 24.04.
 name: CI
@@ -79,6 +82,43 @@ jobs:
         if: failure()
         with:
           name: test-results-${{ matrix.project }}
+          path: |
+            test-results/
+            playwright-report/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  offline:
+    name: Offline ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Chromium
+            browser: chromium
+            projects: --project=chromium-1440 --project=chromium-390
+          - name: WebKit iPad
+            browser: webkit
+            projects: --project=webkit-ipad-portrait --project=webkit-ipad-landscape
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build the offline file (web build, then release/dry-powder.html with transport check)
+        run: npm run build:offline
+      - name: Install Playwright ${{ matrix.browser }}
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Offline file tests over file:// (${{ matrix.name }}, network blocked)
+        run: npx playwright test -c playwright.offline.config.ts ${{ matrix.projects }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: offline-test-results-${{ matrix.browser }}
           path: |
             test-results/
             playwright-report/
