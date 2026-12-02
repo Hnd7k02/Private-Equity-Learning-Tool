@@ -46,7 +46,9 @@ test.describe('axe on every page type', () => {
 const SCREEN: [string, string[]][] = [
   ['/gp-atlas/ardian/', ['ä', 'ö', 'ü', '«', '»', '’', '–']],
   ['/module/01-landkarte/3/', ['×']],
-  ['/glossar/', ['·', 'ä', 'ö', 'ü', '−']],
+  ['/glossar/', ['·', 'ä', 'ö', 'ü']],
+  // the typographic minus in running text (in the glossary it only sits in collapsed entries)
+  ['/module/05-waterfall/4/', ['−']],
 ];
 
 test('the protected characters arrive on screen', async ({ page, open }) => {
