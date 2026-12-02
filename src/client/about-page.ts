@@ -103,7 +103,8 @@ function toc(): void {
   const visible = new Set<string>();
   let current = '';
   const mark = () => {
-    const id = sections.find((s) => visible.has(s.id))?.id ?? current;
+    // before the first section reaches the reading line, the first entry is current
+    const id = sections.find((s) => visible.has(s.id))?.id ?? (current || sections[0]?.id || '');
     if (id === current) return;
     current = id;
     for (const a of links) {
