@@ -196,7 +196,7 @@ export function LabSlider(p: LabSliderProps): JSX.Element {
       class={cls}
       style={{ '--p': pos.toFixed(5) }}
       data-glide={glide ? '' : undefined}
-      data-active={active || flash ? '' : undefined}
+      data-active={!p.disabled && (active || flash) ? '' : undefined}
       data-modified={atBase ? undefined : ''}
       data-base={atBase ? undefined : p.baseText}
     >
