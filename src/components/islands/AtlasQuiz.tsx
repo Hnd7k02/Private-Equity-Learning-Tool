@@ -288,6 +288,7 @@ export default function AtlasQuiz({ lang = 'de' }: AtlasQuizProps) {
           </div>
           <div class="at-q-why">
             <h3 class="at-q-why-title">{t('quiz.why', { name: answer.name })}</h3>
+            <p class="at-q-cue">{answer.cue}</p>
             <p>{q.why}</p>
           </div>
           <div class="at-q-why is-not">

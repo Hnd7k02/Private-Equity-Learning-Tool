@@ -12,7 +12,19 @@ import {
   midLines,
   plotPixel,
 } from '@/lib/atlas/matrix-layout';
-import { nearestHouse } from '@/lib/atlas/compare';
+import { nearestHouse, outliers } from '@/lib/atlas/compare';
+import { dealSpan, packLanes } from '@/lib/atlas/deals';
+
+describe('outliers', () => {
+  it('marks only the values that differ from the majority', () => {
+    expect(outliers(['USA', 'USA', 'Schweiz'])).toEqual([false, false, true]);
+    expect(outliers(['USA', 'USA'])).toEqual([false, false]);
+    expect(outliers(['A', 'B', 'C'])).toEqual([true, true, true]);
+    expect(outliers(['A', 'B'])).toEqual([true, true]);
+    expect(outliers(['A'])).toEqual([false]);
+    expect(outliers([])).toEqual([]);
+  });
+});
 import { parseTime } from '@/components/atlas/flip';
 
 describe('parseTime', () => {
@@ -214,5 +226,52 @@ describe('layoutMatrix', () => {
     expect(L.dots).toHaveLength(all.length);
     expect(L.quads.reduce((s, q) => s + q.count, 0)).toBe(all.length);
     expect([...L.labels.values()].every((l) => !l.hidden)).toBe(true);
+  });
+});
+
+describe('dealSpan and packLanes', () => {
+  it('reads entry and exit years from the deal text', () => {
+    expect(dealSpan({ y: '2015, Buyout; Börsengang 2024', s: 'IPO' })).toEqual({
+      from: 2015,
+      to: 2024,
+      kind: 'span',
+    });
+    expect(dealSpan({ y: '2006, Buyout; Verkauf an Liberty Media 2016/17', s: 'EXITED' })).toEqual({
+      from: 2006,
+      to: 2016,
+      kind: 'span',
+    });
+    expect(dealSpan({ y: 'Buyout Betreuung; Börsengang 2024', s: 'IPO' })).toEqual({
+      from: null,
+      to: 2024,
+      kind: 'exit-only',
+    });
+    expect(dealSpan({ y: '2022, Verkauf an Nucor', s: 'EXITED' }).kind).toBe('exit-only');
+    expect(dealSpan({ y: '2021, Take-private', s: 'CLOSED' })).toEqual({
+      from: 2021,
+      to: null,
+      kind: 'entry',
+    });
+    expect(dealSpan({ y: 'Buyout Labordiagnostik', s: 'CLOSED' }).kind).toBe('none');
+  });
+
+  it('covers every deal of the atlas without inventing years', () => {
+    for (const g of GPS)
+      for (const d of g.deals) {
+        const sp = dealSpan(d);
+        for (const y of [sp.from, sp.to]) if (y !== null) expect(d.y).toContain(String(y));
+        if (sp.from !== null && sp.to !== null) expect(sp.to).toBeGreaterThan(sp.from);
+      }
+  });
+
+  it('packs overlapping labels into separate lanes', () => {
+    const items = [
+      { id: 'a', x0: 0, x1: 100 },
+      { id: 'b', x0: 50, x1: 120 },
+      { id: 'c', x0: 115, x1: 200 },
+    ];
+    const lanes = packLanes(items, (t) => t, 10);
+    const lane = Object.fromEntries(lanes.map((l) => [l.item.id, l.lane]));
+    expect(lane).toEqual({ a: 0, b: 1, c: 0 });
   });
 });

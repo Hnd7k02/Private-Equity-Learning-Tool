@@ -2,8 +2,10 @@
 /**
  * Anchor deals as a time graphic (§9 Profil, critique P1-7): one lane per deal label, a true
  * year scale, the holding period as a bar from entry to exit (green: sold, blue: listed), still
- * held as a dashed bar to the current year, announced deals as a hollow amber ring. Shapes repeat
- * the status (circle entry, square sale, diamond listing), so colour is never the only cue.
+ * held as a dashed bar to the current year, announced deals as a hollow amber ring, a manager the
+ * house bought itself (ACQUIRED) as a filled ink disc with a white core. Shapes repeat the
+ * status (circle entry, square sale, diamond listing, disc acquisition), so colour is never the
+ * only cue; the legend lists only the shapes that occur.
  * Static SVG, no island; the list under it stays the text alternative. From 760 px only.
  */
 import type { Deal } from '@/data/gp/types';
@@ -56,7 +58,17 @@ const ticks: number[] = [];
 for (let y = Math.ceil(y0 / step) * step; y <= y1; y += step) ticks.push(y);
 const longBefore = founded < y0 - 8;
 const tone = (s: Deal['s']) =>
-  s === 'EXITED' ? 'good' : s === 'IPO' ? 'blue' : s === 'ANNOUNCED' ? 'warn' : 'held';
+  s === 'EXITED'
+    ? 'good'
+    : s === 'IPO'
+      ? 'blue'
+      : s === 'ANNOUNCED'
+        ? 'warn'
+        : s === 'ACQUIRED'
+          ? 'acq'
+          : 'held';
+const has = (st: Deal['s']) => deals.some((d) => d.s === st);
+const special = (st: Deal['s']) => st === 'ANNOUNCED' || st === 'ACQUIRED';
 
 const summary = t('timeline.aria', {
   n: deals.length,
@@ -108,10 +120,16 @@ const summary = t('timeline.aria', {
               y2={yy}
             />
           )}
-          {x.span.from !== null && x.d.s !== 'ANNOUNCED' && (
+          {x.span.from !== null && !special(x.d.s) && (
             <circle class="at-tlg-entry" cx={a} cy={yy} r="6" />
           )}
           {x.d.s === 'ANNOUNCED' && <circle class="at-tlg-ann" cx={a} cy={yy} r="7" />}
+          {x.d.s === 'ACQUIRED' && (
+            <>
+              <circle class="at-tlg-acq" cx={a} cy={yy} r="7" />
+              <circle class="at-tlg-acq-core" cx={a} cy={yy} r="2.5" />
+            </>
+          )}
           {x.span.to !== null && x.d.s === 'EXITED' && (
             <rect
               class="at-tlg-exit"
@@ -143,7 +161,12 @@ const summary = t('timeline.aria', {
         </text>
         {undated.map((x, k) => (
           <g class={`at-tlg-deal tone-${tone(x.d.s)}`}>
-            <circle class="at-tlg-entry" cx={plotR + 30} cy={TOP + k * LANE + 30} r="6" />
+            <circle
+              class={x.d.s === 'ACQUIRED' ? 'at-tlg-acq' : 'at-tlg-entry'}
+              cx={plotR + 30}
+              cy={TOP + k * LANE + 30}
+              r="6"
+            />
             <text class="at-tlg-name is-small" x={plotR + 42} y={TOP + k * LANE + 34}>
               {x.d.n.length > 9 ? `${x.d.n.slice(0, 8)}…` : x.d.n}
             </text>
@@ -169,5 +192,17 @@ const summary = t('timeline.aria', {
       <i class="at-tlg-key is-held"></i>
       {t('timeline.held')}
     </span>
+    {has('ANNOUNCED') && (
+      <span>
+        <i class="at-tlg-key is-ann" />
+        {t('status.ANNOUNCED')}
+      </span>
+    )}
+    {has('ACQUIRED') && (
+      <span>
+        <i class="at-tlg-key is-acq" />
+        {t('status.ACQUIRED')}
+      </span>
+    )}
   </figcaption>
 </figure>

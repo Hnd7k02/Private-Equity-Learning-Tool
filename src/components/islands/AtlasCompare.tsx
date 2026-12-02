@@ -15,6 +15,7 @@ import { STATUS_TONE } from '@/lib/atlas/deals';
 import {
   DEFAULT_COMPARE,
   allEqual,
+  outliers,
   categorical,
   compareQuery,
   heatRows,
@@ -71,10 +72,17 @@ export default function AtlasCompare({ lang = 'de' }: AtlasCompareProps) {
     </span>
   );
 
-  const cells = (render: (g: Gp, i: number) => ComponentChildren, diff = false) => (
+  // Only the cells that stand out are marked (two equal values and one different: one mark).
+  const cells = (
+    render: (g: Gp, i: number) => ComponentChildren,
+    diff: boolean | readonly boolean[] = false,
+  ) => (
     <div class="at-cmp-cells" style={`--n:${n}`}>
       {gps.map((g, i) => (
-        <div key={g.id} class={`at-cmp-cell${diff ? ' is-diff' : ''}`}>
+        <div
+          key={g.id}
+          class={`at-cmp-cell${(Array.isArray(diff) ? diff[i] : diff) ? ' is-diff' : ''}`}
+        >
           <a class="at-cmp-who" href={atlasPath(g.id, lang)}>
             <TickerTile g={g} size="sm" />
             <span>{g.name}</span>
@@ -88,6 +96,9 @@ export default function AtlasCompare({ lang = 'de' }: AtlasCompareProps) {
   const catRow = (key: CategoricalKey, label: AtlasKey) => {
     const values = gps.map((g) => (key === 'region' ? g.region : categorical(g, key)));
     const differs = key === 'listing' ? listingDiffers(gps) : !allEqual(values);
+    const odd = outliers(
+      key === 'listing' ? gps.map((g) => (g.listing ? g.listing.exchange : 'private')) : values,
+    );
     return (
       <section class={`at-cmp-row at-cmp-row--short${differs ? ' is-diff' : ''}`} key={key}>
         <h3 class="at-cmp-label">
@@ -106,7 +117,7 @@ export default function AtlasCompare({ lang = 'de' }: AtlasCompareProps) {
             ) : (
               <span class="at-cmp-strong">{categorical(g, key)}</span>
             ),
-          differs,
+          differs ? odd : false,
         )}
       </section>
     );
