@@ -532,17 +532,25 @@ export function lboCallouts(
   if (mode === 'abs' && multipleFlat(r) && !r.equityWipedOut) {
     const geo = g.bars[2]!;
     const fr = frame.bars[2]!;
-    const tries = [
+    // below the capsule first (the empty room under a floating step); on a narrow chart the
+    // short text, so the box fits between the neighbouring bars instead of over the labels
+    const below = [
       ['s', 34],
       ['s', 60],
-      ['n', 34],
     ] as const;
     const x = geo.x + geo.w / 2;
+    const y = fr.bottom + 4;
+    const long = tt('lbo.co.flat');
+    const short = tt('lbo.co.flatShort');
     add(
       'flat',
       'default',
-      pickCallout(x, fr.bottom + 4, tt('lbo.co.flat'), tries, bounds, taken) ??
-        pickCallout(x, fr.bottom + 4, tt('lbo.co.flatShort'), tries, bounds, taken, 124),
+      g.narrow
+        ? (pickCallout(x, y, short, below, bounds, taken, 124) ??
+            pickCallout(x, y, long, below, bounds, taken))
+        : (pickCallout(x, y, long, below, bounds, taken) ??
+            pickCallout(x, y, short, below, bounds, taken, 124) ??
+            pickCallout(x, y, long, [['n', 34]], bounds, taken)),
     );
   }
   const lessEquity = base !== null && r.eq0 < base.eq0 - 1e-9;

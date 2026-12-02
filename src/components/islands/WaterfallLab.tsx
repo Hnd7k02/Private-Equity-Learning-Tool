@@ -19,6 +19,8 @@ import { translator } from '@/i18n/types';
 import { fmtMio, fmtMoney, fmtMultiple, fmtPct, fmtYear, fmtYears } from '@/lib/format';
 import { overlaps, pickLabel, textSpan, textWidth } from '@/lib/labs/rendite-kit';
 import {
+  isWfBase,
+  tierTip,
   CATCH_UP_OPTIONS,
   PAID_IN,
   WATERFALL_TYPES,
@@ -45,6 +47,15 @@ import {
   type WfScenarioId,
 } from '@/lib/labs/waterfall';
 import { useSpringArray } from './useSpringArray';
+import {
+  ChartCallout,
+  ChartFrame,
+  HitRect,
+  markProps,
+  useChartCursor,
+} from '@/components/lab/ChartTip';
+import { GhostLegend } from '@/components/lab/GhostLegend';
+import { pickCallout, type Box } from '@/lib/labs/chart-tip';
 import '@/styles/labs/waterfall.css';
 
 const t = translator(dict, 'de');
@@ -83,10 +94,37 @@ const amountText = (v: number) => (v > 0.5 ? fmtMoney(v) : t('wf.none'));
 
 /* ---------- The cascade ---------- */
 
+const WF_BASE_MODEL = waterfallModel(WF_BASE);
+
 function Cascade(p: { m: WaterfallModel; flow: number; rm: boolean; label: string }): JSX.Element {
   const ref = useRef<HTMLDivElement>(null);
   const width = useElementWidth(ref, 720);
   const g = cascadeGeometry(p.m, width);
+  const cur = useChartCursor(g.rows.length);
+  // base split as a ghost (outline per tier plus a tick at the LP/GP boundary), off at base
+  const ghost = isWfBase(p.m.inputs) ? null : WF_BASE_MODEL;
+  const idx = cur.index;
+  const tip = idx !== null ? tierTip(p.m, idx) : null;
+  const anchorRow = idx !== null ? g.rows[idx] : undefined;
+  const anchor: Box | null = anchorRow
+    ? { x: 0, y: anchorRow.y + 2, w: g.width, h: anchorRow.barY + anchorRow.barH - anchorRow.y }
+    : null;
+  // «Hurdle verfehlt»: the catch-up basin stays empty
+  const cuRow = g.rows[2];
+  const missed =
+    cuRow && cuRow.tier.rule && !p.m.result.hurdleMet && cuRow.tier.amount < 0.5
+      ? pickCallout(
+          g.x(cuRow.tier.start) + 2,
+          cuRow.barY + cuRow.barH / 2,
+          t('wf.co.miss'),
+          [
+            ['e', 14],
+            ['e', 40],
+          ],
+          { x0: g.x0, x1: g.x1, y0: cuRow.y, y1: cuRow.barY + cuRow.barH + 6 },
+          [{ x: g.x(p.m.proceeds) - 3, y: 0, w: 6, h: g.height }],
+        )
+      : null;
   const streams = cascadeStreams(g);
   const { x } = g;
   const xT = x(p.m.proceeds);
@@ -104,125 +142,189 @@ function Cascade(p: { m: WaterfallModel; flow: number; rm: boolean; label: strin
   const animate = p.flow > 0 && !p.rm;
   return (
     <div ref={ref} class="wf-cascade">
-      <svg
-        viewBox={`0 0 ${g.width} ${g.height}`}
-        width={g.width}
-        height={g.height}
-        role="img"
-        aria-label={p.label}
+      <ChartFrame
+        cursor={cur}
+        label={t('wf.cascadeGroup')}
+        vbW={g.width}
+        vbH={g.height}
+        tip={tip}
+        anchor={anchor}
       >
-        {/* axis with ticks (USD) */}
-        <line class="wf-axis" x1={g.x0} x2={g.x1} y1={g.axisY} y2={g.axisY} />
-        {g.ticks.map((v) => (
-          <line key={v} class="wf-tick-mark" x1={x(v)} x2={x(v)} y1={g.axisY} y2={g.axisY + 4} />
-        ))}
-        {axisLabels(g, (v) => (v === 0 ? fmtMoney(0) : fmtMio(v, 'USD', v % 1e6 ? 1 : 0))).map(
-          (tl) => (
-            <text key={tl.v} class="tick" x={tl.x} y={g.axisY + 17} text-anchor={tl.anchor}>
-              {tl.text}
-            </text>
-          ),
-        )}
-        {/* basins: where each tier sits on the proceeds axis, dashed while empty */}
-        {g.rows.map((row) => {
-          const xa = x(row.tier.start);
-          const xb = Math.min(g.x1, x(row.tier.end));
-          if (xb - xa < 0.5) return null;
-          return (
-            <rect
-              key={row.tier.id}
-              class="wf-basin"
-              x={xa}
-              y={row.barY}
-              width={xb - xa}
-              height={row.barH}
-              rx={5}
-            />
-          );
-        })}
-        {/* the water: fills, streams and the proceeds line (refilled tier by tier on a scenario) */}
-        <g key={p.flow} class={animate ? 'wf-anim' : undefined}>
-          {g.rows.map((row, i) => {
-            const tr = row.tier;
-            const xa = x(tr.start);
-            const xl = x(tr.start + tr.lp);
-            const xg = x(tr.start + tr.lp + tr.gp);
-            const lpPct = fmtPct(tr.lpShare);
-            const gpPct = fmtPct(tr.gpShare);
-            const fitLp = xl - xa >= textWidth(lpPct, 11) + 10;
-            const fitGp = xg - xl >= textWidth(gpPct, 11) + 10;
-            const yText = row.barY + row.barH / 2 + 4;
+        <svg
+          data-ct-svg
+          viewBox={`0 0 ${g.width} ${g.height}`}
+          width={g.width}
+          height={g.height}
+          role="img"
+          aria-label={p.label}
+        >
+          {/* axis with ticks (USD) */}
+          <line class="wf-axis" x1={g.x0} x2={g.x1} y1={g.axisY} y2={g.axisY} />
+          {g.ticks.map((v) => (
+            <line key={v} class="wf-tick-mark" x1={x(v)} x2={x(v)} y1={g.axisY} y2={g.axisY + 4} />
+          ))}
+          {axisLabels(g, (v) => (v === 0 ? fmtMoney(0) : fmtMio(v, 'USD', v % 1e6 ? 1 : 0))).map(
+            (tl) => (
+              <text key={tl.v} class="tick" x={tl.x} y={g.axisY + 17} text-anchor={tl.anchor}>
+                {tl.text}
+              </text>
+            ),
+          )}
+          {/* basins: where each tier sits on the proceeds axis, dashed while empty */}
+          {g.rows.map((row) => {
+            const xa = x(row.tier.start);
+            const xb = Math.min(g.x1, x(row.tier.end));
+            if (xb - xa < 0.5) return null;
             return (
+              <rect
+                key={row.tier.id}
+                class="wf-basin"
+                x={xa}
+                y={row.barY}
+                width={xb - xa}
+                height={row.barH}
+                rx={5}
+              />
+            );
+          })}
+          {ghost && (
+            <g class="ghost-in" data-ghost="">
+              {ghost.tiers.map((bt, i) => {
+                const row = g.rows[i];
+                if (!row || bt.amount < 0.5) return null;
+                const xa = x(bt.start);
+                const xb = Math.min(g.x1, x(bt.start + bt.amount));
+                const xs = Math.min(g.x1, x(bt.start + bt.lp));
+                return (
+                  <g key={bt.id}>
+                    <rect
+                      class="ghost-bar"
+                      x={xa}
+                      y={row.barY - 3}
+                      width={Math.max(1, xb - xa)}
+                      height={row.barH + 6}
+                      rx={6}
+                    />
+                    {bt.gp > 0.5 && (
+                      <line
+                        class="ghost-line"
+                        x1={xs}
+                        x2={xs}
+                        y1={row.barY - 6}
+                        y2={row.barY + row.barH + 6}
+                      />
+                    )}
+                  </g>
+                );
+              })}
+            </g>
+          )}
+          {/* the water: fills, streams and the proceeds line (refilled tier by tier on a scenario) */}
+          <g key={p.flow} class={animate ? 'wf-anim' : undefined}>
+            {g.rows.map((row, i) => {
+              const tr = row.tier;
+              const xa = x(tr.start);
+              const xl = x(tr.start + tr.lp);
+              const xg = x(tr.start + tr.lp + tr.gp);
+              const lpPct = fmtPct(tr.lpShare);
+              const gpPct = fmtPct(tr.gpShare);
+              const fitLp = xl - xa >= textWidth(lpPct, 11) + 10;
+              const fitGp = xg - xl >= textWidth(gpPct, 11) + 10;
+              const yText = row.barY + row.barH / 2 + 4;
+              return (
+                <g
+                  key={tr.id}
+                  class="wf-fill"
+                  style={{ '--i': i, transformOrigin: `${xa.toFixed(1)}px 0px` }}
+                  {...markProps(cur, i)}
+                >
+                  {xl - xa > 0.25 && (
+                    <rect class="wf-lp" x={xa} y={row.barY} width={xl - xa} height={row.barH} />
+                  )}
+                  {xg - xl > 0.25 && (
+                    <rect class="wf-gp" x={xl} y={row.barY} width={xg - xl} height={row.barH} />
+                  )}
+                  {fitLp && (
+                    <text class="wf-pct" x={(xa + xl) / 2} y={yText} text-anchor="middle">
+                      {lpPct}
+                    </text>
+                  )}
+                  {fitGp && (
+                    <text class="wf-pct" x={(xl + xg) / 2} y={yText} text-anchor="middle">
+                      {gpPct}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+            {streams.map((s) => (
               <g
-                key={tr.id}
-                class="wf-fill"
-                style={{ '--i': i, transformOrigin: `${xa.toFixed(1)}px 0px` }}
+                key={s.i}
+                class="wf-stream-g"
+                style={{ '--i': s.i, transformOrigin: `${s.x.toFixed(1)}px ${s.y0.toFixed(1)}px` }}
               >
-                {xl - xa > 0.25 && (
-                  <rect class="wf-lp" x={xa} y={row.barY} width={xl - xa} height={row.barH} />
-                )}
-                {xg - xl > 0.25 && (
-                  <rect class="wf-gp" x={xl} y={row.barY} width={xg - xl} height={row.barH} />
-                )}
-                {fitLp && (
-                  <text class="wf-pct" x={(xa + xl) / 2} y={yText} text-anchor="middle">
-                    {lpPct}
-                  </text>
-                )}
-                {fitGp && (
-                  <text class="wf-pct" x={(xl + xg) / 2} y={yText} text-anchor="middle">
-                    {gpPct}
-                  </text>
-                )}
+                <line class="wf-stream" x1={s.x} x2={s.x} y1={s.y0} y2={s.y1 - 4} />
+                <path
+                  class="wf-stream-head"
+                  d={`M${s.x - 4},${s.y1 - 7}L${s.x},${s.y1}L${s.x + 4},${s.y1 - 7}Z`}
+                />
+              </g>
+            ))}
+            <g class="wf-water-g" style={{ transformOrigin: `0px ${g.waterTop}px` }}>
+              <line class="wf-water" x1={xT} x2={xT} y1={g.waterTop} y2={g.axisY} />
+            </g>
+          </g>
+          {/* labels (no animation: they follow the sliders) */}
+          <rect class="wf-pill" x={pillX} y={4} width={pillW} height={22} rx={11} />
+          <text class="wf-pill-text" x={pillX + pillW / 2} y={19.5} text-anchor="middle">
+            {pillText}
+          </text>
+          {g.rows.map((row) => {
+            const tr = row.tier;
+            const name = tierName(tr, p.m);
+            const rule = tierRule(tr);
+            const lp = t('wf.amount.lp', { v: amountText(tr.lp) });
+            const gp = t('wf.amount.gp', { v: amountText(tr.gp) });
+            return (
+              <g key={tr.id} class="wf-labels">
+                <text class="wf-name wf-halo" x={g.labelX} y={row.line1}>
+                  {name}
+                </text>
+                <text class="wf-rule wf-halo" x={g.labelX} y={row.line2}>
+                  {rule}
+                </text>
+                <text
+                  class="wf-amt wf-amt-lp wf-halo"
+                  x={g.amountX}
+                  y={row.line1}
+                  text-anchor="end"
+                >
+                  {lp}
+                </text>
+                <text
+                  class="wf-amt wf-amt-gp wf-halo"
+                  x={g.amountX}
+                  y={row.line2}
+                  text-anchor="end"
+                >
+                  {gp}
+                </text>
               </g>
             );
           })}
-          {streams.map((s) => (
-            <g
-              key={s.i}
-              class="wf-stream-g"
-              style={{ '--i': s.i, transformOrigin: `${s.x.toFixed(1)}px ${s.y0.toFixed(1)}px` }}
-            >
-              <line class="wf-stream" x1={s.x} x2={s.x} y1={s.y0} y2={s.y1 - 4} />
-              <path
-                class="wf-stream-head"
-                d={`M${s.x - 4},${s.y1 - 7}L${s.x},${s.y1}L${s.x + 4},${s.y1 - 7}Z`}
-              />
-            </g>
+          {missed && <ChartCallout key="miss" id="miss" c={missed} />}
+          {g.rows.map((row, i) => (
+            <HitRect
+              key={`h${row.tier.id}`}
+              i={i}
+              x={0}
+              y={row.y}
+              w={g.width}
+              h={row.barY + row.barH - row.y + 4}
+            />
           ))}
-          <g class="wf-water-g" style={{ transformOrigin: `0px ${g.waterTop}px` }}>
-            <line class="wf-water" x1={xT} x2={xT} y1={g.waterTop} y2={g.axisY} />
-          </g>
-        </g>
-        {/* labels (no animation: they follow the sliders) */}
-        <rect class="wf-pill" x={pillX} y={4} width={pillW} height={22} rx={11} />
-        <text class="wf-pill-text" x={pillX + pillW / 2} y={19.5} text-anchor="middle">
-          {pillText}
-        </text>
-        {g.rows.map((row) => {
-          const tr = row.tier;
-          const name = tierName(tr, p.m);
-          const rule = tierRule(tr);
-          const lp = t('wf.amount.lp', { v: amountText(tr.lp) });
-          const gp = t('wf.amount.gp', { v: amountText(tr.gp) });
-          return (
-            <g key={tr.id} class="wf-labels">
-              <text class="wf-name wf-halo" x={g.labelX} y={row.line1}>
-                {name}
-              </text>
-              <text class="wf-rule wf-halo" x={g.labelX} y={row.line2}>
-                {rule}
-              </text>
-              <text class="wf-amt wf-amt-lp wf-halo" x={g.amountX} y={row.line1} text-anchor="end">
-                {lp}
-              </text>
-              <text class="wf-amt wf-amt-gp wf-halo" x={g.amountX} y={row.line2} text-anchor="end">
-                {gp}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
+        </svg>
+      </ChartFrame>
       <ul class="wf-legend" aria-label={t('wf.legend')}>
         <li>
           <span class="wf-sw wf-sw-lp" aria-hidden="true" />
@@ -239,6 +341,9 @@ function Cascade(p: { m: WaterfallModel; flow: number; rm: boolean; label: strin
         <li>
           <span class="wf-sw wf-sw-water" aria-hidden="true" />
           {t('wf.legend.water')}
+        </li>
+        <li>
+          <GhostLegend show={!!ghost} />
         </li>
       </ul>
     </div>

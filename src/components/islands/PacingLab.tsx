@@ -30,20 +30,21 @@ import {
   commitOf,
   matchPacingScenario,
   mioValue,
-  nearestYear,
+  pacingTip,
   pacingSummary,
   pacingText,
   planOf,
   shockInfo,
   solveRate,
   targetStatus,
-  tipLeft,
   vintageStacks,
   type PacingLabState,
   type PacingScenarioId,
 } from '@/lib/labs/pacing';
 import { segmentsAbove, spreadLabels } from '@/lib/labs/spread-labels';
 import type { PacingYear } from '@/lib/pm';
+import { ChartFrame, HitRect, useChartCursor } from '@/components/lab/ChartTip';
+import type { Box } from '@/lib/labs/chart-tip';
 
 const t = translator(dict, 'de');
 const SPRING_MS = 680;
@@ -59,12 +60,15 @@ interface ChartProps {
   s: PacingLabState;
   plan: PacingYear[];
   ghost: PacingYear[];
+  /** NAV per year of the base case (same portfolio), or null at base: drawn as a ghost line. */
+  baseNav: number[] | null;
   width: number;
 }
 
-function PacingChart({ s, plan, ghost, width }: ChartProps): JSX.Element {
+function PacingChart({ s, plan, ghost, baseNav, width }: ChartProps): JSX.Element {
   const rm = usePrefersReducedMotion();
-  const [hover, setHover] = useState<number | null>(null);
+  const cur = useChartCursor(N);
+  const hover = cur.index !== null ? cur.index + 1 : null;
   const stacks = vintageStacks(s);
   const unfunded = plan.map((y) => y.unfunded);
   const targetAmt = [s.portfolio, ...plan.map((y) => y.total)].map((v) => v * s.target);
@@ -102,7 +106,7 @@ function PacingChart({ s, plan, ghost, width }: ChartProps): JSX.Element {
 
   // top panel: amounts
   const navTop = twStacks[twStacks.length - 1] ?? years.map(() => 0);
-  const maxAmt = Math.max(1, ...navTop, ...twTarget, ...twUnf);
+  const maxAmt = Math.max(1, ...navTop, ...twTarget, ...twUnf, ...(baseNav ?? []));
   const step1 = niceStep(maxAmt * 1.05, 4);
   const yMax1 = Math.ceil((maxAmt * 1.05) / step1) * step1;
   const ticks1 = niceTicks(0, yMax1, 4);
@@ -169,204 +173,198 @@ function PacingChart({ s, plan, ghost, width }: ChartProps): JSX.Element {
     })}`;
   }
 
-  // year read-out under the pointer (mouse, pen or a tap); the table has the same values
-  const onMove = (e: PointerEvent) => {
-    const el = e.currentTarget as SVGSVGElement;
-    const r = el.getBoundingClientRect();
-    if (!(r.width > 0)) return;
-    const px = ((e.clientX - r.left) / r.width) * W;
-    if (px < left - 12 || px > right + 12) {
-      setHover(null);
-      return;
-    }
-    setHover(nearestYear(px, left, right, N));
-  };
+  // year read-out: pointer, tap or arrow keys (chart kit); the table has the same values
   let tip: JSX.Element | null = null;
   const hy = hover !== null ? plan[hover - 1] : undefined;
   if (hover !== null && hy) {
     const hx = x(hover);
-    const boxW = 128;
-    const rows: Array<[string, string]> = [
-      ['is-nav', `${t('pc.end.nav')} ${mioValue(hy.nav)}`],
-      ['is-target', `${t('pc.end.target')} ${mioValue(hy.total * s.target)}`],
-      ['is-unf', `${t('pc.end.unfunded')} ${mioValue(hy.unfunded)}`],
-      ['is-share', `${t('pc.lg.share')} ${fmtPct(hy.share, 1)}`],
-    ];
-    const bx = tipLeft(hx, boxW, left, right);
-    const by = top1 + 2;
     tip = (
       <g class="pc-tip" aria-hidden="true">
         <line class="pc-tip-line" x1={hx} x2={hx} y1={top1} y2={base2} />
         <circle class="pc-tip-dot" cx={hx} cy={y1(hy.nav)} r="4" />
         <circle class="pc-tip-dot" cx={hx} cy={y2(hy.share)} r="4" />
-        <rect class="pc-tip-box" x={bx} y={by} width={boxW} height={22 + rows.length * 15} rx="8" />
-        <text class="pc-tip-head" x={bx + 10} y={by + 16}>
-          {fmtYear(hover)}
-        </text>
-        {rows.map(([cls, txt], i) => (
-          <text key={cls} class={`pc-tip-row ${cls}`} x={bx + 10} y={by + 32 + i * 15}>
-            {txt}
-          </text>
-        ))}
       </g>
     );
   }
+  const colW = x(1) - x(0);
+  const tipData = hover !== null && hy ? pacingTip(s, plan, hover) : null;
+  const anchor: Box | null =
+    hover !== null ? { x: x(hover) - colW / 2, y: top1, w: colW, h: base2 - top1 } : null;
+  const basePts: Point[] | null = baseNav ? baseNav.map((v, i) => [x(i), y1(v)]) : null;
 
   return (
-    <svg
-      class="pc-svg"
-      viewBox={`0 0 ${W} ${H}`}
-      width={W}
-      height={H}
-      role="img"
-      aria-label={aria}
-      onPointerMove={onMove}
-      onPointerDown={onMove}
-      onPointerLeave={() => setHover(null)}
+    <ChartFrame
+      cursor={cur}
+      label={t('pc.chartGroup')}
+      vbW={W}
+      vbH={H}
+      tip={tipData}
+      anchor={anchor}
     >
-      {/* year grid */}
-      {years.map((k) => (
-        <line key={`vg${k}`} class="pc-vgrid" x1={x(k)} x2={x(k)} y1={top1} y2={base2} />
-      ))}
-
-      {shockYear !== null && (
-        <g class="pc-shock">
-          <rect
-            x={bandX0}
-            y={top1 - 18}
-            width={bandX1 - bandX0}
-            height={base2 - top1 + 18}
-            rx="6"
-          />
-          <text
-            class="pc-shock-label pc-halo"
-            x={(bandX0 + bandX1) / 2}
-            y={top1 - 6}
-            text-anchor={bandX1 > right - 30 ? 'end' : bandX0 < left + 30 ? 'start' : 'middle'}
-          >
-            {t('pc.shockLabel', { drop: fmtPct(-SHOCK_DROP, 0) })}
-          </text>
-        </g>
-      )}
-
-      {/* top panel */}
-      {ticks1.map((v) => (
-        <g key={`t1${v}`}>
-          <line
-            class={v === 0 ? 'zero-line' : 'grid-line'}
-            x1={left}
-            x2={right}
-            y1={y1(v)}
-            y2={y1(v)}
-          />
-          <text class="tick" x={left - 6} y={y1(v) + 4} text-anchor="end">
-            {mioTick(v, step1)}
-          </text>
-        </g>
-      ))}
-      {twStacks.map((row, v) => {
-        const lower = v === 0 ? years.map(() => 0) : twStacks[v - 1]!;
-        return (
-          <path
-            key={`v${v}`}
-            class="pc-vintage"
-            style={{ fillOpacity: Math.max(0.22, 0.82 - v * 0.05) }}
-            d={areaPath(ptsOf(row), ptsOf(lower))}
-          />
-        );
-      })}
-      <path class="pc-nav-line" d={linePath(ptsOf(navTop))} />
-      <path class="pc-target-amt" d={linePath(ptsOf(twTarget))} />
-      <path class="pc-unfunded" d={linePath(ptsOf(twUnf, 1))} />
-      {!narrow && (
-        <g>
-          <text class="pc-end is-nav pc-halo" x={right + 8} y={eyNav}>
-            {t('pc.end.nav')} {mioTick(endNav, 1e5)}
-          </text>
-          <text class="pc-end is-target pc-halo" x={right + 8} y={eyTarget}>
-            {t('pc.end.target')} {mioTick(endTarget, 1e5)}
-          </text>
-          <text class="pc-end is-unf pc-halo" x={right + 8} y={eyUnf}>
-            {t('pc.end.unfunded')} {mioTick(endUnf, 1e5)}
-          </text>
-        </g>
-      )}
-
-      {/* bottom strip */}
-      <text class="pc-strip-title" x={0} y={top2 - 14}>
-        {t('pc.stripTitle')}
-      </text>
-      {ticks2.map((v) => (
-        <g key={`t2${v}`}>
-          <line
-            class={v === 0 ? 'zero-line' : 'grid-line'}
-            x1={left}
-            x2={right}
-            y1={y2(v)}
-            y2={y2(v)}
-          />
-          <text class="tick" x={left - 6} y={y2(v) + 4} text-anchor="end">
-            {fmtPct(v, 0)}
-          </text>
-        </g>
-      ))}
-      {over.map((poly, i) => (
-        <path key={`o${i}`} class="pc-over" d={`${linePath(poly)}Z`} />
-      ))}
-      <line class="pc-target-line" x1={left} x2={right} y1={targetY2} y2={targetY2} />
-      <text
-        class="pc-target-label pc-halo"
-        x={narrow ? left + 4 : right + 8}
-        y={narrow ? targetY2 - 5 : targetY2 + 4}
+      <svg
+        class="pc-svg"
+        data-ct-svg
+        viewBox={`0 0 ${W} ${H}`}
+        width={W}
+        height={H}
+        role="img"
+        aria-label={aria}
       >
-        {t('pc.targetLabel', { target: fmtPct(s.target, 1) })}
-      </text>
-      {sh && <path class="pc-ghost" d={linePath(ghostPts)} />}
-      <path class="pc-share" d={linePath(sharePts)} />
-      {sharePts.map(([px, py], i) =>
-        i === 0 ? null : <circle key={`d${i}`} class="pc-dot" cx={px} cy={py} r="2.6" />,
-      )}
-      <circle class={`pc-peak is-${status}`} cx={peakX} cy={peakY} r="5.5" />
-      {showPeakLabel && (
-        <text
-          class="pc-peak-label pc-halo"
-          x={peakX}
-          y={Math.max(top2 - 2, peakY - 10)}
-          text-anchor={peakX > right - 50 ? 'end' : peakX < left + 50 ? 'start' : 'middle'}
-        >
-          {t('pc.peakLabel', { peak: fmtPct(sum.peakShare, 1) })}
+        {/* year grid */}
+        {years.map((k) => (
+          <line key={`vg${k}`} class="pc-vgrid" x1={x(k)} x2={x(k)} y1={top1} y2={base2} />
+        ))}
+
+        {shockYear !== null && (
+          <g class="pc-shock">
+            <rect
+              x={bandX0}
+              y={top1 - 18}
+              width={bandX1 - bandX0}
+              height={base2 - top1 + 18}
+              rx="6"
+            />
+            <text
+              class="pc-shock-label pc-halo"
+              x={(bandX0 + bandX1) / 2}
+              y={top1 - 6}
+              text-anchor={bandX1 > right - 30 ? 'end' : bandX0 < left + 30 ? 'start' : 'middle'}
+            >
+              {t('pc.shockLabel', { drop: fmtPct(-SHOCK_DROP, 0) })}
+            </text>
+          </g>
+        )}
+
+        {/* top panel */}
+        {ticks1.map((v) => (
+          <g key={`t1${v}`}>
+            <line
+              class={v === 0 ? 'zero-line' : 'grid-line'}
+              x1={left}
+              x2={right}
+              y1={y1(v)}
+              y2={y1(v)}
+            />
+            <text class="tick" x={left - 6} y={y1(v) + 4} text-anchor="end">
+              {mioTick(v, step1)}
+            </text>
+          </g>
+        ))}
+        {twStacks.map((row, v) => {
+          const lower = v === 0 ? years.map(() => 0) : twStacks[v - 1]!;
+          return (
+            <path
+              key={`v${v}`}
+              class="pc-vintage"
+              style={{ fillOpacity: Math.max(0.22, 0.82 - v * 0.05) }}
+              d={areaPath(ptsOf(row), ptsOf(lower))}
+            />
+          );
+        })}
+        {basePts && <path class="ghost-line ghost-in" data-ghost="" d={linePath(basePts)} />}
+        <path class="pc-nav-line" d={linePath(ptsOf(navTop))} />
+        <path class="pc-target-amt" d={linePath(ptsOf(twTarget))} />
+        <path class="pc-unfunded" d={linePath(ptsOf(twUnf, 1))} />
+        {!narrow && (
+          <g>
+            <text class="pc-end is-nav pc-halo" x={right + 8} y={eyNav}>
+              {t('pc.end.nav')} {mioTick(endNav, 1e5)}
+            </text>
+            <text class="pc-end is-target pc-halo" x={right + 8} y={eyTarget}>
+              {t('pc.end.target')} {mioTick(endTarget, 1e5)}
+            </text>
+            <text class="pc-end is-unf pc-halo" x={right + 8} y={eyUnf}>
+              {t('pc.end.unfunded')} {mioTick(endUnf, 1e5)}
+            </text>
+          </g>
+        )}
+
+        {/* bottom strip */}
+        <text class="pc-strip-title" x={0} y={top2 - 14}>
+          {t('pc.stripTitle')}
         </text>
-      )}
-      {sh && shockYear !== null && Math.abs(jumpBottom - jumpTop) > 1 && (
-        <g class="pc-jump">
-          <line x1={x(shockYear)} x2={x(shockYear)} y1={jumpBottom} y2={jumpTop + 4} />
-          <path
-            d={`M${x(shockYear) - 4},${jumpTop + 7}L${x(shockYear)},${jumpTop + 1}L${x(shockYear) + 4},${jumpTop + 7}`}
-          />
+        {ticks2.map((v) => (
+          <g key={`t2${v}`}>
+            <line
+              class={v === 0 ? 'zero-line' : 'grid-line'}
+              x1={left}
+              x2={right}
+              y1={y2(v)}
+              y2={y2(v)}
+            />
+            <text class="tick" x={left - 6} y={y2(v) + 4} text-anchor="end">
+              {fmtPct(v, 0)}
+            </text>
+          </g>
+        ))}
+        {over.map((poly, i) => (
+          <path key={`o${i}`} class="pc-over" d={`${linePath(poly)}Z`} />
+        ))}
+        <line class="pc-target-line" x1={left} x2={right} y1={targetY2} y2={targetY2} />
+        <text
+          class="pc-target-label pc-halo"
+          x={narrow ? left + 4 : right + 8}
+          y={narrow ? targetY2 - 5 : targetY2 + 4}
+        >
+          {t('pc.targetLabel', { target: fmtPct(s.target, 1) })}
+        </text>
+        {sh && <path class="pc-ghost" d={linePath(ghostPts)} />}
+        <path class="pc-share" d={linePath(sharePts)} />
+        {sharePts.map(([px, py], i) =>
+          i === 0 ? null : <circle key={`d${i}`} class="pc-dot" cx={px} cy={py} r="2.6" />,
+        )}
+        <circle class={`pc-peak is-${status}`} cx={peakX} cy={peakY} r="5.5" />
+        {showPeakLabel && (
           <text
-            class="pc-jump-label pc-halo"
-            x={jumpLabelLeft ? x(shockYear) - 9 : x(shockYear) + 9}
-            y={Math.min(base2 - 4, Math.max(jumpTop, jumpBottom) + 16)}
-            text-anchor={jumpLabelLeft ? 'end' : 'start'}
+            class="pc-peak-label pc-halo"
+            x={peakX}
+            y={Math.max(top2 - 2, peakY - 10)}
+            text-anchor={peakX > right - 50 ? 'end' : peakX < left + 50 ? 'start' : 'middle'}
           >
-            {t('pc.jumpLabel', { jump: fmtPp(sh.jump, 1) })}
+            {t('pc.peakLabel', { peak: fmtPct(sum.peakShare, 1) })}
           </text>
-        </g>
-      )}
-      <line class="zero-line" x1={left} x2={right} y1={base2} y2={base2} />
-      {years.map((k) =>
-        k % xLabelEvery === 0 ? (
-          <text key={`x${k}`} class="tick" x={x(k)} y={base2 + 18} text-anchor="middle">
-            {fmtYear(k, true)}
-          </text>
-        ) : null,
-      )}
-      {tip}
-    </svg>
+        )}
+        {sh && shockYear !== null && Math.abs(jumpBottom - jumpTop) > 1 && (
+          <g class="pc-jump">
+            <line x1={x(shockYear)} x2={x(shockYear)} y1={jumpBottom} y2={jumpTop + 4} />
+            <path
+              d={`M${x(shockYear) - 4},${jumpTop + 7}L${x(shockYear)},${jumpTop + 1}L${x(shockYear) + 4},${jumpTop + 7}`}
+            />
+            <text
+              class="pc-jump-label pc-halo"
+              x={jumpLabelLeft ? x(shockYear) - 9 : x(shockYear) + 9}
+              y={Math.min(base2 - 4, Math.max(jumpTop, jumpBottom) + 16)}
+              text-anchor={jumpLabelLeft ? 'end' : 'start'}
+            >
+              {t('pc.jumpLabel', { jump: fmtPp(sh.jump, 1) })}
+            </text>
+          </g>
+        )}
+        <line class="zero-line" x1={left} x2={right} y1={base2} y2={base2} />
+        {years.map((k) =>
+          k % xLabelEvery === 0 ? (
+            <text key={`x${k}`} class="tick" x={x(k)} y={base2 + 18} text-anchor="middle">
+              {fmtYear(k, true)}
+            </text>
+          ) : null,
+        )}
+        {tip}
+        {years.slice(1).map((k) => (
+          <HitRect
+            key={`h${k}`}
+            i={k - 1}
+            x={x(k) - colW / 2}
+            y={top1 - 18}
+            w={colW}
+            h={base2 - top1 + 18}
+          />
+        ))}
+      </svg>
+    </ChartFrame>
   );
 }
 
-function PacingLegend({ shock }: { shock: boolean }): JSX.Element {
+function PacingLegend({ shock, base }: { shock: boolean; base: boolean }): JSX.Element {
   return (
     <ul class="pc-legend" aria-label={t('pc.legend')}>
       <li>
@@ -393,6 +391,12 @@ function PacingLegend({ shock }: { shock: boolean }): JSX.Element {
         <li>
           <span class="pc-sw pc-sw-ghost" aria-hidden="true" />
           {t('pc.lg.ghost')}
+        </li>
+      )}
+      {base && (
+        <li>
+          <span class="pc-sw pc-sw-base" aria-hidden="true" />
+          {t('pc.lg.base')}
         </li>
       )}
     </ul>
@@ -463,6 +467,11 @@ export default function PacingLab(props: PacingLabProps): JSX.Element {
 
   const plan = planOf(s);
   const ghost = planOf(s, false);
+  // base case with the same portfolio size: its NAV is the dashed silhouette in the top panel
+  const atBase = matchPacingScenario(s) === 'basis';
+  const baseNav = atBase
+    ? null
+    : [0, ...planOf({ ...PACING_SCENARIOS.basis, portfolio: s.portfolio }).map((y) => y.nav)];
   const sum = pacingSummary(s, plan);
   const status = targetStatus(sum.peakShare, s.target);
   const scenario = matchPacingScenario(s);
@@ -618,8 +627,8 @@ export default function PacingLab(props: PacingLabProps): JSX.Element {
           <p class="pc-cap" aria-hidden="true">
             {t('pc.chartTitle')}
           </p>
-          <PacingChart s={s} plan={plan} ghost={ghost} width={width} />
-          <PacingLegend shock={s.shock} />
+          <PacingChart s={s} plan={plan} ghost={ghost} baseNav={baseNav} width={width} />
+          <PacingLegend shock={s.shock} base={!atBase} />
         </div>
       }
       kpis={<KpiRow items={kpis} label={t('pc.kpis')} />}
