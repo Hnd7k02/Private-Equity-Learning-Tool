@@ -244,3 +244,10 @@ test('PC R6: the dark lab stage prints as designed', async ({ page, open }) => {
   expect(adjust).toBe('exact');
   await page.emulateMedia({ media: 'screen' });
 });
+
+test('a deep link opens its glossary entry with the body visible', async ({ page, open }) => {
+  await open('/glossar/#term-hurdle');
+  const entry = page.locator('#term-hurdle');
+  await expect(entry).toHaveAttribute('open', '');
+  await expect(entry.locator('.gl-body .gl-en')).toBeVisible();
+});
