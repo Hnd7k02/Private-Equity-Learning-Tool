@@ -6,12 +6,14 @@ Lies zuerst diese Datei, dann `PROGRESS.md` (wo wir stehen) und `DECISIONS.md` (
 
 Ein helles, interaktives Lerntool für Private Markets: zehn Module vom Capital Call bis zum Carry, neun Labore auf einem getesteten Rechenkern und ein GP-Atlas mit den grössten Häusern. Lernen zuerst, Wow durch interaktive Grafiken mit Sinn.
 
-## Nachtmodus (bis Mittwoch, 2. Dezember 2026, 04:00 Europe/Zurich)
+## Aktueller Auftrag: Phase O (Offline-HTML)
 
-- Durcharbeiten ohne Rückfragen. Uhrzeit nach jedem Task prüfen: `TZ=Europe/Zurich date`.
+Die Website ist live (GitHub Pages). Jetzt entsteht zusätzlich eine einzige Offline-Datei `release/dry-powder.html` für den Arbeits-PC und das iPad, nach dem Vorbild von Forward First. Auftrag: `docs/OFFLINE.md`, Aufgaben: `docs/TASKS.md` («Phase O»), Entscheid D-47.
+
+- Durcharbeiten ohne Rückfragen; Entscheide in `DECISIONS.md`, Stand in `PROGRESS.md`.
 - Nach jedem abgeschlossenen Task committen und pushen, mindestens alle 30 Minuten. Nur grüne Stände pushen.
-- Alle Phasen fertig vor 04:00: QA-Loop (`docs/MASTER_PROMPT.md` §14) wiederholen, bis 04:00 ist oder das Limit erreicht ist.
-- Ab 03:40 keine neuen Features; bis 03:55 Morgenbericht in `PROGRESS.md` und letzter Push.
+- Meilensteine so, dass jederzeit eine brauchbare Datei im Branch liegt (`docs/OFFLINE.md` §7). Die Website und ihre Tests bleiben unverändert grün.
+- Am Ende Pull Request auf `main` öffnen, nicht mergen.
 
 ## Regeln, die immer gelten
 
@@ -42,7 +44,7 @@ Sandbox: `export PATH=/opt/node24/bin:$PATH` (Node 24 vor Node 22). `@playwright
 
 ## Wo was liegt
 
-- `docs/MASTER_PROMPT.md` Auftrag · `docs/TASKS.md` Aufgaben · `docs/CONTENT_GUIDE.md` Schreibregeln · `docs/design/` Designreferenz und Tokens · `docs/input/` GP-Daten, Quiz, Glossar-Seed · `docs/reference/` Python-Referenz und Referenzwerte.
+- `docs/MASTER_PROMPT.md` Auftrag · `docs/OFFLINE.md` Auftrag Phase O · `docs/TASKS.md` Aufgaben · `docs/CONTENT_GUIDE.md` Schreibregeln · `docs/design/` Designreferenz und Tokens · `docs/input/` GP-Daten, Quiz, Glossar-Seed · `docs/reference/` Python-Referenz und Referenzwerte.
 - `src/lib/pm/` Rechenkern (reine Funktionen) · `src/lib/format.ts` Formate · `src/lib/progress.ts` Fortschritt (`dp-progress-v1`) · `src/lib/nums/` Zahlen-Registry für `<Num>`.
 - `src/data/modules.ts` Module · `src/data/labs.ts` Labore · `src/data/gp/` GP-Atlas (JSON aus `docs/input`, Typen, Zugriff) · `src/data/glossary.ts` Glossar.
 - `src/content/modules/{slug}/de/{1..4}.mdx` Abschnitte · `src/content/quiz/{slug}.ts` Quiz und Check-Fragen · `src/content/facts/` belegte Fakten · `src/content/sources.md` (+ `sources/*.md`) Quellen.
