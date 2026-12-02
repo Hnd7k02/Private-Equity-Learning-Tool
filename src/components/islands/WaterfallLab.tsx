@@ -8,7 +8,7 @@
  * Numbers: src/lib/pm (singleDealWaterfall, americanVsEuropean) via src/lib/labs/waterfall.ts.
  */
 import type { JSX } from 'preact';
-import { useId, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useId, useMemo, useRef, useState } from 'preact/hooks';
 import { LabShell } from '@/components/lab/LabShell';
 import { LabSlider } from '@/components/lab/LabSlider';
 import { Choice } from '@/components/lab/Choice';
@@ -736,6 +736,20 @@ export default function WaterfallLab(props: WaterfallLabProps): JSX.Element {
     setInp({ ...WF_SCENARIOS[id] });
     setFlow((f) => f + 1);
   };
+  // A page can set a scenario from outside: dispatch
+  // `new CustomEvent('dp:lab-preset', { detail: { scenario: 'miss' } })` on the lab root
+  // ([data-lab="waterfall"]). Unknown ids are ignored.
+  const anchor = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const root = anchor.current?.closest('[data-lab="waterfall"]');
+    if (!root) return;
+    const onPreset = (e: Event) => {
+      const id = (e as CustomEvent<{ scenario?: string }>).detail?.scenario;
+      if (id && (WF_SCENARIO_IDS as readonly string[]).includes(id)) pick(id as WfScenarioId);
+    };
+    root.addEventListener('dp:lab-preset', onPreset);
+    return () => root.removeEventListener('dp:lab-preset', onPreset);
+  }, []);
   const status = r.hurdleMet ? t('wf.status.met') : t('wf.status.miss');
   const chartLabel = t('wf.chartLabel', {
     proceeds: fmtMoney(m.proceeds),
@@ -874,7 +888,12 @@ export default function WaterfallLab(props: WaterfallLabProps): JSX.Element {
           </div>
         </>
       }
-      chart={<Cascade m={m} flow={flow} rm={rm} label={chartLabel} />}
+      chart={
+        <>
+          <span ref={anchor} hidden />
+          <Cascade m={m} flow={flow} rm={rm} label={chartLabel} />
+        </>
+      }
       kpis={
         <div class="wf-results">
           <KpiRow items={kpis} label={t('wf.kpis')} />
@@ -916,7 +935,9 @@ export default function WaterfallLab(props: WaterfallLabProps): JSX.Element {
             <tbody>
               {m.tiers.map((tr) => (
                 <tr key={tr.id}>
-                  <th scope="row">{tierName(tr, m)}</th>
+                  <th scope="row" class="txt">
+                    {tierName(tr, m)}
+                  </th>
                   <td>{fmtMoney(tr.lp)}</td>
                   <td>{fmtMoney(tr.gp)}</td>
                   <td>{fmtMoney(tr.amount)}</td>
@@ -924,7 +945,9 @@ export default function WaterfallLab(props: WaterfallLabProps): JSX.Element {
                 </tr>
               ))}
               <tr>
-                <th scope="row">{t('wf.table.total')}</th>
+                <th scope="row" class="txt">
+                  {t('wf.table.total')}
+                </th>
                 <td>{fmtMoney(r.lp)}</td>
                 <td>{fmtMoney(r.gp)}</td>
                 <td>{fmtMoney(r.lp + r.gp)}</td>
@@ -950,8 +973,10 @@ export default function WaterfallLab(props: WaterfallLabProps): JSX.Element {
             <tbody>
               {twoRows.map((row) => (
                 <tr key={row.year}>
-                  <th scope="row">{fmtYear(row.year)}</th>
-                  <td class="wf-ev">{row.events.map((e) => t(`wf.ev.${e}`)).join(' · ')}</td>
+                  <th scope="row" class="txt">
+                    {fmtYear(row.year)}
+                  </th>
+                  <td class="wf-ev txt">{row.events.map((e) => t(`wf.ev.${e}`)).join(' · ')}</td>
                   {WATERFALL_TYPES.flatMap((k) => [
                     <td key={`${k}lp`}>{fmtMoney(row.lp[k])}</td>,
                     <td key={`${k}gp`}>{fmtMoney(row.gp[k])}</td>,
@@ -959,7 +984,9 @@ export default function WaterfallLab(props: WaterfallLabProps): JSX.Element {
                 </tr>
               ))}
               <tr>
-                <th scope="row">{t('wf.table.total')}</th>
+                <th scope="row" class="txt">
+                  {t('wf.table.total')}
+                </th>
                 <td />
                 {WATERFALL_TYPES.flatMap((k) => [
                   <td key={`${k}lp`}>{fmtMoney(d.totals.lp[k])}</td>,

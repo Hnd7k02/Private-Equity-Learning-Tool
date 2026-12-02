@@ -206,14 +206,19 @@ export default function StructureLab({ fullPage, tab }: StructureLabProps): JSX.
   const geos = useMemo(() => allFlowGeometry(layout, AMOUNTS), [layout]);
   const states = flowStates(step, all);
   const touched = activeNodes(step, all);
-  const pills = useMemo(() => {
-    const texts: Partial<Record<FlowId, string>> = {};
-    for (const f of FLOW_STEPS) {
-      if (states[f.id] === 'active') texts[f.id] = t(`flow.${f.id}.pill` as const);
-    }
-    return placeLabels(layout, geos, texts);
-    // states only change with step/all
-  }, [layout, geos, step, all]);
+  // a single step: the arrow carries its amount (Pfeildicke = Betrag); «Alle» stays short
+  const pillTexts: Partial<Record<FlowId, string>> = {};
+  for (const f of FLOW_STEPS) {
+    if (states[f.id] !== 'active') continue;
+    pillTexts[f.id] = all
+      ? t(`flow.${f.id}.pill` as const)
+      : t('sf.pillAmount', { pill: t(`flow.${f.id}.pill` as const), amount: money(AMOUNTS[f.id]) });
+  }
+  const pills = useMemo(
+    () => placeLabels(layout, geos, pillTexts),
+    // the texts only change with step/all
+    [layout, geos, step, all],
+  );
 
   const flow: FlowDef = FLOW_STEPS[clampStep(step)]!;
 
@@ -354,7 +359,7 @@ export default function StructureLab({ fullPage, tab }: StructureLabProps): JSX.
             <g key={`p-${p.id}-${run}`} class={`sf-pill ${KIND_SWATCH[f.kind]}`}>
               <rect x={p.x} y={p.y} width={p.w} height={p.h} rx={p.h / 2} />
               <text x={p.cx} y={p.cy} text-anchor="middle" dominant-baseline="central">
-                {t(`flow.${p.id}.pill` as const)}
+                {pillTexts[p.id]}
               </text>
             </g>
           );
@@ -542,9 +547,11 @@ export default function StructureLab({ fullPage, tab }: StructureLabProps): JSX.
         {FLOW_STEPS.map((f, i) => (
           <tr key={f.id}>
             <td>{i + 1}</td>
-            <th scope="row">{flowName(f.id)}</th>
-            <td>{nodeName(f.from)}</td>
-            <td>{nodeName(f.to)}</td>
+            <th scope="row" class="txt">
+              {flowName(f.id)}
+            </th>
+            <td class="txt">{nodeName(f.from)}</td>
+            <td class="txt">{nodeName(f.to)}</td>
             <td>{money(AMOUNTS[f.id])}</td>
           </tr>
         ))}

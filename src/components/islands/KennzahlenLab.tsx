@@ -863,6 +863,25 @@ function SubLineChart(p: { delayMonths: number; cost: number; rm: boolean }): JS
 }
 
 /* ======================================================================================
+ * «So liest du das»: a short reading guide per tab in the control column
+ * ==================================================================================== */
+
+const READ_LINES = [1, 2, 3] as const;
+
+function ReadCard({ tab }: { tab: KennzahlenTab }): JSX.Element {
+  return (
+    <aside class="kz-read" aria-label={t('kz.read.title')}>
+      <p class="kz-read-title">{t('kz.read.title')}</p>
+      <ul>
+        {READ_LINES.map((n) => (
+          <li key={n}>{t(`kz.read.${tab}.${n}`)}</li>
+        ))}
+      </ul>
+    </aside>
+  );
+}
+
+/* ======================================================================================
  * The lab
  * ==================================================================================== */
 
@@ -1386,6 +1405,7 @@ export default function KennzahlenLab(props: KennzahlenLabProps): JSX.Element {
       controls={
         <div class="kz-controls" key={tab}>
           {controls}
+          <ReadCard tab={tab} />
         </div>
       }
       chart={<div key={tab}>{chart}</div>}
