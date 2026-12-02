@@ -1,20 +1,19 @@
 ---
+/** Arrow for buttons and links: a thin wrapper around the shared icon set (Icon.astro). */
+import Icon from '@/components/ui/Icon.astro';
+import type { IconSize } from '@/components/ui/icons';
+
 interface Props {
   color?: string;
   dir?: 'right' | 'left';
+  size?: IconSize;
 }
-const { color = 'currentColor', dir = 'right' } = Astro.props;
+const { color, dir = 'right', size = 14 } = Astro.props;
 ---
 
-<svg
-  width="14"
-  height="14"
-  viewBox="0 0 14 14"
-  aria-hidden="true"
-  style={dir === 'left' ? 'transform:scaleX(-1)' : undefined}
->
-  <path
-    d="M2 7H12M8 3L12 7L8 11"
-    style={`fill:none;stroke:${color};stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round`}
-  ></path>
-</svg>
+<Icon
+  name={dir === 'left' ? 'arrow-left' : 'arrow-right'}
+  size={size}
+  class="icon-arrow"
+  style={color ? `color:${color}` : undefined}
+/>

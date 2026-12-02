@@ -1,16 +1,77 @@
 ---
-/** Glossary (§11): search (?q=), A–Z, categories; every entry has the anchor #term-{id}. */
+/**
+ * Glossary (§11) as a lexicon with ways back: search (?q=), categories and A–Z in a sticky
+ * glass bar, entries collapsed to term + definition, opened for English term, example,
+ * «Siehe auch» and «Kommt vor in» (the module sections that use the term, found at build time
+ * with the same regexes as the auto-linker). Every entry has the anchor #term-{id}; a deep link
+ * opens it (src/client/glossary-page.ts). Without JavaScript the full list stays readable.
+ * The search reads the parts marked `data-s` (term, definition, English term, example,
+ * category) from the page instead of a second copy of every text in an attribute.
+ */
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/ui/Icon.astro';
 import { GLOSSARY } from '@/data/glossary';
 import { GLOSSARY_CATEGORIES } from '@/data/glossary-types';
+import { MODULES } from '@/data/modules';
 import { glossary as glossDict } from '@/i18n/dict/glossary';
 import { translator } from '@/i18n/types';
-import { groupByLetter, letterAnchor, searchText, termAnchor } from '@/lib/glossary';
+import { modulePath } from '@/i18n/routes';
+import { groupByLetter, letterAnchor, termAnchor } from '@/lib/glossary';
+import { compileTerms, findMatches } from '@/lib/glosslink';
 
 const t = translator(glossDict, 'de');
 const groups = groupByLetter(GLOSSARY, (e) => e.term, 'de');
 const byId = new Map(GLOSSARY.map((e) => [e.id, e]));
 const cats = GLOSSARY_CATEGORIES.filter((c) => GLOSSARY.some((e) => e.cat === c));
+
+/* ---- «Kommt vor in»: which module sections mention a term (build time) ---- */
+const raw = import.meta.glob<string>('../../content/modules/*/de/*.mdx', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+/** Prose of an MDX file without imports, components, expressions and link targets. */
+const prose = (mdx: string) =>
+  mdx
+    .replace(/^(import|export) .*$/gm, '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\{[^{}]*\}/g, ' ')
+    .replace(/\]\([^)]*\)/g, ']');
+const terms = compileTerms(GLOSSARY);
+interface Occurrence {
+  slug: string;
+  section: '1' | '2' | '3' | '4';
+  label: string;
+  title: string;
+}
+const occurs = new Map<string, Occurrence[]>();
+for (const [file, mdx] of Object.entries(raw).sort(([a], [b]) => a.localeCompare(b))) {
+  const m = /modules\/([^/]+)\/de\/([1-4])\.mdx$/.exec(file);
+  const mod = m ? MODULES.find((x) => x.slug === m[1]) : undefined;
+  if (!m || !mod) continue;
+  const section = m[2] as Occurrence['section'];
+  const def = mod.sections[Number(section) - 1]!;
+  const found = new Set<string>();
+  for (const para of prose(mdx).split(/\n\s*\n/)) {
+    for (const hit of findMatches(para, terms, found)) found.add(hit.id);
+  }
+  for (const id of found) {
+    const list = occurs.get(id) ?? [];
+    list.push({
+      slug: mod.slug,
+      section,
+      label: `${mod.n} ${mod.title.de} · ${def.short.de}`,
+      title: def.title.de,
+    });
+    occurs.set(id, list);
+  }
+}
+const MAX_OCC = 4;
+/** The term's own module first, then in course order. */
+const occurrencesOf = (id: string, home?: string) =>
+  [...(occurs.get(id) ?? [])].sort(
+    (a, b) => Number(b.slug === home) - Number(a.slug === home) || a.slug.localeCompare(b.slug),
+  );
 ---
 
 <BaseLayout title={t('gl.title')} description={t('gl.lead')} nav="glossary">
@@ -20,40 +81,54 @@ const cats = GLOSSARY_CATEGORIES.filter((c) => GLOSSARY.some((e) => e.cat === c)
       <p class="lead">{t('gl.lead')}</p>
     </header>
 
-    <div class="gl-tools card">
-      <label class="gl-search-label" for="glossary-q">
-        {t('gl.search')}
-      </label>
-      <input
-        id="glossary-q"
-        class="gl-search"
-        type="search"
-        placeholder={t('gl.placeholder')}
-        autocomplete="off"
-      />
-      <div class="gl-cats" role="group" aria-label={t('gl.categories')}>
-        <button type="button" class="gl-chip" data-cat-filter="" aria-pressed="true">
-          {t('gl.all')}
+    <div class="gl-cats" role="group" aria-label={t('gl.categories')}>
+      <button type="button" class="gl-chip" data-cat-filter="" aria-pressed="true">
+        {t('gl.all')}
+      </button>
+      {cats.map((c) => (
+        <button type="button" class="gl-chip" data-cat-filter={c} aria-pressed="false">
+          {c}
         </button>
-        {cats.map((c) => (
-          <button type="button" class="gl-chip" data-cat-filter={c} aria-pressed="false">
-            {c}
-          </button>
-        ))}
-      </div>
-      <p class="gl-count mono" role="status" data-count data-template={t('gl.count')}>
-        {t('gl.count', { n: GLOSSARY.length })}
-      </p>
+      ))}
     </div>
 
-    <nav class="gl-az" aria-label={t('gl.az')}>
-      {groups.map((g) => (
-        <a href={`#${letterAnchor(g.letter)}`}>{g.letter}</a>
-      ))}
-    </nav>
+    <div class="gl-bar" data-gl-bar>
+      <div class="gl-bar-row">
+        <label class="sr-only" for="glossary-q">
+          {t('gl.search')}
+        </label>
+        <div class="gl-search-wrap">
+          <Icon name="search" size={16} class="gl-search-icon" />
+          <input
+            id="glossary-q"
+            class="gl-search"
+            type="search"
+            placeholder={`${t('gl.search')}, ${t('gl.placeholder')}`}
+            autocomplete="off"
+          />
+        </div>
+        <p
+          class="gl-count mono"
+          role="status"
+          data-count
+          data-template={t('gl.count')}
+          data-filter-template={t('gl.filterOn')}
+        >
+          {t('gl.count', { n: GLOSSARY.length })}
+        </p>
+      </div>
+      <nav class="gl-az" aria-label={t('gl.az')} data-gl-az>
+        {groups.map((g) => (
+          <a href={`#${letterAnchor(g.letter)}`} data-letter={letterAnchor(g.letter)}>
+            {g.letter}
+          </a>
+        ))}
+      </nav>
+    </div>
 
     <p class="gl-empty" data-empty hidden>
-      {t('gl.none')}
+      <Icon name="search" size={20} />
+      <span>{t('gl.none')}</span>
     </p>
 
     <div class="gl-groups">
@@ -67,43 +142,79 @@ const cats = GLOSSARY_CATEGORIES.filter((c) => GLOSSARY.some((e) => e.cat === c)
           <h2 class="gl-letter" id={`${letterAnchor(g.letter)}-h`}>
             {g.letter}
           </h2>
-          <dl class="gl-list">
-            {g.items.map((e) => (
-              <div
-                class="gl-entry card"
-                id={termAnchor(e.id)}
-                data-term={e.id}
-                data-cat={e.cat}
-                data-search={searchText([e.term, e.en, e.def, e.ex, e.cat])}
-              >
-                <dt class="gl-term">
-                  <span>{e.term}</span>
-                  <span class="gl-cat">{e.cat}</span>
-                </dt>
-                <dd class="gl-en">
-                  {t('gl.en')}: <span lang="en">{e.en}</span>
-                </dd>
-                <dd class="gl-def">{e.def}</dd>
-                {e.ex && (
-                  <dd class="gl-ex">
-                    <strong>{t('gl.example')}:</strong> {e.ex}
-                  </dd>
-                )}
-                {e.see && e.see.length > 0 && (
-                  <dd class="gl-see">
-                    <strong>{t('gl.see')}:</strong>{' '}
-                    {/* an array, not a multi-line fragment: no template whitespace before a comma */}
-                    {e.see
-                      .filter((id) => byId.has(id))
-                      .flatMap((id, i) => [
-                        i > 0 ? ', ' : '',
-                        <a href={`#${termAnchor(id)}`}>{byId.get(id)!.term}</a>,
-                      ])}
-                  </dd>
-                )}
-              </div>
-            ))}
-          </dl>
+          <div class="gl-list">
+            {g.items.map((e) => {
+              const occ = occurrencesOf(e.id, e.module);
+              const see = (e.see ?? []).filter((id) => byId.has(id));
+              return (
+                <details class="gl-entry" id={termAnchor(e.id)} data-term={e.id} data-cat={e.cat}>
+                  <summary class="gl-sum">
+                    <span class="gl-sum-main">
+                      <span class="gl-term" data-s>
+                        {e.term}
+                      </span>
+                      <span class="gl-def" data-s>
+                        {e.def}
+                      </span>
+                    </span>
+                    <span class="gl-sum-side">
+                      <span class="gl-cat" data-s>
+                        {e.cat}
+                      </span>
+                      <Icon name="chevron-down" size={16} class="gl-chev" />
+                    </span>
+                  </summary>
+                  <div class="gl-body">
+                    <p class="gl-en">
+                      {t('gl.en')}:{' '}
+                      <span lang="en" data-s>
+                        {e.en}
+                      </span>
+                    </p>
+                    {e.ex && (
+                      <p class="gl-ex">
+                        <strong>{t('gl.example')}:</strong> <span data-s>{e.ex}</span>
+                      </p>
+                    )}
+                    {see.length > 0 && (
+                      <p class="gl-see">
+                        <strong>{t('gl.see')}:</strong>{' '}
+                        {/* an array, not a multi-line fragment: no template whitespace before a comma */}
+                        {see.flatMap((id, i) => [
+                          i > 0 ? ', ' : '',
+                          <a href={`#${termAnchor(id)}`}>{byId.get(id)!.term}</a>,
+                        ])}
+                      </p>
+                    )}
+                    {occ.length > 0 && (
+                      <div class="gl-occ">
+                        <p class="gl-occ-h">{t('gl.occurs')}</p>
+                        <ul>
+                          {occ.slice(0, MAX_OCC).map((o) => (
+                            <li>
+                              <a
+                                class="gl-occ-link"
+                                href={modulePath(o.slug, o.section)}
+                                title={o.title}
+                              >
+                                {o.label}
+                                <Icon name="arrow-right" size={14} />
+                              </a>
+                            </li>
+                          ))}
+                          {occ.length > MAX_OCC && (
+                            <li class="gl-occ-more mono">
+                              {t('gl.occursMore', { n: occ.length - MAX_OCC })}
+                            </li>
+                          )}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                </details>
+              );
+            })}
+          </div>
         </section>
       ))}
     </div>
@@ -118,23 +229,8 @@ const cats = GLOSSARY_CATEGORIES.filter((c) => GLOSSARY.some((e) => e.cat === c)
 <style>
   .glossary {
     display: grid;
-    gap: 24px;
-  }
-  .gl-tools {
-    display: grid;
-    gap: 12px;
-    padding: 20px;
-  }
-  .gl-search-label {
-    font-weight: 800;
-  }
-  .gl-search {
-    min-height: 48px;
-    padding: 0 16px;
-    border-radius: var(--ff-r-control);
-    border: 1px solid var(--ff-line-strong);
-    background: var(--ff-surface);
-    font-size: 16px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
   }
   .gl-cats {
     display: flex;
@@ -149,35 +245,116 @@ const cats = GLOSSARY_CATEGORIES.filter((c) => GLOSSARY.some((e) => e.cat === c)
     background: var(--ff-surface);
     font-size: 13px;
     font-weight: 700;
+    white-space: nowrap;
     cursor: pointer;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease;
+  }
+  @media (hover: hover) {
+    .gl-chip:hover {
+      border-color: var(--ff-line-strong);
+    }
   }
   .gl-chip[aria-pressed='true'] {
     background: var(--ff-ink);
     color: #fff;
     border-color: var(--ff-ink);
   }
+
+  /* ---- sticky glass bar: search + count, A–Z ---- */
+  .gl-bar {
+    position: sticky;
+    top: var(--dp-topnav-visible, var(--dp-topnav-fallback, 0px));
+    z-index: 20;
+    display: grid;
+    gap: 8px;
+    margin-inline: -12px;
+    padding: 10px 12px;
+    border-radius: var(--ff-r-box);
+    background: var(--dp-glass-light);
+    -webkit-backdrop-filter: var(--dp-glass-blur);
+    backdrop-filter: var(--dp-glass-blur);
+    transition:
+      top 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 200ms ease;
+  }
+  .gl-bar[data-stuck] {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    box-shadow:
+      0 1px 0 rgba(14, 17, 22, 0.06),
+      0 8px 24px rgba(14, 17, 22, 0.06);
+  }
+  .gl-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .gl-search-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    max-width: 460px;
+  }
+  .gl-search-wrap :global(.gl-search-icon) {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    margin-top: -8px;
+    color: var(--ff-muted);
+    pointer-events: none;
+  }
+  .gl-search {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 14px 0 40px;
+    border-radius: var(--ff-r-pill);
+    border: 1px solid var(--ff-line-strong);
+    background: var(--ff-surface);
+    font-size: 16px;
+  }
   .gl-count {
+    flex: 0 0 auto;
     font-size: 12px;
     color: var(--ff-muted);
   }
   .gl-az {
     display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
   }
   .gl-az a {
+    flex: 1 0 36px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 44px;
-    min-height: 44px;
+    min-height: 40px;
     border-radius: var(--ff-r-control);
-    background: var(--ff-surface);
-    border: 1px solid var(--ff-line);
     font-family: var(--ff-font-mono);
+    font-size: 14px;
     font-weight: 600;
-    color: var(--ff-ink);
+    color: var(--ff-ink-2);
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
   }
+  .gl-az a[hidden] {
+    display: none;
+  }
+  @media (hover: hover) {
+    .gl-az a:hover {
+      background: var(--ff-chip);
+      color: var(--ff-ink);
+    }
+  }
+  .gl-az a[aria-current='true'] {
+    background: var(--ff-ink);
+    color: #fff;
+  }
+
+  /* ---- entries ---- */
   .gl-groups {
     display: grid;
     gap: 28px;
@@ -185,61 +362,235 @@ const cats = GLOSSARY_CATEGORIES.filter((c) => GLOSSARY.some((e) => e.cat === c)
   .gl-group {
     display: grid;
     gap: 10px;
-    scroll-margin-top: 8px;
   }
   .gl-letter {
     font-family: var(--ff-font-mono);
     font-size: 22px;
+    font-weight: 600;
   }
   .gl-list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
-    gap: 10px;
-    margin: 0;
+    align-items: start;
+    gap: 8px;
   }
   .gl-entry {
-    display: grid;
-    gap: 6px;
-    align-content: start;
-    padding: 16px 18px;
-    scroll-margin-top: 8px;
+    border-radius: var(--ff-r-box);
+    background: var(--ff-surface);
+    border: 1px solid var(--ff-line);
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+  .gl-entry[open] {
+    border-color: var(--ff-line-strong);
+    box-shadow: var(--ff-shadow-hero);
   }
   .gl-entry:target {
     border-color: var(--dp-mechanik);
     box-shadow: 0 0 0 3px var(--dp-mechanik-soft);
+    animation: gl-flash 900ms ease-out;
   }
-  .gl-entry dd {
-    margin: 0;
-    font-size: 14px;
-    line-height: 1.55;
-    color: var(--ff-body);
+  @keyframes gl-flash {
+    from {
+      background-color: var(--dp-mechanik-soft);
+    }
+  }
+  .gl-sum {
+    list-style: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'term side'
+      'def def';
+    gap: 4px 12px;
+    padding: 12px 14px 13px 18px;
+    border-radius: var(--ff-r-box);
+    cursor: pointer;
+  }
+  .gl-sum::-webkit-details-marker {
+    display: none;
+  }
+  /* term and definition join the summary grid: definition in full width under the term row */
+  .gl-sum-main {
+    display: contents;
   }
   .gl-term {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
+    grid-area: term;
+  }
+  .gl-def {
+    grid-area: def;
+    padding-right: 6px;
+  }
+  .gl-term {
     font-weight: 800;
     font-size: 16px;
+    line-height: 1.3;
+    color: var(--ff-ink);
+  }
+  .gl-def {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ff-body);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+  .gl-entry[open] .gl-def {
+    display: block;
+    -webkit-line-clamp: unset;
+    line-clamp: none;
+  }
+  .gl-sum-side {
+    grid-area: side;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    align-self: start;
+    min-height: 22px;
   }
   .gl-cat {
     font-family: var(--ff-font-mono);
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 500;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--ff-muted);
     white-space: nowrap;
   }
-  .gl-entry .gl-en {
+  .gl-sum :global(.gl-chev) {
+    color: var(--ff-muted);
+    transition: transform 160ms ease;
+  }
+  .gl-entry[open] .gl-sum :global(.gl-chev) {
+    transform: rotate(180deg);
+  }
+  @media (hover: hover) {
+    .gl-entry:not([open]):hover {
+      border-color: var(--ff-line-strong);
+    }
+  }
+  .gl-body {
+    display: grid;
+    gap: 10px;
+    padding: 0 18px 18px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ff-body);
+  }
+  .gl-en {
+    font-size: 13px;
+    color: var(--ff-muted);
+  }
+  .gl-ex {
+    color: var(--ff-ink-2);
+  }
+  .gl-see a {
+    font-weight: 700;
+  }
+  .gl-occ {
+    display: grid;
+    gap: 6px;
+    padding-top: 10px;
+    border-top: 1px solid var(--ff-row);
+  }
+  .gl-occ-h {
+    font-family: var(--ff-font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ff-muted);
+  }
+  .gl-occ ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .gl-occ-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: var(--ff-r-pill);
+    background: var(--ff-chip);
+    color: var(--ff-ink);
+    font-size: 13px;
+    font-weight: 700;
+    transition: background-color 150ms ease;
+  }
+  @media (hover: hover) {
+    .gl-occ-link:hover {
+      color: var(--ff-ink);
+      background: var(--ff-line);
+    }
+  }
+  .gl-occ-more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
     font-size: 12px;
     color: var(--ff-muted);
   }
-  .gl-entry .gl-ex {
-    color: var(--ff-ink-2);
-  }
   .gl-empty {
-    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px;
     border-radius: var(--ff-r-box);
     background: var(--ff-surface);
+    border: 1px dashed var(--ff-line-strong);
+    color: var(--ff-ink-2);
+  }
+  .gl-empty[hidden] {
+    display: none;
+  }
+  @media (max-width: 640px) {
+    .gl-cats {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-inline: calc(-1 * var(--ff-gutter));
+      padding-inline: var(--ff-gutter);
+    }
+    .gl-bar {
+      margin-inline: calc(-1 * var(--ff-gutter));
+      padding: 8px var(--ff-gutter);
+      border-radius: 0;
+    }
+    .gl-az a {
+      flex: 0 0 40px;
+      min-height: 44px;
+    }
+    /* the count stays the live region for screen readers; the search gets the full width */
+    .gl-count {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+    .gl-search-wrap {
+      max-width: none;
+    }
+    .gl-occ-link,
+    .gl-occ-more {
+      min-height: 44px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gl-entry:target {
+      animation: none;
+    }
+    .gl-bar {
+      transition: none;
+    }
   }
 </style>

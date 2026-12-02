@@ -5,6 +5,7 @@
  * the glossary search takes ?q=.
  */
 import { test, expect, expectNoA11yViolations, expectNoHorizontalScroll } from './fixtures';
+import { GLOSSARY } from '../../src/data/glossary';
 
 const BASE = '/Private-Equity-Learning-Tool/';
 const SLUGS = [
@@ -79,14 +80,13 @@ test.describe('routes and deep links', () => {
 
   test('glossary: every term of the auto-linker has its #term- anchor', async ({ page }) => {
     await page.goto('glossar/');
-    const missing = await page.evaluate(() => {
-      const data = JSON.parse(document.getElementById('glossary-data')?.textContent ?? '{}') as {
-        entries?: { id: string }[];
-      };
-      return (data.entries ?? [])
-        .map((e) => `term-${e.id}`)
-        .filter((id) => !document.getElementById(id));
-    });
+    // the auto-linker bundles src/data/glossary.ts (no longer a JSON block in every page)
+    const ids = GLOSSARY.map((e) => `term-${e.id}`);
+    expect(ids.length).toBeGreaterThan(100);
+    const missing = await page.evaluate(
+      (list) => list.filter((id) => !document.getElementById(id)),
+      ids,
+    );
     expect(missing).toEqual([]);
     // a deep link to a term lands on it, visible below the sticky header
     await page.goto('glossar/#term-carry');

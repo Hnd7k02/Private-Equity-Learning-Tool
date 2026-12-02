@@ -1,9 +1,9 @@
 ---
 /**
- * Glossary data for the client script src/client/glossary.ts (popover, automatic links in
- * module sections, «G» search overlay). Rendered once per page as JSON.
+ * Glossary client script (src/client/glossary.ts: popover, automatic links in module sections,
+ * «G» search overlay) plus its link target and UI labels as a small JSON block. The entries
+ * themselves ship as a cached JS module, not inline in every page (Phase D, mobile P2-6).
  */
-import { GLOSSARY } from '@/data/glossary';
 import { glossary as glossDict } from '@/i18n/dict/glossary';
 import { glossaryPath } from '@/i18n/routes';
 import { translator, type Lang } from '@/i18n/types';
@@ -22,18 +22,9 @@ const data = {
     search: t('gl.search'),
     placeholder: t('gl.placeholder'),
     hits: t('gl.hits'),
+    none: t('gl.none'),
+    all: t('gl.searchAll'),
   },
-  entries: GLOSSARY.map(({ id, term, en, def, ex, cat, re, cs, prio }) => ({
-    id,
-    term,
-    en,
-    def,
-    ex,
-    cat,
-    re,
-    cs,
-    prio,
-  })),
 };
 ---
 

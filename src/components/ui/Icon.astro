@@ -1,0 +1,35 @@
+---
+/**
+ * Stroke icon from the shared set (src/components/ui/icons.ts). Always decorative: give the
+ * button or link around it its accessible name.
+ *
+ *   <Icon name="arrow-right" size={14} />
+ */
+import { iconAttrs, type IconName, type IconSize } from './icons';
+
+interface Props {
+  name: IconName;
+  size?: IconSize;
+  class?: string;
+  style?: string;
+}
+const { name, size = 20, class: cls, style } = Astro.props;
+const a = iconAttrs(name, size);
+---
+
+<svg
+  class:list={['icon', cls]}
+  width={a.width}
+  height={a.height}
+  viewBox={a.viewBox}
+  fill={a.fill}
+  stroke={a.stroke}
+  stroke-width={a.strokeWidth}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  style={style}
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d={a.d}></path>
+</svg>
