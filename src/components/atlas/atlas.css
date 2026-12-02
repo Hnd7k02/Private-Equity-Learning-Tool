@@ -4011,6 +4011,9 @@
   border-radius: 50%;
   background: radial-gradient(circle, var(--ff-surface) 0 2px, var(--ff-ink) 2.5px);
 }
+.at-tlg-founded-cap {
+  margin-left: auto;
+}
 .at-tlg-legend {
   display: flex;
   flex-wrap: wrap;
@@ -4098,5 +4101,34 @@
   .at-pside > .at-boerse,
   .at-pside > .at-pactions {
     order: 6;
+  }
+}
+
+/* Heatmap footer: distribution of the levels per sector (stacked, in heat colours) */
+.at-heat-dist {
+  display: flex;
+  gap: 1px;
+  height: 8px;
+  margin: 0 4px 6px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--ff-grid);
+}
+.at-heat-dist > .lv-0 {
+  background: var(--dp-heat-0);
+  box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.18);
+}
+.at-heat-dist > .lv-1 {
+  background: var(--dp-heat-1);
+}
+.at-heat-dist > .lv-2 {
+  background: var(--dp-heat-2);
+}
+.at-heat-dist > .lv-3 {
+  background: var(--dp-heat-3);
+}
+@media (max-width: 720px) {
+  .at-heat tfoot th {
+    font-size: 11px;
   }
 }

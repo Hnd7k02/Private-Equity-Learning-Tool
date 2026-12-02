@@ -5,7 +5,8 @@
  * opaque and staggered, rows moving up lifted above the others (FLIP, none with reduced motion).
  * Hover or keyboard focus on a cell shows its evidence in a card above the cell and highlights
  * row and column (crosshair); a click pins the evidence in a detail row below. Cells use a
- * roving tab stop: Tab enters the grid once, arrow keys, Home and End move between cells.
+ * roving tab stop: Tab enters the grid once, arrow keys, Home and End move between cells. The
+ * footer shows per sector how the houses spread over the four levels, plus the Core Edge count.
  */
 import { Fragment } from 'preact';
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -330,11 +331,19 @@ export default function AtlasHeatmap({ lang = 'de' }: AtlasHeatmapProps) {
               <th scope="row" class="at-heat-foot-label">
                 {levels[3]}
               </th>
-              {sectors.map((s, i) => (
-                <td key={s} class={sortedCol === i ? 'is-sorted' : ''}>
-                  {levelCounts(GPS, i)[3]}
-                </td>
-              ))}
+              {sectors.map((s, i) => {
+                const counts = levelCounts(GPS, i);
+                return (
+                  <td key={s} class={sortedCol === i ? 'is-sorted' : ''}>
+                    <span class="at-heat-dist" aria-hidden="true">
+                      {counts.map((c, lv) =>
+                        c > 0 ? <span key={lv} class={`lv-${lv}`} style={`flex:${c}`} /> : null,
+                      )}
+                    </span>
+                    {counts[3]}
+                  </td>
+                );
+              })}
             </tr>
           </tfoot>
         </table>
