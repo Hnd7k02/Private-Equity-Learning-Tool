@@ -17,7 +17,10 @@ import {
   type TwoDealParams,
 } from '@/lib/pm';
 import { niceTicks, scaleLinear, type Scale } from '@/lib/chart';
-import { fmtMoney, fmtPct, fmtYear } from '@/lib/format';
+import { fmtMoney, fmtNumber, fmtPct, fmtYear } from '@/lib/format';
+import { waterfall as wfDict } from '@/i18n/dict/waterfall';
+import { translator } from '@/i18n/types';
+import { derive, type TipData } from './chart-tip';
 import { textSpan, textWidth } from './rendite-kit';
 
 /** Paid-in capital of the calculator: the commitment of the example LP (USD 1’000’000). */
@@ -551,4 +554,88 @@ export function pathSteps(c: readonly number[]): Array<[number, number]> {
     if (Math.abs(delta) > 0.5) out.push([t, delta]);
   }
   return out;
+}
+
+/* ---------- Tooltips with the derivation, base ghost ---------- */
+
+const tw = translator(wfDict, 'de');
+
+/** True if the calculator shows the base case (then no ghost). */
+export function isWfBase(x: WaterfallInputs): boolean {
+  return matchWfScenario(x) === 'base';
+}
+
+/**
+ * Tooltip of tier `i`: what the LP and the GP get there and how the size of the tier comes
+ * about, with the actual values of the core (singleDealWaterfall).
+ */
+export function tierTip(m: WaterfallModel, i: number): TipData {
+  const tr = m.tiers[i]!;
+  const { hurdle, years, carry, catchUp } = m.inputs;
+  const money = (v: number) => fmtMoney(v);
+  const rows: TipData['rows'] = [
+    { label: tw('wf.tip.lp'), value: money(tr.lp), tone: 'lp' },
+    { label: tw('wf.tip.gp'), value: money(tr.gp), tone: 'gp' },
+  ];
+  const title = tw(`wf.tip.${tr.id}`);
+  switch (tr.id) {
+    case 'capital':
+      return {
+        title,
+        rows,
+        derivation: tw('wf.tip.dCapital', {
+          proceeds: money(m.proceeds),
+          paidIn: money(m.paidIn),
+          v: money(tr.amount),
+        }),
+      };
+    case 'hurdle':
+      if (!tr.rule) return { title, rows, derivation: tw('wf.rule.noHurdle') };
+      rows.push({ label: tw('wf.tip.capacity'), value: money(tr.capacity), tone: 'muted' });
+      return {
+        title,
+        rows,
+        derivation: derive(
+          money(m.paidIn),
+          'x',
+          `(${fmtNumber(1 + hurdle, 'de', { digits: 2 })}^${years}`,
+          '-',
+          '1)',
+          '=',
+          money(tr.capacity),
+        ),
+      };
+    case 'catchUp':
+      if (!tr.rule) return { title, rows, derivation: tw('wf.rule.noCatchUp') };
+      rows.push({ label: tw('wf.tip.capacity'), value: money(tr.capacity), tone: 'muted' });
+      return {
+        title,
+        rows,
+        derivation: derive(
+          fmtPct(carry, 0),
+          'x',
+          money(m.result.pref),
+          '/',
+          `(${fmtPct(catchUp, 0)}`,
+          '-',
+          `${fmtPct(carry, 0)})`,
+          '=',
+          money(m.result.catchUp),
+        ),
+      };
+    default: {
+      const rest = tr.amount;
+      return {
+        title,
+        rows,
+        derivation: tw('wf.tip.dSplit', {
+          rest: money(rest),
+          lpPct: fmtPct(1 - carry, 0),
+          gpPct: fmtPct(carry, 0),
+          lp: money(tr.lp),
+          gp: money(tr.gp),
+        }),
+      };
+    }
+  }
 }

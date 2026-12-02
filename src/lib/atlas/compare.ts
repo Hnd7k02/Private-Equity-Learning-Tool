@@ -92,6 +92,30 @@ export function heatRows(gps: readonly Gp[], sectors: number): SpreadRow[] {
   });
 }
 
+/**
+ * The house closest to `id` on two axes (Euclidean distance of the 0–100 positions), as a
+ * sensible comparison partner from the matrix; ties go to the name order. Null when alone.
+ */
+export function nearestHouse(
+  gps: readonly Gp[],
+  id: string,
+  axes: { x: AxisId; y: AxisId },
+): string | null {
+  const me = gps.find((g) => g.id === id);
+  if (!me) return null;
+  let best: Gp | null = null;
+  let bestD = Infinity;
+  for (const g of gps) {
+    if (g.id === id) continue;
+    const d = Math.hypot(g.pos[axes.x] - me.pos[axes.x], g.pos[axes.y] - me.pos[axes.y]);
+    if (d < bestD || (d === bestD && best && g.name.localeCompare(best.name) < 0)) {
+      best = g;
+      bestD = d;
+    }
+  }
+  return best?.id ?? null;
+}
+
 /** Positions side by side; flagged when two houses are at least `threshold` points apart. */
 export function positionRows(
   gps: readonly Gp[],

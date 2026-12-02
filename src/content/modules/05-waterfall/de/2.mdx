@@ -1,3 +1,5 @@
+import VierBecken from '@/components/figures/sec/VierBecken.astro';
+
 Beim Exit wird das Geld nicht einfach geteilt. Es fliesst wie Wasser über eine Treppe aus vier Becken: Erst wenn ein Becken voll ist, läuft der Rest ins nächste. Diese Reihenfolge heisst Waterfall und steht im Fondsvertrag. Wer sie kennt, weiss, wann der GP mitverdient und wann nicht.
 
 ### Vier Becken nacheinander
@@ -6,6 +8,10 @@ Beim Exit wird das Geld nicht einfach geteilt. Es fliesst wie Wasser über eine 
 2. **Hurdle** (Preferred Return): Danach erhält die LP eine Mindestverzinsung, im Beispielfonds <Num of="ex.hurdle" /> pro Jahr mit Zinseszins.
 3. **Catch-up**: Jetzt holt der GP auf. Bei <Num of="ex.catchUp" /> Catch-up geht jeder Dollar an ihn, bis er <Num of="ex.carry" /> des gesamten bisherigen Gewinns hält.
 4. **Split**: Alles Weitere wird geteilt, <Num of="ex.lpShare" /> an die LP und <Num of="ex.carry" /> an den GP.
+
+Die Skizze schickt einen Deal durch die vier Becken. Wähl den Multiple und schau, welches Becken sich füllt.
+
+<VierBecken />
 
 Der Hurdle-Betrag wächst mit der Zeit. Für eingezahltes Kapital <i>P</i>, Hurdle <i>h</i> und Haltedauer <i>T</i> gilt:
 

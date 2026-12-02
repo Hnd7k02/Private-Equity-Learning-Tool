@@ -109,7 +109,7 @@ Pro Modul gilt: 4 Abschnitte, mindestens ein Denkfehler, Merksatz pro Abschnitt,
 
 - [ ] T-801 Offline-Einzeldatei nach Forward First (D-08)
 - [ ] T-802 Englisch komplett (D-09)
-- [ ] T-803 Fünf zusätzliche GP-Kurzprofile mit Belegen (D-10)
+- [x] T-803 Fünf zusätzliche GP-Kurzprofile mit Belegen (D-10, D-39)
 
 ## Abschluss (03:40–04:00)
 

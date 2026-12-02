@@ -4,6 +4,7 @@
  * (fullPage). Lab-specific styles below, scoped under [data-lab='pacing'].
  */
 import PacingLab from '@/components/islands/PacingLab';
+import '@/styles/labs/chart-kit.css';
 
 export interface Props {
   fullPage?: boolean;
@@ -159,6 +160,11 @@ export interface Props {
   [data-lab='pacing'] .pc-svg {
     cursor: crosshair;
     touch-action: pan-y;
+  }
+  [data-lab='pacing'] .pc-sw-base {
+    height: 0;
+    border-top: 1.5px dashed rgba(255, 255, 255, 0.6);
+    border-radius: 0;
   }
   [data-lab='pacing'] .pc-tip {
     pointer-events: none;

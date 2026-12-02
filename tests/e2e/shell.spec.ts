@@ -7,11 +7,13 @@ import {
 } from './fixtures';
 
 test.describe('home page', () => {
-  test('hero, learning path, lab band and resume card', async ({ page }) => {
+  test('hero, learning path, lab band and atlas teaser', async ({ page }) => {
     await page.goto('');
     await expect(page.locator('h1')).toContainText('Private Markets');
     await expect(page.locator('.lab-band .lab-tile')).toHaveCount(9);
-    await expect(page.locator('[data-resume]')).toBeVisible();
+    // Phase D: the preview of the learning path is the resume card (no separate card)
+    await expect(page.locator('[data-path]')).toBeVisible();
+    await expect(page.locator('[data-resume]')).toHaveCount(1);
     await expectNoHorizontalScroll(page);
     await expectNoA11yViolations(page);
   });
@@ -55,6 +57,7 @@ test.describe('home page', () => {
       ),
     );
     await page.reload();
+    await hydrated(page, '[data-path]');
     await expect(page.locator('[data-resume-title]')).toContainText('Buyout');
     await expect(page.locator('[data-resume-cta]')).toHaveAttribute('href', /04-buyout-lbo\/2\//);
     await expect(page.locator('a[data-continue-link]').first()).toHaveAttribute(
@@ -72,7 +75,7 @@ test.describe('home page', () => {
       });
     });
     await page.goto('');
-    await expect(page.locator('[data-resume]')).toBeVisible();
+    await expect(page.locator('[data-path]')).toBeVisible();
     await page.goto('module/01-landkarte/1/');
     await expect(page.locator('h1')).toBeVisible();
   });
@@ -150,7 +153,7 @@ test.describe('keyboard shortcut setting', () => {
 test.describe('about page', () => {
   test('methodology, sources and progress reset', async ({ page }) => {
     await page.goto('ueber/');
-    await expect(page.locator('#methodik')).toContainText('Takahashi');
+    await expect(page.locator('#methodik')).toContainText('Yale-Modell');
     await expect(page.locator('#src-takahashi-alexander-2002')).toBeVisible();
     await page.evaluate(() =>
       localStorage.setItem(

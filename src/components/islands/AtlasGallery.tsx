@@ -1,11 +1,14 @@
 /**
- * GP-Atlas gallery (§9 Galerie): AuM size comparison, filter chips (region, size, profile,
- * ownership), sorting (AuM, founding, name) and the house cards. Rendered on the server with all
- * houses, so the page is a complete static list without JavaScript. Filters and sorting move the
- * cards with a FLIP animation (none with reduced motion); the count is announced politely.
+ * GP-Atlas gallery (§9 Galerie): one toolbar with sorting (AuM, founding, name) and the filter
+ * chips (region, size, profile, ownership), then the house cards, then the AuM size comparison.
+ * Cards come first, so the gallery is a gallery; on phones the filter groups fold away behind a
+ * «Filter» button while sorting stays in reach. Rendered on the server with all houses, so the
+ * page is a complete static list without JavaScript. Filters and sorting move the cards with a
+ * FLIP animation (none with reduced motion); the count is announced politely.
  */
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { GPS } from '@/data/gp';
+import { aumBars } from '@/lib/atlas/aum';
 import { atlas as dict } from '@/i18n/dict/atlas';
 import { translator, type Lang } from '@/i18n/types';
 import {
@@ -33,10 +36,16 @@ export default function AtlasGallery({ lang = 'de' }: AtlasGalleryProps) {
   const t = translator(dict, lang);
   const [filter, setFilter] = useState<GalleryFilter>(NO_FILTER);
   const [sort, setSort] = useState<SortKey>('aum');
+  const [open, setOpen] = useState(false);
   const reduced = usePrefersReducedMotion();
   const listRef = useRef<HTMLUListElement>(null);
   const flip = useMemo(() => createFlip(), []);
   const opts = useMemo(() => filterOptions(GPS), []);
+  // Size ruler and rank per card, from the same bars as the size comparison.
+  const sizes = useMemo(() => {
+    const { bars } = aumBars(GPS);
+    return new Map(bars.map((b, i) => [b.id, { share: b.share, rank: i + 1, of: bars.length }]));
+  }, []);
   const shown = applyGallery(GPS, filter, sort);
   const active = new Set(shown.map((g) => g.id));
   const orderKey = shown.map((g) => g.id).join(',');
@@ -67,10 +76,37 @@ export default function AtlasGallery({ lang = 'de' }: AtlasGalleryProps) {
 
   return (
     <div class="at-gallery">
-      <AumChart gps={GPS} lang={lang} active={nActive ? active : undefined} />
-
-      <section class="at-filters card" aria-label={t('filter.label')}>
-        <div class="at-filter-groups">
+      <section class={`at-filters card${open ? ' is-open' : ''}`} aria-label={t('filter.label')}>
+        <div class="at-toolbar">
+          <button
+            type="button"
+            class="at-filter-toggle"
+            aria-expanded={open}
+            aria-controls="at-filter-groups"
+            onClick={() => setOpen(!open)}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M2 4h12M4.5 8h7M7 12h2" />
+            </svg>
+            {nActive ? t('filter.toggleN', { n: nActive }) : t('filter.toggle')}
+          </button>
+          <fieldset class="at-fgroup at-fgroup--sort">
+            <legend class="at-flabel">{t('sort.label')}</legend>
+            <div class="at-seg">
+              {SORT_KEYS.map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  aria-pressed={sort === k}
+                  onClick={() => change(() => setSort(k))}
+                >
+                  {sortLabel[k]}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+        <div class="at-filter-groups" id="at-filter-groups">
           {groups.map((gr) => (
             <fieldset key={gr.key} class="at-fgroup">
               <legend class="at-flabel">{gr.label}</legend>
@@ -101,21 +137,6 @@ export default function AtlasGallery({ lang = 'de' }: AtlasGalleryProps) {
               </div>
             </fieldset>
           ))}
-          <fieldset class="at-fgroup at-fgroup--sort">
-            <legend class="at-flabel">{t('sort.label')}</legend>
-            <div class="at-seg">
-              {SORT_KEYS.map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  aria-pressed={sort === k}
-                  onClick={() => change(() => setSort(k))}
-                >
-                  {sortLabel[k]}
-                </button>
-              ))}
-            </div>
-          </fieldset>
         </div>
         <div class="at-filter-status">
           <p class="at-count" role="status" aria-live="polite">
@@ -140,11 +161,13 @@ export default function AtlasGallery({ lang = 'de' }: AtlasGalleryProps) {
         <ul class="at-cards" ref={listRef}>
           {shown.map((g) => (
             <li key={g.id} data-flip={g.id}>
-              <GpCard g={g} lang={lang} />
+              <GpCard g={g} lang={lang} size={sizes.get(g.id) ?? null} />
             </li>
           ))}
         </ul>
       )}
+
+      <AumChart gps={GPS} lang={lang} active={nActive ? active : undefined} />
     </div>
   );
 }

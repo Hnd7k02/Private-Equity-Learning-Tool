@@ -147,14 +147,15 @@
   color: var(--dp-night-text);
   text-align: left;
   cursor: pointer;
-  transition:
-    opacity 240ms ease,
-    background-color 200ms ease,
-    border-color 200ms ease,
-    box-shadow 200ms ease;
+  /* No transition of background or text colour between pressed, unpressed and filtered: the
+     text colour flips at once, so a fading background would show low-contrast frames. */
+  transition: box-shadow 200ms ease;
 }
-[data-lab='risiko-rendite'] .rr-field:hover {
+[data-lab='risiko-rendite'] .rr-field:hover:not([aria-pressed='true'], :disabled) {
   background: color-mix(in srgb, var(--rr-c) 26%, var(--dp-night));
+  transition:
+    background-color 200ms ease,
+    box-shadow 200ms ease;
 }
 [data-lab='risiko-rendite'] .rr-field-inner {
   display: grid;
@@ -209,9 +210,19 @@
 [data-lab='risiko-rendite'] .rr-field.is-on .rr-field-inner {
   animation: rr-pop 380ms var(--dp-spring) both;
 }
+/* Filtered out: the field steps back by its surface and border, the text stays AA (≥ 4.5:1) */
 [data-lab='risiko-rendite'] .rr-field:disabled {
-  opacity: 0.2;
+  background: rgb(255 255 255 / 0.02);
+  border-style: dashed;
+  border-color: rgb(255 255 255 / 0.16);
+  color: var(--dp-night-faint);
   cursor: default;
+}
+[data-lab='risiko-rendite'] .rr-field:disabled .rr-fam {
+  color: var(--dp-night-faint);
+}
+[data-lab='risiko-rendite'] .rr-field:disabled .rr-name {
+  font-weight: 600;
 }
 [data-lab='risiko-rendite'] .rr-field:focus-visible {
   outline: 2px solid var(--dp-night-text);

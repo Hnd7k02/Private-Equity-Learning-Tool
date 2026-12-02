@@ -1,3 +1,5 @@
+import ZusageSpeicher from '@/components/figures/sec/ZusageSpeicher.astro';
+
 Du sagst dem Beispielfonds <Num of="ex.commitment" /> zu. Am ersten Tag fliesst davon kein Dollar. Der Fonds holt das Geld in Raten, wenn er es braucht. Wie viel ist wann abgerufen, wie viel davon arbeitet in Firmen, und was passiert, wenn du nicht zahlst?
 
 ### Drei Beträge, die du trennen musst
@@ -28,6 +30,10 @@ Dabei ist <i>K</i> die Zusage, <i>PIC</i> das bisher abgerufene Kapital (Paid-in
 | 5 | <Num of="m02.y5.call" /> | <Num of="m02.y5.fee" /> | <Num of="m02.y5.invest" /> | <Num of="m02.y5.pic" /> | <Num of="m02.y5.open" /> |
 
 Nach drei Jahren sind <Num of="ex.calledBy3" /> abgerufen, aber nur <Num of="m02.investedBy3" /> stecken in Firmen. <Num of="m02.feesBy3" /> gingen als Fee an die Management Company. Offen sind noch <Num of="ex.uncalledAfter3" />. Am Ende der Investitionsperiode sind <Num of="ex.calledBy5" /> abgerufen, über die ganze Laufzeit <Num of="ex.paidIn" />.
+
+Im Speicher siehst du die drei Beträge für jedes Jahr der Investitionsperiode.
+
+<ZusageSpeicher />
 
 <Derivation title="Herleitung: Warum sind die ersten drei Abrufe gleich gross?">
   <p>Die Rate steigt, aber die Basis schrumpft. Jahr 1: <Num of="ex.rc1" /> von <Num of="ex.commitment" /> ergibt <Num of="ex.call1" />. Offen bleiben <Num of="m02.y1.open" />.</p>

@@ -32,6 +32,72 @@ export function dealTimeline(deals: readonly Deal[]): Deal[] {
     .map((x) => x.d);
 }
 
+export interface DealSpan {
+  /** Entry year (null when the text only names the exit). */
+  from: number | null;
+  /** Exit or listing year (only for sold or listed deals, after the entry). */
+  to: number | null;
+  kind: 'span' | 'entry' | 'exit-only' | 'none';
+}
+
+const EXIT_WORD = /(börsengang|verkauf|teilverkauf|exit|ipo)/i;
+
+/**
+ * Holding period of an anchor deal from its year text: all four-digit years; the first is the
+ * entry, unless the text names only one year and that year belongs to the exit («Buyout
+ * Betreuung; Börsengang 2024», «2022, Verkauf an Nucor»); the last is the exit when the deal is
+ * sold or listed. «2016/17» counts as 2016.
+ */
+export function dealSpan(d: Pick<Deal, 'y' | 's'>): DealSpan {
+  const years = [...d.y.matchAll(/\b(?:18|19|20)\d{2}\b/g)].map((m) => Number(m[0]));
+  if (!years.length) return { from: null, to: null, kind: 'none' };
+  const exited = d.s === 'EXITED' || d.s === 'IPO';
+  if (years.length === 1) {
+    const y = years[0]!;
+    const i = d.y.search(/\b(?:18|19|20)\d{2}\b/);
+    const before = d.y.slice(Math.max(0, i - 16), i);
+    const after = d.y.slice(i + 4, i + 20);
+    if (
+      exited &&
+      (EXIT_WORD.test(before) || /^\s*[,;:]?\s*(verkauf|börsengang|exit|ipo)/i.test(after))
+    )
+      return { from: null, to: y, kind: 'exit-only' };
+    return { from: y, to: null, kind: 'entry' };
+  }
+  const from = years[0]!;
+  const last = years[years.length - 1]!;
+  if (exited && last > from) return { from, to: last, kind: 'span' };
+  return { from, to: null, kind: 'entry' };
+}
+
+export interface Lane<T> {
+  item: T;
+  lane: number;
+}
+
+/**
+ * Greedy interval packing for the deal timeline: items sorted by start go into the first lane
+ * whose last item ends at least `gap` px before this one starts. Labels never overlap.
+ */
+export function packLanes<T>(
+  items: readonly T[],
+  extent: (t: T) => { x0: number; x1: number },
+  gap = 12,
+): Lane<T>[] {
+  const ends: number[] = [];
+  return [...items]
+    .map((item, i) => ({ item, i, e: extent(item) }))
+    .sort((a, b) => a.e.x0 - b.e.x0 || a.i - b.i)
+    .map(({ item, e }) => {
+      let lane = ends.findIndex((end) => end + gap <= e.x0);
+      if (lane < 0) {
+        lane = ends.length;
+        ends.push(e.x1);
+      } else ends[lane] = e.x1;
+      return { item, lane };
+    });
+}
+
 export type StatusTone = 'good' | 'neutral' | 'blue' | 'warn';
 
 export const STATUS_TONE: Record<DealStatus, StatusTone> = {
@@ -39,6 +105,7 @@ export const STATUS_TONE: Record<DealStatus, StatusTone> = {
   CLOSED: 'neutral',
   IPO: 'blue',
   ANNOUNCED: 'warn',
+  ACQUIRED: 'neutral',
 };
 
 export type DealType =

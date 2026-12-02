@@ -1,0 +1,67 @@
+---
+/**
+ * 05/4 «Zwei Deals, zwei Abrechnungen»: a time axis with the two deals of the text; American
+ * pays carry after deal A and claws part of it back after deal B, European pays once at the
+ * end. Static.
+ */
+import SecFig from './SecFig.astro';
+import { twoDeals } from './model';
+import { secfig2 } from '@/i18n/dict/secfig';
+import { translator } from '@/i18n/types';
+import { pageLang } from '@/components/content/lang';
+import { fmtYear } from '@/lib/format';
+
+const lang = pageLang(Astro.currentLocale);
+const t = translator(secfig2, lang);
+const m = twoDeals(lang);
+const cols = Array.from({ length: m.years + 1 }, (_, i) => i);
+const label = t('two.label', {
+  dealIn: m.dealIn,
+  aYear: m.aYearLabel,
+  aOut: m.aOut,
+  bYear: m.bYearLabel,
+  bOut: m.bOut,
+  amCarry: m.amCarry,
+  claw: m.clawback,
+  euCarry: m.euCarry,
+});
+---
+
+<SecFig id="zweideals" sec="05/4" title={t('two.title')} label={label}>
+  <div class="sfw" style={`--cols:${m.years + 1}`}>
+    <span class="sfw-lane">{t('two.deals')}</span>
+    <div class="sfw-row">
+      <span class="sfw-ev sfw-ev--in" style="grid-column:1">
+        {t('two.each', { v: m.dealIn })}
+      </span>
+      <span class="sfw-ev sfw-ev--good" style={`grid-column:${m.aYear + 1}`}>
+        {t('two.exitA', { v: m.aOut, m: m.aMoic })}
+      </span>
+      <span class="sfw-ev sfw-ev--bad" style={`grid-column:${m.bYear + 1}`}>
+        {t('two.exitB', { v: m.bOut, m: m.bMoic })}
+      </span>
+    </div>
+    <span class="sfw-lane">{t('two.american')}</span>
+    <div class="sfw-row">
+      <span class="sfw-ev sfw-ev--carry" style={`grid-column:${m.aYear + 1}`}>
+        {t('two.carry', { v: m.amCarry })}
+      </span>
+      <span class="sfw-ev sfw-ev--claw" style={`grid-column:${m.bYear + 1}`}>
+        {t('two.claw', { v: m.clawback })}
+        <small>{t('two.keeps', { v: m.allowed })}</small>
+      </span>
+    </div>
+    <span class="sfw-lane">{t('two.european')}</span>
+    <div class="sfw-row">
+      <span class="sfw-ev sfw-ev--carry" style={`grid-column:${m.euYear + 1}`}>
+        {t('two.carry', { v: m.euCarry })}
+      </span>
+    </div>
+    <div class="sfw-axis">
+      {cols.map((c) => (
+        <span>{fmtYear(c, true, lang)}</span>
+      ))}
+    </div>
+  </div>
+  <Fragment slot="see">{t('two.see')}</Fragment>
+</SecFig>

@@ -125,7 +125,8 @@ async function semantics(page: Page): Promise<string[]> {
 test.describe('semantics and axe on every page type', () => {
   for (const p of PAGES) {
     test(`${p.name}`, async ({ page }) => {
-      test.setTimeout(60_000);
+      // the glossary opens 155 entries for the second axe run (about 30 s on a busy machine)
+      test.setTimeout(p.name === 'glossary' ? 120_000 : 60_000);
       await page.goto(p.path);
       await hydrateAll(page);
       const issues = (await semantics(page)).filter((i) => !KNOWN_HEADING_JUMPS[`${p.path} ${i}`]);

@@ -40,6 +40,8 @@ import {
   jcFrame,
   jcParams,
   jcStory,
+  jcYearTip,
+  sameInputs,
   matchScenario,
   packFrame,
   secondRate,
@@ -55,6 +57,7 @@ import {
 import { jcurve as dict } from '@/i18n/dict/jcurve';
 import { translator } from '@/i18n/types';
 import '@/styles/labs/j-kurve.css';
+import { ChartFrame, HitRect, markProps, useChartCursor } from '@/components/lab/ChartTip';
 
 const t = translator(dict, 'de');
 
@@ -181,6 +184,16 @@ export default function JCurveLab({ fullPage, tab }: JCurveLabProps): JSX.Elemen
   const tickStep = ticks.length > 1 ? ticks[1]! - ticks[0]! : 1e6;
   const uid = useId();
   const clipId = `jc-clip-${uid}`;
+  // year under the cursor: tip with the derivation, crosshair and a dot on the curve
+  const nYears = r.rows.length;
+  const cur = useChartCursor(nYears);
+  const atBase = sameInputs(inp, JC_BASE);
+  const colW = sx(1) - sx(0);
+  const yi = cur.index;
+  const tip = yi !== null ? jcYearTip(r, view, yi) : null;
+  const anchor: Box | null =
+    yi !== null ? { x: sx(yi + 1) - colW / 2, y: area.y0, w: colW, h: area.y1 - area.y0 } : null;
+  const cumNow = viewSeries(r, view).cum;
 
   // markers on the drawn (tweened) curve, texts from the target result
   const beX = zeroCrossing(cumData);
@@ -240,7 +253,7 @@ export default function JCurveLab({ fullPage, tab }: JCurveLabProps): JSX.Elemen
             <span class="jc-sw jc-sw-curve" aria-hidden="true" />
             {t('jc.legend.curve')}
           </li>
-          <li>
+          <li class={atBase ? 'is-off' : undefined} aria-hidden={atBase ? 'true' : undefined}>
             <span class="jc-sw jc-sw-ghost" aria-hidden="true" />
             {t('jc.legend.ghost')}
           </li>
@@ -258,80 +271,132 @@ export default function JCurveLab({ fullPage, tab }: JCurveLabProps): JSX.Elemen
         />
       </div>
       <div ref={wrapRef} class="jc-svg-wrap">
-        <svg viewBox={`0 0 ${width} ${height}`} width="100%" role="img" aria-label={aria}>
-          <defs>
-            <clipPath id={clipId}>
-              <rect x={area.x0} y={0} width={area.x1 - area.x0 + 1} height={height} />
-            </clipPath>
-          </defs>
-          <g aria-hidden="true">
-            {ticks.map((v) => (
-              <g key={v}>
-                <line
-                  class={Math.abs(v) < 1e-6 ? 'zero-line' : 'grid-line'}
-                  x1={area.x0}
-                  x2={area.x1}
-                  y1={sy(v)}
-                  y2={sy(v)}
-                />
-                <text class="tick" x={area.x0 - 8} y={sy(v) + 4} text-anchor="end">
-                  {axisMio(v, tickStep)}
+        <ChartFrame
+          cursor={cur}
+          label={t('jc.chartGroup')}
+          vbW={width}
+          vbH={height}
+          tip={tip}
+          anchor={anchor}
+        >
+          <svg
+            data-ct-svg
+            viewBox={`0 0 ${width} ${height}`}
+            width="100%"
+            role="img"
+            aria-label={aria}
+          >
+            <defs>
+              <clipPath id={clipId}>
+                <rect x={area.x0} y={0} width={area.x1 - area.x0 + 1} height={height} />
+              </clipPath>
+            </defs>
+            <g aria-hidden="true">
+              {ticks.map((v) => (
+                <g key={v}>
+                  <line
+                    class={Math.abs(v) < 1e-6 ? 'zero-line' : 'grid-line'}
+                    x1={area.x0}
+                    x2={area.x1}
+                    y1={sy(v)}
+                    y2={sy(v)}
+                  />
+                  <text class="tick" x={area.x0 - 8} y={sy(v) + 4} text-anchor="end">
+                    {axisMio(v, tickStep)}
+                  </text>
+                </g>
+              ))}
+              <text class="axis-label jc-unit" x={area.x0 + 6} y={area.y0 + 12}>
+                {t('jc.unit')}
+              </text>
+            </g>
+            <g clip-path={`url(#${clipId})`}>
+              <g class="jc-bars-out">
+                {f.out.map((v, i) => {
+                  const b = columnBar(i + 1, -v, sx, sy, 0.5, 30);
+                  return b.h > 0.05 ? (
+                    <rect
+                      key={i}
+                      {...markProps(cur, i)}
+                      x={b.x}
+                      y={b.y}
+                      width={b.w}
+                      height={b.h}
+                      rx={2}
+                    />
+                  ) : null;
+                })}
+              </g>
+              <g class="jc-bars-back">
+                {f.back.map((v, i) => {
+                  const b = columnBar(i + 1, v, sx, sy, 0.5, 30);
+                  return b.h > 0.05 ? (
+                    <rect
+                      key={i}
+                      {...markProps(cur, i)}
+                      x={b.x}
+                      y={b.y}
+                      width={b.w}
+                      height={b.h}
+                      rx={2}
+                    />
+                  ) : null;
+                })}
+              </g>
+              {!atBase && <path class="jc-ghost ghost-line ghost-in" data-ghost="" d={ghostD} />}
+              <path class="jc-curve-glow" d={curveD} />
+              <path class="jc-curve" d={curveD} />
+            </g>
+            {low && trLabel && (
+              <g class="jc-mark">
+                <circle class="jc-mark-dot" cx={sx(low[0])} cy={sy(low[1])} r={4.5} />
+                <text
+                  class="jc-mark-label"
+                  x={trLabel.x}
+                  y={trLabel.y}
+                  text-anchor={trLabel.anchor}
+                >
+                  {trLines.map((l, i) => (
+                    <tspan key={i} x={trLabel.x} dy={i === 0 ? 0 : 13}>
+                      {l}
+                    </tspan>
+                  ))}
                 </text>
               </g>
+            )}
+            {beX !== null && beLabel && beText && (
+              <g class="jc-be">
+                <circle class="jc-be-dot" cx={sx(beX)} cy={sy(0)} r={4.5} />
+                <text class="jc-be-label" x={beLabel.x} y={beLabel.y} text-anchor={beLabel.anchor}>
+                  {beText}
+                </text>
+              </g>
+            )}
+            <g aria-hidden="true">
+              {yearTicks(Math.round(life), area.x1 - area.x0, 30).map((y) => (
+                <text key={y} class="tick" x={sx(y)} y={area.y1 + 19} text-anchor="middle">
+                  {fmtYear(y, true)}
+                </text>
+              ))}
+            </g>
+            {yi !== null && cumNow[yi] !== undefined && (
+              <g aria-hidden="true">
+                <line class="ct-cross" x1={sx(yi + 1)} x2={sx(yi + 1)} y1={area.y0} y2={area.y1} />
+                <circle class="jc-tip-dot" cx={sx(yi + 1)} cy={sy(cumNow[yi]!)} r={4.5} />
+              </g>
+            )}
+            {Array.from({ length: nYears }, (_, i) => (
+              <HitRect
+                key={`h${i}`}
+                i={i}
+                x={sx(i + 1) - colW / 2}
+                y={area.y0}
+                w={colW}
+                h={area.y1 - area.y0}
+              />
             ))}
-            <text class="axis-label jc-unit" x={area.x0 + 6} y={area.y0 + 12}>
-              {t('jc.unit')}
-            </text>
-          </g>
-          <g clip-path={`url(#${clipId})`}>
-            <g class="jc-bars-out">
-              {f.out.map((v, i) => {
-                const b = columnBar(i + 1, -v, sx, sy, 0.5, 30);
-                return b.h > 0.05 ? (
-                  <rect key={i} x={b.x} y={b.y} width={b.w} height={b.h} rx={2} />
-                ) : null;
-              })}
-            </g>
-            <g class="jc-bars-back">
-              {f.back.map((v, i) => {
-                const b = columnBar(i + 1, v, sx, sy, 0.5, 30);
-                return b.h > 0.05 ? (
-                  <rect key={i} x={b.x} y={b.y} width={b.w} height={b.h} rx={2} />
-                ) : null;
-              })}
-            </g>
-            <path class="jc-ghost" d={ghostD} />
-            <path class="jc-curve-glow" d={curveD} />
-            <path class="jc-curve" d={curveD} />
-          </g>
-          {low && trLabel && (
-            <g class="jc-mark">
-              <circle class="jc-mark-dot" cx={sx(low[0])} cy={sy(low[1])} r={4.5} />
-              <text class="jc-mark-label" x={trLabel.x} y={trLabel.y} text-anchor={trLabel.anchor}>
-                {trLines.map((l, i) => (
-                  <tspan key={i} x={trLabel.x} dy={i === 0 ? 0 : 13}>
-                    {l}
-                  </tspan>
-                ))}
-              </text>
-            </g>
-          )}
-          {beX !== null && beLabel && beText && (
-            <g class="jc-be">
-              <circle class="jc-be-dot" cx={sx(beX)} cy={sy(0)} r={4.5} />
-              <text class="jc-be-label" x={beLabel.x} y={beLabel.y} text-anchor={beLabel.anchor}>
-                {beText}
-              </text>
-            </g>
-          )}
-          <g aria-hidden="true">
-            {yearTicks(Math.round(life), area.x1 - area.x0, 30).map((y) => (
-              <text key={y} class="tick" x={sx(y)} y={area.y1 + 19} text-anchor="middle">
-                {fmtYear(y, true)}
-              </text>
-            ))}
-          </g>
-        </svg>
+          </svg>
+        </ChartFrame>
       </div>
     </div>
   );

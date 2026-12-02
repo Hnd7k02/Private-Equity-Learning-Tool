@@ -140,4 +140,23 @@ test.describe('Waterfall-Rechner', () => {
     await expect(lab.locator('[data-kpi="two-claw"] .kpi-value')).toHaveText('−USD 40’000');
     await expectNoHorizontalScroll(page);
   });
+
+  test('tiers explain themselves; base ghost and the missed-hurdle callout', async ({ page }) => {
+    await open(page);
+    const lab = page.locator(LAB);
+    await expect(lab.locator('.wf-cascade [data-ghost]')).toHaveCount(0);
+    await lab.getByRole('button', { name: /Hurdle verfehlt/ }).click();
+    await expect(lab.locator('.wf-cascade [data-ghost]')).toHaveCount(1);
+    await expect(lab.locator('[data-callout="miss"]')).toContainText(/kein ?Catch-up/);
+    const frame = lab.locator('.wf-cascade .ct-frame');
+    await frame.focus();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    const tip = frame.locator('.ct-tip');
+    await expect(tip).toContainText('Hurdle');
+    await expect(tip).toContainText('USD 1’000’000 × (1.08^5 − 1) = USD 469’328');
+    await page.keyboard.press('Escape');
+    await expect(tip).toHaveCount(0);
+    await axe(page);
+  });
 });

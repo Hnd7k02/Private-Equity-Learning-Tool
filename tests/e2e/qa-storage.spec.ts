@@ -24,7 +24,8 @@ test.describe('blocked storage', () => {
   test('home: learning path, resume card, continue link', async ({ page }) => {
     await page.goto('');
     await hydrated(page, '[data-path]');
-    await expect(page.locator('.lp-percent')).toContainText('0');
+    await hydrated(page, '[data-progress-meter]');
+    await expect(page.locator('[data-progress-meter]')).toHaveAttribute('data-percent', '0');
     await expect(page.locator('[data-resume-title]')).not.toBeEmpty();
     await expect(page.locator('a[data-continue-link]').first()).toHaveAttribute(
       'href',

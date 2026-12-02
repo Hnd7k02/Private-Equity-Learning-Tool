@@ -3,6 +3,7 @@
  * "Yes, reset" calls resetProgress(). The outcome is announced in a live region.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
+import Icon from '@/components/ui/Icon';
 import { reset as dict } from '@/i18n/dict/reset';
 import { translator, type Lang } from '@/i18n/types';
 import { fmtPct } from '@/lib/format';
@@ -79,16 +80,7 @@ export default function ResetProgress({ lang }: ResetProgressProps) {
 
       {phase === 'idle' ? (
         <button ref={openBtn} type="button" class="btn btn-light rp-open" onClick={open}>
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-            <path
-              d="M2.5 8a5.5 5.5 0 1 0 1.7-4M2.5 2.5V5.5h3"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
+          <Icon name="reset" size={16} />
           {t('reset.button')}
         </button>
       ) : (

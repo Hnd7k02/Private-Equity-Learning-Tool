@@ -34,8 +34,10 @@ a {
   color: var(--ff-linear-text);
   text-decoration: none;
 }
-a:hover {
-  color: #1e40af;
+@media (hover: hover) {
+  a:hover {
+    color: #1e40af;
+  }
 }
 
 button,
@@ -52,7 +54,7 @@ input:focus-visible,
 select:focus-visible,
 summary:focus-visible,
 [tabindex]:focus-visible {
-  outline: 2px solid var(--ff-long);
+  outline: 2px solid var(--dp-focus, var(--ff-long));
   outline-offset: 2px;
 }
 
@@ -148,18 +150,22 @@ p {
   background: var(--ff-ink);
   color: #fff;
 }
-.btn-dark:hover {
-  background: #262b33;
-  color: #fff;
+@media (hover: hover) {
+  .btn-dark:hover {
+    background: #262b33;
+    color: #fff;
+  }
 }
 .btn-light {
   background: var(--ff-surface);
   color: var(--ff-ink);
   border: 1px solid var(--ff-line-strong);
 }
-.btn-light:hover {
-  background: var(--ff-chip);
-  color: var(--ff-ink);
+@media (hover: hover) {
+  .btn-light:hover {
+    background: var(--ff-chip);
+    color: var(--ff-ink);
+  }
 }
 .btn-lg {
   min-height: 48px;
@@ -772,4 +778,122 @@ details.derivation > .derivation-body {
    scroll position shows where focus is; no extra outline on a whole section. */
 [data-jump-focus]:focus {
   outline: none;
+}
+
+/* ==========================================================================
+   Phase D · global craft (header, footer, focus, touch, type on phones)
+   ========================================================================== */
+
+/* Footer at the bottom of short pages (404, empty search results). */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+body > main {
+  flex: 1 0 auto;
+}
+
+/* Safe areas (viewport-fit=cover): the notch of a phone in landscape never covers content. */
+.container,
+.container-module {
+  padding-left: max(var(--ff-gutter), env(safe-area-inset-left));
+  padding-right: max(var(--ff-gutter), env(safe-area-inset-right));
+}
+
+/* Focus rings: one 2 px ring with 2 px air, following the element's radius. Blue on light
+   surfaces, light blue on the dark ones (lab stage, lab band, Praxis box), always ≥ 3:1. */
+:root {
+  --dp-focus: var(--ff-long);
+}
+:where(.lab-band, .lab-stage, .desk, .formula--dark, [data-dark-surface]) {
+  --dp-focus: #93c5fd;
+}
+:focus-visible {
+  outline: 2px solid var(--dp-focus);
+  outline-offset: 2px;
+}
+.btn:focus-visible {
+  outline-offset: 3px;
+}
+input[type='search']:focus-visible,
+input[type='text']:focus-visible {
+  outline-offset: 0;
+  border-color: var(--dp-focus);
+}
+
+/* Touch: no grey tap flash, a small press instead (hover styles live in @media (hover: hover)). */
+a,
+button,
+summary,
+label {
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active {
+  transform: scale(0.98);
+  transition-duration: 80ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn:active {
+    transform: none;
+  }
+}
+
+/* Display headings: real kerning, and helpers for punctuation that Plus Jakarta Sans 800 sets
+   too loose at large sizes («Anfassen .», «Landkarte :», «GP‑Atlas»). Wrap a trailing . : ?
+   in <span class="pk"> and an inner hyphen in <span class="pkh">. */
+.h1-hero,
+.h1-module,
+.h2,
+.h3,
+.prose h2,
+.prose h3 {
+  font-kerning: normal;
+  font-feature-settings: 'kern' 1;
+}
+.pk {
+  margin-left: -0.06em;
+}
+.pkh {
+  margin-inline: -0.05em;
+}
+
+/* German on a phone column: hyphenate running text, never numbers, code or headings.
+   `hyphenate-limit-chars` avoids two-letter fragments (Chrome; Safari ignores it). Prose
+   tables keep their own rule above (only 2–3 column tables). */
+@media (max-width: 640px) {
+  .prose > p,
+  .prose > ul > li,
+  .prose > ol > li,
+  .prose .callout,
+  .prose .takeaway p,
+  .lead,
+  .gl-def,
+  .gloss-pop p {
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    hyphenate-limit-chars: 10 4 4;
+  }
+}
+.num,
+.fact,
+.mono,
+code,
+h1,
+h2,
+h3,
+.btn,
+.chip,
+.nav-pill {
+  -webkit-hyphens: manual;
+  hyphens: manual;
+}
+h1,
+h2,
+h3 {
+  overflow-wrap: break-word;
+}
+/* A short compound that must not break at its hyphen (J-Kurve, LP-IRR, Catch-up). */
+.nobr {
+  white-space: nowrap;
 }

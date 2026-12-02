@@ -587,5 +587,195 @@
       "gp": "advent",
       "why": "Advents Carve-out-Ader liegt in Payments und Pharma; hier ist es ein industrieller Konzernabgang aus der Sektoranalyse."
     }
+  },
+  {
+    "id": "q32",
+    "difficulty": "medium",
+    "category": "archetype",
+    "text": "Ein US-Chipkonzern braucht Milliarden für eine Fabrik in Europa, will aber weder Aktien ausgeben noch die Kontrolle abgeben. Ein Finanzinvestor übernimmt 49 % an einem Joint Venture rund um die Fabrik.",
+    "gp": "apollo",
+    "deal": "Intel Fab 34, 2024",
+    "status": "EXITED",
+    "cues": [
+      "Hybrid Capital",
+      "Kapitalstruktur statt Kontrolle",
+      "Grosskonzern als Gegenpartei"
+    ],
+    "why": "Kapital für einen Grosskonzern, strukturiert zwischen Kredit und Eigenkapital — das Kerngeschäft einer Plattform, deren Kreditbuch von einer Versicherungsbilanz gespeist wird.",
+    "notThis": {
+      "gp": "brookfield",
+      "why": "Brookfield kennt solche Fabrik-Partnerschaften ebenfalls, kommt aber aus Infrastruktur und Real Assets; hier ist die strukturierte Finanzierung aus einer Kreditplattform das Merkmal."
+    }
+  },
+  {
+    "id": "q33",
+    "difficulty": "hard",
+    "category": "combination",
+    "text": "Ein US-Telekomkonzern verkauft 2021 seine Internet- und Medienmarken. Der Käufer übernimmt die Mehrheit, der Verkäufer behält 10 %.",
+    "gp": "apollo",
+    "deal": "Yahoo, 2021",
+    "status": "CLOSED",
+    "cues": [
+      "Carve-out",
+      "Medien und Internet",
+      "Value-Ansatz"
+    ],
+    "why": "Ein Carve-out aus einem Grosskonzern: Der Verkäufer trennt sich von einem Geschäft ausserhalb seines Kerns, Apollo übernimmt die Mehrheit, der Verkäufer bleibt mit 10 % beteiligt. Solche Konzernabgänge mit massgeschneiderter Struktur passen zu Apollo.",
+    "notThis": {
+      "gp": "advent",
+      "why": "Advent ist der Carve-out-Spezialist, aber in Payments und Pharma; hier ist es ein Medien-Asset aus einem Telekomkonzern, mit massgeschneiderter Struktur."
+    }
+  },
+  {
+    "id": "q34",
+    "difficulty": "easy",
+    "category": "specialism",
+    "text": "Eine kotierte Business Development Company übernimmt 2017 einen Konkurrenten und wächst auf über 300 Portfoliofirmen im Mittelstand.",
+    "gp": "ares",
+    "deal": "American Capital, 2017",
+    "status": "CLOSED",
+    "cues": [
+      "Business Development Company",
+      "Direct Lending",
+      "Konsolidierung"
+    ],
+    "why": "Wachstum über die eigene kotierte BDC — Credit ist bei diesem Haus nicht Beiwerk, sondern das Kerngeschäft.",
+    "notThis": {
+      "gp": "apollo",
+      "why": "Apollo ist ebenfalls credit-lastig, speist seine Kredite aber stark über die Versicherungsbilanz von Athene; hier ist die kotierte BDC das Vehikel."
+    }
+  },
+  {
+    "id": "q35",
+    "difficulty": "medium",
+    "category": "archetype",
+    "text": "Ein US-Kreditmanager kauft 2021 einen Secondaries-Spezialisten mit über drei Jahrzehnten Erfahrung und baut damit eine eigene Secondaries-Sparte auf.",
+    "gp": "ares",
+    "deal": "Landmark Partners, 2021",
+    "status": "ACQUIRED",
+    "cues": [
+      "Zukauf einer Plattform",
+      "Secondaries",
+      "Multi-Asset-Ausbau"
+    ],
+    "why": "Kotierte Häuser wachsen über Zukäufe in neue Anlageklassen; Secondaries ergänzen Credit und Real Assets.",
+    "notThis": {
+      "gp": "eqt",
+      "why": "EQT hat mit Coller Capital ebenfalls einen Secondaries-Spezialisten übernommen, ist aber ein europäisches Buyout-Haus; hier kauft ein US-Kreditmanager zu."
+    }
+  },
+  {
+    "id": "q36",
+    "difficulty": "easy",
+    "category": "sector",
+    "text": "Ein kotierter Anbieter von HR- und Lohnsoftware wird für rund USD 12 Mrd. von der Börse genommen. Der Käufer ist auf Software spezialisiert.",
+    "gp": "thomabravo",
+    "deal": "Dayforce, 2026",
+    "status": "CLOSED",
+    "cues": [
+      "Take-private",
+      "Enterprise Software",
+      "Software-Spezialist"
+    ],
+    "why": "Ein sehr grosses Take-private eines kotierten Softwarehauses — Alltag für einen Spezialisten mit einem Flaggschiff-Fonds von über USD 20 Mrd.",
+    "notThis": {
+      "gp": "francisco",
+      "why": "Francisco ist ebenfalls reiner Tech-Spezialist, kauft aber eher Randdivisionen und kleinere Assets; Tickets dieser Grösse schreibt der nach eigenen Angaben grösste Software-Investor."
+    }
+  },
+  {
+    "id": "q37",
+    "difficulty": "hard",
+    "category": "value",
+    "text": "Ein Finanzinvestor führt zwei Softwarefirmen für Risiko- und Regulierungsreporting von Banken zusammen und verkauft das Ganze 2023 an einen Börsenbetreiber — gegen Cash und eigene Aktien des Käufers.",
+    "gp": "thomabravo",
+    "deal": "Adenza, 2023",
+    "status": "EXITED",
+    "cues": [
+      "Buy-and-Build",
+      "Software für Finanzdienstleister",
+      "Exit an einen Strategen"
+    ],
+    "why": "Zwei Software-Plattformen zusammengeführt und als Einheit an einen strategischen Käufer verkauft — das Buy-and-Build-Muster eines Software-Spezialisten.",
+    "notThis": {
+      "gp": "hg",
+      "why": "Hg baut ebenfalls Software-Plattformen für Finanz- und Compliance-Funktionen, ist aber in Europa verankert; hier verkauft ein US-Haus an einen US-Börsenbetreiber."
+    }
+  },
+  {
+    "id": "q38",
+    "difficulty": "medium",
+    "category": "archetype",
+    "text": "Mehrere Aktionäre eines europäischen Grossflughafens verkaufen 2024 zusammen über ein Drittel der Holding. Grösster neuer Aktionär wird ein europäisches Haus mit eigener Infrastruktur-Serie, daneben ein Staatsfonds.",
+    "gp": "ardian",
+    "deal": "Heathrow, 2024",
+    "status": "CLOSED",
+    "cues": [
+      "Infrastruktur",
+      "Europa",
+      "reguliertes Core-Asset"
+    ],
+    "why": "Ein reguliertes Infrastruktur-Asset mit langer Haltedauer — gekauft von einem europäischen Multi-Asset-Haus mit grosser Infrastruktur-Serie.",
+    "notThis": {
+      "gp": "brookfield",
+      "why": "Brookfield ist der globale Infrastruktur-Riese mit nordamerikanischer Basis; hier ist es ein in Europa verankertes Haus, das dieselbe Plattform auch für Secondaries und Buyouts nutzt."
+    }
+  },
+  {
+    "id": "q39",
+    "difficulty": "hard",
+    "category": "combination",
+    "text": "Ein Investor kauft 2016 die Mehrheit an einem italienischen Hersteller von Klinik-Software und baut daraus mit Zukäufen von Healthcare-IT-Sparten grosser Konzerne eine europäische Plattform.",
+    "gp": "ardian",
+    "deal": "Dedalus, 2016",
+    "status": "CLOSED",
+    "cues": [
+      "Healthcare-IT",
+      "Buy-and-Build",
+      "europäischer Mid-Cap"
+    ],
+    "why": "Europäisches Buy-and-Build aus einem Mid-Cap heraus — typisch für das Buyout-Geschäft eines französischen Multi-Asset-Hauses.",
+    "notThis": {
+      "gp": "francisco",
+      "why": "Francisco ist in Healthcare-IT tief drin, aber ein reiner US-Tech-Spezialist; hier baut ein europäischer Generalist eine Plattform in Italien."
+    }
+  },
+  {
+    "id": "q40",
+    "difficulty": "easy",
+    "category": "specialism",
+    "text": "Ein Investor nimmt 2006 einen norwegischen Anbieter von Buchhaltungs- und Lohnsoftware von der Börse, bleibt seither beteiligt und hält heute die Mehrheit.",
+    "gp": "hg",
+    "deal": "Visma, 2006",
+    "status": "CLOSED",
+    "cues": [
+      "Software und Services",
+      "Europa",
+      "sehr lange Haltedauer"
+    ],
+    "why": "Ein europäischer Software-Spezialist, der seine besten Plattformen über mehrere Fonds hinweg hält, statt sie zu verkaufen.",
+    "notThis": {
+      "gp": "eqt",
+      "why": "EQT ist ebenfalls nordisch verankert und stark in Software, aber thematisch breit mit Healthcare und Infrastruktur; hier ist Software und Services die ganze Strategie."
+    }
+  },
+  {
+    "id": "q41",
+    "difficulty": "medium",
+    "category": "sector",
+    "text": "Ein US-Anbieter von Audit- und Risikosoftware wird 2024 für über USD 3 Mrd. von einem europäischen Software-Investor übernommen.",
+    "gp": "hg",
+    "deal": "AuditBoard, 2024",
+    "status": "CLOSED",
+    "cues": [
+      "Software",
+      "transatlantisch",
+      "Governance, Risiko und Compliance"
+    ],
+    "why": "Ein europäischer Software-Spezialist, der zunehmend in den USA kauft — hier ein Asset aus Governance, Risiko und Compliance.",
+    "notThis": {
+      "gp": "thomabravo",
+      "why": "Thoma Bravo kauft ebenfalls Sicherheits- und Compliance-Software, ist aber ein US-Haus; hier kauft ein europäischer Investor in den USA."
+    }
   }
 ]

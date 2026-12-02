@@ -1,12 +1,19 @@
 /**
  * Hero «Fonds-Monitor» (Phase D, home page): the money of the example fund flowing
  * LP → Fonds → Firmen → zurück, year by year. Dots run along the flows in proportion to the
- * year's amounts (SVG animateMotion), the counters roll like an odometer, the J-curve grows
- * below. Every number from the calculation core (src/lib/home/monitor.ts).
+ * year's amounts (SVG animateMotion), the counters roll like an odometer, the J-curve grows in
+ * the net tile. Every number from the calculation core (src/lib/home/monitor.ts).
  *
- * Autoplay steps one fund year every 1.6 s while the card is in view and pauses at the end;
- * a pause button stops it (WCAG 2.2.2). Reduced motion: no autoplay, no dots, year 12 shown,
- * years still steppable with the buttons.
+ * Autoplay: one fund year every 2.4 s from year 1, a hold on year 12, then again. It runs only
+ * while at least half of the card is visible, the tab is visible and the Fund-Zeitraffer below
+ * is neither in view nor moving (one moving figure at a time), and it pauses while the
+ * pointer or the focus is in the card; the pause button stops it for good (WCAG 2.2.2).
+ * Reduced motion: no autoplay, no dots, no transitions; year 12 shown, years still steppable.
+ * «Im Zeitraffer ansehen» hands the year to the Fund-Zeitraffer below.
+ *
+ * Layout shift: the SVG height is fixed in CSS by a container query on the stage (232 px, or
+ * 200 px below 440 px stage width, the same breakpoint as `geometry`), so hydration never moves
+ * anything.
  */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
@@ -16,11 +23,20 @@ import { fmtMoney, fmtYear } from '@/lib/format';
 import { monitorYears, sparkPoints, sparkZero, type MonitorYear } from '@/lib/home/monitor';
 import { EXAMPLE_FUND } from '@/lib/pm';
 import { Odometer } from '@/components/ui/Odometer';
-import { useElementWidth, useInView, usePrefersReducedMotion } from '@/components/ui/hooks';
+import { useElementWidth, usePrefersReducedMotion } from '@/components/ui/hooks';
+import {
+  requestZeitrafferYear,
+  usePageVisible,
+  useVisibleRatio,
+  useZeitrafferActive,
+} from '@/components/home/hooks';
+import { HomeIcon } from '@/components/home/icons';
 
 const t = translator(home, 'de');
-const STEP_MS = 1600;
+const STEP_MS = 2400;
 const HOLD_MS = 3600;
+/** Width the SVG is drawn at before hydration (the CSS height stays the same). */
+const SSR_WIDTH = 520;
 
 /** Signed money with the minus before the currency («−USD 796’324»). */
 const money = (v: number) => fmtMoney(v);
@@ -32,28 +48,30 @@ interface Geo {
   fund: { x: number; y: number; w: number; h: number };
   firms: { x: number; y: number; w: number; h: number }[];
   font: number;
+  small: boolean;
 }
 
 /** Node layout for a drawing width (the SVG is drawn 1:1 at the measured width). */
-function geometry(width: number): Geo {
-  const w = Math.max(320, Math.min(560, Math.round(width)));
-  const small = w < 440;
-  const h = small ? 214 : 232;
+export function geometry(width: number): Geo {
+  const w = Math.max(300, Math.min(560, Math.round(width)));
+  const small = width < 440;
+  const h = small ? 200 : 232;
   const cy = h / 2;
-  const lpW = small ? 76 : 92;
-  const lpH = small ? 54 : 60;
-  const fundW = small ? 84 : 100;
-  const fundH = small ? 64 : 72;
-  const firmW = small ? 70 : 90;
-  const firmH = small ? 36 : 40;
-  const gap = small ? 16 : 22;
+  const lpW = small ? 74 : 92;
+  const lpH = small ? 52 : 60;
+  const fundW = small ? 80 : 100;
+  const fundH = small ? 60 : 72;
+  const firmW = small ? 66 : 90;
+  const firmH = small ? 34 : 40;
+  const gap = small ? 14 : 22;
   const firmsTop = cy - (3 * firmH + 2 * gap) / 2;
   return {
     w,
     h,
+    small,
     font: small ? 12 : 13,
     lp: { x: 1, y: cy - lpH / 2, w: lpW, h: lpH },
-    fund: { x: Math.round(w * (small ? 0.41 : 0.44)), y: cy - fundH / 2, w: fundW, h: fundH },
+    fund: { x: Math.round(w * (small ? 0.42 : 0.44)), y: cy - fundH / 2, w: fundW, h: fundH },
     firms: [0, 1, 2].map((i) => ({
       x: w - firmW - 1,
       y: firmsTop + i * (firmH + gap),
@@ -97,12 +115,19 @@ const dotsFor = (strength: number) =>
 export default function HeroMonitor(): JSX.Element {
   const years = useMemo(() => monitorYears(), []);
   const rm = usePrefersReducedMotion();
-  const wrap = useRef<HTMLDivElement>(null);
-  const width = useElementWidth(wrap, 520);
-  const inView = useInView(wrap, '0px');
-  const [year, setYear] = useState(4);
+  const root = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const width = useElementWidth(stage, SSR_WIDTH);
+  const inView = useVisibleRatio(root, 0.5);
+  const pageVisible = usePageVisible();
+  // only one moving figure at a time: hold while the Fund-Zeitraffer is in view or moving
+  const zrActive = useZeitrafferActive();
+  const [year, setYear] = useState(1);
+  // paused by the user (button or year step) vs. held while pointer or focus is in the card
   const [paused, setPaused] = useState(false);
+  const [held, setHeld] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const [announce, setAnnounce] = useState('');
   const last = years.length;
 
   useEffect(() => setHydrated(true), []);
@@ -111,7 +136,33 @@ export default function HeroMonitor(): JSX.Element {
     if (rm) setYear(last);
   }, [rm, last]);
 
-  const playing = hydrated && !rm && !paused && inView;
+  // hover and focus hold the autoplay (and release it unless the user paused)
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const on = () => setHeld(true);
+    const off = (e: Event) => {
+      if (e.type === 'focusout') {
+        const next = (e as FocusEvent).relatedTarget as Node | null;
+        if (next && el.contains(next)) return;
+        if (el.matches(':hover')) return;
+      }
+      if (e.type === 'pointerleave' && el.contains(document.activeElement)) return;
+      setHeld(false);
+    };
+    el.addEventListener('pointerenter', on);
+    el.addEventListener('focusin', on);
+    el.addEventListener('pointerleave', off);
+    el.addEventListener('focusout', off);
+    return () => {
+      el.removeEventListener('pointerenter', on);
+      el.removeEventListener('focusin', on);
+      el.removeEventListener('pointerleave', off);
+      el.removeEventListener('focusout', off);
+    };
+  }, []);
+
+  const playing = hydrated && !rm && !paused && !held && !zrActive && inView && pageVisible;
   useEffect(() => {
     if (!playing) return;
     const id = window.setTimeout(
@@ -121,26 +172,57 @@ export default function HeroMonitor(): JSX.Element {
     return () => window.clearTimeout(id);
   }, [playing, year, last]);
 
+  // dots while autoplay is on and the card is in view; hover, focus or a hidden tab freeze them
+  const showDots = hydrated && !rm && !paused && inView;
+  const svgRef = useRef<SVGSVGElement>(null);
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || typeof svg.pauseAnimations !== 'function') return;
+    if (held || zrActive || !pageVisible) svg.pauseAnimations();
+    else svg.unpauseAnimations();
+  }, [held, zrActive, pageVisible, showDots]);
+
   const g = geometry(width);
   const y: MonitorYear = years[year - 1]!;
   const lpR = g.lp.x + g.lp.w;
   const fundL = g.fund.x;
   const fundR = g.fund.x + g.fund.w;
   const cy = g.h / 2;
-  const callPath = arc(lpR, cy - 12, fundL, cy - 12, -56);
-  const distPath = arc(fundL, cy + 12, lpR, cy + 12, 56);
+  const bulge = g.small ? 50 : 56;
+  const callPath = arc(lpR, cy - 12, fundL, cy - 12, -bulge);
+  const distPath = arc(fundL, cy + 12, lpR, cy + 12, bulge);
   const investPaths = g.firms.map((f) => arc(fundR, cy - 10, f.x, f.y + f.h / 2 - 7, -16));
   const exitPaths = g.firms.map((f) => arc(f.x, f.y + f.h / 2 + 7, fundR, cy + 10, 16));
-  const showDots = hydrated && !rm && !paused;
   const sw = (s: number) => (1.2 + s * 3.4).toFixed(2);
   const net = y.cumNet;
+  // both bars on one scale: when «zurück» overtakes «abgerufen», the J-curve is above zero
+  const scaleMax = Math.max(...years.map((x) => Math.max(x.cumCall, x.cumDist)));
   const sparkW = 240;
-  const sparkH = 40;
+  const sparkH = 26;
   const zeroY = sparkZero(years, sparkH);
   const dotY = (() => {
     const pts = sparkPoints(years, year, sparkW, sparkH).split(' ');
     return Number(pts[pts.length - 1]!.split(',')[1]);
   })();
+  const labelX = (lpR + fundL) / 2;
+  const callTop = g.small ? cy - 60 : cy - 66;
+  const distTop = g.small ? cy + 56 : cy + 62;
+
+  const step = (d: number) => {
+    setPaused(true);
+    const next = Math.min(last, Math.max(1, year + d));
+    setYear(next);
+    const n = years[next - 1]!;
+    setAnnounce(
+      t('mon.live', {
+        t: next,
+        phase: t(`mon.phase.${n.phase}`),
+        called: money(n.cumCall),
+        back: money(n.cumDist),
+        net: money(n.cumNet),
+      }),
+    );
+  };
 
   const label = t('mon.aria', {
     t: year,
@@ -150,70 +232,63 @@ export default function HeroMonitor(): JSX.Element {
   });
 
   return (
-    <div class="hm" data-hero-monitor>
+    <div
+      class="hm"
+      ref={root}
+      data-hero-monitor
+      data-playing={playing ? 'true' : 'false'}
+      data-year={year}
+      aria-label={t('mon.title')}
+      role="group"
+    >
       <div class="hm-head">
         <div class="hm-title">
           <span class="hm-live" aria-hidden="true" data-on={playing ? 'true' : 'false'} />
           <span class="hm-eyebrow">{t('mon.title')}</span>
-          <span class="hm-sub">
-            {t('mon.eyebrow', { commit: fmtMoney(EXAMPLE_FUND.commitment) })}
-          </span>
         </div>
         <div class="hm-controls">
           <button
             type="button"
             class="hm-btn"
             aria-label={t('mon.prev')}
-            onClick={() => {
-              setPaused(true);
-              setYear((v) => Math.max(1, v - 1));
-            }}
+            disabled={year <= 1}
+            onClick={() => step(-1)}
           >
-            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-              <path d="M9 3L5 7L9 11" />
-            </svg>
+            <HomeIcon name="chevron-left" size={18} />
           </button>
-          <span class="hm-year mono" data-phase={y.phase}>
-            <span>{fmtYear(year, true)}</span>
+          <span class="hm-year" data-phase={y.phase}>
+            <span class="hm-year-n mono">{fmtYear(year, true)}</span>
             <span class="hm-phase">{t(`mon.phase.${y.phase}`)}</span>
           </span>
           <button
             type="button"
             class="hm-btn"
             aria-label={t('mon.next')}
-            onClick={() => {
-              setPaused(true);
-              setYear((v) => Math.min(last, v + 1));
-            }}
+            disabled={year >= last}
+            onClick={() => step(1)}
           >
-            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-              <path d="M5 3L9 7L5 11" />
-            </svg>
+            <HomeIcon name="chevron-right" size={18} />
           </button>
           {!rm && (
             <button
               type="button"
-              class="hm-btn"
-              aria-pressed={!paused}
-              aria-label={paused ? t('mon.play') : t('mon.pause')}
+              class="hm-btn hm-pause"
+              aria-pressed={paused}
+              aria-label={t('mon.pause')}
               onClick={() => setPaused((p) => !p)}
             >
-              {paused ? (
-                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-                  <path d="M4.5 3L10.5 7L4.5 11Z" class="fill" />
-                </svg>
-              ) : (
-                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-                  <path d="M5 3.5V10.5M9 3.5V10.5" />
-                </svg>
-              )}
+              <HomeIcon name={paused ? 'play' : 'pause'} size={16} />
             </button>
           )}
         </div>
+        <span class="hm-sub">
+          {t('mon.eyebrow', { commit: fmtMoney(EXAMPLE_FUND.commitment) })}
+        </span>
       </div>
 
-      <div class="hm-stage" ref={wrap}>
+      <div class="hm-stage" ref={stage}>
         <svg
+          ref={svgRef}
           class="hm-svg"
           viewBox={`0 0 ${g.w} ${g.h}`}
           width={g.w}
@@ -276,31 +351,21 @@ export default function HeroMonitor(): JSX.Element {
             />
           ))}
           {/* flow labels with the amounts of the year */}
-          <text
-            x={(lpR + fundL) / 2}
-            y={cy - 66}
-            class="hm-flow-label is-call"
-            text-anchor="middle"
-          >
+          <text x={labelX} y={callTop} class="hm-flow-label is-call" text-anchor="middle">
             {t('mon.flow.call')}
           </text>
-          <text x={(lpR + fundL) / 2} y={cy - 51} class="hm-flow-amount" text-anchor="middle">
+          <text x={labelX} y={callTop + 15} class="hm-flow-amount" text-anchor="middle">
             {money(y.call)}
           </text>
-          <text
-            x={(lpR + fundL) / 2}
-            y={cy + 62}
-            class="hm-flow-label is-dist"
-            text-anchor="middle"
-          >
+          <text x={labelX} y={distTop} class="hm-flow-label is-dist" text-anchor="middle">
             {t('mon.flow.dist')}
           </text>
-          <text x={(lpR + fundL) / 2} y={cy + 77} class="hm-flow-amount" text-anchor="middle">
+          <text x={labelX} y={distTop + 15} class="hm-flow-amount" text-anchor="middle">
             {money(y.dist)}
           </text>
           {/* moving money */}
           {showDots && (
-            <>
+            <g class="hm-moving">
               <Dots path={callPath} n={dotsFor(y.flow.call)} cls="hm-dots is-call" dur={2.2} />
               <Dots path={distPath} n={dotsFor(y.flow.dist)} cls="hm-dots is-dist" dur={2.2} />
               {investPaths.map((p, i) => (
@@ -321,7 +386,7 @@ export default function HeroMonitor(): JSX.Element {
                   dur={1.6}
                 />
               ))}
-            </>
+            </g>
           )}
           {/* nodes */}
           <g class="hm-node">
@@ -384,11 +449,17 @@ export default function HeroMonitor(): JSX.Element {
           <dd class="mono">
             <Odometer text={money(y.cumCall)} instant={rm} />
           </dd>
+          <dd class="hm-bar" aria-hidden="true">
+            <span style={{ width: `${(y.cumCall / scaleMax) * 100}%` }} />
+          </dd>
         </div>
         <div class="hm-kpi is-dist">
           <dt>{t('mon.kpi.back')}</dt>
           <dd class="mono">
             <Odometer text={money(y.cumDist)} instant={rm} />
+          </dd>
+          <dd class="hm-bar" aria-hidden="true">
+            <span style={{ width: `${(y.cumDist / scaleMax) * 100}%` }} />
           </dd>
         </div>
         <div class={`hm-kpi is-net ${net < 0 ? 'is-neg' : 'is-pos'}`}>
@@ -396,32 +467,38 @@ export default function HeroMonitor(): JSX.Element {
           <dd class="mono">
             <Odometer text={money(net)} instant={rm} />
           </dd>
+          <dd class="hm-spark">
+            <svg
+              viewBox={`0 0 ${sparkW} ${sparkH}`}
+              preserveAspectRatio="none"
+              role="img"
+              aria-label={t('mon.sparkAria', { t: year, net: money(net) })}
+            >
+              <line x1="0" x2={sparkW} y1={zeroY} y2={zeroY} class="hm-spark-zero" />
+              <polyline
+                points={sparkPoints(years, years.length, sparkW, sparkH)}
+                class="hm-spark-ghost"
+              />
+              <polyline points={sparkPoints(years, year, sparkW, sparkH)} class="hm-spark-line" />
+            </svg>
+            <span
+              class="hm-spark-dot"
+              aria-hidden="true"
+              style={{ left: `${(year / last) * 100}%`, top: `${(dotY / sparkH) * 100}%` }}
+            />
+          </dd>
         </div>
       </dl>
-      <div class="hm-jstrip">
-        <span class="hm-jstrip-label">{t('mon.spark', { t: year })}</span>
-        <div class="hm-jstrip-plot">
-          <svg
-            viewBox={`0 0 ${sparkW} ${sparkH}`}
-            preserveAspectRatio="none"
-            role="img"
-            aria-label={t('mon.sparkAria', { t: year, net: money(net) })}
-          >
-            <line x1="0" x2={sparkW} y1={zeroY} y2={zeroY} class="hm-spark-zero" />
-            <polyline
-              points={sparkPoints(years, years.length, sparkW, sparkH)}
-              class="hm-spark-ghost"
-            />
-            <polyline points={sparkPoints(years, year, sparkW, sparkH)} class="hm-spark-line" />
-          </svg>
-          <span
-            class="hm-jstrip-dot"
-            aria-hidden="true"
-            style={{ left: `${(year / last) * 100}%`, top: `${(dotY / sparkH) * 100}%` }}
-          />
-        </div>
+      <div class="hm-foot">
+        <p class="hm-note">{t('mon.note')}</p>
+        <a class="hm-link" href="#zeitraffer" onClick={() => requestZeitrafferYear(year)}>
+          {t('mon.toZr')}
+          <HomeIcon name="arrow-down" size={16} />
+        </a>
       </div>
-      <p class="hm-note">{t('mon.note')}</p>
+      <p class="sr-only" aria-live="polite">
+        {announce}
+      </p>
     </div>
   );
 }

@@ -1,118 +1,180 @@
 /**
  * Positioning matrix (§9 Matrix, design B-Atlas): two of six axes against each other, houses as
- * dots. Axis switches glide the dots to their new place (spring, none with reduced motion);
- * choosing the axis the other dimension shows swaps x and y. Labels avoid each other
- * (src/lib/atlas/labels.ts); on narrow plots they show the abbreviation. Every dot is a real
- * button in reading order (left to right) and opens the profile in a side sheet. Hover or focus
- * draws guide lines to both axes with the values. Text alternative: «Positionen als Tabelle».
+ * bubbles. Area = Total AuM (area-true, «Stand» per house), fill = listed, ring = partner-owned,
+ * dashed = no comparable figure. The four fields are named after the axis poles and counted.
+ * An axis switch glides every bubble to its new place with the spring (FLIP on the Web
+ * Animations API, keyed, so the left-to-right reordering of the buttons cannot break it; none
+ * with reduced motion); labels fade out for the flight. Labels never overlap and never hide
+ * (src/lib/atlas/labels.ts). Pointer input uses nearest-dot hit testing on the plot (every
+ * bubble has a 44 px reach, the nearest centre wins in clusters); every bubble is also a real
+ * button in reading order for keyboard and screen readers. Hover or focus shows a card with
+ * name, AuM and cue; click, tap or Enter opens the profile in a side sheet. Text alternatives:
+ * the quadrant summary and «Positionen als Tabelle».
  */
-import { useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { ATLAS, GPS, getGp, type AxisId } from '@/data/gp';
 import { atlas as dict } from '@/i18n/dict/atlas';
 import { translator, type Lang } from '@/i18n/types';
 import { atlasPath } from '@/i18n/routes';
-import {
-  dodge,
-  keyboardOrder,
-  matrixPoints,
-  pickAxis,
-  toPixel,
-  type PlotFrame,
-} from '@/lib/atlas/matrix';
-import { leaderLine, monoWidth, placeLabels, type Box } from '@/lib/atlas/labels';
-import { useElementWidth } from '@/components/ui/hooks';
+import { fmtBn } from '@/lib/format';
+import { aumText, aumTicks, asOfText, metricText } from '@/lib/atlas/aum';
+import { bubbleRadius, nearestDot, peekPlacement, pickAxis } from '@/lib/atlas/matrix';
+import { layoutMatrix, midLines, QUADS, type LayoutDot } from '@/lib/atlas/matrix-layout';
+import { usePrefersReducedMotion } from '@/components/ui/hooks';
+import { useBoxSize } from '@/components/atlas/useBox';
+import { createFlip, springEasing, springMs, type Flip } from '@/components/atlas/flip';
 import GpSheet from '@/components/atlas/GpSheet';
+import TickerTile from '@/components/atlas/TickerTile';
 
 export interface AtlasMatrixProps {
   lang?: Lang;
 }
 
-const LABEL_FONT = 11.5;
-const LABEL_H = 22;
-/** Tap target of a dot; dots closer than this are pushed apart (WCAG 2.5.8). */
-const HIT = 28;
+type Hot = { id: string; via: 'pointer' | 'focus' } | null;
+
+const pct = (v: number, total: number) => `${((v / total) * 100).toFixed(3)}%`;
 
 export default function AtlasMatrix({ lang = 'de' }: AtlasMatrixProps) {
   const t = translator(dict, lang);
+  const reduced = usePrefersReducedMotion();
   const [axes, setAxes] = useState<{ x: AxisId; y: AxisId }>({ x: 'size', y: 'spec' });
   const [openId, setOpenId] = useState<string | null>(null);
   const [lastId, setLastId] = useState<string | null>(null);
-  const [hot, setHot] = useState<string | null>(null);
+  const [hot, setHot] = useState<Hot>(null);
+  const [moving, setMoving] = useState(false);
   const [msg, setMsg] = useState('');
   const plotRef = useRef<HTMLDivElement>(null);
   const triggers = useRef(new Map<string, HTMLButtonElement>());
-  const width = useElementWidth(plotRef, 880);
-  const narrow = width < 620;
-  const height = narrow ? Math.round(Math.min(470, Math.max(380, width * 1.2))) : 500;
-  const frame: PlotFrame = {
-    width,
-    height,
-    left: narrow ? 20 : 28,
-    right: narrow ? 20 : 28,
-    top: 36,
-    bottom: 60,
-  };
+  const opener = useRef<HTMLElement | null>(null);
+  const flip = useRef<Flip | null>(null);
+  const moveTimer = useRef(0);
+  const size = useBoxSize(plotRef, { w: 880, h: 520 });
   const ax = (id: AxisId) => ATLAS.axes.find((a) => a.id === id)!;
   const xa = ax(axes.x);
   const ya = ax(axes.y);
   const label = (id: AxisId) => t(`axis.${id}`);
 
-  const points = keyboardOrder(matrixPoints(GPS, axes.x, axes.y));
-  const active = hot ?? lastId;
-  const pos = new Map(
-    dodge(
-      points.map((p) => ({ id: p.id, ...toPixel(p, frame) })),
-      HIT,
-      { x0: 14, y0: 14, x1: width - 14, y1: height - frame.bottom },
-    ).map((d) => [d.id, d]),
+  const L = useMemo(
+    () => layoutMatrix(GPS, axes, { x: xa, y: ya }, size.w, size.h),
+    [axes.x, axes.y, size.w, size.h],
   );
-  const at = (id: string) => pos.get(id)!;
-  // Axis captions are obstacles for the labels (top left and the strip under the x axis).
-  const capW = (s: string) => monoWidth(`↑ ${s}`, 11, 4);
-  const obstacles: Box[] = [
-    { x0: 8, y0: 6, x1: 8 + capW(ya.hi), y1: 26 },
-    { x0: 0, y0: height - frame.bottom, x1: width, y1: height },
-  ];
-  const placed = placeLabels(
-    points.map((p) => {
-      const g = getGp(p.id);
-      const text = narrow ? g.abbr : g.name;
-      const { px, py } = at(p.id);
-      return {
-        id: p.id,
-        x: px,
-        y: py,
-        w: monoWidth(text, LABEL_FONT, 7),
-        h: LABEL_H,
-        priority: p.id === lastId ? 2 : 0,
-      };
-    }),
-    { width, height },
-    { gap: 1, dotRadius: HIT / 2, allowHide: narrow, padding: 2, obstacles },
-  );
-  const placeById = new Map(placed.map((l) => [l.id, l]));
+  const { geo } = L;
+  const { w, h } = { w: size.w, h: size.h };
+  const mid = midLines(geo);
+  const dotById = new Map(L.dots.map((d) => [d.id, d]));
+
+  // Bubbles glide after an axis switch: FLIP from the captured places to the new ones.
+  useLayoutEffect(() => {
+    flip.current?.play(plotRef.current, reduced);
+  }, [axes.x, axes.y]);
 
   const choose = (which: 'x' | 'y', id: AxisId) => {
     const next = pickAxis(axes, which, id);
-    setMsg(next.x === axes.y && next.y === axes.x && id !== axes[which] ? t('matrix.swapped') : '');
+    if (next.x === axes.x && next.y === axes.y) return;
+    setMsg(next.x === axes.y && next.y === axes.x ? t('matrix.swapped') : '');
+    if (!reduced) {
+      const ms = springMs();
+      if (ms > 0) {
+        flip.current ??= createFlip(ms, {
+          easing: springEasing(),
+          // a wave from left to right, in the order of the new places (= tab order)
+          delay: (el) => Math.min(140, Number(el.dataset.rank ?? 0) * 14),
+        });
+        flip.current.capture(plotRef.current);
+        setMoving(true);
+        window.clearTimeout(moveTimer.current);
+        moveTimer.current = window.setTimeout(() => setMoving(false), ms * 0.7 + 60);
+      }
+    }
     setAxes(next);
   };
+  const swap = () => choose('x', axes.y);
 
-  const open = (id: string) => {
+  const open = (id: string, from?: HTMLElement | null) => {
+    opener.current = from ?? null;
+    setHot(null);
     setLastId(id);
     setOpenId(id);
   };
   const onClose = () => {
     const id = openId;
     setOpenId(null);
-    const btn = id ? triggers.current.get(id) : undefined;
-    if (btn) requestAnimationFrame(() => btn.focus());
+    const back =
+      opener.current && opener.current.isConnected
+        ? opener.current
+        : id
+          ? triggers.current.get(id)
+          : undefined;
+    if (back) requestAnimationFrame(() => back.focus());
   };
 
-  const pct = (v: number, total: number) => `${((v / total) * 100).toFixed(3)}%`;
-  const hotPoint = active ? points.find((p) => p.id === active) : undefined;
-  const hotPx = hotPoint ? at(hotPoint.id) : null;
-  const plotBottom = height - frame.bottom;
+  // Pointer position inside the plot's padding box.
+  const local = (e: MouseEvent) => {
+    const el = plotRef.current!;
+    const r = el.getBoundingClientRect();
+    return { x: e.clientX - r.left - el.clientLeft, y: e.clientY - r.top - el.clientTop };
+  };
+  const onPointerMove = (e: PointerEvent) => {
+    if (e.pointerType === 'touch') return;
+    const lab = (e.target as Element).closest<HTMLElement>('.at-mx-label');
+    const { x, y } = local(e);
+    const id = lab?.dataset.gp ?? nearestDot(L.dots, x, y);
+    if (id !== (hot?.via === 'pointer' ? hot.id : null)) setHot(id ? { id, via: 'pointer' } : null);
+  };
+  const onPlotClick = (e: MouseEvent) => {
+    if ((e.target as Element).closest('.at-mx-label, .at-mx-dot')) return;
+    const { x, y } = local(e);
+    const id = nearestDot(L.dots, x, y);
+    if (id) open(id);
+  };
+
+  const active = hot?.id ?? lastId;
+  const hotDot = active ? dotById.get(active) : undefined;
+  const peekDot = hot && !openId && !moving ? dotById.get(hot.id) : undefined;
+  const peekSize = geo.narrow ? { w: 240, h: 200 } : { w: 272, h: 196 };
+  const peekAt = peekDot
+    ? peekPlacement({ x: peekDot.px, y: peekDot.py, r: peekDot.r }, peekSize, {
+        width: w,
+        height: geo.area.y1,
+      })
+    : null;
+  const order = L.dots.map((d) => d.id);
+
+  const ownText = (id: string) => (getGp(id).listing ? t('card.listed') : t('card.private'));
+  const aumOf = (id: string) => {
+    const g = getGp(id);
+    return g.aum.usdBn === null
+      ? t('matrix.noAum')
+      : `${metricText(g.aum)} ${aumText(g.aum, lang)} (${t('aum.asOf', { date: asOfText(g.aum.asOf, lang) })})`;
+  };
+  const countText = (n: number) =>
+    n === 1 ? t('matrix.quadOne') : t('matrix.quadMany', { n: String(n) });
+
+  // Size key: two round values of the AuM scale, drawn with the current bubble radii.
+  const keyValues = aumTicks(L.maxUsdBn, 3)
+    .filter((v) => v > 0)
+    .slice(-2);
+  const keyR = keyValues.map((v) => bubbleRadius(v, L.maxUsdBn, geo.radius));
+  const keyBox = Math.ceil(2 * Math.max(...keyR, geo.radius.min)) + 2;
+
+  const axisSelect = (which: 'x' | 'y') => (
+    <label class={`at-mx-select at-mx-select--${which}`}>
+      <span class="at-mx-select-axis" aria-hidden="true">
+        {which.toUpperCase()}
+      </span>
+      <span class="sr-only">{which === 'x' ? t('matrix.xAxis') : t('matrix.yAxis')}</span>
+      <select
+        value={axes[which]}
+        onChange={(e) => choose(which, (e.currentTarget as HTMLSelectElement).value as AxisId)}
+      >
+        {ATLAS.axes.map((a) => (
+          <option key={a.id} value={a.id}>
+            {label(a.id)}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
 
   const axisGroup = (which: 'x' | 'y') => (
     <div class="at-mx-axisgroup">
@@ -135,6 +197,8 @@ export default function AtlasMatrix({ lang = 'de' }: AtlasMatrixProps) {
     </div>
   );
 
+  const peekGp = peekDot ? getGp(peekDot.id) : null;
+
   return (
     <div class="at-matrix">
       <section class="at-mx-card card" aria-label={t('matrix.title')}>
@@ -142,13 +206,60 @@ export default function AtlasMatrix({ lang = 'de' }: AtlasMatrixProps) {
           {axisGroup('x')}
           {axisGroup('y')}
         </div>
+        <div class="at-mx-axes-compact">
+          {axisSelect('x')}
+          <button type="button" class="at-mx-swap" aria-label={t('matrix.swap')} onClick={swap}>
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+              <path d="M5 3v11M2.5 11.5 5 14l2.5-2.5M13 15V4m-2.5 2.5L13 4l2.5 2.5" />
+            </svg>
+          </button>
+          {axisSelect('y')}
+        </div>
         <p class="sr-only" role="status" aria-live="polite">
           {msg}
         </p>
+
+        <div class="at-mx-legend" aria-label={t('matrix.legend')} role="group">
+          <span class="at-mx-key">
+            <span class="at-mx-swatch is-listed" aria-hidden="true" />
+            {t('matrix.listed')}
+          </span>
+          <span class="at-mx-key">
+            <span class="at-mx-swatch is-private" aria-hidden="true" />
+            {t('matrix.private')}
+          </span>
+          <span class="at-mx-key">
+            <span class="at-mx-swatch is-missing" aria-hidden="true" />
+            {t('matrix.missing')}
+          </span>
+          <span class="at-mx-key at-mx-sizekey">
+            <svg
+              width={keyBox}
+              height={keyBox}
+              viewBox={`0 0 ${keyBox} ${keyBox}`}
+              aria-hidden="true"
+            >
+              {keyR.map((r, i) => (
+                <circle key={i} cx={keyBox / 2} cy={keyBox - 1 - r} r={r} />
+              ))}
+            </svg>
+            <span>
+              {t('matrix.sizeKey')}:{' '}
+              {keyValues.map((v, i) => (
+                <span key={v} class="at-mx-keyval">
+                  {i > 0 ? ' · ' : ''}
+                  {fmtBn(v, 'USD', 0, lang)}
+                </span>
+              ))}
+              <span class="at-mx-keynote"> · {t('matrix.sizeNote')}</span>
+            </span>
+          </span>
+          <span class="at-mx-key at-mx-estimate">{t('matrix.estimate')}</span>
+        </div>
+
         <div
           ref={plotRef}
-          class={`at-mx-plot blueprint${narrow ? ' is-narrow' : ''}`}
-          style={`height:${height}px`}
+          class={`at-mx-plot${geo.narrow ? ' is-narrow' : ''}${moving ? ' is-moving' : ''}${hot?.via === 'pointer' ? ' has-hot' : ''}`}
           role="group"
           aria-label={t('matrix.chart', {
             x: label(axes.x),
@@ -158,126 +269,259 @@ export default function AtlasMatrix({ lang = 'de' }: AtlasMatrixProps) {
             ylo: ya.lo,
             yhi: ya.hi,
           })}
-          onMouseLeave={() => setHot(null)}
+          onPointerMove={onPointerMove}
+          onPointerLeave={() => hot?.via === 'pointer' && setHot(null)}
+          onClick={onPlotClick}
         >
+          <div
+            class="at-mx-area blueprint"
+            style={`left:${pct(geo.area.x0, w)};bottom:${pct(h - geo.area.y1, h)}`}
+            aria-hidden="true"
+          />
           <span
             class="at-mx-mid at-mx-mid--v"
-            style={`left:${pct(frame.left + (width - frame.left - frame.right) / 2, width)};top:${frame.top}px;bottom:${frame.bottom}px`}
+            style={`left:${pct(mid.x, w)};top:0;bottom:${pct(h - geo.area.y1, h)}`}
             aria-hidden="true"
           />
           <span
             class="at-mx-mid at-mx-mid--h"
-            style={`top:${frame.top + (height - frame.top - frame.bottom) / 2}px;left:${pct(frame.left, width)};right:${pct(frame.right, width)}`}
+            style={`top:${pct(mid.y, h)};left:${pct(geo.area.x0, w)};right:0`}
             aria-hidden="true"
           />
-          <span class="at-mx-axis at-mx-axis--x" style={`top:${plotBottom}px`} aria-hidden="true" />
-          <span class="at-mx-end at-mx-end--xlo" aria-hidden="true">
-            ← {xa.lo}
+
+          {L.quads.map((q) => (
+            <span
+              key={q.quad}
+              class={`at-mx-quad is-${q.quad}${q.count === 0 ? ' is-empty' : ''}`}
+              style={`left:${pct(q.box.x0, w)};top:${pct(q.box.y0, h)};width:${q.box.x1 - q.box.x0}px`}
+              aria-hidden="true"
+            >
+              <span class="at-mx-quad-x">
+                {q.lines[0]}
+                <b class="at-mx-quad-n">{q.count}</b>
+              </span>
+              <span class="at-mx-quad-y">{q.lines[1]}</span>
+            </span>
+          ))}
+
+          {/* axis bands outside the plot area */}
+          <span
+            class="at-mx-xband"
+            style={`left:${pct(geo.area.x0, w)};height:${geo.xBand}px`}
+            aria-hidden="true"
+          >
+            <span>← {xa.lo}</span>
+            <span class="at-mx-band-name">{label(axes.x)} · X</span>
+            <span>{xa.hi} →</span>
           </span>
-          <span class="at-mx-end at-mx-end--xhi" aria-hidden="true">
-            {xa.hi} →
-          </span>
-          <span class="at-mx-end at-mx-end--yhi" aria-hidden="true">
-            ↑ {ya.hi}
-          </span>
-          <span class="at-mx-end at-mx-end--ylo" aria-hidden="true">
-            ↓ {ya.lo}
+          <span
+            class="at-mx-yband"
+            style={`width:${geo.yBand}px;bottom:${geo.xBand}px`}
+            aria-hidden="true"
+          >
+            <span>← {ya.lo}</span>
+            <span class="at-mx-band-name">{label(axes.y)} · Y</span>
+            <span>{ya.hi} →</span>
           </span>
 
-          {hotPoint && hotPx && (
+          {hotDot && !moving && (
             <>
               <span
                 class="at-mx-guide at-mx-guide--v"
-                style={`left:${pct(hotPx.px, width)};top:${hotPx.py}px;height:${Math.max(0, plotBottom - hotPx.py)}px`}
+                style={`left:${pct(hotDot.px, w)};top:${hotDot.py}px;height:${Math.max(0, geo.area.y1 - hotDot.py)}px`}
                 aria-hidden="true"
               />
               <span
                 class="at-mx-guide at-mx-guide--h"
-                style={`left:${pct(frame.left, width)};top:${hotPx.py}px;width:${pct(Math.max(0, hotPx.px - frame.left), width)}`}
+                style={`left:${pct(geo.area.x0, w)};top:${hotDot.py}px;width:${pct(Math.max(0, hotDot.px - geo.area.x0), w)}`}
                 aria-hidden="true"
               />
               <span
                 class="at-mx-val at-mx-val--x"
-                style={`left:${pct(hotPx.px, width)};top:${plotBottom + 4}px`}
+                style={`left:${pct(hotDot.px, w)};top:${geo.area.y1 + 4}px`}
                 aria-hidden="true"
               >
-                {hotPoint.x}
+                X {hotDot.x}
               </span>
               <span
                 class="at-mx-val at-mx-val--y"
-                style={`left:${pct(frame.left, width)};top:${hotPx.py}px`}
+                style={`left:${pct(geo.area.x0, w)};top:${hotDot.py}px`}
                 aria-hidden="true"
               >
-                {hotPoint.y}
+                Y {hotDot.y}
               </span>
             </>
           )}
 
           <svg
-            key={`${axes.x}-${axes.y}-${Math.round(width)}`}
             class="at-mx-leaders"
-            width={width}
-            height={height}
-            viewBox={`0 0 ${width} ${height}`}
+            width={w}
+            height={h}
+            viewBox={`0 0 ${w} ${h}`}
             aria-hidden="true"
           >
-            {points.map((p) => {
-              const l = placeById.get(p.id)!;
-              if (l.hidden && p.id !== active) return null;
-              const { px, py } = at(p.id);
-              const ln = leaderLine({ x: px, y: py }, l, 8, 12);
-              return ln ? <line key={p.id} x1={ln.x1} y1={ln.y1} x2={ln.x2} y2={ln.y2} /> : null;
+            {L.dots.map((d) => {
+              const ln = L.labels.get(d.id)?.leader;
+              if (!ln) return null;
+              return (
+                <g key={d.id} class={d.id === active ? 'is-active' : undefined}>
+                  <line x1={ln.x1} y1={ln.y1} x2={ln.x2} y2={ln.y2} />
+                  <circle cx={ln.x2} cy={ln.y2} r={1.5} />
+                </g>
+              );
             })}
           </svg>
-          {points.map((p) => {
-            const g = getGp(p.id);
-            const { px, py } = at(p.id);
-            const isActive = p.id === active;
+
+          {L.dots.map((d: LayoutDot, i) => {
+            const g = getGp(d.id);
+            const isActive = d.id === active;
             return (
               <button
-                key={p.id}
+                key={d.id}
                 ref={(el) => {
-                  if (el) triggers.current.set(p.id, el);
+                  if (el) triggers.current.set(d.id, el);
                 }}
                 type="button"
-                class={`at-mx-dot${isActive ? ' is-active' : ''}${p.id === lastId ? ' is-last' : ''}`}
-                style={`left:${pct(px, width)};top:${pct(py, height)}`}
+                data-flip={d.id}
+                data-rank={i}
+                class={`at-mx-dot is-${d.kind}${isActive ? ' is-active' : ''}${d.id === openId ? ' is-open' : ''}`}
+                style={`left:${pct(d.px, w)};top:${pct(d.py, h)};--r:${d.r.toFixed(2)}px;z-index:${20 + Math.round(40 - d.r)}`}
                 aria-label={t('matrix.dot', {
                   name: g.name,
+                  own: ownText(d.id),
+                  aum: aumOf(d.id),
                   x: label(axes.x),
-                  xv: p.x,
+                  xv: d.x,
                   y: label(axes.y),
-                  yv: p.y,
+                  yv: d.y,
                 })}
+                aria-describedby={`at-mx-cue-${d.id}`}
                 aria-haspopup="dialog"
-                data-gp={p.id}
-                onClick={() => open(p.id)}
-                onMouseEnter={() => setHot(p.id)}
-                onFocus={() => setHot(p.id)}
-                onBlur={() => setHot(null)}
+                data-gp={d.id}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  open(d.id, e.currentTarget as HTMLElement);
+                }}
+                onFocus={() => setHot({ id: d.id, via: 'focus' })}
+                onBlur={() => setHot((cur) => (cur?.via === 'focus' ? null : cur))}
               >
-                <span class="at-mx-dot-core" />
+                <span class="at-mx-bubble" />
               </button>
             );
           })}
-          {points.map((p) => {
-            const g = getGp(p.id);
-            const l = placeById.get(p.id)!;
-            const isActive = p.id === active;
-            if (l.hidden && !isActive) return null;
+          {L.dots.map((d) => {
+            const l = L.labels.get(d.id)!;
+            const isActive = d.id === active;
             return (
               <span
-                key={`l-${p.id}`}
-                class={`at-mx-label${isActive ? ' is-active' : ''}`}
-                style={`left:${pct(l.x, width)};top:${pct(l.y, height)};height:${LABEL_H}px`}
+                key={`l-${d.id}`}
+                data-flip={`l-${d.id}`}
+                data-gp={d.id}
+                class={`at-mx-label${isActive ? ' is-active' : ''}${l.leader ? ' has-leader' : ''}`}
+                style={`left:${pct(l.x, w)};top:${pct(l.y, h)};height:${l.h}px`}
                 aria-hidden="true"
-                onClick={() => open(p.id)}
-                onMouseEnter={() => setHot(p.id)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  open(d.id);
+                }}
               >
-                {narrow ? g.abbr : g.name}
+                {l.text}
               </span>
             );
           })}
+
+          {peekDot && peekGp && peekAt && (
+            <div
+              key={peekDot.id}
+              class={`at-mx-peek is-${peekAt.side} is-${peekGp.listing ? 'listed' : 'private'}`}
+              style={`left:${peekAt.left}px;${peekAt.top !== undefined ? `top:${peekAt.top}px` : `bottom:${h - geo.area.y1 + (peekAt.bottom ?? 0)}px`};width:${peekSize.w}px`}
+              aria-hidden="true"
+            >
+              <p class="at-mx-peek-head">
+                <TickerTile g={peekGp} size="sm" />
+                <b>{peekGp.name}</b>
+                <span class={`at-own ${peekGp.listing ? 'is-listed' : 'is-private'}`}>
+                  {ownText(peekGp.id)}
+                </span>
+              </p>
+              <p class="at-mx-peek-aum">
+                {peekGp.aum.usdBn === null ? (
+                  <span class="at-mx-peek-none">{t('matrix.noAum')}</span>
+                ) : (
+                  <>
+                    <b>{aumText(peekGp.aum, lang)}</b>
+                    <span>{t('aum.asOf', { date: asOfText(peekGp.aum.asOf, lang) })}</span>
+                  </>
+                )}
+              </p>
+              <p class="at-mx-peek-cue">{peekGp.cue}</p>
+              <div class="at-mx-peek-bars">
+                {(['x', 'y'] as const).map((k) => (
+                  <span key={k} class={`at-mx-peek-bar is-${k}`}>
+                    <span class="at-mx-peek-axis">
+                      {k.toUpperCase()} · {label(axes[k])}
+                    </span>
+                    <span class="at-mx-peek-track">
+                      <span style={`width:${peekDot[k]}%`} />
+                    </span>
+                    <span class="at-mx-peek-val">{peekDot[k]}</span>
+                  </span>
+                ))}
+              </div>
+              <p class="at-mx-peek-hint">{t('matrix.peekHint')}</p>
+            </div>
+          )}
+        </div>
+        <div class="sr-only">
+          {L.dots.map((d) => (
+            <span key={d.id} id={`at-mx-cue-${d.id}`}>
+              {getGp(d.id).cue}
+            </span>
+          ))}
+        </div>
+
+        <div class="at-mx-quads">
+          <h2 class="at-mx-why-title">{t('matrix.quadTitle')}</h2>
+          <ul class="at-mx-quad-grid">
+            {QUADS.map((q) => {
+              const ql = L.quads.find((x) => x.quad === q)!;
+              const ids = L.dots.filter((d) => d.quad === q).map((d) => d.id);
+              return (
+                <li key={q} class={`at-mx-quad-card is-${q}`}>
+                  <p class="at-mx-quad-name">
+                    <span>{ql.lines[0]}</span>
+                    <span class="at-mx-quad-sep" aria-hidden="true">
+                      ·
+                    </span>
+                    <span class="is-y">{ql.lines[1]}</span>
+                    <span class="at-mx-quad-count">{countText(ids.length)}</span>
+                  </p>
+                  {ids.length ? (
+                    <ul class="at-mx-quad-houses">
+                      {ids.map((id) => {
+                        const g = getGp(id);
+                        return (
+                          <li key={id}>
+                            <button
+                              type="button"
+                              class="at-mx-quad-house"
+                              aria-haspopup="dialog"
+                              onClick={(e) => open(id, e.currentTarget as HTMLElement)}
+                            >
+                              <TickerTile g={g} size="sm" />
+                              <span>{g.name}</span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : (
+                    <p class="at-mx-quad-empty">{t('matrix.quadEmpty')}</p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
         </div>
 
         <div class="at-mx-why">
@@ -313,13 +557,13 @@ export default function AtlasMatrix({ lang = 'de' }: AtlasMatrixProps) {
                 </tr>
               </thead>
               <tbody>
-                {points.map((p) => (
-                  <tr key={p.id}>
+                {L.dots.map((d) => (
+                  <tr key={d.id}>
                     <th scope="row">
-                      <a href={atlasPath(p.id, lang)}>{getGp(p.id).name}</a>
+                      <a href={atlasPath(d.id, lang)}>{getGp(d.id).name}</a>
                     </th>
-                    <td>{p.x}</td>
-                    <td>{p.y}</td>
+                    <td>{d.x}</td>
+                    <td>{d.y}</td>
                   </tr>
                 ))}
               </tbody>
@@ -328,7 +572,17 @@ export default function AtlasMatrix({ lang = 'de' }: AtlasMatrixProps) {
         </details>
       </section>
 
-      <GpSheet g={openId ? getGp(openId) : null} lang={lang} axes={axes} onClose={onClose} />
+      <GpSheet
+        g={openId ? getGp(openId) : null}
+        lang={lang}
+        axes={axes}
+        order={order}
+        onStep={(id) => {
+          setLastId(id);
+          setOpenId(id);
+        }}
+        onClose={onClose}
+      />
     </div>
   );
 }

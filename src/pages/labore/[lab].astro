@@ -1,14 +1,20 @@
 ---
-/** Full-width lab page: /labore/{id}/ (§5). Same island as in the module, good for demos. */
+/**
+ * Full-width lab page: /labore/{id}/ (§5). Same island as in the module, good for demos.
+ * Compact head (breadcrumb and family chip in one row, title with the lead beside it on wide
+ * screens) so the stage starts high enough that chart and KPIs fit a 1440 × 900 screen; a pager
+ * to the previous and the next lab under the stage.
+ */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ArrowIcon from '@/components/layout/ArrowIcon.astro';
 import { LABS, type LabDef } from '@/data/labs';
 import { FAMILIES, getModule } from '@/data/modules';
 import { LAB_FIGURES } from '@/components/lab/labFigures';
 import { lab as labDict } from '@/i18n/dict/lab';
+import { labpage } from '@/i18n/dict/labpage';
 import { common } from '@/i18n/dict/common';
 import { translator } from '@/i18n/types';
-import { homePath, labsPath, modulePath } from '@/i18n/routes';
+import { homePath, labPath, labsPath, modulePath } from '@/i18n/routes';
 
 export function getStaticPaths() {
   return LABS.map((l) => ({ params: { lab: l.id }, props: { l } }));
@@ -18,30 +24,73 @@ interface Props {
 }
 const { l } = Astro.props;
 const t = translator(labDict, 'de');
+const tp = translator(labpage, 'de');
 const tc = translator(common, 'de');
 const m = getModule(l.module);
 const Figure = LAB_FIGURES[l.id];
 if (!Figure) throw new Error(`No figure for lab ${l.id}`);
+const at = LABS.findIndex((x) => x.id === l.id);
+const prev = at > 0 ? LABS[at - 1] : undefined;
+const next = at < LABS.length - 1 ? LABS[at + 1] : undefined;
+// the display face sets a hyphen with wide side bearings at 800: pull it in (kerning only)
+const titleParts = l.title.de.split('-');
+const pagerItems = [
+  { dir: 'prev' as const, lab: prev, n: at },
+  { dir: 'next' as const, lab: next, n: at + 2 },
+];
 ---
 
 <BaseLayout title={l.title.de} description={l.lead.de} nav="labs" family={l.family}>
   <div class="container-module page lab-page">
-    <nav class="crumbs" aria-label={tc('a11y.breadcrumb')}>
-      <a href={homePath()}>{tc('nav.path')}</a>
-      <span aria-hidden="true">/</span>
-      <a href={labsPath()}>{tc('nav.labs')}</a>
-      <span aria-hidden="true">/</span>
-      <span aria-current="page">{l.title.de}</span>
-    </nav>
-    <header class="page-head">
+    <div class="lab-page-top">
+      <nav class="crumbs" aria-label={tc('a11y.breadcrumb')}>
+        <a href={homePath()}>{tc('nav.path')}</a>
+        <span aria-hidden="true">/</span>
+        <a href={labsPath()}>{tc('nav.labs')}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{l.title.de}</span>
+      </nav>
       <span class="chip chip-family">
         {t('lab.module', { n: m.n, family: FAMILIES[m.family].label.de })}
       </span>
-      <h1 class="h1-module">{l.title.de}</h1>
+    </div>
+    <header class="lab-page-head">
+      <h1 class="h1-module">
+        {titleParts.map((part, i) => (
+          <>
+            {i > 0 && <span class="hy">-</span>}
+            {part}
+          </>
+        ))}
+      </h1>
       <p class="lead">{l.lead.de}</p>
     </header>
     <h2 class="sr-only">{t('lab.stageHeading', { title: l.title.de })}</h2>
     <Figure fullPage />
+    <nav class="lab-pager" aria-label={tp('lp.pager')}>
+      {pagerItems.map((it) =>
+        it.lab ? (
+          <a
+            class={`lab-pager-card is-${it.dir}`}
+            href={labPath(it.lab.id)}
+            data-family={it.lab.family}
+            rel={it.dir}
+          >
+            <span class="lab-pager-meta">
+              <span class="lab-pager-dot" aria-hidden="true" />
+              {tp(it.dir === 'prev' ? 'lp.prev' : 'lp.next')} ·{' '}
+              {tp('lp.count', { n: it.n, total: LABS.length })}
+            </span>
+            <span class="lab-pager-title">{it.lab.title.de}</span>
+            <span class="lab-pager-arrow" aria-hidden="true">
+              <ArrowIcon />
+            </span>
+          </a>
+        ) : (
+          <span class="lab-pager-gap" aria-hidden="true" />
+        ),
+      )}
+    </nav>
     <p class="lab-page-module">
       <a class="btn btn-dark" href={modulePath(m.slug, l.section)}>
         {t('lab.toModule', { n: m.n, title: m.title.de })}
@@ -52,13 +101,25 @@ if (!Figure) throw new Error(`No figure for lab ${l.id}`);
 </BaseLayout>
 
 <style>
+  /* the lab gets more room than a module text column */
+  .lab-page {
+    max-width: 1240px;
+    padding-top: 24px;
+  }
+  .lab-page-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 18px;
+    margin-bottom: 14px;
+  }
   .crumbs {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     font-size: 13px;
     color: var(--ff-muted);
-    margin-bottom: 18px;
   }
   .crumbs a {
     color: var(--ff-ink-2);
@@ -70,7 +131,115 @@ if (!Figure) throw new Error(`No figure for lab ${l.id}`);
     color: var(--ff-ink);
     font-weight: 700;
   }
-  .lab-page-module {
+  .lab-page-head {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+  .lab-page-head .h1-module {
+    font-size: clamp(32px, 4vw, 44px);
+  }
+  .lab-page-head .lead {
+    max-width: 640px;
+  }
+  .hy {
+    margin-inline: -0.07em;
+  }
+  @media (min-width: 1100px) {
+    .lab-page-head {
+      grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+      align-items: end;
+      gap: 12px 40px;
+    }
+    .lab-page-head .lead {
+      font-size: 17px;
+      padding-bottom: 4px;
+    }
+  }
+
+  /* previous / next lab */
+  .lab-pager {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
     margin-top: 28px;
+  }
+  .lab-pager-card {
+    position: relative;
+    display: grid;
+    gap: 4px;
+    min-height: 44px;
+    padding: 16px 18px 16px 52px;
+    border-radius: 18px;
+    background: var(--ff-surface);
+    border: 1px solid var(--ff-line);
+    color: var(--ff-ink);
+    text-decoration: none;
+    transition:
+      border-color 160ms ease,
+      transform 160ms ease;
+  }
+  .lab-pager-card.is-next {
+    text-align: right;
+    padding: 16px 52px 16px 18px;
+  }
+  .lab-pager-card:hover {
+    border-color: var(--fam, var(--ff-ink-2));
+    transform: translateY(-2px);
+  }
+  .lab-pager-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--ff-font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ff-muted);
+  }
+  .is-next .lab-pager-meta {
+    justify-content: flex-end;
+  }
+  .lab-pager-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--fam, var(--ff-ink-2));
+  }
+  .lab-pager-title {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .lab-pager-arrow {
+    position: absolute;
+    top: 50%;
+    right: 18px;
+    transform: translateY(-50%);
+    display: inline-flex;
+  }
+  .is-prev .lab-pager-arrow {
+    right: auto;
+    left: 18px;
+    transform: translateY(-50%) scaleX(-1);
+  }
+  @media (max-width: 560px) {
+    .lab-pager {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .lab-pager-gap {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lab-pager-card {
+      transition: border-color 160ms ease;
+    }
+    .lab-pager-card:hover {
+      transform: none;
+    }
+  }
+  .lab-page-module {
+    margin-top: 20px;
   }
 </style>

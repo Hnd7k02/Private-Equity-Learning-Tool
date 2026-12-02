@@ -98,12 +98,23 @@ test('pointer over the chart shows the year read-out', async ({ page }) => {
   const svg = chart(page);
   const box = (await svg.boundingBox())!;
   await svg.hover({ position: { x: box.width * 0.62, y: box.height * 0.3 } });
-  const tip = lab(page).locator('.pc-tip');
+  // the shared chart tip (chart kit): year, values and «Quote = NAV ÷ Portfolio»
+  const tip = lab(page).locator('.ct-tip');
   await expect(tip).toBeVisible();
-  await expect(tip.locator('.pc-tip-head')).toHaveText(/^Jahr \d+$/);
+  await expect(tip.locator('.ct-tip-title')).toHaveText(/^Jahr \d+ · USD Mio\.$/);
   await expect(tip).toContainText('Quote');
+  await expect(tip.locator('.ct-tip-derive')).toContainText('÷');
+  await expect(lab(page).locator('.pc-tip-line')).toHaveCount(1);
   await page.mouse.move(1, 1);
   await expect(tip).toHaveCount(0);
+  // keyboard: the chart is one tab stop, arrows walk the years
+  await lab(page).locator('.ct-frame').focus();
+  await page.keyboard.press('End');
+  await expect(tip.locator('.ct-tip-title')).toHaveText(/^Jahr 12 · USD Mio\.$/);
+  // off base, the base NAV shows as a dashed silhouette
+  await expect(lab(page).locator('[data-ghost]')).toHaveCount(0);
+  await lab(page).getByRole('button', { name: 'Zu viel zugesagt' }).click();
+  await expect(lab(page).locator('[data-ghost]')).toHaveCount(1);
 });
 
 test('«Werte als Tabelle» lists all years', async ({ page }) => {

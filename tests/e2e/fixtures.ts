@@ -9,13 +9,23 @@ export const test = base.extend<{ consoleErrors: string[] }>({
   consoleErrors: [
     async ({ page }, use) => {
       const errors: string[] = [];
+      // Documents answered with 404 (the 404 page itself): their status is not an error of the page.
+      const notFoundDocs = new Set<string>();
+      let lastDocWas404 = false;
+      page.on('response', (r) => {
+        if (r.request().resourceType() !== 'document') return;
+        lastDocWas404 = r.status() === 404;
+        if (lastDocWas404) notFoundDocs.add(r.url());
+      });
       page.on('console', (m) => {
         if (m.type() !== 'error') return;
         if (/Transition was aborted/.test(m.text())) return;
-        // the 404 page itself is served with status 404: not an error of the page
-        // (WebKit reports it without a location, so the page URL decides)
-        const where = m.location().url || page.url();
-        if (/404/.test(m.text()) && (where === page.url() || /gibt-es-nicht/.test(where))) return;
+        if (/404/.test(m.text())) {
+          // WebKit reports it without a location (and can report it twice), so the last
+          // document response decides; Chromium gives the document URL.
+          const where = m.location().url;
+          if (where ? notFoundDocs.has(where) || where === page.url() : lastDocWas404) return;
+        }
         errors.push(m.text());
       });
       page.on('pageerror', (e) => {
@@ -36,6 +46,19 @@ export { expect };
 export async function expectNoA11yViolations(page: Page, include?: string): Promise<void> {
   // The sticky header can cover controls after scrolling; axe would report a false target size.
   await page.evaluate(() => window.scrollTo(0, 0));
+  // Let finite transitions settle first: a colour caught mid-fade is not the real contrast
+  // (slow WebKit runs hit this). Endless animations are skipped; capped at 1.5 s.
+  await page.evaluate(() =>
+    Promise.race([
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => Number.isFinite(Number(a.effect?.getComputedTiming().endTime)))
+          .map((a) => a.finished.catch(() => undefined)),
+      ),
+      new Promise((r) => setTimeout(r, 1500)),
+    ]),
+  );
   let builder = new AxeBuilder({ page }).withTags([
     'wcag2a',
     'wcag2aa',

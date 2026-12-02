@@ -334,3 +334,14 @@
     display: none;
   }
 }
+
+/* year tooltip (chart kit): the dot on the curve of the year under the cursor */
+[data-lab='j-kurve'] .jc-tip-dot {
+  fill: var(--dp-night);
+  stroke: #fff;
+  stroke-width: 2;
+}
+/* the ghost entry keeps its place while the ghost is off (at base) */
+[data-lab='j-kurve'] .jc-legend li.is-off {
+  opacity: 0;
+}

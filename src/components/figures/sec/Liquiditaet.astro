@@ -1,0 +1,42 @@
+---
+/**
+ * 09/4 «Das Liquiditätsversprechen»: a redemption window every quarter above, the companies in
+ * the fund sold over years below; in a crisis a gap opens between the two. Qualitative, static.
+ */
+import SecFig from './SecFig.astro';
+import { secfig3 } from '@/i18n/dict/secfig';
+import { translator } from '@/i18n/types';
+import { pageLang } from '@/components/content/lang';
+
+const t = translator(secfig3, pageLang(Astro.currentLocale));
+const quarters = Array.from({ length: 16 }, (_, i) => i);
+/** Exits of the companies: start and length in quarters (sketch, no data). */
+const exits = [
+  { a: 1, l: 9 },
+  { a: 4, l: 11 },
+  { a: 7, l: 9 },
+];
+---
+
+<SecFig id="liquiditaet" sec="09/4" title={t('promise.title')} label={t('promise.label')}>
+  <div class="sfv" style="--q:16">
+    <span class="sf-k">{t('promise.fund')}</span>
+    <div class="sfv-windows">
+      {quarters.map((q) => (
+        <span class:list={['sfv-win', q >= 9 && q <= 11 && 'is-rush']} />
+      ))}
+    </div>
+    <div class="sfv-gap">
+      <span>{t('promise.gap')}</span>
+    </div>
+    <div class="sfv-exits">
+      {exits.map((e) => (
+        <span class="sfv-exit" style={`--a:${e.a};--l:${e.l}`}>
+          <span>{t('promise.sale')}</span>
+        </span>
+      ))}
+    </div>
+    <span class="sf-k">{t('promise.assets')}</span>
+  </div>
+  <Fragment slot="see">{t('promise.see')}</Fragment>
+</SecFig>
