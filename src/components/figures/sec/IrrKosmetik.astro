@@ -1,0 +1,74 @@
+---
+/**
+ * 06/4 «IRR-Kosmetik»: the same deal without and with a subscription line on one time axis.
+ * The LP pays later (and a bit more), the proceeds are the same: IRR up, multiple down. Static.
+ */
+import SecFig from './SecFig.astro';
+import { subLineModel } from './model';
+import { secfig2 } from '@/i18n/dict/secfig';
+import { translator } from '@/i18n/types';
+import { pageLang } from '@/components/content/lang';
+
+const lang = pageLang(Astro.currentLocale);
+const t = translator(secfig2, lang);
+const m = subLineModel(lang);
+const r4 = (x: number) => Math.round(x * 1e4) / 1e4;
+const lanes = [
+  {
+    key: 'without',
+    start: 0,
+    pay: m.base,
+    irr: m.irrWithout,
+    moic: m.moicWithout,
+    bar: m.irrShare[0]!,
+  },
+  {
+    key: 'with',
+    start: m.delay,
+    pay: m.paid,
+    irr: m.irrWith,
+    moic: m.moicWith,
+    bar: m.irrShare[1]!,
+  },
+] as const;
+const label = t('sl.label', {
+  years: m.yearsLabel,
+  base: m.base,
+  paid: m.paid,
+  delay: m.delayLabel,
+  back: m.back,
+  irr0: m.irrWithout,
+  irr1: m.irrWith,
+  m0: m.moicWithout,
+  m1: m.moicWith,
+});
+---
+
+<SecFig id="kosmetik" sec="06/4" title={t('sl.title')} label={label}>
+  <div class="sfs" style={`--years:${m.years}`}>
+    {lanes.map((l) => (
+      <div class="sfs-lane">
+        <span class="sfs-name">{t(`sl.${l.key}`)}</span>
+        <div class="sfs-track">
+          <span class="sfs-span" style={`--a:${r4(l.start / m.years)}`} />
+          <span class="sfs-pay" style={`--a:${r4(l.start / m.years)}`}>
+            {t('sl.pay', { v: l.pay })}
+          </span>
+          <span class="sfs-back">{t('sl.back', { v: m.back })}</span>
+        </div>
+        <div class="sfs-kpi">
+          <span class="sfs-irr" style={`--w:${r4(l.bar)}`}>
+            <span>{t('sl.irr', { v: l.irr })}</span>
+          </span>
+          <span class="sfs-moic">{t('sl.moic', { v: l.moic })}</span>
+        </div>
+      </div>
+    ))}
+    <div class="sfs-axis">
+      {m.yearLabels.map((y) => (
+        <span>{y}</span>
+      ))}
+    </div>
+  </div>
+  <Fragment slot="see">{t('sl.see')}</Fragment>
+</SecFig>

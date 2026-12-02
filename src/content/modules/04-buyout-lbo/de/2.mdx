@@ -1,3 +1,5 @@
+import HebelPuffer from '@/components/figures/sec/HebelPuffer.astro';
+
 Das L in LBO steht für «leveraged»: Der Fonds bezahlt einen grossen Teil des Kaufpreises mit Schulden. Das hebt die Rendite auf sein eigenes Geld. Es macht die Firma aber auch verletzlicher. Beides zusammen ist der Kern jedes Buyouts.
 
 ### Zwei Kennzahlen für Schulden
@@ -20,6 +22,10 @@ Die Schuld bleibt gleich, egal wie gut es der Firma geht. Jeder Dollar Wertsteig
 | <Num of="m04.lev65.lev" /> | <Num of="m04.lev65.eq0" /> | <Num of="m04.lev65.buffer" /> | <Num of="m04.lev65.up" /> | <Num of="m04.lev65.down" /> |
 
 Im Basisfall wächst der Unternehmenswert auf <Num of="m04.upEvT" />, ohne Schulden gewinnt die Equity also <Num of="m04.lev0.up" sign={false} />. Mit Leverage <Num of="m04.lev65.lev" /> sind es <Num of="m04.lev65.up" sign={false} />. Im Abschwung wächst das EBITDA nicht, und der Exit-Multiple fällt auf <Num of="m04.downMOut" />. Der Unternehmenswert sinkt auf <Num of="m04.downEvT" />, die Schulden bleiben gleich hoch. Bei Leverage <Num of="m04.lev5.lev" /> bleiben der Equity noch <Num of="m04.downEq5" /> von <Num of="ex.eq0" />: Sie verliert <Num of="m04.lev5.loss" />, doppelt so viel wie der Unternehmenswert.
+
+Schalt zwischen Basisfall und Abschwung um: Der Unternehmenswert bewegt sich überall gleich, die Equity nicht.
+
+<HebelPuffer />
 
 ### Der Puffer
 

@@ -1,3 +1,5 @@
+import GewinnSplit from '@/components/figures/sec/GewinnSplit.astro';
+
 Ein Fonds bringt zwei Seiten zusammen: die Investoren (LPs), die das Geld geben, und den Manager (GP), der es anlegt. Der GP verdient auf zwei Wegen. Wie viel jeder Weg bringt, entscheidet, wie viel vom Ertrag am Ende bei dir ankommt.
 
 ### Fixum und Erfolgsbeteiligung
@@ -23,6 +25,8 @@ Als verbreitete Grössenordnung gilt «2 und 20»: zwei Prozent Fee pro Jahr und
 | GP: Management Fees       | <Num of="ex.fees" />       | <Num of="m05.feeShareGross" />  |
 | GP: Carried Interest      | <Num of="ex.carryTotal" /> | <Num of="m05.carryShareGross" /> |
 | LP: dein Nettogewinn      | <Num of="ex.netProfit" />  | <Num of="m05.lpShareGross" />   |
+
+<GewinnSplit />
 
 «2 und 20» heisst also nicht, dass der GP zwanzig Prozent bekommt. Fee und Carry zusammen machen im Beispielfonds <Num of="m05.gpShareGross" /> des Bruttogewinns aus. Und die Fee fällt auch an, wenn der Fonds Geld verliert.
 

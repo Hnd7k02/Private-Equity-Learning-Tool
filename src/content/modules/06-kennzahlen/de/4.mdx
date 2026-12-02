@@ -1,3 +1,5 @@
+import IrrKosmetik from '@/components/figures/sec/IrrKosmetik.astro';
+
 Jeder GP zeigt im Fundraising seine Kennzahlen, und fast jeder sieht sich im oberen Quartil. Wie liest du das richtig? Vier Fragen helfen: Mit wem wird verglichen? Wie gross sind die Unterschiede zwischen Managern? Hält gute Leistung an? Und wurde an der IRR geschraubt?
 
 ### Quartile pro Vintage
@@ -24,6 +26,8 @@ Ein Deal dauert <Num of="m06.slYears" /> und macht aus <Num of="m06.base" /> gen
 | Rückfluss    | <Num of="m06.back" />          | <Num of="m06.back" />        |
 | Multiple     | <Num of="m06.slMoicWithout" /> | <Num of="m06.slMoicWith" />  |
 | IRR          | <Num of="m06.slIrrWithout" />  | <Num of="m06.slIrrWith" />   |
+
+<IrrKosmetik />
 
 Die IRR steigt um <Num of="m06.slIrrGainPp" /> Prozentpunkte, der Multiple sinkt. Du bekommst weniger Geld, aber die Kennzahl sieht besser aus. Im <Link to="/labore/kennzahlen/">Kennzahlen-Labor</Link> verstellst du im Tab «Subscription Line» Dauer und Kosten der Linie. Zieh die Kosten nach oben: Der Multiple sinkt weiter, der Vorsprung der IRR schrumpft. Wie die Linie die J-Kurve verschiebt, zeigt <Link to="/module/03-j-kurve/4/">Modul 03</Link>.
 
