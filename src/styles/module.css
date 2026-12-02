@@ -163,6 +163,18 @@
     margin-top: 20px;
     font-size: 21px;
   }
+  /* A 358 px column: long German compounds break at syllables (lang de-CH), numbers never. */
+  .mod-main .prose :is(p, li, td),
+  .mod-main .takeaway-body,
+  .mod-main .qz-feedback p {
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    hyphenate-limit-chars: 10 4 4;
+  }
+  .mod-main :is(.num, .fact, .formula, code) {
+    -webkit-hyphens: manual;
+    hyphens: manual;
+  }
 }
 
 /* ---------- Step cards for numbered lists (critique P2-A) ---------- */
