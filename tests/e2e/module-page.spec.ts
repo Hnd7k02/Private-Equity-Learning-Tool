@@ -58,8 +58,8 @@ test.describe('module page: first screen and stepper', () => {
 test.describe('module page: section rail', () => {
   test('desktop: rail stays in view, key numbers mark the text, terms open the popover', async ({
     page,
-  }, info) => {
-    test.skip(isPhone(info.project.name), 'rail from 1180 px');
+  }) => {
+    test.skip((page.viewportSize()?.width ?? 0) < 1180, 'rail from 1180 px');
     await page.goto('module/05-waterfall/2/');
     const rail = page.locator('.mod-rail');
     await expect(rail).toBeVisible();
@@ -90,8 +90,8 @@ test.describe('module page: section rail', () => {
     await expectNoA11yViolations(page);
   });
 
-  test('desktop: labs keep the full module width next to the rail', async ({ page }, info) => {
-    test.skip(isPhone(info.project.name), 'rail from 1180 px');
+  test('desktop: labs keep the full module width next to the rail', async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) < 1180, 'rail from 1180 px');
     await page.goto('module/05-waterfall/3/');
     const lab = (await page.locator('.lab-shell').boundingBox())!;
     const prose = (await page.locator('.prose > p').first().boundingBox())!;
