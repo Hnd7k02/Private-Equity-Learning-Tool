@@ -87,3 +87,41 @@ export function linkSegments(
   if (pos < text.length) out.push({ text: text.slice(pos) });
   return out;
 }
+
+/**
+ * Text blocks of an MDX section body as the glossary script sees them: without imports, code,
+ * headings, formulas, numbers, links and JSX tags (their text content stays). The client skips
+ * the same parts (src/client/glossary.ts), so the order of first mentions matches the links.
+ */
+export function mdxTextBlocks(body: string): string[] {
+  const text = body
+    .replace(/^(?:import|export)\s.*$/gm, '')
+    .replace(/```[\s\S]*?```/g, '')
+    .replace(/`[^`\n]*`/g, ' ')
+    .replace(/<Formula\b[\s\S]*?<\/Formula>/g, '\n\n')
+    .replace(/<(?:Num|Fact)\b[^>]*\/>/g, ' ')
+    .replace(/^#{1,6}\s.*$/gm, '\n')
+    .replace(/<summary\b[\s\S]*?<\/summary>/g, ' ')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, ' ')
+    .replace(/<\/?[A-Za-z][^>]*>/g, '\n\n')
+    .replace(/\{[^{}]*\}/g, ' ')
+    .replace(/^\s*\|?\s*:?-{3,}.*$/gm, '')
+    .replace(/[*_|]/g, ' ');
+  return text
+    .split(/\n\s*\n/)
+    .map((b) => b.replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+}
+
+/** Glossary ids of a section in the order of their first mention (at most `max`). */
+export function sectionTerms(body: string, terms: readonly CompiledTerm[], max = 8): string[] {
+  const used = new Set<string>();
+  const out: string[] = [];
+  for (const block of mdxTextBlocks(body)) {
+    for (const seg of linkSegments(block, terms, used)) {
+      if (seg.id) out.push(seg.id);
+      if (out.length >= max) return out;
+    }
+  }
+  return out;
+}

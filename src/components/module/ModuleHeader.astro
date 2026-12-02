@@ -1,8 +1,13 @@
 ---
 /**
  * Module header band (docs/design/A-Modul.dc.html): breadcrumb, family chip, H1, lead, section
- * stepper with status and «Abschnitt n von 4 · min». The H1 carries a view-transition name so the
- * station of the learning path grows into it (D-19).
+ * stepper with status («Abschnitt n von 4 · min» is the eyebrow above the section title). The H1 carries a view-transition name so the
+ * station of the learning path grows into it (D-19); the current step carries «step-current», so
+ * the black pill glides to the next section (src/styles/dp.css).
+ *
+ * Phones (≤ 640 px): the breadcrumb collapses to «‹ Lernpfad», the lead shows only on section 1,
+ * and the stepper scrolls the current step into view before the first paint (inline script), so
+ * the first content heading sits on the first screen.
  */
 import { FAMILIES, type ModuleDef } from '@/data/modules';
 import { common } from '@/i18n/dict/common';
@@ -25,21 +30,46 @@ const items = SECTION_KEYS.map((key, i) => ({
   href: modulePath(m.slug, key),
   current: key === current,
 }));
-const sectionIndex = current === 'quiz' ? null : Number(current);
-const minutes = Math.round(m.minutes / 4);
 ---
 
-<header class="mod-head">
+{/* Direction of the view transition (forward/back) for the sliding article, set before the
+    first paint of the new page; Chrome only, other browsers ignore it. */}
+<script is:inline>
+  (function () {
+    const re = /\/module\/(\d\d)[^/]*\/(\d|quiz)\/?$/;
+    function order(u) {
+      if (!u) return null;
+      const m = re.exec(new URL(u, location.href).pathname);
+      return m ? Number(m[1]) * 10 + (m[2] === 'quiz' ? 5 : Number(m[2])) : null;
+    }
+    addEventListener('pagereveal', function (e) {
+      const vt = e.viewTransition;
+      const nav = window.navigation;
+      if (!vt || !vt.types || !nav || !nav.activation || !nav.activation.from) return;
+      const a = order(nav.activation.from.url);
+      const b = order(location.href);
+      if (a !== null && b !== null && a !== b) vt.types.add(b > a ? 'forward' : 'back');
+    });
+  })();
+</script>
+<header class="mod-head" data-first={current === '1' ? 'true' : undefined}>
   <div class="container-module mod-head-inner">
     <div class="mod-head-top">
       <nav class="crumbs" aria-label={t('a11y.breadcrumb')}>
-        <a href={homePath()}>{t('nav.path')}</a>
-        <span aria-hidden="true">/</span>
-        <span>{tr(fam.label, 'de')}</span>
-        <span aria-hidden="true">/</span>
-        <a href={modulePath(m.slug, '1')} aria-current={current === '1' ? 'page' : undefined}>
-          {m.n} {tr(m.title, 'de')}
+        <a class="crumb-home" href={homePath()}>
+          <svg class="crumb-back" width="8" height="12" viewBox="0 0 8 12" aria-hidden="true">
+            <path d="M6.5 1.5L2 6L6.5 10.5"></path>
+          </svg>
+          {t('nav.path')}
         </a>
+        <span class="crumb-rest">
+          <span aria-hidden="true">/</span>
+          <span>{tr(fam.label, 'de')}</span>
+          <span aria-hidden="true">/</span>
+          <a href={modulePath(m.slug, '1')} aria-current={current === '1' ? 'page' : undefined}>
+            {m.n} {tr(m.title, 'de')}
+          </a>
+        </span>
       </nav>
       <span class="chip chip-family">
         {m.n} · {tr(fam.label, 'de')}
@@ -77,11 +107,15 @@ const minutes = Math.round(m.minutes / 4);
           </li>
         ))}
       </ol>
-      <p class="mod-meta mono">
-        {sectionIndex
-          ? `${t('module.section', { n: sectionIndex, total: 4 })} · ${t('module.minutes', { min: minutes })}`
-          : `${t('module.quiz')} · ${t('module.minutes', { min: 3 })}`}
-      </p>
+      {/* Phones: put the current step in view before the first paint (no jump, no smooth scroll). */}
+      <script is:inline>
+        (function () {
+          const s = document.currentScript && document.currentScript.previousElementSibling;
+          if (!s || s.scrollWidth <= s.clientWidth + 1) return;
+          const c = s.querySelector('[aria-current="step"]');
+          if (c && c.parentElement) s.scrollLeft = Math.max(0, c.parentElement.offsetLeft - 16);
+        })();
+      </script>
     </div>
   </div>
 </header>
@@ -115,17 +149,30 @@ const minutes = Math.round(m.minutes / 4);
     font-size: 13px;
     color: var(--ff-muted);
   }
+  .crumb-rest {
+    display: contents;
+  }
   .crumbs a {
     color: var(--ff-ink-2);
     /* touch target ≥ 44 px (§2) without moving the 13 px line: the padding grows the hit
        area, the negative margin keeps the layout */
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     padding-block: 12px;
     margin-block: -12px;
   }
-  .crumbs a:last-child {
+  .crumb-rest a {
     color: var(--ff-ink);
     font-weight: 700;
+  }
+  .crumb-back {
+    display: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   .mod-lead {
     max-width: 720px;
@@ -176,36 +223,84 @@ const minutes = Math.round(m.minutes / 4);
   .step[data-state='done'] .step-check {
     display: inline;
   }
-  .step[data-state='current'] {
+  .step[aria-current='step'] {
     background: var(--ff-ink);
     color: #fff;
+    view-transition-name: step-current;
   }
-  .step[data-state='current'] .step-check {
+  .step[aria-current='step'] .step-check {
     stroke: #86efac;
-  }
-  .mod-meta {
-    font-size: 12px;
-    color: var(--ff-muted);
-    font-weight: 500;
   }
   @media (max-width: 640px) {
     .mod-head-inner {
-      padding-top: 18px;
+      padding-top: 12px;
+      padding-bottom: 12px;
+      gap: 8px;
+    }
+    .crumb-rest {
+      display: none;
+    }
+    .crumb-back {
+      display: inline;
+    }
+    .crumbs a {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ff-ink-2);
+    }
+    .mod-title {
+      font-size: 30px;
+      line-height: 1.06;
+    }
+    /* The module lead repeats on every section: on phones only section 1 shows it. */
+    .mod-head:not([data-first]) .mod-lead {
+      display: none;
+    }
+    .mod-lead {
+      font-size: 16px;
+      line-height: 1.5;
     }
     .mod-head-bottom {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
+      margin-top: 0;
     }
     .stepper {
       flex-wrap: nowrap;
       overflow-x: auto;
       scrollbar-width: none;
       margin: 0 calc(-1 * var(--ff-gutter));
-      padding: 0 40px 2px var(--ff-gutter);
+      padding: 0 var(--ff-gutter) 2px;
       width: calc(100% + 2 * var(--ff-gutter));
-      /* the fade at the right edge hints that more chips follow */
+      scroll-padding-inline: var(--ff-gutter);
+    }
+    .stepper::-webkit-scrollbar {
+      display: none;
+    }
+    /* Fades only where more chips hide (classes from src/client/module.ts). */
+    .stepper.has-more-end {
       -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
       mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+    }
+    .stepper.has-more-start {
+      -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent);
+      mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent);
+    }
+    .stepper.has-more-start.has-more-end {
+      -webkit-mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 40px,
+        #000 calc(100% - 40px),
+        transparent
+      );
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 40px,
+        #000 calc(100% - 40px),
+        transparent
+      );
     }
   }
 </style>

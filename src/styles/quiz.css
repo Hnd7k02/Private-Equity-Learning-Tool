@@ -34,21 +34,39 @@
   display: flex;
   gap: 6px;
 }
+/* 10 px dots; the current one is a ring, an answered one fills with a check or a cross */
 .qz-dots li {
-  width: 28px;
-  height: 4px;
-  border-radius: var(--ff-r-pill);
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: var(--ff-line-input);
-  transition: background-color 300ms ease;
+  color: #fff;
 }
 .qz-dots li[data-state='current'] {
-  background: var(--fam, var(--ff-ink));
+  background: var(--ff-surface);
+  box-shadow: inset 0 0 0 2px var(--fam, var(--ff-ink));
 }
 .qz-dots li[data-state='correct'] {
-  background: var(--ff-good);
+  background: var(--ff-good-text);
+  animation: qz-dot 200ms var(--dp-spring) both;
 }
 .qz-dots li[data-state='wrong'] {
-  background: var(--ff-bad);
+  background: var(--ff-bad-text);
+  animation: qz-dot 200ms var(--dp-spring) both;
+}
+.qz-ico path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.qz-dots .qz-ico path {
+  stroke-width: 3;
 }
 .qz-prompt {
   font-size: 19px;
@@ -75,7 +93,11 @@
   color: var(--ff-ink);
   transition:
     border-color 150ms ease,
-    background-color 150ms ease;
+    background-color 150ms ease,
+    transform 90ms ease-out;
+}
+.qz-opt:active:not([aria-disabled='true']) {
+  transform: scale(0.98);
 }
 .qz-opt:hover {
   border-color: var(--ff-ref);
@@ -116,6 +138,21 @@
 .qz-opt[data-state='wrong'] .qz-key {
   background: var(--ff-bad-text);
   color: #fff;
+}
+/* The answer lands: the check draws itself, a wrong pick shakes once. */
+.qz-opt[data-state='correct'] .qz-ico path,
+.qz-opt[data-state='wrong'] .qz-ico path {
+  stroke-dasharray: 1;
+  animation: qz-draw 280ms ease-out both;
+}
+.qz-opt[data-state='wrong'] .qz-ico path + path {
+  animation-delay: 90ms;
+}
+.qz-opt[data-state='correct'] .qz-key {
+  animation: qz-pop 320ms var(--dp-spring) both;
+}
+.qz-opt[data-state='wrong'] {
+  animation: qz-shake 240ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 }
 .qz-label {
   font-size: 16px;
@@ -175,11 +212,90 @@
   gap: 14px;
   animation: qz-in 360ms ease-out both;
 }
+.qz-result-top {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.qz-result-text {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  min-width: 0;
+}
+.qz-ring {
+  flex: 0 0 96px;
+  transform: rotate(-90deg);
+}
+.qz-ring circle {
+  fill: none;
+  stroke-width: 8;
+}
+.qz-ring-track {
+  stroke: var(--ff-chip);
+}
+.qz-ring-value {
+  stroke: var(--ff-good);
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: var(--qz-ring, 0);
+  animation: qz-ring 600ms var(--dp-spring) 80ms both;
+}
+.qz-result[data-ok='false'] .qz-ring-value {
+  stroke: var(--ff-warn);
+}
+.qz-ring-text {
+  transform: rotate(90deg);
+  transform-origin: 48px 48px;
+  font-family: var(--ff-font-mono);
+  font-size: 24px;
+  font-weight: 600;
+  fill: var(--ff-ink);
+}
 .qz-score {
-  font-size: 40px;
+  font-size: 28px;
   font-weight: 800;
   letter-spacing: -0.03em;
-  line-height: 1.05;
+  line-height: 1.1;
+  color: var(--ff-ink);
+}
+.qz-takeaways {
+  display: grid;
+  gap: 10px;
+  padding: 18px 20px;
+  border-radius: var(--ff-r-box);
+  background: var(--ff-surface-2);
+}
+.qz-takeaways-title {
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fam-text, var(--ff-muted));
+}
+.qz-takeaways ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+.qz-takeaways li {
+  display: grid;
+  gap: 2px;
+  padding-left: 14px;
+  border-left: 2px solid var(--fam, var(--ff-line-strong));
+}
+.qz-takeaways-n {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ff-muted);
+}
+.qz-takeaways-text {
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: 600;
   color: var(--ff-ink);
 }
 .qz-verdict {
@@ -188,7 +304,7 @@
   gap: 10px;
   align-self: flex-start;
   padding: 8px 14px 8px 10px;
-  border-radius: var(--ff-r-pill);
+  border-radius: 14px;
   background: var(--ff-good-soft);
   color: var(--ff-good-text-strong);
   font-size: 15px;
@@ -233,12 +349,8 @@
 .qz-review li[data-ok='true'] .qz-review-dot {
   background: var(--ff-good-text);
 }
-.qz-review-dot svg path {
-  fill: none;
-  stroke: currentColor;
+.qz-review-dot .qz-ico path {
   stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 .qz-best {
   font-size: 13px;
@@ -253,10 +365,49 @@
     transform: none;
   }
 }
+@keyframes qz-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes qz-pop {
+  from {
+    transform: scale(0.8);
+  }
+}
+@keyframes qz-dot {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes qz-shake {
+  20%,
+  60% {
+    transform: translateX(-4px);
+  }
+  40%,
+  80% {
+    transform: translateX(4px);
+  }
+}
+@keyframes qz-ring {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .qz-feedback,
-  .qz-result {
-    animation: none;
+  .qz-result,
+  .qz-dots li,
+  .qz-opt,
+  .qz-opt .qz-key,
+  .qz-opt .qz-ico path,
+  .qz-ring-value {
+    animation: none !important;
+    transition: none;
   }
 }
 @media (max-width: 640px) {
@@ -272,6 +423,14 @@
     gap: 12px;
   }
   .qz-score {
-    font-size: 34px;
+    font-size: 22px;
+  }
+  .qz-result-top {
+    gap: 16px;
+  }
+  .qz-ring {
+    flex-basis: 80px;
+    width: 80px;
+    height: 80px;
   }
 }
