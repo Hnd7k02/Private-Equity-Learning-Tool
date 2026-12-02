@@ -55,6 +55,8 @@ import {
   type StoryLine,
 } from '@/lib/labs/jcurve';
 import { jcurve as dict } from '@/i18n/dict/jcurve';
+import { signedDelta } from '@/components/lab/Kpi';
+import { fmtPp } from '@/lib/format';
 import { translator } from '@/i18n/types';
 import '@/styles/labs/j-kurve.css';
 import { ChartFrame, HitRect, markProps, useChartCursor } from '@/components/lab/ChartTip';
@@ -409,6 +411,8 @@ export default function JCurveLab({ fullPage, tab }: JCurveLabProps): JSX.Elemen
         {...JC_RANGES.first}
         value={inp.first}
         valueText={fmtPct(inp.first, 0)}
+        base={JC_BASE.first}
+        baseText={fmtPct(JC_BASE.first, 0)}
         hint={t('jc.firstHint', { second: fmtPctAuto(secondRate(inp.first)) })}
         onInput={(v) => set('first', v)}
       />
@@ -418,6 +422,8 @@ export default function JCurveLab({ fullPage, tab }: JCurveLabProps): JSX.Elemen
         {...JC_RANGES.rest}
         value={inp.rest}
         valueText={fmtPct(inp.rest, 0)}
+        base={JC_BASE.rest}
+        baseText={fmtPct(JC_BASE.rest, 0)}
         disabled={inp.first >= 0.5}
         hint={inp.first >= 0.5 ? t('jc.restOff', { limit: fmtPct(0.5, 0) }) : t('jc.restHint')}
         onInput={(v) => set('rest', v)}
@@ -428,6 +434,8 @@ export default function JCurveLab({ fullPage, tab }: JCurveLabProps): JSX.Elemen
         {...JC_RANGES.bow}
         value={inp.bow}
         valueText={fmtNumber(inp.bow, 'de', { digits: 1 })}
+        base={JC_BASE.bow}
+        baseText={fmtNumber(JC_BASE.bow, 'de', { digits: 1 })}
         hint={t('jc.bowHint')}
         onInput={(v) => set('bow', v)}
       />
@@ -437,6 +445,8 @@ export default function JCurveLab({ fullPage, tab }: JCurveLabProps): JSX.Elemen
         {...JC_RANGES.growth}
         value={inp.growth}
         valueText={fmtPct(inp.growth, 1)}
+        base={JC_BASE.growth}
+        baseText={fmtPct(JC_BASE.growth, 1)}
         onInput={(v) => set('growth', v)}
       />
       <LabSlider
@@ -445,6 +455,8 @@ export default function JCurveLab({ fullPage, tab }: JCurveLabProps): JSX.Elemen
         {...JC_RANGES.life}
         value={inp.life}
         valueText={fmtYears(inp.life)}
+        base={JC_BASE.life}
+        baseText={fmtYears(JC_BASE.life)}
         onInput={(v) => set('life', Math.round(v))}
       />
       <LabSlider
@@ -453,6 +465,8 @@ export default function JCurveLab({ fullPage, tab }: JCurveLabProps): JSX.Elemen
         {...JC_RANGES.fee}
         value={inp.fee}
         valueText={fmtPct(inp.fee, 1)}
+        base={JC_BASE.fee}
+        baseText={fmtPct(JC_BASE.fee, 1)}
         hint={t('jc.feeHint', {
           years: EXAMPLE_FUND.investPeriod,
           post: fmtPctAuto(jcParams(inp).feePost),
@@ -465,6 +479,8 @@ export default function JCurveLab({ fullPage, tab }: JCurveLabProps): JSX.Elemen
   );
 
   const commitment = EXAMPLE_FUND.commitment;
+  const s0 = base.summary;
+  const bStats = curveStats(viewSeries(base, view).cum);
   const kpis: KpiDef[] = [
     {
       id: 'trough',
@@ -472,6 +488,9 @@ export default function JCurveLab({ fullPage, tab }: JCurveLabProps): JSX.Elemen
       value: stats.troughValue,
       format: (v) => fmtSignedMoney(v),
       sub: fmtYear(stats.troughYear),
+      base: bStats.troughValue,
+      delta: signedDelta((v) => fmtMoney(v)),
+      better: 'up',
     },
     {
       id: 'breakeven',
@@ -479,6 +498,9 @@ export default function JCurveLab({ fullPage, tab }: JCurveLabProps): JSX.Elemen
       value: stats.breakEvenYear ?? Number.NaN,
       format: fmtBe,
       tone: stats.breakEvenYear === null ? 'bad' : 'good',
+      base: bStats.breakEvenYear ?? Number.NaN,
+      delta: signedDelta((v) => fmtYears(Math.round(v))),
+      better: 'down',
     },
     {
       id: 'tvpi',
@@ -487,6 +509,8 @@ export default function JCurveLab({ fullPage, tab }: JCurveLabProps): JSX.Elemen
       format: (v) => fmtMultiple(v),
       sub: t('jc.k.gross', { value: fmtMultiple(s.grossMoic) }),
       tone: 'lp',
+      base: s0.netTvpi,
+      better: 'up',
     },
     {
       id: 'irr',
@@ -495,6 +519,9 @@ export default function JCurveLab({ fullPage, tab }: JCurveLabProps): JSX.Elemen
       format: fmtIrr,
       sub: t('jc.k.gross', { value: fmtIrr(s.grossIrr ?? Number.NaN) }),
       tone: 'lp',
+      base: s0.netIrr ?? Number.NaN,
+      delta: (d) => fmtPp(d),
+      better: 'up',
     },
     {
       id: 'fees',
@@ -502,6 +529,8 @@ export default function JCurveLab({ fullPage, tab }: JCurveLabProps): JSX.Elemen
       value: s.fees,
       format: (v) => fmtMoney(v),
       sub: t('jc.k.share', { value: fmtPct(s.fees / commitment) }),
+      base: s0.fees,
+      better: 'down',
     },
     {
       id: 'carry',
@@ -510,6 +539,7 @@ export default function JCurveLab({ fullPage, tab }: JCurveLabProps): JSX.Elemen
       format: (v) => fmtMoney(v),
       sub: t('jc.k.share', { value: fmtPct(s.carry / commitment) }),
       tone: 'gp',
+      base: s0.carry,
     },
   ];
 
@@ -626,6 +656,8 @@ export default function JCurveLab({ fullPage, tab }: JCurveLabProps): JSX.Elemen
             const sc = JC_SCENARIOS.find((x) => x.id === id);
             if (sc) setInp({ ...sc.inputs });
           }}
+          custom
+          onReset={() => setInp({ ...JC_BASE })}
           items={JC_SCENARIOS.map((x) => ({
             id: x.id,
             label: t(SCENARIO_LABEL[x.id]),

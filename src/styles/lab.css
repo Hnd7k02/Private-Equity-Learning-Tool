@@ -64,10 +64,17 @@
 }
 .lab-controls {
   grid-area: controls;
+  min-width: 0;
+}
+.lab-controls-body {
   display: grid;
   align-content: start;
-  gap: 18px;
+  gap: 16px;
   min-width: 0;
+}
+/* The dock parts (toggle and KPI strip) exist only on phones after hydration (data-dock). */
+.lab-dock-top {
+  display: none;
 }
 .lab-chart {
   grid-area: chart;
@@ -89,91 +96,327 @@
 }
 .lab-note {
   grid-area: note;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
   font-size: 11px;
   font-family: var(--ff-font-mono);
   letter-spacing: 0.04em;
   color: var(--dp-night-faint);
 }
+/* what differs from the base case (LabShell, from the sliders' data-base) */
+.lab-diff {
+  color: var(--dp-night-muted);
+  text-align: right;
+}
+.lab-diff:empty {
+  display: none;
+}
 
-/* Sliders on the stage */
+/*
+ * Lab slider 2.0 (LabSlider.tsx, sliderGeometry.ts). The native range input lies transparent over
+ * a 44 px rail; every visual part is a span positioned with the same rule as the native thumb:
+ * centre = thumb/2 + (width − thumb) × --p. So the fill ends exactly under the thumb centre.
+ */
+@property --p {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
 .lab-slider {
+  --thumb: 22px;
   display: grid;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    'label reset value'
+    'rail rail rail'
+    'marks marks marks'
+    'hint hint hint';
+  align-items: center;
+  column-gap: 4px;
+}
+.lab-slider[data-glide] {
+  transition: --p var(--dp-spring-ms) var(--dp-spring);
 }
 .lab-slider-label {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
+  grid-area: label;
+  min-width: 0;
   font-size: 14px;
   font-weight: 600;
+  line-height: 1.3;
   color: var(--dp-night-text);
 }
 .lab-slider-value {
+  grid-area: value;
   font-family: var(--ff-font-mono);
+  font-size: 14px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   color: var(--dp-night-text);
 }
+.lab-slider-reset {
+  grid-area: reset;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: var(--ff-touch);
+  margin: -12px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--dp-night-muted);
+  cursor: pointer;
+  transition: color 120ms ease;
+}
+.lab-slider-reset[hidden] {
+  display: inline-grid;
+  visibility: hidden;
+}
+.lab-slider-reset:hover {
+  color: #fff;
+}
 .lab-slider-hint {
+  grid-area: hint;
+  margin-top: 2px;
   font-size: 12px;
+  line-height: 1.4;
   color: var(--dp-night-muted);
 }
+.lab-slider-rail {
+  grid-area: rail;
+  position: relative;
+  height: var(--ff-touch);
+  margin-top: -2px;
+  touch-action: pan-y;
+}
+.lab-slider-rail > span {
+  position: absolute;
+  pointer-events: none;
+}
+.lab-slider-track,
+.lab-slider-fill,
+.lab-slider-zone {
+  top: 50%;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 999px;
+}
+.lab-slider-track {
+  left: 0;
+  right: 0;
+  background: rgba(255, 255, 255, 0.14);
+}
+.lab-slider-fill {
+  left: 0;
+  width: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--p));
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--stage-accent) 45%, transparent),
+    var(--stage-accent)
+  );
+}
+.lab-slider-zone {
+  left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--a));
+  width: calc((100% - var(--thumb)) * (var(--b) - var(--a)));
+  border-radius: 0;
+  background: repeating-linear-gradient(45deg, rgba(251, 146, 60, 0.6) 0 2px, transparent 2px 5px);
+}
+.lab-slider-zone.tone-info {
+  background: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.3) 0 2px, transparent 2px 5px);
+}
+.lab-slider-tick {
+  left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--t));
+  top: calc(50% + 6px);
+  width: 1px;
+  height: 5px;
+  margin-left: -0.5px;
+  background: rgba(255, 255, 255, 0.28);
+}
+.lab-slider-tick.is-landmark {
+  top: calc(50% - 7px);
+  width: 2px;
+  height: 14px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.7);
+}
+.lab-slider-base {
+  left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--t));
+  top: calc(50% - 13px);
+  width: 0;
+  height: 0;
+  margin-left: -4.5px;
+  border-left: 4.5px solid transparent;
+  border-right: 4.5px solid transparent;
+  border-top: 6px solid var(--dp-night-muted);
+  opacity: 0;
+}
+.lab-slider[data-modified] .lab-slider-base {
+  opacity: 1;
+}
+.lab-slider-thumb {
+  left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--p));
+  top: 50%;
+  width: var(--thumb);
+  height: var(--thumb);
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--stage-accent);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  transform: translate(-50%, -50%);
+  transition:
+    box-shadow 120ms ease,
+    transform 120ms ease;
+}
+.lab-slider-rail:hover .lab-slider-thumb {
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.45),
+    0 0 0 8px color-mix(in srgb, var(--stage-accent) 18%, transparent);
+}
+.lab-slider[data-active] .lab-slider-thumb {
+  transform: translate(-50%, -50%) scale(1.08);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.45),
+    0 0 0 10px color-mix(in srgb, var(--stage-accent) 26%, transparent);
+}
+/* Focus: a white ring round the thumb, never a rectangle round the whole input (P1-8). */
+.lab-range:focus-visible ~ .lab-slider-thumb {
+  outline: 2px solid var(--dp-night-text);
+  outline-offset: 3px;
+}
+.lab-slider-bubble {
+  --bx: -50%;
+  --ax: 50%;
+  left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--p));
+  bottom: calc(50% + 17px);
+  z-index: 2;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ff-ink);
+  font-family: var(--ff-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transform: translate(var(--bx), 4px);
+  transition:
+    opacity 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lab-slider-bubble::after {
+  content: '';
+  position: absolute;
+  left: var(--ax);
+  top: 100%;
+  margin-left: -5px;
+  border: 5px solid transparent;
+  border-top-color: #fff;
+  border-bottom: 0;
+}
+.lab-slider-rail[data-edge='start'] .lab-slider-bubble {
+  --bx: -15%;
+  --ax: 15%;
+}
+.lab-slider-rail[data-edge='end'] .lab-slider-bubble {
+  --bx: -85%;
+  --ax: 85%;
+}
+.lab-slider[data-active] .lab-slider-bubble,
+.lab-range:focus-visible ~ .lab-slider-bubble {
+  opacity: 1;
+  transform: translate(var(--bx), 0);
+}
+/* The native input: transparent, over the whole rail; its thumb keeps 22 × 44 px for hit testing
+   and for the value mapping (the drawn thumb uses the same width). */
 .lab-range {
   -webkit-appearance: none;
   appearance: none;
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: 28px;
+  height: 100%;
   margin: 0;
+  padding: 0;
+  opacity: 0;
   background: transparent;
   cursor: pointer;
   touch-action: pan-y;
 }
+.lab-range:focus-visible {
+  outline: none;
+}
 .lab-range::-webkit-slider-runnable-track {
-  height: 6px;
-  border-radius: 999px;
-  background: linear-gradient(
-    90deg,
-    var(--stage-accent) 0 var(--fill, 50%),
-    rgba(255, 255, 255, 0.16) var(--fill, 50%) 100%
-  );
+  height: var(--ff-touch);
+  background: transparent;
 }
 .lab-range::-moz-range-track {
-  height: 6px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-}
-.lab-range::-moz-range-progress {
-  height: 6px;
-  border-radius: 999px;
-  background: var(--stage-accent);
+  height: var(--ff-touch);
+  background: transparent;
 }
 .lab-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 24px;
-  height: 24px;
-  margin-top: -9px;
-  border-radius: 50%;
-  background: #fff;
-  border: 3px solid var(--stage-accent);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  width: var(--thumb);
+  height: var(--ff-touch);
+  border: 0;
+  background: transparent;
 }
 .lab-range::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #fff;
-  border: 3px solid var(--stage-accent);
+  width: var(--thumb);
+  height: var(--ff-touch);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
-.lab-range:focus-visible {
-  outline: 2px solid var(--dp-night-blue);
-  outline-offset: 4px;
-  border-radius: 6px;
+.lab-slider-marks {
+  grid-area: marks;
+  position: relative;
+  height: 14px;
+  margin-top: -9px;
+}
+.lab-slider-mark {
+  position: absolute;
+  top: 0;
+  font-family: var(--ff-font-mono);
+  font-size: 10.5px;
+  line-height: 14px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--dp-night-faint);
+}
+.lab-slider-mark.mark {
+  color: var(--dp-night-muted);
+}
+.lab-slider-mark.zone {
+  color: var(--dp-night-orange);
+}
+.lab-slider-mark.tone-info {
+  color: var(--dp-night-muted);
+}
+/* Disabled: the whole rail fades, the thumb is hollow with a dashed ring; the hint says why. */
+.lab-slider.is-disabled .lab-slider-label,
+.lab-slider.is-disabled .lab-slider-value {
+  color: var(--dp-night-faint);
+}
+.lab-slider.is-disabled .lab-slider-rail {
+  opacity: 0.45;
+}
+.lab-slider.is-disabled .lab-slider-thumb {
+  background: var(--dp-night-2);
+  border: 2px dashed var(--dp-night-muted);
+  box-shadow: none;
+}
+.lab-slider.is-disabled .lab-slider-fill {
+  background: rgba(255, 255, 255, 0.28);
 }
 .lab-range:disabled {
-  opacity: 0.45;
   cursor: not-allowed;
 }
 
@@ -185,6 +428,7 @@
   gap: 8px;
 }
 .lab-seg {
+  position: relative;
   flex-wrap: nowrap;
   gap: 2px;
   padding: 3px;
@@ -208,9 +452,15 @@
   white-space: nowrap;
   transition:
     background-color 160ms ease,
-    color 160ms ease;
+    color 160ms ease,
+    transform 90ms ease;
+}
+.lab-chips .lab-chip:active {
+  transform: scale(0.97);
 }
 .lab-seg .lab-chip {
+  position: relative;
+  z-index: 1;
   border-color: transparent;
   background: transparent;
   min-height: var(--ff-touch);
@@ -228,6 +478,29 @@
   outline: 2px solid var(--dp-night-blue);
   outline-offset: 2px;
 }
+/* Segmented: one pill slides behind the buttons (Choice.tsx); the pressed button is transparent. */
+.lab-seg-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: var(--ff-r-pill);
+  background: #fff;
+  pointer-events: none;
+  transition:
+    transform var(--dp-spring-ms) var(--dp-spring),
+    width var(--dp-spring-ms) var(--dp-spring);
+}
+.lab-seg.has-pill .lab-chip[aria-pressed='true'],
+.lab-seg.has-pill .lab-chip[aria-pressed='true']:hover {
+  background: transparent;
+  border-color: transparent;
+}
+.is-light .lab-seg-pill {
+  background: var(--ff-surface);
+  box-shadow: var(--ff-shadow-control);
+}
+
 .is-sm .lab-chip {
   min-height: var(--ff-touch);
   padding: 0 12px;
@@ -263,6 +536,52 @@
 }
 .is-light.lab-seg .lab-chip[aria-pressed='true']:hover {
   background: var(--ff-surface);
+}
+
+.is-light.lab-seg.has-pill .lab-chip[aria-pressed='true'],
+.is-light.lab-seg.has-pill .lab-chip[aria-pressed='true']:hover {
+  background: transparent;
+  box-shadow: none;
+}
+/* No scenario matches the sliders: a quiet tag plus «Alles zurücksetzen» follow the chip row. */
+.lab-scenarios {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.lab-custom {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-left: 12px;
+  border-radius: var(--ff-r-pill);
+  border: 1px dashed rgba(255, 255, 255, 0.32);
+  white-space: nowrap;
+}
+.lab-custom-tag {
+  font-family: var(--ff-font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  color: var(--dp-night-muted);
+}
+.lab-custom-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--ff-touch);
+  padding: 0 14px 0 10px;
+  border: 0;
+  border-radius: var(--ff-r-pill);
+  background: transparent;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lab-custom-reset:hover {
+  background: rgba(255, 255, 255, 0.1);
 }
 
 /* KPI tiles */
@@ -308,18 +627,68 @@
   color: var(--dp-night-muted);
   font-family: var(--ff-font-mono);
 }
+/* Delta to the base case: always one reserved line, so a tile never jumps. */
+.kpi-delta {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 16px;
+  font-family: var(--ff-font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--dp-night-muted);
+}
+.kpi-delta-icon {
+  flex: none;
+}
+.kpi-delta-vs {
+  font-weight: 500;
+  color: var(--dp-night-faint);
+}
+/* «ggü. Basis» only where the tile has room; the screen-reader prefix always says it. */
+.kpi-row > .kpi {
+  container-type: inline-size;
+}
+@container (max-width: 190px) {
+  .kpi-delta-vs {
+    display: none;
+  }
+}
+.kpi-delta.is-same {
+  font-weight: 500;
+  color: var(--dp-night-faint);
+}
+.kpi-delta.is-better {
+  color: var(--dp-night-green);
+}
+.kpi-delta.is-worse {
+  color: var(--dp-night-orange);
+}
 .kpi.is-main {
   background: #fff;
   color: var(--ff-ink);
   border-color: #fff;
 }
 .kpi.is-main .kpi-label,
-.kpi.is-main .kpi-sub {
+.kpi.is-main .kpi-sub,
+.kpi.is-main .kpi-delta,
+.kpi.is-main .kpi-delta-vs,
+.kpi.is-main .kpi-delta.is-same {
   color: var(--ff-muted);
 }
-.kpi.tone-good .kpi-value {
-  color: var(--dp-night-green);
+.kpi.is-main .kpi-delta.is-better {
+  color: var(--ff-good-text);
 }
+.kpi.is-main .kpi-delta.is-worse {
+  color: var(--dp-strategien-text);
+}
+/* Tones: values stay white on glass and ink on the main tile; the delta carries the judgement.
+   Only the money semantics (LP blue, GP orange) and a warning (orange, never red) keep a colour. */
 .kpi.tone-bad .kpi-value {
   color: var(--dp-night-orange);
 }
@@ -330,10 +699,10 @@
   color: var(--dp-night-orange);
 }
 .kpi.is-main.tone-good .kpi-value {
-  color: var(--ff-good-text);
+  color: var(--ff-ink);
 }
 .kpi.is-main.tone-bad .kpi-value {
-  color: var(--ff-bad-text);
+  color: var(--dp-strategien-text);
 }
 .kpi.is-main.tone-lp .kpi-value {
   color: var(--dp-mechanik-text);
@@ -346,6 +715,9 @@
   width: 100%;
   height: 22px;
   color: var(--stage-accent);
+}
+.kpi.is-main .kpi-spark {
+  color: var(--fam-text, var(--dp-mechanik-text));
 }
 
 /* Chart text on the stage */
@@ -396,6 +768,32 @@
   justify-self: start;
 }
 
+/* Tablet (761–1099 px): the chart takes the full width, KPIs below, then the controls in two
+   columns (the 280 px column squeezed the chart to about 400 px at 820). */
+@media (min-width: 761px) and (max-width: 1099px) {
+  .lab-shell[data-lab] .lab-stage.layout-controls {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'head' 'chart' 'kpis' 'controls' 'extra' 'note';
+  }
+  .lab-stage.layout-controls .lab-controls-body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 28px;
+    align-items: start;
+  }
+  /* a lab that wraps its controls in one group (Kennzahlen): the group spans both columns */
+  .lab-stage.layout-controls .lab-controls-body > :only-child:not(.lab-slider) {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 28px;
+  }
+  .lab-stage.layout-controls .lab-controls-body > :only-child > :is(.lab-chips, .lab-seg) {
+    grid-column: 1 / -1;
+  }
+  .lab-stage.layout-controls .kpi-row {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+}
+
 @media (max-width: 760px) {
   .lab-stage {
     padding: 16px;
@@ -410,6 +808,228 @@
   }
   .lab-glow {
     width: 100%;
+  }
+
+  /*
+   * Phone dock (useLabDock.ts). Peek: a bar fixed at the bottom with the «Regler» toggle and the
+   * KPI strip, while the controls stay in the flow under the KPIs (the bar slides away once you
+   * scroll to them). Open: the same .lab-controls node becomes a bottom sheet over the page with
+   * the bar on top and every control below (the body scrolls); the chart stays visible above.
+   */
+  .lab-shell[data-dock] .lab-stage {
+    z-index: 40;
+  }
+  .lab-shell[data-dock] .lab-dock-top,
+  .lab-shell[data-dock='open'] .lab-controls {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    border-radius: 20px 20px 0 0;
+    background: rgba(20, 25, 34, 0.95);
+    -webkit-backdrop-filter: var(--dp-glass-blur);
+    backdrop-filter: var(--dp-glass-blur);
+    border-top: 1px solid var(--dp-glass-dark-line);
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.35);
+  }
+  .lab-shell[data-dock] .lab-dock-top {
+    display: grid;
+    padding: 0 max(16px, env(safe-area-inset-right)) env(safe-area-inset-bottom)
+      max(16px, env(safe-area-inset-left));
+    transform: translateY(calc(100% + 24px));
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .lab-shell[data-dock='peek'][data-dock-shown] .lab-dock-top {
+    transform: none;
+  }
+  .lab-shell[data-dock='open'] .lab-controls {
+    display: flex;
+    flex-direction: column;
+    padding: 0 max(16px, env(safe-area-inset-right)) env(safe-area-inset-bottom)
+      max(16px, env(safe-area-inset-left));
+    animation: lab-dock-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .lab-shell[data-dock='open'] .lab-dock-top {
+    position: static;
+    flex: none;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    transform: none;
+    transition: none;
+  }
+  .lab-shell[data-dock='open'] .lab-controls-body {
+    max-height: min(42svh, 360px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 12px 2px 16px;
+    border-top: 1px solid var(--dp-glass-dark-line);
+  }
+  .lab-dock-toggle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: var(--ff-touch);
+    padding: 8px 2px 0;
+    border: 0;
+    background: transparent;
+    color: var(--dp-night-text);
+    font-size: 14px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    touch-action: none;
+  }
+  .lab-dock-grip {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    margin-left: -18px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.32);
+  }
+  .lab-dock-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: var(--ff-r-pill);
+    background: rgba(255, 255, 255, 0.1);
+    font-family: var(--ff-font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--dp-night-muted);
+  }
+  .lab-dock-chev {
+    flex: none;
+    margin-left: auto;
+    transition: transform 200ms ease;
+  }
+  .lab-shell[data-dock='open'] .lab-dock-chev {
+    transform: rotate(180deg);
+  }
+  /* Scenario chips: one row that scrolls sideways (never grows while a slider moves) */
+  .lab-shell[data-dock] .lab-scenarios {
+    flex-wrap: nowrap;
+    max-width: calc(100% + 8px);
+    margin: -4px;
+    padding: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .lab-shell[data-dock] .lab-scenarios::-webkit-scrollbar {
+    display: none;
+  }
+  .lab-shell[data-dock] .lab-scenarios > .lab-chips {
+    flex-wrap: nowrap;
+  }
+}
+
+/* Compact KPI strip of the dock (aria-hidden copy of the KPI row) */
+.kpi-dock {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  height: 54px;
+  margin-bottom: 8px;
+}
+.kpi-dock-item {
+  container-type: inline-size;
+  display: grid;
+  align-content: center;
+  gap: 1px;
+  min-width: 0;
+  padding: 0 9px;
+  border-radius: 12px;
+  background: var(--dp-glass-dark);
+  border: 1px solid var(--dp-glass-dark-line);
+}
+.kpi-dock-item.is-main {
+  background: #fff;
+  border-color: #fff;
+  color: var(--ff-ink);
+}
+.kpi-dock-label {
+  overflow: hidden;
+  font-family: var(--ff-font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--dp-night-muted);
+}
+.kpi-dock-item.is-main .kpi-dock-label {
+  color: var(--ff-muted);
+}
+.kpi-dock-value {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow: hidden;
+  font-family: var(--ff-font-mono);
+  /* long values (USD 1’800’000) shrink to fit the cell instead of being cut */
+  font-size: clamp(11px, calc(100cqi / (var(--len, 8) * 0.62)), 15px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.kpi-dock-item:not(.is-main).tone-lp .kpi-dock-value {
+  color: var(--dp-night-blue);
+}
+.kpi-dock-item.is-main.tone-lp .kpi-dock-value {
+  color: var(--dp-mechanik-text);
+}
+.kpi-dock-item.is-main:is(.tone-gp, .tone-bad) .kpi-dock-value {
+  color: var(--dp-strategien-text);
+}
+.kpi-dock-item:not(.is-main).tone-gp .kpi-dock-value,
+.kpi-dock-item:not(.is-main).tone-bad .kpi-dock-value {
+  color: var(--dp-night-orange);
+}
+.kpi-dock-delta {
+  display: inline-flex;
+  color: var(--dp-night-muted);
+}
+.kpi-dock-delta.is-better {
+  color: var(--dp-night-green);
+}
+.kpi-dock-delta.is-worse {
+  color: var(--dp-night-orange);
+}
+.kpi-dock-item.is-main .kpi-dock-delta {
+  color: var(--ff-muted);
+}
+.kpi-dock-item.is-main .kpi-dock-delta.is-better {
+  color: var(--ff-good-text);
+}
+.kpi-dock-item.is-main .kpi-dock-delta.is-worse {
+  color: var(--dp-strategien-text);
+}
+
+@keyframes lab-dock-in {
+  from {
+    transform: translateY(calc(100% - var(--lab-dock-peek, 106px)));
+  }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .lab-shell[data-dock] .lab-dock-top,
+  .lab-dock-chev {
+    transition: none;
+  }
+  .lab-shell[data-dock='open'] .lab-controls {
+    animation: none;
   }
 }
 
@@ -481,8 +1101,31 @@
   }
 }
 
+/* Focus on the dark stage (P1-8): one white ring for every control, offset from the element; a
+   pressed white chip gets the family colour so the ring separates from the chip. */
+.lab-stage :is(button, a, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--dp-night-text);
+  outline-offset: 3px;
+}
+.lab-stage .lab-chip[aria-pressed='true']:focus-visible {
+  outline-color: var(--stage-accent);
+}
+.lab-stage .lab-slider-reset:focus-visible {
+  outline-offset: -4px;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .lab-chip {
+  .lab-chip,
+  .lab-seg-pill,
+  .lab-slider-thumb,
+  .lab-slider-bubble,
+  .lab-slider-reset {
+    transition: none;
+  }
+  .lab-chips .lab-chip:active {
+    transform: none;
+  }
+  .lab-slider[data-glide] {
     transition: none;
   }
 }

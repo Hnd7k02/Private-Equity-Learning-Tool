@@ -19,6 +19,7 @@ import { LabShell } from '@/components/lab/LabShell';
 import { LabSlider } from '@/components/lab/LabSlider';
 import { Choice } from '@/components/lab/Choice';
 import { KpiRow, type KpiDef } from '@/components/lab/Kpi';
+import { tLab } from '@/components/lab/labText';
 import { useElementWidth, usePrefersReducedMotion, useTween } from '@/components/ui/hooks';
 import { evergreen as dict } from '@/i18n/dict/evergreen';
 import { translator } from '@/i18n/types';
@@ -888,6 +889,8 @@ export default function EvergreenLab(props: EvergreenLabProps): JSX.Element {
   if (tab === 'gate') {
     const run = runGate(gs);
     const k = gateKpis(run);
+    const B = GATE_SCENARIOS.basis;
+    const k0 = gateKpis(runGate(B));
     const scenario = matchGateScenario(gs);
     const wave = waveQuarters(gs);
     const sc = (id: GateScenarioId) => ({
@@ -906,6 +909,8 @@ export default function EvergreenLab(props: EvergreenLabProps): JSX.Element {
         format: (v) => navPct(v),
         sub: t('eg.gate.kpi.paidSub', { req: navPct(k.totalRequested) }),
         tone: 'lp',
+        base: k0.totalPaid,
+        better: 'up',
       },
       {
         id: 'fill',
@@ -913,6 +918,9 @@ export default function EvergreenLab(props: EvergreenLabProps): JSX.Element {
         value: k.fillQ1,
         format: (v) => fmtPct(v, 1),
         sub: t('eg.gate.kpi.fillSub'),
+        base: k0.fillQ1,
+        delta: (d) => fmtPp(d, 1),
+        better: 'up',
       },
       {
         id: 'queue',
@@ -921,6 +929,8 @@ export default function EvergreenLab(props: EvergreenLabProps): JSX.Element {
         format: (v) => navPct(v),
         sub: t('eg.gate.kpi.queueSub', { max: navPct(k.maxQueue) }),
         tone: k.finalQueue > 0.05 ? 'bad' : 'good',
+        base: k0.finalQueue,
+        better: 'down',
       },
       {
         id: 'reserve',
@@ -932,6 +942,8 @@ export default function EvergreenLab(props: EvergreenLabProps): JSX.Element {
             ? t('eg.gate.kpi.reserveSales', { q: qLabel(k.firstSaleQuarter) })
             : t('eg.gate.kpi.reserveOk'),
         tone: k.firstSaleQuarter !== null ? 'bad' : 'good',
+        base: k0.reserveLeft,
+        better: 'up',
       },
     ];
     const set = (patch: Partial<GateLabState>) => setGs((prev) => ({ ...prev, ...patch }));
@@ -949,6 +961,8 @@ export default function EvergreenLab(props: EvergreenLabProps): JSX.Element {
               label={t('eg.scenarios')}
               value={scenario}
               onChange={(id) => setGs({ ...GATE_SCENARIOS[id] })}
+              custom
+              onReset={() => setGs({ ...GATE_SCENARIOS.basis })}
               items={GATE_SCENARIO_IDS.map(sc)}
               size="sm"
             />
@@ -985,6 +999,9 @@ export default function EvergreenLab(props: EvergreenLabProps): JSX.Element {
               value={gs.requests}
               {...GATE_RANGES.requests}
               valueText={fmtPct(gs.requests, 0)}
+              base={B.requests}
+              baseText={fmtPct(B.requests, 0)}
+              marks={gs.noGate ? [] : [{ value: gs.gate, label: tLab('lab.mark.gate') }]}
               hint={
                 gs.profile === 'wave'
                   ? t('eg.gate.waveHint', { base: fmtPct(CALM_REQUESTS, 0) })
@@ -1000,6 +1017,8 @@ export default function EvergreenLab(props: EvergreenLabProps): JSX.Element {
               valueText={gs.noGate ? t('eg.gate.gateOff') : fmtPct(gs.gate, 1)}
               disabled={gs.noGate}
               hint={gs.noGate ? t('eg.gate.noGateHint') : undefined}
+              base={B.gate}
+              baseText={fmtPct(B.gate, 1)}
               onInput={(gate) => set({ gate })}
             />
             <button
@@ -1017,6 +1036,8 @@ export default function EvergreenLab(props: EvergreenLabProps): JSX.Element {
               value={gs.reserve}
               {...GATE_RANGES.reserve}
               valueText={fmtPct(gs.reserve, 0)}
+              base={B.reserve}
+              baseText={fmtPct(B.reserve, 0)}
               onInput={(reserve) => set({ reserve })}
             />
             <LabSlider
@@ -1025,6 +1046,8 @@ export default function EvergreenLab(props: EvergreenLabProps): JSX.Element {
               value={gs.quarters}
               {...GATE_RANGES.quarters}
               valueText={t('eg.gate.quartersValue', { n: gs.quarters })}
+              base={B.quarters}
+              baseText={t('eg.gate.quartersValue', { n: B.quarters })}
               onInput={(quarters) => set({ quarters })}
             />
           </>
@@ -1048,6 +1071,8 @@ export default function EvergreenLab(props: EvergreenLabProps): JSX.Element {
   }
 
   const r = secPaths(ss).result;
+  const S0 = SEC_SCENARIOS.referenz;
+  const r0 = secPaths(S0).result;
   const scenario = matchSecScenario(ss);
   const sc = (id: SecScenarioId) => {
     const c = SEC_SCENARIOS[id];
@@ -1069,6 +1094,8 @@ export default function EvergreenLab(props: EvergreenLabProps): JSX.Element {
       value: r.moic,
       format: (v) => fmtMultiple(v, 3),
       sub: t('eg.sec.kpi.moicSub', { moic: fmtMultiple(r.proceeds, 3) }),
+      base: r0.moic,
+      better: 'up',
     },
     {
       id: 'irr',
@@ -1077,6 +1104,9 @@ export default function EvergreenLab(props: EvergreenLabProps): JSX.Element {
       format: (v) => fmtPct(v, 2),
       sub: t('eg.sec.kpi.irrSub', { price: fmtPct(ss.price, 0) }),
       tone: 'lp',
+      base: r0.irr,
+      delta: (d) => fmtPp(d, 2),
+      better: 'up',
     },
     {
       id: 'irrPar',
@@ -1115,6 +1145,8 @@ export default function EvergreenLab(props: EvergreenLabProps): JSX.Element {
             label={t('eg.scenarios')}
             value={scenario}
             onChange={(id) => setSs({ ...SEC_SCENARIOS[id] })}
+            custom
+            onReset={() => setSs({ ...SEC_SCENARIOS.referenz })}
             items={SEC_SCENARIO_IDS.map(sc)}
             size="sm"
           />
@@ -1128,6 +1160,8 @@ export default function EvergreenLab(props: EvergreenLabProps): JSX.Element {
             value={ss.price}
             {...SEC_RANGES.price}
             valueText={fmtPct(ss.price, 0)}
+            base={S0.price}
+            baseText={fmtPct(S0.price, 0)}
             hint={priceHint}
             onInput={(price) => setS({ price })}
           />
@@ -1137,6 +1171,8 @@ export default function EvergreenLab(props: EvergreenLabProps): JSX.Element {
             value={ss.growth}
             {...SEC_RANGES.growth}
             valueText={fmtPct(ss.growth, 1)}
+            base={S0.growth}
+            baseText={fmtPct(S0.growth, 1)}
             onInput={(growth) => setS({ growth })}
           />
           <LabSlider
@@ -1145,6 +1181,8 @@ export default function EvergreenLab(props: EvergreenLabProps): JSX.Element {
             value={ss.years}
             {...SEC_RANGES.years}
             valueText={fmtYears(ss.years)}
+            base={S0.years}
+            baseText={fmtYears(S0.years)}
             onInput={(years) => setS({ years })}
           />
         </>

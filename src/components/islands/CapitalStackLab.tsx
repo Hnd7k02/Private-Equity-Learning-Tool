@@ -51,6 +51,7 @@ import {
   type YieldModel,
 } from '@/lib/labs/kapitalstruktur';
 import '@/styles/labs/kapitalstruktur.css';
+import { tLab } from '@/components/lab/labText';
 import {
   ChartCallout,
   ChartFrame,
@@ -614,6 +615,12 @@ export default function CapitalStackLab(props: CapitalStackLabProps): JSX.Elemen
       label={t('cs.scenarios')}
       value={matchScenario(drop)}
       onChange={(id) => setDrop(CS_SCENARIOS.find((s) => s.id === id)!.drop)}
+      custom
+      onReset={() => {
+        setDrop(CS_DEFAULTS.drop);
+        setStack(makeStack(CS_DEFAULTS.senior, CS_DEFAULTS.mezz));
+        setUnitranche(CS_DEFAULTS.unitranche);
+      }}
       items={CS_SCENARIOS.map((s) => ({
         id: s.id,
         label: s.id === 'basis' ? t('cs.sc.basis') : t(`cs.sc.${s.id}`, { drop: dropText(s.drop) }),
@@ -630,6 +637,14 @@ export default function CapitalStackLab(props: CapitalStackLabProps): JSX.Elemen
         {...CS_RANGES.drop}
         valueText={dropText(drop)}
         onInput={(v) => setDrop(snap(v, CS_RANGES.drop))}
+        base={CS_DEFAULTS.drop}
+        baseText={dropText(CS_DEFAULTS.drop)}
+        marks={[
+          { value: stack.equity, label: tLab('lab.mark.equityGone') },
+          ...(unitranche
+            ? []
+            : [{ value: losses.seniorCushion, label: tLab('lab.mark.seniorHit') }]),
+        ]}
       />
       <LabSlider
         id="cs-senior"
@@ -637,6 +652,8 @@ export default function CapitalStackLab(props: CapitalStackLabProps): JSX.Elemen
         value={stack.senior}
         {...CS_RANGES.senior}
         valueText={pct0(stack.senior)}
+        base={CS_DEFAULTS.senior}
+        baseText={pct0(CS_DEFAULTS.senior)}
         onInput={(v) => setStack((s) => makeStack(snap(v, CS_RANGES.senior), s.mezz, 'senior'))}
       />
       <LabSlider
@@ -645,6 +662,8 @@ export default function CapitalStackLab(props: CapitalStackLabProps): JSX.Elemen
         value={stack.mezz}
         {...CS_RANGES.mezz}
         valueText={pct0(stack.mezz)}
+        base={CS_DEFAULTS.mezz}
+        baseText={pct0(CS_DEFAULTS.mezz)}
         hint={t('cs.equityHint', { equity: pct0(stack.equity) })}
         onInput={(v) => setStack((s) => makeStack(s.senior, snap(v, CS_RANGES.mezz), 'mezz'))}
       />
@@ -689,11 +708,15 @@ export default function CapitalStackLab(props: CapitalStackLabProps): JSX.Elemen
         format: pct2,
         sub: t('cs.kpi.couponSub', { base: pct2(base), spread: pct2(spread) }),
       };
+  const y0 = yieldModel({ ...CS_DEFAULTS, unitranche, stack });
   const elKpi: KpiDef = {
     id: 'el',
     label: t('cs.kpi.el'),
     value: yields.el,
     format: pct2,
+    base: y0.el,
+    delta: (d) => fmtPp(d, 2),
+    better: 'down',
     sub: t('cs.kpi.elSub', { pd: pct1(pd), lgd: pct0(lgd) }),
     tone: 'gp',
   };
@@ -723,6 +746,8 @@ export default function CapitalStackLab(props: CapitalStackLabProps): JSX.Elemen
           {...CS_RANGES.base}
           valueText={pct2(base)}
           onInput={(v) => setBase(snap(v, CS_RANGES.base))}
+          base={CS_DEFAULTS.base}
+          baseText={pct2(CS_DEFAULTS.base)}
         />
         <LabSlider
           id="cs-spread"
@@ -730,6 +755,8 @@ export default function CapitalStackLab(props: CapitalStackLabProps): JSX.Elemen
           value={spread}
           {...CS_RANGES.spread}
           valueText={pct2(spread)}
+          base={CS_DEFAULTS.spread}
+          baseText={pct2(CS_DEFAULTS.spread)}
           hint={t('cs.premiumNote', { premium: fmtPp(MEZZ_PREMIUM, 0, false) })}
           onInput={(v) => setSpread(snap(v, CS_RANGES.spread))}
         />
@@ -739,6 +766,8 @@ export default function CapitalStackLab(props: CapitalStackLabProps): JSX.Elemen
           value={fee}
           {...CS_RANGES.fee}
           valueText={pct2(fee)}
+          base={CS_DEFAULTS.fee}
+          baseText={pct2(CS_DEFAULTS.fee)}
           hint={t('cs.feeHint', { years: fmtYears(NET_YIELD_YEARS) })}
           onInput={(v) => setFee(snap(v, CS_RANGES.fee))}
         />
@@ -748,6 +777,8 @@ export default function CapitalStackLab(props: CapitalStackLabProps): JSX.Elemen
           value={pd}
           {...CS_RANGES.pd}
           valueText={pct1(pd)}
+          base={CS_DEFAULTS.pd}
+          baseText={pct1(CS_DEFAULTS.pd)}
           onInput={(v) => setPd(snap(v, CS_RANGES.pd))}
         />
         <LabSlider
@@ -756,6 +787,8 @@ export default function CapitalStackLab(props: CapitalStackLabProps): JSX.Elemen
           value={lgd}
           {...CS_RANGES.lgd}
           valueText={pct0(lgd)}
+          base={CS_DEFAULTS.lgd}
+          baseText={pct0(CS_DEFAULTS.lgd)}
           onInput={(v) => setLgd(snap(v, CS_RANGES.lgd))}
         />
       </div>

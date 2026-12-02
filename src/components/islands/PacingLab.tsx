@@ -15,6 +15,8 @@ import { LabShell } from '@/components/lab/LabShell';
 import { LabSlider } from '@/components/lab/LabSlider';
 import { Choice } from '@/components/lab/Choice';
 import { KpiRow, type KpiDef } from '@/components/lab/Kpi';
+import { tLab } from '@/components/lab/labText';
+import { useMemo } from 'preact/hooks';
 import { useElementWidth, usePrefersReducedMotion, useTween } from '@/components/ui/hooks';
 import { pacing as dict } from '@/i18n/dict/pacing';
 import { translator } from '@/i18n/types';
@@ -475,6 +477,9 @@ export default function PacingLab(props: PacingLabProps): JSX.Element {
   const sum = pacingSummary(s, plan);
   const status = targetStatus(sum.peakShare, s.target);
   const scenario = matchPacingScenario(s);
+  const B = PACING_INITIAL;
+  const sum0 = useMemo(() => pacingSummary(B, planOf(B)), [B]);
+  const targetRate = useMemo(() => solveRate(s), [s.target, s.portfolio, s.growth]);
   const set = (patch: Partial<PacingLabState>) => setS((prev) => ({ ...prev, ...patch }));
 
   const solve = () => {
@@ -515,6 +520,8 @@ export default function PacingLab(props: PacingLabProps): JSX.Element {
       format: (v) => fmtPct(v, 1),
       sub: t('pc.kpi.peakSub', { year: fmtYear(sum.peakYear), target: fmtPct(s.target, 1) }),
       tone: status === 'over' ? 'bad' : status === 'on' ? 'good' : 'default',
+      base: sum0.peakShare,
+      delta: (d) => fmtPp(d, 1),
     },
     {
       id: 'last',
@@ -522,6 +529,8 @@ export default function PacingLab(props: PacingLabProps): JSX.Element {
       value: sum.lastShare,
       format: (v) => fmtPct(v, 1),
       sub: t('pc.kpi.lastSub', { nav: fmtMoneyAuto(plan[plan.length - 1]!.nav) }),
+      base: sum0.lastShare,
+      delta: (d) => fmtPp(d, 1),
     },
     {
       id: 'commit',
@@ -555,6 +564,11 @@ export default function PacingLab(props: PacingLabProps): JSX.Element {
             setSolved(null);
             setS((prev) => ({ ...prev, ...PACING_SCENARIOS[id] }));
           }}
+          custom
+          onReset={() => {
+            setSolved(null);
+            setS({ ...PACING_INITIAL });
+          }}
           items={PACING_SCENARIO_IDS.map(sc)}
           size="sm"
         />
@@ -567,6 +581,8 @@ export default function PacingLab(props: PacingLabProps): JSX.Element {
             value={s.portfolio}
             {...PACING_RANGES.portfolio}
             valueText={fmtMio(s.portfolio, 'USD', 0)}
+            base={B.portfolio}
+            baseText={fmtMio(B.portfolio, 'USD', 0)}
             onInput={(portfolio) => set({ portfolio })}
           />
           <LabSlider
@@ -575,6 +591,8 @@ export default function PacingLab(props: PacingLabProps): JSX.Element {
             value={s.target}
             {...PACING_RANGES.target}
             valueText={fmtPct(s.target, 1)}
+            base={B.target}
+            baseText={fmtPct(B.target, 1)}
             onInput={(target) => set({ target })}
           />
           <LabSlider
@@ -583,6 +601,8 @@ export default function PacingLab(props: PacingLabProps): JSX.Element {
             value={s.growth}
             {...PACING_RANGES.growth}
             valueText={fmtPct(s.growth, 1)}
+            base={B.growth}
+            baseText={fmtPct(B.growth, 1)}
             onInput={(growth) => set({ growth })}
           />
           <LabSlider
@@ -592,6 +612,11 @@ export default function PacingLab(props: PacingLabProps): JSX.Element {
             {...PACING_RANGES.commitRate}
             valueText={fmtMoneyAuto(commitOf(s))}
             hint={t('pc.commitHint', { rate: fmtPct(s.commitRate, 1) })}
+            base={B.commitRate}
+            baseText={fmtMoneyAuto(commitOf(B))}
+            marks={
+              targetRate === null ? [] : [{ value: targetRate, label: tLab('lab.mark.target') }]
+            }
             onInput={(commitRate) => set({ commitRate })}
           />
           <div class="pc-solve-wrap">
@@ -618,6 +643,8 @@ export default function PacingLab(props: PacingLabProps): JSX.Element {
             {...PACING_RANGES.shockYear}
             valueText={fmtYear(s.shockYear)}
             disabled={!s.shock}
+            base={B.shockYear}
+            baseText={fmtYear(B.shockYear)}
             onInput={(shockYear) => set({ shockYear })}
           />
         </>

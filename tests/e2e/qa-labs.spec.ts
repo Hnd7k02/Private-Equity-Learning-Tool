@@ -11,6 +11,7 @@ import {
   expectNoA11yViolations,
   expectNoHorizontalScroll,
   hydrated,
+  setRange,
 } from './fixtures';
 
 const LABS = [
@@ -205,4 +206,202 @@ test('scenario chips, tabs and toggles in labs are real buttons with aria-presse
       await expect.soft(r, `${lab} range ${i}`).toHaveAttribute('aria-valuetext', /\d/);
     }
   }
+});
+
+/* ---------- Lab kit 2 (Phase D): slider, KPI delta, scenario pill, phone dock ---------- */
+
+const SLIDER_LABS = [
+  'j-kurve',
+  'lbo',
+  'waterfall',
+  'kennzahlen',
+  'kapitalstruktur',
+  'evergreen',
+  'pacing',
+];
+
+/** Fill end and thumb centre of a slider in px (page coordinates). */
+async function fillAndThumb(page: Page, sel: string): Promise<{ fill: number; thumb: number }> {
+  return page.locator(sel).evaluate((input) => {
+    const rail = input.closest('.lab-slider-rail')!;
+    const fill = rail.querySelector('.lab-slider-fill')!.getBoundingClientRect();
+    const th = rail.querySelector('.lab-slider-thumb')!.getBoundingClientRect();
+    return { fill: fill.right, thumb: th.left + th.width / 2 };
+  });
+}
+
+test.describe('lab kit 2', () => {
+  test('slider: 44 px hit area, fill ends under the thumb centre at min, mid and max', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const lab of SLIDER_LABS) {
+      await page.goto(`labore/${lab}/`);
+      await hydrated(page, `[data-lab="${lab}"]`);
+      const heights = await page
+        .locator(`[data-lab="${lab}"] .lab-slider .lab-range`)
+        .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+      expect(heights.length, `${lab}: sliders`).toBeGreaterThan(0);
+      for (const h of heights) expect(h, `${lab}: slider hit height`).toBeGreaterThanOrEqual(44);
+    }
+    await page.goto('labore/lbo/');
+    await hydrated(page, '[data-lab="lbo"]');
+    const sel = '#lbo-lev';
+    await page.locator(sel).focus();
+    for (const key of ['Home', 'End']) {
+      await page.keyboard.press(key);
+      const g = await fillAndThumb(page, sel);
+      expect(Math.abs(g.fill - g.thumb), `fill vs thumb at ${key}`).toBeLessThanOrEqual(1);
+    }
+    await setRange(page, sel, 3.5);
+    const mid = await fillAndThumb(page, sel);
+    expect(Math.abs(mid.fill - mid.thumb), 'fill vs thumb at mid').toBeLessThanOrEqual(1);
+  });
+
+  test('slider: double click and the reset button return to the base, the lab follows', async ({
+    page,
+  }, info) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('labore/lbo/');
+    await hydrated(page, '[data-lab="lbo"]');
+    const lab = page.locator('[data-lab="lbo"]');
+    // on phones the controls sit in the dock: open it first
+    if (info.project.name.includes('390')) await lab.locator('.lab-dock-toggle').click();
+    const slider = lab.locator('.lab-slider').filter({ has: page.locator('#lbo-lev') });
+    const reset = slider.locator('.lab-slider-reset');
+    const moic = lab.locator('[data-kpi="moic"] .kpi-value');
+    const base = await moic.innerText();
+    await expect(reset).toBeHidden();
+    await setRange(page, '#lbo-lev', 6.5);
+    await expect(moic).not.toHaveText(base);
+    await expect(reset).toBeVisible();
+    await expect(reset).toHaveAccessibleName(/Leverage.*Basis/);
+    // the delta to the base case appears on the KPI tiles
+    await expect(lab.locator('[data-kpi="moic"] .kpi-delta')).toContainText(/\+\d/);
+    // and the note row says what differs from the base case
+    await expect(lab.locator('.lab-diff')).toContainText(/Leverage .* statt /);
+    await reset.click();
+    await expect(page.locator('#lbo-lev')).toHaveValue('5');
+    await expect(moic).toHaveText(base);
+    await expect(reset).toBeHidden();
+    await expect(lab.locator('.lab-diff')).toBeEmpty();
+    await setRange(page, '#lbo-lev', 2);
+    await expect(moic).not.toHaveText(base);
+    await slider.locator('.lab-slider-rail').dblclick();
+    await expect(page.locator('#lbo-lev')).toHaveValue('5');
+    await expect(moic).toHaveText(base);
+    // «Eigene Einstellung» and «Alles zurücksetzen» when no chip matches
+    await setRange(page, '#lbo-min', 11);
+    await expect(lab.locator('.lab-custom')).toBeVisible();
+    await lab.getByRole('button', { name: 'Alles zurücksetzen' }).click();
+    await expect(page.locator('#lbo-min')).toHaveValue('10');
+    await expect(lab.locator('.lab-custom')).toHaveCount(0);
+    await expectNoA11yViolations(page, '[data-lab="lbo"]');
+  });
+
+  test('slider: the value bubble shows while dragging and stays inside the stage', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name.includes('390'), 'mouse drag on desktop; phones use the dock');
+    await page.goto('labore/lbo/');
+    await hydrated(page, '[data-lab="lbo"]');
+    for (const id of ['#lbo-min', '#lbo-years']) {
+      const input = page.locator(id);
+      for (const end of [0, 1]) {
+        // centre the slider first: focusing it on mouse down must not scroll the page
+        await input.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+        const box = (await input.boundingBox())!;
+        const x = end ? box.x + box.width - 2 : box.x + 2;
+        await page.mouse.move(x, box.y + box.height / 2);
+        await page.mouse.down();
+        const bubble = page.locator(`.lab-slider:has(${id}) .lab-slider-bubble`);
+        await expect(bubble).toHaveCSS('opacity', '1');
+        const [b, st] = await Promise.all([
+          bubble.boundingBox(),
+          page.locator('[data-lab="lbo"] .lab-stage').boundingBox(),
+        ]);
+        expect(b!.x, `${id} bubble left edge`).toBeGreaterThanOrEqual(st!.x);
+        expect(b!.x + b!.width, `${id} bubble right edge`).toBeLessThanOrEqual(st!.x + st!.width);
+        await page.mouse.up();
+      }
+    }
+  });
+
+  test('scenario switch: the segmented pill sits under the pressed button, also after a resize', async ({
+    page,
+  }) => {
+    await page.goto('labore/lbo/');
+    await hydrated(page, '[data-lab="lbo"]');
+    const seg = page.locator('[data-lab="lbo"] .lab-seg').first();
+    await seg.getByRole('button').nth(1).click();
+    const aligned = async () =>
+      seg.evaluate((el) => {
+        const pill = el.querySelector('.lab-seg-pill')!.getBoundingClientRect();
+        const b = el.querySelector('button[aria-pressed="true"]')!.getBoundingClientRect();
+        return Math.abs(pill.left - b.left) + Math.abs(pill.width - b.width);
+      });
+    await expect.poll(aligned, { timeout: 3000 }).toBeLessThanOrEqual(1);
+    await page.setViewportSize({ width: 820, height: 1000 });
+    await expect.poll(aligned, { timeout: 3000 }).toBeLessThanOrEqual(1);
+  });
+
+  test('reduced motion: sliders glide nowhere after a scenario chip', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('labore/lbo/');
+    await hydrated(page, '[data-lab="lbo"]');
+    await page.locator('[data-lab="lbo"] .lab-scenarios button[aria-pressed]').last().click();
+    const running = await page.locator('[data-lab="lbo"] .lab-controls').evaluate((el) =>
+      el
+        .getAnimations({ subtree: true })
+        .filter((a) => a.playState === 'running')
+        .map((a) => {
+          const target = (a.effect as KeyframeEffect | null)?.target as Element | null;
+          const name = (a as CSSTransition).transitionProperty ?? (a as CSSAnimation).animationName;
+          return `${name} on ${target?.getAttribute('class')}`;
+        }),
+    );
+    expect(running).toEqual([]);
+  });
+
+  test('phone: controls dock as a bottom sheet with a KPI strip', async ({ page }, info) => {
+    test.skip(!info.project.name.includes('390'), 'phones only');
+    await page.goto('labore/lbo/');
+    await hydrated(page, '[data-lab="lbo"]');
+    const shell = page.locator('[data-lab="lbo"]');
+    await expect(shell).toHaveAttribute('data-dock', 'peek');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(shell).toHaveAttribute('data-dock-shown', '');
+    const toggle = shell.locator('.lab-dock-toggle');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(shell.locator('.kpi-dock')).toContainText(/\d/);
+    await toggle.click();
+    await expect(shell).toHaveAttribute('data-dock', 'open');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    // the chart stays in view above the open sheet while a slider moves
+    const sheet = shell.locator('.lab-controls');
+    await expect
+      .poll(async () => {
+        const [c, s] = await Promise.all([
+          shell.locator('.lab-chart').boundingBox(),
+          sheet.boundingBox(),
+        ]);
+        return Math.min(c!.y + c!.height, s!.y) - Math.max(c!.y, 100);
+      })
+      .toBeGreaterThanOrEqual(200);
+    await setRange(page, '#lbo-lev', 6.5);
+    await expect(shell.locator('.kpi-dock')).not.toContainText('2.34×');
+    await expectNoHorizontalScroll(page);
+    // Esc closes and gives focus back to the toggle
+    await page.locator('#lbo-years').focus();
+    await page.keyboard.press('Escape');
+    await expect(shell).toHaveAttribute('data-dock', 'peek');
+    await expect(toggle).toBeFocused();
+    await expectNoA11yViolations(page, '[data-lab="lbo"]');
+    // scrolled past the lab (focus elsewhere), the bar slides away
+    await page.evaluate(() => {
+      (document.activeElement as HTMLElement | null)?.blur();
+      window.scrollTo(0, document.documentElement.scrollHeight);
+    });
+    await expect(shell).not.toHaveAttribute('data-dock-shown', '');
+  });
 });

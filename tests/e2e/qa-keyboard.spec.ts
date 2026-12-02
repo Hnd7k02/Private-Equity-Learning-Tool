@@ -27,12 +27,19 @@ async function focused(page: Page): Promise<Stop | null> {
       !!hostCs &&
       ((hostCs.outlineStyle !== 'none' && parseFloat(hostCs.outlineWidth) > 0) ||
         hostCs.boxShadow !== 'none');
+    // a lab slider (LabSlider.tsx) draws its focus ring on the thumb next to the input
+    const thumb = el.matches('.lab-range')
+      ? el.parentElement?.querySelector('.lab-slider-thumb')
+      : null;
+    const thumbCs = thumb ? getComputedStyle(thumb) : null;
+    const thumbRing =
+      !!thumbCs && thumbCs.outlineStyle !== 'none' && parseFloat(thumbCs.outlineWidth) > 0;
     const label = (el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 40);
     return {
       desc:
         `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}.${el.className}`.slice(0, 80) +
         ` «${label}»`,
-      ring: outline || shadow || hostRing,
+      ring: outline || shadow || hostRing || thumbRing,
       inMain: !!el.closest('main'),
     };
   });
